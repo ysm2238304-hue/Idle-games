@@ -1,5 +1,5 @@
-import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=319';
-import { generateLoot } from './lootGen.js?v=319';
+import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=320';
+import { generateLoot } from './lootGen.js?v=320';
 
 const SAVE_KEY = 'desk_diablo_idle_save_v1';
 

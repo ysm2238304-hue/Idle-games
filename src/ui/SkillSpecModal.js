@@ -3,12 +3,12 @@
  * 暗黑 4 風格「4 階技能專精樹（Lv.2 / Lv.4 三選一 / Lv.6 屬性轉化 / Lv.8 幸運一擊）」＋「5 格快捷列配置」視窗
  */
 
-import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=319';
-import { RANGER_SKILLS } from '../data/rangerSkills.js?v=319';
-import { MAGE_SKILLS } from '../data/mageSkills.js?v=319';
-import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=319';
-import { NECRO_SKILLS } from '../data/necroSkills.js?v=319';
-import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=319';
+import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=320';
+import { RANGER_SKILLS } from '../data/rangerSkills.js?v=320';
+import { MAGE_SKILLS } from '../data/mageSkills.js?v=320';
+import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=320';
+import { NECRO_SKILLS } from '../data/necroSkills.js?v=320';
+import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=320';
 import {
   SKILL_BUILD_SPECS,
   STATUS_META,
@@ -16,7 +16,7 @@ import {
   getSkillSpecChoice,
   KEYSTONE_PASSIVES,
   getActiveKeystone,
-} from '../logic/buildEngine.js?v=319';
+} from '../logic/buildEngine.js?v=320';
 
 const CLASS_SKILL_MAPS = {
   warrior: WARRIOR_SKILLS,

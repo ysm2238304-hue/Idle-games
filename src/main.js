@@ -1,18 +1,18 @@
-import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=319';
-import { CLASSES } from './data/classes.js?v=319';
-import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult } from './data/monsters.js?v=319';
-import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=319';
-import { RANGER_SKILLS } from './data/rangerSkills.js?v=319';
-import { MAGE_SKILLS } from './data/mageSkills.js?v=319';
-import { PALADIN_SKILLS } from './data/paladinSkills.js?v=319';
-import { NECRO_SKILLS } from './data/necroSkills.js?v=319';
-import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=319';
-import { RARITIES } from './data/items.js?v=319';
-import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=319';
-import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=319';
-import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, generateBlackMarketItem } from './logic/lootGen.js?v=319';
-import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum } from './logic/statCalc.js?v=319';
-import { createInitialState, loadGame, saveGame, calcOfflineProgress } from './logic/saveSystem.js?v=319';
+import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=320';
+import { CLASSES } from './data/classes.js?v=320';
+import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult } from './data/monsters.js?v=320';
+import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=320';
+import { RANGER_SKILLS } from './data/rangerSkills.js?v=320';
+import { MAGE_SKILLS } from './data/mageSkills.js?v=320';
+import { PALADIN_SKILLS } from './data/paladinSkills.js?v=320';
+import { NECRO_SKILLS } from './data/necroSkills.js?v=320';
+import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=320';
+import { RARITIES } from './data/items.js?v=320';
+import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=320';
+import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=320';
+import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, generateBlackMarketItem } from './logic/lootGen.js?v=320';
+import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum } from './logic/statCalc.js?v=320';
+import { createInitialState, loadGame, saveGame, calcOfflineProgress } from './logic/saveSystem.js?v=320';
 import {
   initCloudAuth,
   signInWithGoogle,
@@ -21,31 +21,32 @@ import {
   loadCloudSave,
   saveCloudData,
   deleteCloudSave,
-} from './auth/firebase.js?v=319';
-import { BattleScene } from './scenes/BattleScene.js?v=319';
-import { TownScene } from './scenes/TownScene.js?v=319';
-import { TOWN_SPLASHES } from './data/towns/splashes.js?v=319';
-import { DashboardUI } from './ui/DashboardUI.js?v=319';
-import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=319';
-import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=319';
-import { UniversalTooltip } from './ui/UniversalTooltip.js?v=319';
-import { SkillSpecModal } from './ui/SkillSpecModal.js?v=319';
-import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=319';
-import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=319';
-import { EndgameModal } from './ui/EndgameModal.js?v=319';
-import { TownBgmEngine } from './audio/TownBgmEngine.js?v=319';
-import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=319';
-import { HudSettingsManager } from './ui/HudSettingsManager.js?v=319';
-import { ShopModal } from './ui/ShopModal.js?v=319';
-import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=319';
-import { ACHIEVEMENTS } from './data/achievements.js?v=319';
-import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=319';
-import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=319';
+} from './auth/firebase.js?v=320';
+import { BattleScene } from './scenes/BattleScene.js?v=320';
+import { TownScene } from './scenes/TownScene.js?v=320';
+import { TOWN_SPLASHES } from './data/towns/splashes.js?v=320';
+import { DashboardUI } from './ui/DashboardUI.js?v=320';
+import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=320';
+import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=320';
+import { UniversalTooltip } from './ui/UniversalTooltip.js?v=320';
+import { SkillSpecModal } from './ui/SkillSpecModal.js?v=320';
+import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=320';
+import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=320';
+import { EndgameModal } from './ui/EndgameModal.js?v=320';
+import { TownBgmEngine } from './audio/TownBgmEngine.js?v=320';
+import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=320';
+import { HudSettingsManager } from './ui/HudSettingsManager.js?v=320';
+import { ShopModal } from './ui/ShopModal.js?v=320';
+import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=320';
+import { ACHIEVEMENTS } from './data/achievements.js?v=320';
+import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=320';
+import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=320';
 
 let gameState = loadGame() || createInitialState('warrior');
 let computedStats = recalcPlayerStats(gameState);
 let phaserGame = null;
 let battleScene = null;
+let townHudVitalsAt = 0;
 let townScene = null;
 let isInTown = false;
 let isRecalling = false;
@@ -1306,6 +1307,26 @@ function enterTown(chapterIdx = 0, instant = false) {
       setTimeout(() => ui.hideTownSplash(), waitMs);
     },
     onHudUpdate: (data) => {
+      // v320: 主城中戰鬥場景休眠，HUD 血魔條原本停在 index.html 寫死的 240/240，與角色面板（computedStats）不一致。
+      // 這裡以最新計算屬性同步；戰鬥場景上限尚未同步時視為滿血，避免出現「240 / 991」。
+      const nowMs = performance.now();
+      if (nowMs - (townHudVitalsAt || 0) > 200) {
+        townHudVitalsAt = nowMs;
+        const cs = computedStats || {};
+        const maxHp = Math.max(1, Math.round(cs.maxHp || 0));
+        const maxMp = Math.max(1, Math.round(cs.maxMp || 0));
+        const b = battleScene;
+        const hpSynced = b && Math.round(b.playerMaxHp || 0) === maxHp;
+        const mpSynced = b && Math.round(b.playerMaxMp || 0) === maxMp;
+        ui.updateVitals({
+          hp: hpSynced ? Math.min(maxHp, b.playerHp) : maxHp,
+          maxHp,
+          mp: mpSynced ? Math.min(maxMp, b.playerMp) : maxMp,
+          maxMp,
+          potions: b ? b.potionCharges : (parseInt(document.getElementById('potion-count')?.textContent, 10) || 0),
+          maxPotions: b ? b.potionMaxCharges : 3,
+        });
+      }
       ui.renderMinimap(data.minimap);
       ui.updateTargetFrameTown?.(data.townTarget || null);
     },
