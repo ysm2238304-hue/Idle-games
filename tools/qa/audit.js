@@ -30,7 +30,7 @@ async function boot(browser, cid) {
       }
     } catch (e) {}
   }, cid);
-  await p.goto('http://localhost:${process.env.PORT || 8080}/index.html', { waitUntil: 'load' });
+  await p.goto(`http://localhost:${process.env.PORT || 8080}/index.html`, { waitUntil: 'load' });
   await p.waitForTimeout(6000);
   await p.evaluate(() => {
     document.querySelectorAll('[id^="welcome-step"]').forEach((e) => e.classList.add('hidden'));
