@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+const [,, ROOT, VER, CLS] = process.argv;
+globalThis.localStorage = { getItem: () => null, setItem() {} };
+const books = { necro: ['necroSkills', 'NECRO_SKILLS'], ranger: ['rangerSkills', 'RANGER_SKILLS'], mage: ['mageSkills', 'MAGE_SKILLS'], paladin: ['paladinSkills', 'PALADIN_SKILLS'], assassin: ['assassinSkills', 'ASSASSIN_SKILLS'] };
+const [f, n] = books[CLS];
+const m = await import(`${ROOT}/src/data/${f}.js?v=${VER}`);
+const B = m[n];
+const ids = Object.keys(B).slice(0, 6);
+const file = `${process.cwd()}/seedgear_${CLS}.json`;
+const seed = JSON.parse(fs.readFileSync(file, 'utf8'));
+seed.equippedSkillsByClass = { [CLS]: ids };
+seed.skillTree = { ...(seed.skillTree || {}) };
+ids.forEach((id) => { seed.skillTree[B[id].treeNodeId] = 5; });
+seed.skillPoints = 0;
+fs.writeFileSync(`${process.cwd()}/seedskill_${CLS}.json`, JSON.stringify(seed));
+console.log(CLS, ids.join(','));
