@@ -1,18 +1,18 @@
-import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=320';
-import { CLASSES } from './data/classes.js?v=320';
-import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult } from './data/monsters.js?v=320';
-import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=320';
-import { RANGER_SKILLS } from './data/rangerSkills.js?v=320';
-import { MAGE_SKILLS } from './data/mageSkills.js?v=320';
-import { PALADIN_SKILLS } from './data/paladinSkills.js?v=320';
-import { NECRO_SKILLS } from './data/necroSkills.js?v=320';
-import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=320';
-import { RARITIES } from './data/items.js?v=320';
-import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=320';
-import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=320';
-import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, generateBlackMarketItem } from './logic/lootGen.js?v=320';
-import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum } from './logic/statCalc.js?v=320';
-import { createInitialState, loadGame, saveGame, calcOfflineProgress } from './logic/saveSystem.js?v=320';
+import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=321';
+import { CLASSES } from './data/classes.js?v=321';
+import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult } from './data/monsters.js?v=321';
+import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=321';
+import { RANGER_SKILLS } from './data/rangerSkills.js?v=321';
+import { MAGE_SKILLS } from './data/mageSkills.js?v=321';
+import { PALADIN_SKILLS } from './data/paladinSkills.js?v=321';
+import { NECRO_SKILLS } from './data/necroSkills.js?v=321';
+import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=321';
+import { RARITIES } from './data/items.js?v=321';
+import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=321';
+import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=321';
+import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, generateBlackMarketItem } from './logic/lootGen.js?v=321';
+import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum } from './logic/statCalc.js?v=321';
+import { createInitialState, loadGame, saveGame, calcOfflineProgress } from './logic/saveSystem.js?v=321';
 import {
   initCloudAuth,
   signInWithGoogle,
@@ -21,26 +21,26 @@ import {
   loadCloudSave,
   saveCloudData,
   deleteCloudSave,
-} from './auth/firebase.js?v=320';
-import { BattleScene } from './scenes/BattleScene.js?v=320';
-import { TownScene } from './scenes/TownScene.js?v=320';
-import { TOWN_SPLASHES } from './data/towns/splashes.js?v=320';
-import { DashboardUI } from './ui/DashboardUI.js?v=320';
-import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=320';
-import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=320';
-import { UniversalTooltip } from './ui/UniversalTooltip.js?v=320';
-import { SkillSpecModal } from './ui/SkillSpecModal.js?v=320';
-import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=320';
-import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=320';
-import { EndgameModal } from './ui/EndgameModal.js?v=320';
-import { TownBgmEngine } from './audio/TownBgmEngine.js?v=320';
-import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=320';
-import { HudSettingsManager } from './ui/HudSettingsManager.js?v=320';
-import { ShopModal } from './ui/ShopModal.js?v=320';
-import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=320';
-import { ACHIEVEMENTS } from './data/achievements.js?v=320';
-import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=320';
-import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=320';
+} from './auth/firebase.js?v=321';
+import { BattleScene } from './scenes/BattleScene.js?v=321';
+import { TownScene } from './scenes/TownScene.js?v=321';
+import { TOWN_SPLASHES } from './data/towns/splashes.js?v=321';
+import { DashboardUI } from './ui/DashboardUI.js?v=321';
+import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=321';
+import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=321';
+import { UniversalTooltip } from './ui/UniversalTooltip.js?v=321';
+import { SkillSpecModal } from './ui/SkillSpecModal.js?v=321';
+import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=321';
+import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=321';
+import { EndgameModal } from './ui/EndgameModal.js?v=321';
+import { TownBgmEngine } from './audio/TownBgmEngine.js?v=321';
+import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=321';
+import { HudSettingsManager } from './ui/HudSettingsManager.js?v=321';
+import { ShopModal } from './ui/ShopModal.js?v=321';
+import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=321';
+import { ACHIEVEMENTS } from './data/achievements.js?v=321';
+import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=321';
+import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=321';
 
 let gameState = loadGame() || createInitialState('warrior');
 let computedStats = recalcPlayerStats(gameState);
@@ -602,21 +602,17 @@ const ui = new DashboardUI({
       ui.addLog(`⚠️ 強化材料不足（需要 ${gold.toLocaleString()} 金幣、${essence} 精華）。`, 'warn');
       return;
     }
-    let protectedUsed = false;
-    if (useProtect && lv >= 6 && (gameState.protectStones || 0) > 0) {
-      gameState.protectStones -= 1;
-      protectedUsed = true;
-    }
     gameState.gold -= gold;
     gameState.petEssence -= essence;
-    const res = rollEnhance(lv, protectedUsed);
-    pet.upgradeLevel = res.nextLevel;
-    if (res.success) {
+    // v321: 原本呼叫 rollEnhance(lv, protectedUsed)：簽名是 (entity, useProtectStone, gameState)，
+    // 傳入數字會在嚴格模式下拋 TypeError（金幣、精華、保護石都已扣掉卻沒強化），且 res.nextLevel／success 皆不存在
+    const res = rollEnhance(pet, !!useProtect && lv >= 6, gameState);
+    if (res.ok) {
       ui.addLog(`⚒️ 寵物強化成功！【${pet.name}】升至 +${pet.upgradeLevel}！`, 'victory');
-    } else if (res.downgraded) {
+    } else if (res.demoted) {
       ui.addLog(`💥 寵物強化失敗，【${pet.name}】降至 +${pet.upgradeLevel}。`, 'warn');
     } else {
-      ui.addLog(`🛡️ 寵物強化失敗，【${pet.name}】維持 +${pet.upgradeLevel}。`, 'system');
+      ui.addLog(`🛡️ 寵物強化失敗，【${pet.name}】維持 +${pet.upgradeLevel}${res.protectedUsed ? '（保護石已生效）' : ''}。`, 'system');
     }
     refreshStatsAndUI();
     persistAll(true);
@@ -1766,7 +1762,7 @@ function enterTown(chapterIdx = 0, instant = false) {
             refreshStatsAndUI();
             persistAll();
           },
-          onRefineItem: (uid, isEq) => {
+          onRefineItem: (uid, isEq, useProtect = false) => {
             const item = isEq
               ? Object.values(gameState.equipment || {}).find((i) => i && i.uid === uid)
               : (gameState.inventory || []).find((i) => i && i.uid === uid);
@@ -2475,10 +2471,12 @@ function startAdventure() {
   gameScreen.classList.remove('hidden');
 
   refreshStatsAndUI();
+  // v321: 離線收益必須在 persistAll 之前計算。saveGame 會把 lastSavedAt 改成「現在」，
+  // 原本先存檔再計算，離線時間永遠被歸零，離線收益視窗從不出現。
+  const offline = calcOfflineProgress(gameState, computedStats);
   initPhaserGame();
   persistAll(true);
 
-  const offline = calcOfflineProgress(gameState, computedStats);
   if (offline) {
     ui.showOfflineModal(offline, () => {
       gameState.gold += offline.goldEarned;

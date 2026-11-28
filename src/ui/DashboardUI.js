@@ -1,24 +1,24 @@
-import { renderTownFacilityModal } from './NpcModalRenderer.js?v=320';
-import { TEMPERING_MANUALS } from '../data/items.js?v=320';
-import { temperItem } from '../logic/lootGen.js?v=320';
-import { SKILL_BUILD_SPECS, KEYSTONE_PASSIVES, getActiveKeystone } from '../logic/buildEngine.js?v=320';
-import { UniversalTooltip } from './UniversalTooltip.js?v=320';
-import { TOWN_SPLASHES } from '../data/towns/splashes.js?v=320';
-import { CLASSES } from '../data/classes.js?v=320';
-import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=320';
-import { RANGER_SKILLS } from '../data/rangerSkills.js?v=320';
-import { MAGE_SKILLS } from '../data/mageSkills.js?v=320';
-import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=320';
-import { NECRO_SKILLS } from '../data/necroSkills.js?v=320';
-import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=320';
-import { EQUIP_SLOTS, CLASS_REQ_LABELS, RARITIES, BASE_ITEMS, SET_DEFINITIONS } from '../data/items.js?v=320';
-import { PET_CATALOG, PET_SCHOOLS, getPetDef, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo } from '../data/pets.js?v=320';
-import { getClaimableAchievementCount } from '../data/achievements.js?v=320';
-import { getEnhanceRate, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=320';
-import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=320';
-import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=320';
-import { calcItemPower, getSalvageReward } from '../logic/lootGen.js?v=320';
-import { formatNum, getExpToNext, getUpgradeCost, calcRebirthCrystals } from '../logic/statCalc.js?v=320';
+import { renderTownFacilityModal } from './NpcModalRenderer.js?v=321';
+import { TEMPERING_MANUALS } from '../data/items.js?v=321';
+import { temperItem } from '../logic/lootGen.js?v=321';
+import { SKILL_BUILD_SPECS, KEYSTONE_PASSIVES, getActiveKeystone } from '../logic/buildEngine.js?v=321';
+import { UniversalTooltip } from './UniversalTooltip.js?v=321';
+import { TOWN_SPLASHES } from '../data/towns/splashes.js?v=321';
+import { CLASSES } from '../data/classes.js?v=321';
+import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=321';
+import { RANGER_SKILLS } from '../data/rangerSkills.js?v=321';
+import { MAGE_SKILLS } from '../data/mageSkills.js?v=321';
+import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=321';
+import { NECRO_SKILLS } from '../data/necroSkills.js?v=321';
+import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=321';
+import { EQUIP_SLOTS, CLASS_REQ_LABELS, RARITIES, BASE_ITEMS, SET_DEFINITIONS } from '../data/items.js?v=321';
+import { PET_CATALOG, PET_SCHOOLS, getPetDef, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo } from '../data/pets.js?v=321';
+import { getClaimableAchievementCount } from '../data/achievements.js?v=321';
+import { getEnhanceRate, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=321';
+import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=321';
+import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=321';
+import { calcItemPower, getSalvageReward } from '../logic/lootGen.js?v=321';
+import { formatNum, getExpToNext, getUpgradeCost, calcRebirthCrystals } from '../logic/statCalc.js?v=321';
 
 const STAT_LABELS = {
   atkFlat: '攻擊力',
@@ -946,7 +946,7 @@ export class DashboardUI {
     let setHtml = '';
     if (item.rarity === 'set' && item.setId && SET_DEFINITIONS[item.setId]) {
       const sd = SET_DEFINITIONS[item.setId];
-      const eqCnt = Object.values(st?.equipment || {}).filter((e) => e && e.rarity === 'set' && e.setId === item.setId).length;
+      const eqCnt = Object.values(state?.equipment || {}).filter((e) => e && e.rarity === 'set' && e.setId === item.setId).length;
       setHtml = `<div style="margin-top:6px;padding:6px 8px;border-radius:6px;background:rgba(22,163,74,0.14);border:1px solid rgba(34,197,94,0.45);font-size:11.5px;">
         <div style="color:#4ade80;font-weight:700;">❖ 套裝【${sd.name}】（已裝備 ${eqCnt}/4 件）</div>
         <div style="color:${eqCnt >= 2 ? '#86efac' : '#64748b'};">(2件套) ${sd.bonus2Desc}</div>
