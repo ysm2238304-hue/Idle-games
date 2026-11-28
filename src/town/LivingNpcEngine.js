@@ -1,8 +1,8 @@
 // v273: 主城活體 NPC 自然行為狀態機（LivingNpcEngine）
 // 單一控制權同步角色、腳底陰影、頭頂名牌、互動圖示與互動座標，徹底消除雙系統互搶與名牌分離
 
-import { npcFlipX } from './npcFacing.js?v=322';
-import { npcGaitStep } from './npcGait.js?v=322';
+import { npcGaitStep } from './npcGait.js?v=323';
+import { applyNpcAnim } from './npcDirAnim.js?v=323';
 
 const CLASS_CN = {
   warrior: '狂戰士',
@@ -56,12 +56,12 @@ export class LivingNpcEngine {
   }
 
   // v317: 依狀態切換 idle／walk 動畫（之前散步時只位移、不播走路動畫，看起來像滑行）
-  _setAnim(agent, kind) {
+  // v323: dx/dy 為移動方向（walk）或想面向的方向（idle，例如朝玩家）；依方向選側面／正面／背面動畫，
+  // 沒有新圖時退回舊的正面動畫與舊翻轉規則
+  _setAnim(agent, kind, dx = 0, dy = 0) {
     const sp = agent.sprite;
     if (!agent.frame || !sp?.anims) return;
-    const key = `${agent.frame}_${kind}`;
-    if (!this.scene.anims.exists(key)) return;
-    if (sp.anims.currentAnim?.key !== key) sp.play(key, true);
+    applyNpcAnim(this.scene, sp, agent.frame, kind, dx, dy);
   }
 
   triggerTownBlessingWave(x, y, color = 0xfde047) {
@@ -138,8 +138,7 @@ export class LivingNpcEngine {
 
       if (distHero <= 175) {
         a.state = 'greet';
-        if (sp.setFlipX) sp.setFlipX(npcFlipX(a.frame, hero.x < sp.x));
-        this._setAnim(a, 'idle');
+        this._setAnim(a, 'idle', hero.x - sp.x, hero.y - sp.y);
         a.ring.setPosition(sp.x, sp.y + 4).setAlpha(0.30 + Math.sin(time * 0.008) * 0.14);
         a.ring.setStrokeStyle(1.8, 0xfde047, 0.80);
         if (time - a.lastGreetAt > 9500) {
@@ -191,9 +190,8 @@ export class LivingNpcEngine {
             } else {
               sp.x = res.x;
               sp.y = res.y;
-              if (sp.setFlipX && Math.abs(dx) > 2) sp.setFlipX(npcFlipX(a.frame, dx < 0));
               sp.setDepth(sp.y);
-              this._setAnim(a, 'walk');
+              this._setAnim(a, 'walk', res.x - prevX, res.y - prevY);
             }
           } else {
             a.state = 'idle';

@@ -1,21 +1,22 @@
-import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=322';
-import { CameraZoomHelper } from './CameraZoomHelper.js?v=322';
-import { TOWN_CH1 } from '../data/towns/ch1.js?v=322';
-import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=322';
-import { npcFlipX } from '../town/npcFacing.js?v=322';
-import { npcGaitStep } from '../town/npcGait.js?v=322';
-import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=322';
-import { TOWN_CH2 } from '../data/towns/ch2.js?v=322';
-import { TOWN_CH3 } from '../data/towns/ch3.js?v=322';
-import { TOWN_CH4 } from '../data/towns/ch4.js?v=322';
-import { TOWN_CH5 } from '../data/towns/ch5.js?v=322';
-import { TOWN_CH6 } from '../data/towns/ch6.js?v=322';
-import { TOWN_CH7 } from '../data/towns/ch7.js?v=322';
-import { TOWN_CH8 } from '../data/towns/ch8.js?v=322';
-import { TOWN_CH9 } from '../data/towns/ch9.js?v=322';
-import { TOWN_CH10 } from '../data/towns/ch10.js?v=322';
-import { formatNum } from '../logic/statCalc.js?v=322';
-import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta } from '../data/pets.js?v=322';
+import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=323';
+import { CameraZoomHelper } from './CameraZoomHelper.js?v=323';
+import { TOWN_CH1 } from '../data/towns/ch1.js?v=323';
+import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=323';
+import { npcGaitStep } from '../town/npcGait.js?v=323';
+import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=323';
+import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=323';
+import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=323';
+import { TOWN_CH2 } from '../data/towns/ch2.js?v=323';
+import { TOWN_CH3 } from '../data/towns/ch3.js?v=323';
+import { TOWN_CH4 } from '../data/towns/ch4.js?v=323';
+import { TOWN_CH5 } from '../data/towns/ch5.js?v=323';
+import { TOWN_CH6 } from '../data/towns/ch6.js?v=323';
+import { TOWN_CH7 } from '../data/towns/ch7.js?v=323';
+import { TOWN_CH8 } from '../data/towns/ch8.js?v=323';
+import { TOWN_CH9 } from '../data/towns/ch9.js?v=323';
+import { TOWN_CH10 } from '../data/towns/ch10.js?v=323';
+import { formatNum } from '../logic/statCalc.js?v=323';
+import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta } from '../data/pets.js?v=323';
 
 const TOWN_REGISTRY = {
   0: TOWN_CH1,
@@ -120,6 +121,10 @@ export class TownScene extends Phaser.Scene {
     const npcJson = td.atlasJson.replace('atlas_town_', 'atlas_town_npc_');
     if (!this.textures.exists(npcAtlasKey)) {
       this.load.atlas(npcAtlasKey, `${npcPng}?v=66`, `${npcJson}?v=66`);
+    }
+    // v323: 方向走路圖（walk_side／front／back、idle_side／back）；只有清單內的章節才載入
+    if (NPC_DIR_ATLAS_CHAPTERS.includes(chNum) && !this.textures.exists(dirAtlasKey(npcAtlasKey))) {
+      this.load.atlas(dirAtlasKey(npcAtlasKey), `./assets/towns/atlas_town_npc_dir_ch${chNum}.png?v=${NPC_DIR_ATLAS_VERSION}`, `./assets/towns/atlas_town_npc_dir_ch${chNum}.json?v=${NPC_DIR_ATLAS_VERSION}`);
     }
     this.load.off('progress');
     this.load.on('progress', (val) => {
@@ -1624,6 +1629,8 @@ export class TownScene extends Phaser.Scene {
         });
       }
     }
+    // v323: 方向動畫（沒有方向圖集時什麼都不做）
+    registerDirAnims(this, npcAtlasKey);
   }
 
   spawnFootstepDust(x, y) {
@@ -1751,8 +1758,11 @@ export class TownScene extends Phaser.Scene {
       const gaitPX = p.spr.x;
       const gaitPY = p.spr.y;
       let isMoving = false;
+      let faceDx = null; // v323: 靠近玩家時想面向的方向（交給方向動畫選擇）
+      let faceDy = 0;
       if (distHero < 145 && this.hero) {
-        p.spr.setFlipX(npcFlipX(p.frame, this.hero.x < p.spr.x));
+        faceDx = this.hero.x - p.spr.x;
+        faceDy = this.hero.y - p.spr.y;
       } else if (time < (p.pauseUntil || 0)) {
         isMoving = false;
       } else {
@@ -1783,17 +1793,16 @@ export class TownScene extends Phaser.Scene {
             p.pauseUntil = time + 1600 + Math.random() * 1400;
             p.wpIdx = (p.wpIdx + 1) % p.waypoints.length;
           }
-          const stepX = res.x - prevX;
-          if (Math.abs(stepX) > 0.12) p.spr.setFlipX(npcFlipX(p.frame, stepX < 0));
           if (time >= (p.dustAt || 0)) {
             p.dustAt = time + 260;
             this.spawnFootstepDust(p.spr.x, p.spr.y - 30);
           }
         }
       }
-      if (p.hasAnim && p.spr.anims) {
-        const targetAnim = `${p.frame}_${isMoving ? 'walk' : 'idle'}`;
-        if (p.spr.anims.currentAnim?.key !== targetAnim) p.spr.play(targetAnim, true);
+      if (p.hasAnim && p.spr.anims && p.frame) {
+        // v323: 依行進方向選側面／正面／背面動畫（沒有新圖時退回舊動畫與舊翻轉規則）
+        if (isMoving) applyNpcAnim(this, p.spr, p.frame, 'walk', p.spr.x - gaitPX, p.spr.y - gaitPY);
+        else applyNpcAnim(this, p.spr, p.frame, 'idle', faceDx ?? 0, faceDy);
       }
       p.shadow.setPosition(p.spr.x, p.spr.y + 2);
       if (p.hasAnim && p.frame) {
@@ -1817,8 +1826,11 @@ export class TownScene extends Phaser.Scene {
       const gaitRX = r.spr.x;
       const gaitRY = r.spr.y;
       let isMoving = false;
+      let faceDx = null;
+      let faceDy = 0;
       if (distHero < 195 && this.hero) {
-        r.spr.setFlipX(npcFlipX(r.frame, this.hero.x < r.spr.x));
+        faceDx = this.hero.x - r.spr.x;
+        faceDy = this.hero.y - r.spr.y;
       } else if (time >= r.waitUntil) {
         const dx = r.targetX - r.spr.x;
         const dy = r.targetY - r.spr.y;
@@ -1850,17 +1862,15 @@ export class TownScene extends Phaser.Scene {
             r.targetX = r.homeX + Phaser.Math.Between(-24, 24);
             r.targetY = r.homeY + Phaser.Math.Between(-12, 12);
           }
-          const stepX = res.x - prevX;
-          if (Math.abs(stepX) > 0.08) r.spr.setFlipX(npcFlipX(r.frame, stepX < 0));
           if (time >= (r.dustAt || 0)) {
             r.dustAt = time + 320;
             this.spawnFootstepDust(r.spr.x, r.spr.y - 30);
           }
         }
       }
-      if (r.hasAnim && r.spr.anims) {
-        const targetAnim = `${r.frame}_${isMoving ? 'walk' : 'idle'}`;
-        if (r.spr.anims.currentAnim?.key !== targetAnim) r.spr.play(targetAnim, true);
+      if (r.hasAnim && r.spr.anims && r.frame) {
+        if (isMoving) applyNpcAnim(this, r.spr, r.frame, 'walk', r.spr.x - gaitRX, r.spr.y - gaitRY);
+        else applyNpcAnim(this, r.spr, r.frame, 'idle', faceDx ?? 0, faceDy);
       }
       r.shadow.setPosition(r.spr.x, r.spr.y + 2);
       if (r.hasAnim && r.frame) {

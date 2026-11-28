@@ -23,6 +23,7 @@
 | `layout.js S BASE seed.json` | 6 種視窗尺寸（含手機）的橫向捲軸、彈窗與 HUD 是否超出畫面 |
 | `overlap.js S BASE seed.json 標籤` | 桌機常見尺寸 HUD 模組互相重疊量測 |
 | `mkgear.mjs 專案根 版本號 輸出.json 職業` | 產生等級 100、六件 +10 傳奇／套裝的強裝存檔 |
+| `dirtest.js S BASE` | 驗證主城 NPC 方向動畫（需先用 `tools/npc/pack_npc_dir.py` 合出第 2 章方向圖集；測完要還原）：動畫註冊、依移動方向切換、翻轉、舊動畫退回 |
 | `mkloadout.mjs 專案根 版本號 職業` | 讀取 `seedgear_<職業>.json`，補上 6 招技能組合與技能等級，輸出 `seedskill_<職業>.json`（在工作目錄產生）。**首領測試務必用它**：只裝預設 1 招（死靈是召喚骷髏）時傷害極低，會誤判成首領打不死 |
 | `probe.js S BASE seed.json 章 秒數` | 每 3 秒取樣首領血量、詞綴、血圖騰與英雄屬性，用來判斷是真的卡關還是輸出不足 |
 | `boss.js S BASE seed.json 章節,… 秒數` | 進入指定章節戰鬥，取樣首領是否出現、能否擊殺、是否卡住或出現 NaN |

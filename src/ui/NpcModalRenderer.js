@@ -8,11 +8,11 @@
  * 5. modal_trainer 補回目前裝備技能與暴擊率顯示
  */
 
-import { NpcStageEngine } from './NpcStageEngine.js?v=322';
-import { RARITIES } from '../data/items.js?v=322';
-import { calcItemPower } from '../logic/lootGen.js?v=322';
-import { UniversalTooltip, resolveItemIconUniversal } from './UniversalTooltip.js?v=322';
-import { renderDeepBlacksmithHTML, bindDeepBlacksmithEvents, renderDeepAlchemyHTML, bindDeepAlchemyEvents, renderDeepMarketHTML, bindDeepMarketEvents } from './TownDeepPanels.js?v=322';
+import { NpcStageEngine } from './NpcStageEngine.js?v=323';
+import { RARITIES } from '../data/items.js?v=323';
+import { calcItemPower } from '../logic/lootGen.js?v=323';
+import { UniversalTooltip, resolveItemIconUniversal } from './UniversalTooltip.js?v=323';
+import { renderDeepBlacksmithHTML, bindDeepBlacksmithEvents, renderDeepAlchemyHTML, bindDeepAlchemyEvents, renderDeepMarketHTML, bindDeepMarketEvents } from './TownDeepPanels.js?v=323';
 
 let activeStageEngine = null;
 let activeDummyTimer = null;
