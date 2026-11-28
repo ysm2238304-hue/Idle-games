@@ -1,4 +1,4 @@
-import { EQUIP_SLOTS, RARITIES, BASE_ITEMS, AFFIX_POOL, LEGENDARY_EFFECTS, SET_DEFINITIONS, CLASS_ARCHETYPE_SETS, TEMPERING_MANUALS, MYTHIC_UNIQUES } from '../data/items.js?v=321';
+import { EQUIP_SLOTS, RARITIES, BASE_ITEMS, AFFIX_POOL, LEGENDARY_EFFECTS, SET_DEFINITIONS, CLASS_ARCHETYPE_SETS, TEMPERING_MANUALS, MYTHIC_UNIQUES } from '../data/items.js?v=322';
 
 let itemUidCounter = Date.now();
 
@@ -142,7 +142,8 @@ export function generateLoot(stage, isBoss = false, magicFindPct = 0, guaranteed
         { key: 'atk',      label: '攻擊力', value: Math.round(24 + stage * 3.2), unit: '', isGreater: Math.random() < 0.6 },
         { key: 'maxHp',    label: '生命上限', value: Math.round(120 + stage * 18), unit: '', isGreater: false },
       ];
-      return {
+      // v322: 神話暗金原本沒有 powerScore（掉落訊息顯示「戰力 undefined」、金庫／比較面板顯示 0），這裡補算
+      const mythicItem = {
         uid: `myth_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         mythicId: mTpl.id,
         name: mTpl.name,
@@ -161,6 +162,8 @@ export function generateLoot(stage, isBoss = false, magicFindPct = 0, guaranteed
         mythicStats: mTpl.stats,
         upgradeLevel: 0,
       };
+      mythicItem.powerScore = calcItemPower(mythicItem);
+      return mythicItem;
     }
   }
   const ch = getChapterNum(stage);
@@ -277,7 +280,7 @@ export function calcItemPower(item) {
     score += a.value * (weights[a.key] || 1);
   }
   score *= 1 + (item.upgradeLevel || 0) * 0.12;
-  if (item.legendaryEffect) score += 95;
+  if (item.legendaryEffect || item.mythicEffect) score += 95;
   if (item.setId) score += 120;
   return Math.round(score);
 }

@@ -1,5 +1,5 @@
-import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=321';
-import { generateLoot } from './lootGen.js?v=321';
+import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=322';
+import { generateLoot } from './lootGen.js?v=322';
 
 const SAVE_KEY = 'desk_diablo_idle_save_v1';
 
@@ -106,6 +106,12 @@ export function loadGame() {
       activeTitle: parsed.activeTitle || '',
       maxTowerFloor: parsed.maxTowerFloor || 0,
     };
+    // v322: 舊版法師技能 void_beam／mana_overload／icicle_rain 已不在技能資料中，舊檔若裝備了就清掉
+    const REMOVED_SKILLS = new Set(['void_beam', 'mana_overload', 'icicle_rain']);
+    for (const cid of Object.keys(merged.equippedSkillsByClass)) {
+      const arr = merged.equippedSkillsByClass[cid];
+      if (Array.isArray(arr)) merged.equippedSkillsByClass[cid] = arr.map((s) => (REMOVED_SKILLS.has(s) ? null : s));
+    }
     if (!merged.equippedSkillsByClass.mage || merged.equippedSkillsByClass.mage.every((s) => !s)) {
       merged.equippedSkillsByClass.mage = ['meteor', null, null];
     }
@@ -122,7 +128,8 @@ export function loadGame() {
     if (Array.isArray(parsed.equippedSkills) && !parsed.equippedSkillsByClass) {
       merged.equippedSkillsByClass.warrior = parsed.equippedSkills;
     }
-    const freeDefaults = 3; // w_whirlwind:1 + r_volley:1 + m_meteor:1
+    // v322: 預設技能樹有 6 項各 1 點（含 p/n/a），原本只扣 3，補算時會少給 3 點
+    const freeDefaults = Object.values(base.skillTree).reduce((s, v) => s + v, 0);
     const spent = Math.max(0, Object.values(merged.skillTree).reduce((s, v) => s + v, 0) - freeDefaults);
     if (merged.level - 1 > spent + (merged.skillPoints || 0)) {
       merged.skillPoints = Math.max(0, (merged.level - 1) - spent);
@@ -146,18 +153,21 @@ export function calcOfflineProgress(state, computedStats) {
 
   const squad = createWaveSquad(state.stage, 1);
   const sampleMob = squad[0];
-  const timePerKill = Math.max(1.8, sampleMob.maxHp / Math.max(1, computedStats.dps) + 0.9);
+  // v322: 屬性異常（NaN／負值）時不要把 NaN 寫進金幣與經驗而污染存檔
+  const dps = Number.isFinite(computedStats.dps) ? Math.max(1, computedStats.dps) : 1;
+  const timePerKill = Math.max(1.8, sampleMob.maxHp / dps + 0.9);
   const estKills = Math.floor((cappedSec / timePerKill) * effRate);
 
   if (estKills <= 0) return null;
 
-  const goldEarned = Math.round(estKills * sampleMob.gold * (1 + computedStats.goldFind / 100));
+  const goldFind = Number.isFinite(computedStats.goldFind) ? computedStats.goldFind : 0;
+  const goldEarned = Math.round(estKills * sampleMob.gold * (1 + goldFind / 100));
   const gapMult = calcLevelGapExpMult(state.level || 1, state.stage || 1);
-  const expEarned = Math.round(estKills * sampleMob.exp * (computedStats.expMult || 1) * 0.45 * gapMult);
+  const expEarned = Math.round(estKills * sampleMob.exp * (Number.isFinite(computedStats.expMult) ? computedStats.expMult : 1) * 0.45 * gapMult);
   const itemsFound = [];
   const rollCount = Math.min(6, Math.floor(estKills / 6));
   for (let i = 0; i < rollCount; i++) {
-    const loot = generateLoot(state.stage, false, computedStats.magicFind, false);
+    const loot = generateLoot(state.stage, false, Number.isFinite(computedStats.magicFind) ? computedStats.magicFind : 0, false);
     if (loot) itemsFound.push(loot);
   }
 

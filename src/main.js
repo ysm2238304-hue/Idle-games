@@ -1,18 +1,18 @@
-import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=321';
-import { CLASSES } from './data/classes.js?v=321';
-import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult } from './data/monsters.js?v=321';
-import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=321';
-import { RANGER_SKILLS } from './data/rangerSkills.js?v=321';
-import { MAGE_SKILLS } from './data/mageSkills.js?v=321';
-import { PALADIN_SKILLS } from './data/paladinSkills.js?v=321';
-import { NECRO_SKILLS } from './data/necroSkills.js?v=321';
-import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=321';
-import { RARITIES } from './data/items.js?v=321';
-import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=321';
-import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=321';
-import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, generateBlackMarketItem } from './logic/lootGen.js?v=321';
-import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum } from './logic/statCalc.js?v=321';
-import { createInitialState, loadGame, saveGame, calcOfflineProgress } from './logic/saveSystem.js?v=321';
+import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=322';
+import { CLASSES } from './data/classes.js?v=322';
+import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult } from './data/monsters.js?v=322';
+import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=322';
+import { RANGER_SKILLS } from './data/rangerSkills.js?v=322';
+import { MAGE_SKILLS } from './data/mageSkills.js?v=322';
+import { PALADIN_SKILLS } from './data/paladinSkills.js?v=322';
+import { NECRO_SKILLS } from './data/necroSkills.js?v=322';
+import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=322';
+import { RARITIES } from './data/items.js?v=322';
+import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=322';
+import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=322';
+import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, generateBlackMarketItem } from './logic/lootGen.js?v=322';
+import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum } from './logic/statCalc.js?v=322';
+import { createInitialState, loadGame, saveGame, calcOfflineProgress } from './logic/saveSystem.js?v=322';
 import {
   initCloudAuth,
   signInWithGoogle,
@@ -21,26 +21,26 @@ import {
   loadCloudSave,
   saveCloudData,
   deleteCloudSave,
-} from './auth/firebase.js?v=321';
-import { BattleScene } from './scenes/BattleScene.js?v=321';
-import { TownScene } from './scenes/TownScene.js?v=321';
-import { TOWN_SPLASHES } from './data/towns/splashes.js?v=321';
-import { DashboardUI } from './ui/DashboardUI.js?v=321';
-import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=321';
-import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=321';
-import { UniversalTooltip } from './ui/UniversalTooltip.js?v=321';
-import { SkillSpecModal } from './ui/SkillSpecModal.js?v=321';
-import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=321';
-import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=321';
-import { EndgameModal } from './ui/EndgameModal.js?v=321';
-import { TownBgmEngine } from './audio/TownBgmEngine.js?v=321';
-import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=321';
-import { HudSettingsManager } from './ui/HudSettingsManager.js?v=321';
-import { ShopModal } from './ui/ShopModal.js?v=321';
-import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=321';
-import { ACHIEVEMENTS } from './data/achievements.js?v=321';
-import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=321';
-import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=321';
+} from './auth/firebase.js?v=322';
+import { BattleScene } from './scenes/BattleScene.js?v=322';
+import { TownScene } from './scenes/TownScene.js?v=322';
+import { TOWN_SPLASHES } from './data/towns/splashes.js?v=322';
+import { DashboardUI } from './ui/DashboardUI.js?v=322';
+import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=322';
+import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=322';
+import { UniversalTooltip } from './ui/UniversalTooltip.js?v=322';
+import { SkillSpecModal } from './ui/SkillSpecModal.js?v=322';
+import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=322';
+import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=322';
+import { EndgameModal } from './ui/EndgameModal.js?v=322';
+import { TownBgmEngine } from './audio/TownBgmEngine.js?v=322';
+import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=322';
+import { HudSettingsManager } from './ui/HudSettingsManager.js?v=322';
+import { ShopModal } from './ui/ShopModal.js?v=322';
+import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=322';
+import { ACHIEVEMENTS } from './data/achievements.js?v=322';
+import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=322';
+import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=322';
 
 let gameState = loadGame() || createInitialState('warrior');
 let computedStats = recalcPlayerStats(gameState);
@@ -2595,6 +2595,14 @@ document.getElementById('btn-cloud-logout')?.addEventListener('click', async () 
   welcomeClassStep.classList.add('hidden');
   welcomeAuthStep.classList.remove('hidden');
   welcomeScreen.classList.remove('hidden');
+  // v322: 登入成功後按鈕一直停在「登入驗證中…」且 disabled，登出後無法再次登入
+  const submitBtn = document.getElementById('btn-email-submit');
+  if (submitBtn) {
+    submitBtn.disabled = false;
+    submitBtn.textContent = document.getElementById('auth-tab-register')?.classList.contains('is-active') ? '註冊並進入遊戲' : '登入冒險帳號';
+  }
+  const authMsg = document.getElementById('auth-msg-box');
+  if (authMsg) { authMsg.textContent = ''; authMsg.className = 'auth-msg-box'; }
 });
 
 function toggleAutoMoveMode() {
@@ -2734,7 +2742,16 @@ initCloudAuth(async (user) => {
     if (logoutBtn) logoutBtn.classList.remove('hidden');
     welcomeAuthStatus.textContent = '已登入，正在同步雲端存檔...';
     const cloudData = await loadCloudSave(user.uid);
-    if (cloudData && (!gameState.lastSavedAt || (cloudData.lastSavedAt || 0) >= gameState.lastSavedAt)) {
+    // v322: 本機存檔若屬於另一個帳號，不可沿用（否則換帳號登入會看到、甚至上傳前一個帳號的角色）
+    if (gameState.cloudUid && gameState.cloudUid !== user.uid) {
+      gameState = createInitialState('warrior');
+      gameState.lastSavedAt = 0;
+    }
+    // v322: 本機沒有已建立的角色（新裝置／清除瀏覽資料）時必須採用雲端存檔。
+    // 原本只比較 lastSavedAt，而全新狀態的 lastSavedAt 是「載入頁面的此刻」，永遠比雲端存檔新，
+    // 結果雲端角色被忽略，進遊戲後還被 1 級新手資料覆蓋寫回雲端。
+    const localIsFresh = !gameState.characterCreated;
+    if (cloudData && (localIsFresh || !gameState.lastSavedAt || (cloudData.lastSavedAt || 0) >= gameState.lastSavedAt)) {
       const base = createInitialState(cloudData.classId || 'warrior');
       gameState = {
         ...base,
@@ -2756,6 +2773,7 @@ initCloudAuth(async (user) => {
       if (gameState.userSettings) hudSettings.importSettings(gameState.userSettings);
       refreshStatsAndUI();
     }
+    gameState.cloudUid = user.uid;
     _hideWelcomeLoading();
     if (!gameStarted) {
       enterWelcomeClassStep(`☁️ ${user.displayName || user.email}`);

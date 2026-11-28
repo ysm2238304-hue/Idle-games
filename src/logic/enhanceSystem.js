@@ -27,15 +27,17 @@ export function rollEnhance(entity, useProtectStone, gameState) {
   const lv = entity.upgradeLevel || 0;
   if (lv >= MAX_ENHANCE_LEVEL) return { maxed: true };
   const rate = getEnhanceRate(lv);
-  let protectedUsed = false;
-  if (lv >= 5 && useProtectStone && (gameState.protectStones || 0) > 0) {
-    gameState.protectStones -= 1;
-    protectedUsed = true;
-  }
   const ok = Math.random() * 100 < rate;
   if (ok) {
     entity.upgradeLevel = lv + 1;
-    return { ok: true, prevLv: lv, newLv: entity.upgradeLevel, rate, protectedUsed, demoted: false };
+    return { ok: true, prevLv: lv, newLv: entity.upgradeLevel, rate, protectedUsed: false, demoted: false };
+  }
+  // v322: 保護石只在「+6 以上強化失敗」時消耗（商店說明如此）。
+  // 原本在擲骰前就先扣，連強化成功、以及 +5→+6（本來就不會降階）也被白白消耗。
+  let protectedUsed = false;
+  if (lv >= 6 && useProtectStone && (gameState?.protectStones || 0) > 0) {
+    gameState.protectStones -= 1;
+    protectedUsed = true;
   }
   let demoted = false;
   if (lv >= 6 && !protectedUsed && Math.random() < 0.5) {

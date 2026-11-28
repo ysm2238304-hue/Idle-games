@@ -564,3 +564,10 @@
 #welcome-step-class #stage-skill-dynamic.skill-lore-scroll {
   margin-top: auto !important;
 }
+
+/* v322: 手機寬度（≤520px）選角畫面底部暱稱列不要超出螢幕（🎲 隨機鈕原本被擠到右側邊界外） */
+@media (max-width: 520px) {
+  #welcome-step-class .nickname-input-wrap { min-width: 0 !important; width: 100%; flex-wrap: wrap; }
+  #welcome-step-class .nickname-input-wrap input { min-width: 0; flex: 1 1 130px; max-width: none; }
+  #welcome-step-class .btn-dice { white-space: nowrap; }
+}

@@ -1075,3 +1075,12 @@ body.hud-edit-active .hud-edit-bar {
   height: 46px !important;
   min-height: 46px !important;
 }
+
+/* v322: 視窗較窄時左下角聊天室會壓到中央血魔球（球左緣 = 50vw - 318px，聊天室內容最小寬約 390px）。
+   以 zoom 依視窗寬度分段縮小聊天室；不用 transform，避免覆蓋 HudSettingsManager 寫入的行內 transform。 */
+@media (max-width: 1400px) { #hud-bottom-left { zoom: 0.88; } }
+@media (max-width: 1340px) { #hud-bottom-left { zoom: 0.78; } }
+@media (max-width: 1260px) { #hud-bottom-left { zoom: 0.70; } }
+@media (max-width: 1180px) { #hud-bottom-left { zoom: 0.60; } }
+@media (max-width: 1120px) { #hud-bottom-left { zoom: 0.52; } }
+@media (max-width: 1050px) { #hud-bottom-left { zoom: 0.44; } }
