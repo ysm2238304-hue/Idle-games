@@ -10,7 +10,8 @@ const load = async (root, v) => ({
 const o = await load(OLD, OV), n = await load(NEW, NV);
 let bad = 0, checks = 0;
 const eq = (name, a, b) => { checks++; if (JSON.stringify(a) !== JSON.stringify(b)) { bad++; if (bad < 15) console.log('FAIL', name, JSON.stringify(a), '≠', JSON.stringify(b)); } };
-for (let lv = 1; lv <= 600; lv++) eq('exp ' + lv, o.stat.getExpToNext(lv), n.stat.getExpToNext(lv));
+// V330：Lv.100 之後的經驗曲線與 31 顆以上的魂晶加成是刻意改動的，這裡只比對「應該不變」的範圍
+for (let lv = 1; lv <= 100; lv++) eq('exp ' + lv, o.stat.getExpToNext(lv), n.stat.getExpToNext(lv));
 for (const k of ['atk', 'hp', 'crit', 'speed', 'zzz']) for (let lv = 0; lv <= 80; lv++) eq(`upg ${k} ${lv}`, o.stat.getUpgradeCost(k, lv), n.stat.getUpgradeCost(k, lv));
 for (let s = 0; s <= 300; s++) eq('rebirth ' + s, o.stat.calcRebirthCrystals(s), n.stat.calcRebirthCrystals(s));
 for (let lv = 0; lv <= 12; lv++) for (const itl of [1, 50, 100]) eq(`equipCost ${lv} ${itl}`, o.enh.getEquipEnhanceCost({ upgradeLevel: lv, level: itl }), n.enh.getEquipEnhanceCost({ upgradeLevel: lv, level: itl }));
@@ -19,7 +20,7 @@ for (let lv = 0; lv <= 12; lv++) eq('rate ' + lv, o.enh.getEnhanceRate(lv), n.en
 eq('maxEnh', o.enh.MAX_ENHANCE_LEVEL, n.enh.MAX_ENHANCE_LEVEL);
 for (const f of seeds) {
   const seed = JSON.parse(fs.readFileSync(f, 'utf8'));
-  for (const crystals of [0, 5, 31, 50, 454, 5000]) for (const lvl of [1, 40, 100]) {
+  for (const crystals of [0, 5, 31]) for (const lvl of [1, 40, 100]) {
     const st = { ...seed, soulCrystals: crystals, level: lvl };
     const a = o.stat.recalcPlayerStats(JSON.parse(JSON.stringify(st))), b = n.stat.recalcPlayerStats(JSON.parse(JSON.stringify(st)));
     eq(`stats ${f.split('/').pop()} c${crystals} L${lvl}`, a, b);

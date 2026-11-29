@@ -1,3 +1,5 @@
+import { BALANCE } from '../data/balance.js?v=330';
+
 /**
  * endgameSystems.js (v237 - 第 5 批：傳奇威能法典刻印 + Lv.50 深淵巔峰盤＆雕紋)
  */
@@ -128,6 +130,52 @@ export function getGlyphUpgradeCost(lvl) {
   return Math.round(120 * Math.pow(1.28, Math.max(0, (lvl || 1) - 1)));
 }
 
+
+// =========================================================================
+// 3. 巔峰點（V330）：Lv.100 之後每升 1 級得 1 點，投入 6 項通用屬性；遞減但不封頂，可免費重置
+// =========================================================================
+export const PEAK_STATS = BALANCE.peak.stats;
+
+export function getTotalPeakPoints(level) {
+  return Math.max(0, Math.floor(Number(level) || 0) - BALANCE.peak.startLevel);
+}
+
+export function getPeakAlloc(state) {
+  const out = {};
+  const src = (state && state.peakAlloc && typeof state.peakAlloc === 'object') ? state.peakAlloc : {};
+  for (const id of Object.keys(PEAK_STATS)) out[id] = Math.max(0, Math.floor(Number(src[id]) || 0));
+  return out;
+}
+
+export function getPeakSpent(state) {
+  return Object.values(getPeakAlloc(state)).reduce((a, b) => a + b, 0);
+}
+
+export function getPeakRemaining(state) {
+  return Math.max(0, getTotalPeakPoints(state?.level) - getPeakSpent(state));
+}
+
+// 單項屬性的加成值（%）：cap × (1 − e^(−點數 / tau))
+export function peakStatValue(id, pts) {
+  const d = PEAK_STATS[id];
+  if (!d) return 0;
+  return d.cap * (1 - Math.exp(-Math.max(0, pts) / d.tau));
+}
+
+// 投點：回傳實際投入的點數（受剩餘點數限制）
+export function allocPeakPoint(state, id, n = 1) {
+  if (!PEAK_STATS[id]) return 0;
+  const take = Math.max(0, Math.min(Math.floor(n), getPeakRemaining(state)));
+  if (take <= 0) return 0;
+  state.peakAlloc = getPeakAlloc(state);
+  state.peakAlloc[id] += take;
+  return take;
+}
+
+export function resetPeakPoints(state) {
+  state.peakAlloc = {};
+}
+
 // 彙整傳奇威能＋深淵巔峰盤＋雕紋的全部加成（供 statCalc.js 與 BattleScene.js 呼叫）
 export function calcEndgameBonuses(state) {
   const cid = state?.classId || 'warrior';
@@ -195,6 +243,16 @@ export function calcEndgameBonuses(state) {
       const resonanceMult = 1 + adjCount * 0.15;
       addStats(gDef.perLv, gLv * resonanceMult);
     });
+  }
+
+  // C. 巔峰點（Lv.100 之後）：已投點數超過目前可用點數時（例如輪迴後等級下降）依可用點數比例縮減，避免輪迴後仍保留高等級的點數
+  const alloc = getPeakAlloc(state);
+  const have = getTotalPeakPoints(state?.level);
+  const spent = Object.values(alloc).reduce((a, b) => a + b, 0);
+  const ratio = spent > have && spent > 0 ? have / spent : 1;
+  for (const [id, d] of Object.entries(PEAK_STATS)) {
+    const pts = alloc[id] * ratio;
+    if (pts > 0 && typeof out[d.key] === 'number') out[d.key] += peakStatValue(id, pts);
   }
 
   return out;

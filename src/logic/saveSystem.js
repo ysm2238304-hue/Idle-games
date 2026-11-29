@@ -1,6 +1,6 @@
-import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=329';
-import { generateLoot } from './lootGen.js?v=329';
-import { BALANCE } from '../data/balance.js?v=329';
+import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=330';
+import { generateLoot } from './lootGen.js?v=330';
+import { BALANCE } from '../data/balance.js?v=330';
 
 const SAVE_KEY = 'desk_diablo_idle_save_v1';
 
@@ -68,6 +68,9 @@ export function createInitialState(classId = 'warrior') {
       assassin: ['shadow_blitz', null, null],
     },
     soulCrystals: 0,
+    crystalSpent: 0,
+    crystalShop: {},
+    peakAlloc: {},
     rebirthCount: 0,
     gold: 0,
     dust: 0,
@@ -219,7 +222,7 @@ export function loadGame() {
     merged.stage = Math.max(1, Math.floor(toNum(parsed.stage, base.stage)));
     merged.maxStageReached = Math.max(merged.stage, Math.floor(toNum(parsed.maxStageReached, base.maxStageReached)));
     merged.wave = Math.max(1, Math.floor(toNum(parsed.wave, base.wave)));
-    for (const k of ['exp', 'gold', 'dust', 'soulCrystals', 'rebirthCount']) merged[k] = Math.max(0, toNum(parsed[k], base[k]));
+    for (const k of ['exp', 'gold', 'dust', 'soulCrystals', 'crystalSpent', 'rebirthCount']) merged[k] = Math.max(0, toNum(parsed[k], base[k]));
     // v322: 舊版法師技能 void_beam／mana_overload／icicle_rain 已不在技能資料中，舊檔若裝備了就清掉
     const REMOVED_SKILLS = new Set(['void_beam', 'mana_overload', 'icicle_rain']);
     for (const cid of Object.keys(merged.equippedSkillsByClass)) {
@@ -265,7 +268,9 @@ export function calcOfflineProgress(state, computedStats) {
   if (elapsedSec < OFF.minElapsedSec) return null;
 
   const offTree = state.skillTree?.greed_offline || 0;
-  const capHours = OFF.baseCapHours + offTree * OFF.perTreeLevel.capHours;
+  const shopCap = BALANCE.crystalShop.offlineCap;
+  const shopLv = Math.max(0, Math.min(shopCap.max, Math.floor(Number(state.crystalShop?.offlineCap) || 0)));
+  const capHours = OFF.baseCapHours + offTree * OFF.perTreeLevel.capHours + shopLv * shopCap.perLevel;
   const effRate = OFF.baseRate + offTree * OFF.perTreeLevel.rate;
   const cappedSec = Math.min(elapsedSec, capHours * 3600);
 

@@ -1,9 +1,9 @@
-import { calcEndgameBonuses } from './endgameSystems.js?v=329';
-import { getActiveKeystone } from './buildEngine.js?v=329';
-import { getClassMechanicStatBonuses } from './classMechanics.js?v=329';
-import { CLASSES } from '../data/classes.js?v=329';
-import { SET_DEFINITIONS } from '../data/items.js?v=329';
-import { BALANCE } from '../data/balance.js?v=329';
+import { calcEndgameBonuses } from './endgameSystems.js?v=330';
+import { getActiveKeystone } from './buildEngine.js?v=330';
+import { getClassMechanicStatBonuses } from './classMechanics.js?v=330';
+import { CLASSES } from '../data/classes.js?v=330';
+import { SET_DEFINITIONS } from '../data/items.js?v=330';
+import { BALANCE } from '../data/balance.js?v=330';
 
 export function formatNum(num) {
   const n = Math.floor(num);
@@ -14,8 +14,8 @@ export function formatNum(num) {
 }
 
 export function getExpToNext(level) {
-  // v232 千小時長線四段式等級曲線（Lv.1-20 拓荒 → Lv.21-50 養成 → Lv.51-80 深淵 → Lv.81-100+ 千小時巔峰）
-  // v329: 係數集中在 data/balance.js；數值與舊版逐級相同
+  // v232 千小時長線四段式等級曲線（Lv.1-20 拓荒 → Lv.21-50 養成 → Lv.51-80 深淵 → Lv.81-100 巔峰前）
+  // v329: 係數集中在 data/balance.js；v330: Lv.100 之後改為多項式（巔峰等級）
   const lv = Math.max(1, Math.floor(level || 1));
   let from = 1;
   let val = BALANCE.exp.base;
@@ -24,7 +24,44 @@ export function getExpToNext(level) {
     val *= Math.pow(seg.growth, seg.upTo - from);
     from = seg.upTo;
   }
-  return Math.round(val);
+  // 此時 val = need(最後一段 upTo)，lv > upTo
+  const pk = BALANCE.exp.peak;
+  return Math.round(val * Math.pow(lv / from, pk.exponent));
+}
+
+// v330：魂晶加成（攻擊與生命的乘數、金幣與尋寶加成 %）。軟上限內與舊版相同，超過後遞減但不封頂
+export function crystalPowerMult(crystals) {
+  const c = Math.max(0, Number(crystals) || 0);
+  const C = BALANCE.crystal;
+  const soft = C.atkHpCap / C.atkHpPerCrystal;
+  if (c <= soft) return 1 + c * C.atkHpPerCrystal;
+  return 1 + C.atkHpCap * Math.pow(c / soft, C.overcapExponent);
+}
+
+export function crystalFindBonus(crystals) {
+  const c = Math.max(0, Number(crystals) || 0);
+  const C = BALANCE.crystal;
+  const soft = C.atkHpCap / C.atkHpPerCrystal;
+  if (c <= soft) return c * C.findPerCrystal;
+  return C.findPerCrystal * soft * Math.pow(c / soft, C.findOvercapExponent);
+}
+
+// v330：魂晶商店
+export function getCrystalShopLevel(state, id) {
+  const n = Math.floor(Number(state?.crystalShop?.[id]) || 0);
+  const max = BALANCE.crystalShop[id]?.max || 0;
+  return Math.max(0, Math.min(max, n));
+}
+export function getCrystalShopCost(id, level) {
+  const d = BALANCE.crystalShop[id];
+  if (!d) return Infinity;
+  return Math.round(d.costBase * Math.pow(d.costGrowth, Math.max(0, level)));
+}
+export function getSpendableCrystals(state) {
+  return Math.max(0, Math.floor((state?.soulCrystals || 0) - (state?.crystalSpent || 0)));
+}
+export function getCrystalShopEffect(state, id) {
+  return getCrystalShopLevel(state, id) * (BALANCE.crystalShop[id]?.perLevel || 0);
 }
 
 export function getUpgradeCost(type, lvl) {
@@ -231,9 +268,11 @@ export function recalcPlayerStats(state) {
   }
 
   const crystals = state.soulCrystals || 0;
-  const crystalMult = 1 + Math.min(BALANCE.crystal.atkHpCap, crystals * BALANCE.crystal.atkHpPerCrystal);
-  flat.goldFind += crystals * BALANCE.crystal.findPerCrystal;
-  flat.magicFind += crystals * BALANCE.crystal.findPerCrystal;
+  const crystalMult = crystalPowerMult(crystals);
+  const crystalFind = crystalFindBonus(crystals);
+  flat.goldFind += crystalFind;
+  flat.magicFind += crystalFind;
+  expMult += getCrystalShopEffect(state, 'expPct') / 100;
   const nowTs = Date.now();
   const buffs = state.potionBuffs || {};
   if ((buffs.furyUntil || 0) > nowTs) {

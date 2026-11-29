@@ -1,5 +1,5 @@
 // 24 項分階段成就里程碑與專屬稱號系統 (v97)
-import { getPetCodexInfo, codexIds } from './pets.js?v=329';
+import { getPetCodexInfo, codexIds } from './pets.js?v=330';
 
 export const ACHIEVEMENTS = [
   // === 狩獵征途 (6) ===
@@ -17,6 +17,14 @@ export const ACHIEVEMENTS = [
   { id: 'enh_10',     cat: '神裝鍛造', name: '太古神兵',     desc: '任意裝備強化達 +10 滿階',     goal: 10,   val: (s) => maxEquipLv(s), reward: { crystals: 15, protectStones: 5, title: '太古神兵主' } },
   { id: 'set_2',      cat: '神裝鍛造', name: '套裝共鳴',     desc: '同時穿戴 2 件綠色套裝裝備',   goal: 2,    val: (s) => countWornSet(s), reward: { dust: 200, crystals: 3 } },
   { id: 'set_4',      cat: '神裝鍛造', name: '完全體神裝',   desc: '同時穿戴 4 件綠色套裝裝備',   goal: 4,    val: (s) => countWornSet(s), reward: { crystals: 10, protectStones: 3, title: '翠綠神裝王' } },
+
+  // === 深淵輪迴 (6)：V330 輪迴里程碑 ===
+  { id: 'rb_1',   cat: '深淵輪迴', name: '初次輪迴',     desc: '完成 1 次深淵輪迴',   goal: 1,   val: (s) => s.rebirthCount || 0, reward: { crystals: 5, protectStones: 2, title: '輪迴行者' } },
+  { id: 'rb_5',   cat: '深淵輪迴', name: '輪迴常客',     desc: '完成 5 次深淵輪迴',   goal: 5,   val: (s) => s.rebirthCount || 0, reward: { crystals: 15, petEssence: 60 } },
+  { id: 'rb_10',  cat: '深淵輪迴', name: '十度輪迴',     desc: '完成 10 次深淵輪迴',  goal: 10,  val: (s) => s.rebirthCount || 0, reward: { crystals: 40, protectStones: 4, title: '十度輪迴者' } },
+  { id: 'rb_25',  cat: '深淵輪迴', name: '深淵老兵',     desc: '完成 25 次深淵輪迴',  goal: 25,  val: (s) => s.rebirthCount || 0, reward: { crystals: 100, petEssence: 150 } },
+  { id: 'rb_50',  cat: '深淵輪迴', name: '無盡輪迴',     desc: '完成 50 次深淵輪迴',  goal: 50,  val: (s) => s.rebirthCount || 0, reward: { crystals: 250, protectStones: 8, title: '無盡輪迴者' } },
+  { id: 'rb_100', cat: '深淵輪迴', name: '百世輪迴',     desc: '完成 100 次深淵輪迴', goal: 100, val: (s) => s.rebirthCount || 0, reward: { crystals: 600, protectStones: 12, title: '百世輪迴王' } },
 
   // === 靈獸收藏 (6) ===
   { id: 'pet_3',      cat: '靈獸收藏', name: '靈獸契約師',   desc: '圖鑑解鎖 3 隻不同寵物',       goal: 3,    val: (s) => getPetCodexInfo(s.pets, codexIds(s)).count, reward: { petEssence: 25, crystals: 2 } },

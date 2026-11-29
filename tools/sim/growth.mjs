@@ -36,6 +36,7 @@ const mem = {}; globalThis.localStorage = { getItem: (k) => (k in mem ? mem[k] :
 const imp = (p) => import(pathToFileURL(`${ROOT}/src/${p}`).href + `?v=${VER}`);
 const stat = await imp('logic/statCalc.js'), save = await imp('logic/saveSystem.js'), loot = await imp('logic/lootGen.js');
 const enh = await imp('logic/enhanceSystem.js'), mon = await imp('data/monsters.js'), sk = await imp('data/skillTree.js');
+const eg = await imp('logic/endgameSystems.js');
 const { BALANCE } = await imp('data/balance.js');
 
 // ---- 技能點分配：優先投「增傷／爆擊／生命」被動，再投其他通用被動 ----
@@ -145,18 +146,43 @@ function grantExp(amount, stage) {
   while (st.exp >= need) { st.exp -= need; st.level += 1; st.skillPoints += 1; need = stat.getExpToNext(st.level); }
 }
 
+// 魂晶商店：依序買 起始等級 → 永久經驗 → 起始金幣 → 離線上限（有就花，模擬「一般玩家會把魂晶花掉」）
+function spendCrystals() {
+  const order = ['startLevel', 'expPct', 'startGold', 'offlineCap'];
+  const shop = BALANCE.crystalShop; if (!shop) return;
+  for (let guard = 0; guard < 500; guard++) {
+    let bought = false;
+    for (const id of order) {
+      const lv = stat.getCrystalShopLevel(st, id);
+      if (lv >= shop[id].max) continue;
+      const cost = stat.getCrystalShopCost(id, lv);
+      if (stat.getSpendableCrystals(st) < cost) continue;
+      st.crystalSpent = (st.crystalSpent || 0) + cost; st.crystalShop = { ...(st.crystalShop || {}), [id]: lv + 1 }; bought = true; break;
+    }
+    if (!bought) break;
+  }
+}
+function spendPeak() {
+  if (!eg.getTotalPeakPoints) return;
+  const ids = ['atk', 'hp', 'crit', 'skill', 'speed', 'armor'];
+  let rem = eg.getPeakRemaining(st), i = 0;
+  while (rem > 0) { eg.allocPeakPoint(st, ids[i++ % ids.length], 1); rem -= 1; }
+}
+
 function doRebirth(h) {
   const gain = stat.calcRebirthCrystals(st.maxStageReached);
   if (gain <= 0) return;
   st.soulCrystals += gain; st.rebirthCount += 1; rebirths += 1; if (firstRebirthH === null) firstRebirthH = h;
-  st.level = 1; st.exp = 0; st.skillPoints = 1; st.skillTree = { w_whirlwind: 1, r_volley: 1, m_meteor: 1, p_hammer: 1, n_skeleton: 1, a_blitz: 1 };
-  st.gold = 0; st.stage = 1; st.maxStageReached = 1; st.upgrades = { atk: 0, hp: 0, crit: 0, speed: 0 };
+  spendCrystals();
+  const startLv = 1 + (stat.getCrystalShopEffect ? stat.getCrystalShopEffect(st, 'startLevel') : 0);
+  st.level = startLv; st.exp = 0; st.skillPoints = startLv; st.peakAlloc = {}; st.skillTree = { w_whirlwind: 1, r_volley: 1, m_meteor: 1, p_hammer: 1, n_skeleton: 1, a_blitz: 1 };
+  st.gold = stat.getCrystalShopEffect ? stat.getCrystalShopEffect(st, 'startGold') : 0; st.stage = 1; st.maxStageReached = 1; st.upgrades = { atk: 0, hp: 0, crit: 0, speed: 0 };
   treeCapped = false;
 }
 
 // ---- 主迴圈 ----
 let t = 0; // 秒
-let lastProgressT = 0, lastMaxStage = 1, peakLevel = 1;
+let lastProgressT = 0, lastMaxStage = 1, peakLevel = 1, peakDps = 0;
 const total = HOURS * 3600;
 let lastSnapT = -1e9, lastDps = [], t0 = Date.now();
 while (t < total) {
@@ -196,7 +222,7 @@ while (t < total) {
     const sub = ((st.maxStageReached - 1) % 10) + 1; if (sub === 5 || sub === 10) st.skillPoints += 1;
   }
   st.stage = stage;
-  spendSkillPoints(st); spendGold();
+  spendSkillPoints(st); spendPeak(); spendGold();
   t += usedTime;
   const hh = t / 3600;
   peakLevel = Math.max(peakLevel, st.level);
@@ -210,9 +236,11 @@ while (t < total) {
     const eqPow = SLOTS.reduce((a, s) => a + (st.equipment[s] ? loot.calcItemPower(st.equipment[s]) : 0), 0);
     const avgEnh = SLOTS.reduce((a, s) => a + (st.equipment[s]?.upgradeLevel || 0), 0) / SLOTS.length;
     cs = stat.recalcPlayerStats(st);
-    const crystalMult = 1 + Math.min(BALANCE.crystal.atkHpCap, st.soulCrystals * BALANCE.crystal.atkHpPerCrystal);
+    peakDps = Math.max(peakDps, cs.dps);
+    const crystalMult = stat.crystalPowerMult ? stat.crystalPowerMult(st.soulCrystals) : 1 + Math.min(BALANCE.crystal.atkHpCap, st.soulCrystals * BALANCE.crystal.atkHpPerCrystal);
     rows.push({ hour: +hh.toFixed(1), level: st.level, maxStage: st.maxStageReached, farm: stage, rebirths, crystals: st.soulCrystals, crystalMult: +crystalMult.toFixed(2), dps: cs.dps, maxHp: cs.maxHp, eqPower: eqPow, avgEnh: +avgEnh.toFixed(1), upgSum: Object.values(st.upgrades).reduce((a, b) => a + b, 0), gold: Math.round(st.gold), kills, mythic: Math.round(dropTally.mythic), legendary: Math.round(dropTally.legendary), goldFind: cs.goldFind });
     lastDps.push([hh, cs.dps]);
+    rows[rows.length - 1].peakLv = Math.max(0, st.level - 100);
   }
 }
 
@@ -223,7 +251,7 @@ if (!QUIET) {
   console.log('小時   等級  最高關 打關  輪迴 魂晶  魂晶倍率  DPS       生命      裝備戰力  平均強化  金幣');
   rows.forEach((r) => console.log(`${String(r.hour).padStart(6)} ${String(r.level).padStart(5)} ${String(r.maxStage).padStart(5)} ${String(r.farm).padStart(4)} ${String(r.rebirths).padStart(4)} ${String(r.crystals).padStart(5)} ${String(r.crystalMult).padStart(7)}  ${fmt(r.dps).padEnd(9)} ${fmt(r.maxHp).padEnd(9)} ${fmt(r.eqPower).padEnd(9)} ${String(r.avgEnh).padStart(6)}   ${fmt(r.gold)}`));
 }
-console.log(`\n終點：Lv.${st.level}（歷史最高 Lv.${peakLevel}）、最高關 ${st.maxStageReached}、擊殺 ${Math.round(kills)}、累計金幣 ${fmt(Math.round(totalGoldEarned))}、強化 ${Object.values(st.upgrades).join('/')}、魂晶 ${st.soulCrystals}`);
+console.log(`\n終點：Lv.${st.level}（歷史最高 Lv.${peakLevel}）、最高關 ${st.maxStageReached}、擊殺 ${Math.round(kills)}、累計金幣 ${fmt(Math.round(totalGoldEarned))}、強化 ${Object.values(st.upgrades).join('/')}、魂晶 ${st.soulCrystals}、最高DPS ${peakDps}`);
 console.log('里程碑（模擬小時）：' + (Object.entries(milestones).map(([k, v]) => `${k} ${v.toFixed(1)}h`).join('，') || '無'));
 const last = rows[rows.length - 1] || {};
 const findAt = (hh) => { let best = null; for (const [x, d] of lastDps) if (x <= hh) best = d; return best; };
@@ -234,7 +262,8 @@ const flags = [];
 if (peakLevel < 100 && HOURS >= 300) flags.push(`${HOURS}h 內歷史最高等級僅 ${peakLevel}（等級牆）`);
 if (g2 !== null && g2 < 1.05) flags.push('後 1/4 時間 DPS 幾乎不成長（成長停滯）');
 if (treeCapped) flags.push('技能點用不完（技能樹已點滿）');
-if (st.soulCrystals * BALANCE.crystal.atkHpPerCrystal >= BALANCE.crystal.atkHpCap && rebirths > 0) flags.push(`魂晶加成已封頂（${st.soulCrystals} 顆 ≥ ${Math.ceil(BALANCE.crystal.atkHpCap / BALANCE.crystal.atkHpPerCrystal)} 顆），之後輪迴對戰力無幫助`);
+if (!stat.crystalPowerMult && st.soulCrystals * BALANCE.crystal.atkHpPerCrystal >= BALANCE.crystal.atkHpCap && rebirths > 0) flags.push(`魂晶加成已封頂（${st.soulCrystals} 顆 ≥ ${Math.ceil(BALANCE.crystal.atkHpCap / BALANCE.crystal.atkHpPerCrystal)} 顆），之後輪迴對戰力無幫助`);
+if (stat.crystalPowerMult && rebirths >= 10) { const a = stat.crystalPowerMult(st.soulCrystals), b = stat.crystalPowerMult(st.soulCrystals * 0.9); if (a / b < 1.02) flags.push(`最後 10% 魂晶只讓戰力乘數增加 ${((a / b - 1) * 100).toFixed(1)}%（輪迴邊際效益過低）`); }
 if (st.maxStageReached >= 100 && !REBIRTH_AT) flags.push('已到關卡上限 100，沒有新的推進內容');
 console.log('警示：' + (flags.length ? '\n  - ' + flags.join('\n  - ') : '無'));
 if (OUT) {

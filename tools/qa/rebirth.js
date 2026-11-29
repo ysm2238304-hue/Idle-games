@@ -31,7 +31,8 @@ const seed = JSON.parse(require('fs').readFileSync(SEEDFILE, 'utf8'));
   const shown = await p.evaluate(() => document.querySelector('#rebirth-container .rebirth-stats')?.innerText || '');
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   const crNow = (await stat()).cr;
-  const expectPct = Math.min(250, crNow * 8);
+  // V330：31.25 顆以內線性（每顆 +8%），之後 +250% × (魂晶/31.25)^0.45，不封頂
+  const expectPct = Math.round(((crNow <= 31.25 ? 1 + crNow * 0.08 : 1 + 2.5 * Math.pow(crNow / 31.25, 0.45)) - 1) * 100);
   rec('轉生面板顯示的永久加成與實際公式一致', new RegExp('攻擊與生命 \\+' + expectPct + '%').test(shown), `魂晶 ${crNow}，預期 +${expectPct}%，面板：${shown.replace(/\s+/g, ' ').slice(0, 90)}`);
   // 戰鬥是否仍正常：轉生後再出戰 20 秒有殺怪
   await p.evaluate(() => { const g = window.__IDLE_ARPG_BRIDGE__.getState(); g._k0 = g.kills || 0; });
