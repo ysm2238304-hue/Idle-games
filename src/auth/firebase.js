@@ -106,6 +106,12 @@ export async function initCloudAuth(onUserChanged) {
     }
     initialHandled = true;
     currentUser = user;
+    // v325: 世界頻道在登入前訂閱會被安全規則擋下（permission-denied）；登入後要自動重新訂閱
+    if (user && pendingChatSub) {
+      const sub = pendingChatSub;
+      pendingChatSub = null;
+      subscribeWorldChat(sub.onMessages, sub.onPermissionDenied);
+    }
     onUserChanged(user, user ? 'signed_in' : 'signed_out');
   });
 }
@@ -290,6 +296,7 @@ export async function deleteCloudSave(uid) {
 
 const CHAT_COLLECTION = 'idle_arpg_chat';
 let chatSyncDisabled = false;
+let pendingChatSub = null; // v325: 尚未登入時被擋下的訂閱，登入後重試
 
 export async function subscribeWorldChat(onMessages, onPermissionDenied) {
   if (chatSyncDisabled) {
@@ -315,7 +322,9 @@ export async function subscribeWorldChat(onMessages, onPermissionDenied) {
     }, (err) => {
       const msg = String(err?.message || '');
       if (err?.code === 'permission-denied' || msg.includes('permissions')) {
-        chatSyncDisabled = true;
+        // v325: 尚未登入時被拒不算永久停用，登入後會自動重試；已登入仍被拒才停用
+        if (!currentUser) pendingChatSub = { onMessages, onPermissionDenied };
+        else chatSyncDisabled = true;
         onPermissionDenied?.();
       } else {
         console.warn('世界頻道訂閱失敗:', err);
@@ -348,7 +357,7 @@ export async function sendWorldChatMessage({ sender, channel = 'world', target =
   } catch (e) {
     const msg = String(e?.message || '');
     if (e?.code === 'permission-denied' || msg.includes('permissions')) {
-      chatSyncDisabled = true;
+      if (currentUser) chatSyncDisabled = true; // v325: 未登入被拒不永久停用
       return { ok: false, reason: 'permission-denied' };
     }
     return { ok: false, reason: msg || 'error' };

@@ -1,0 +1,11 @@
+{
+  "name": "idle-games-fbemu",
+  "private": true,
+  "description": "用官方 Firebase SDK 10.8.0 + 本機模擬器（Auth／Firestore）測試登入與雲端存檔，不連正式後端",
+  "dependencies": {
+    "esbuild": "*",
+    "firebase": "10.8.0",
+    "firebase-admin": "12",
+    "firebase-tools": "13"
+  }
+}

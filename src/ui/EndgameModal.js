@@ -12,8 +12,8 @@ import {
   getUnlockedParagonNodes,
   canUnlockParagonNode,
   getGlyphUpgradeCost,
-} from '../logic/endgameSystems.js?v=325';
-import { formatNum } from '../logic/statCalc.js?v=325';
+} from '../logic/endgameSystems.js?v=326';
+import { formatNum } from '../logic/statCalc.js?v=326';
 
 export class EndgameModal {
   constructor({ getState, onChanged }) {

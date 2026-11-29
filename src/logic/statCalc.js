@@ -1,8 +1,8 @@
-import { calcEndgameBonuses } from './endgameSystems.js?v=325';
-import { getActiveKeystone } from './buildEngine.js?v=325';
-import { getClassMechanicStatBonuses } from './classMechanics.js?v=325';
-import { CLASSES } from '../data/classes.js?v=325';
-import { SET_DEFINITIONS } from '../data/items.js?v=325';
+import { calcEndgameBonuses } from './endgameSystems.js?v=326';
+import { getActiveKeystone } from './buildEngine.js?v=326';
+import { getClassMechanicStatBonuses } from './classMechanics.js?v=326';
+import { CLASSES } from '../data/classes.js?v=326';
+import { SET_DEFINITIONS } from '../data/items.js?v=326';
 
 export function formatNum(num) {
   const n = Math.floor(num);
