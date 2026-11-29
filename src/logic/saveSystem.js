@@ -79,7 +79,10 @@ export function loadGame() {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    const base = createInitialState(parsed.classId || 'warrior');
+    // v324: 職業代號防呆（壞檔可能是不存在的職業，會導致找不到職業圖資）
+    const VALID_CLASSES = ['warrior', 'ranger', 'mage', 'paladin', 'necro', 'assassin'];
+    if (!VALID_CLASSES.includes(parsed.classId)) parsed.classId = 'warrior';
+    const base = createInitialState(parsed.classId);
     const merged = {
       ...base,
       ...parsed,
@@ -94,7 +97,8 @@ export function loadGame() {
       nickname: typeof parsed.nickname === 'string' ? parsed.nickname : '',
       characterCreated: !!parsed.characterCreated,
       classProgress: (parsed.classProgress && typeof parsed.classProgress === 'object') ? parsed.classProgress : null,
-      inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
+      // v324: 背包過濾掉 null／非物件的壞項目（否則讀取 rarity 會拋錯、遊戲無法啟動）
+      inventory: Array.isArray(parsed.inventory) ? parsed.inventory.filter((it) => it && typeof it === 'object') : [],
       equippedPetId: parsed.equippedPetId !== undefined ? parsed.equippedPetId : 'pet_c1',
       pets: Array.isArray(parsed.pets) && parsed.pets.length ? parsed.pets : [{ uid: 'starter_pet_1', petId: 'pet_c1', name: '火精靈幼雛', rarity: 'common', school: 'fire', emoji: '🔥', obtainedAt: Date.now() }],
       petEssence: parsed.petEssence || 0,
@@ -108,6 +112,11 @@ export function loadGame() {
     };
     // v324: 核心數值防呆（壞檔／舊檔可能是 null、字串、負數或 0）：等級與關卡至少為 1，資源不得為負或非有限值
     const toNum = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
+    // 已穿戴裝備：只接受物件，壞值（字串、數字）視為未穿戴
+    for (const k of Object.keys(merged.equipment)) {
+      const e = merged.equipment[k];
+      if (e !== null && (typeof e !== 'object' || Array.isArray(e))) merged.equipment[k] = null;
+    }
     merged.level = Math.max(1, Math.floor(toNum(parsed.level, base.level)));
     merged.stage = Math.max(1, Math.floor(toNum(parsed.stage, base.stage)));
     merged.maxStageReached = Math.max(merged.stage, Math.floor(toNum(parsed.maxStageReached, base.maxStageReached)));

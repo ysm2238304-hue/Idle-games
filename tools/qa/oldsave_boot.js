@@ -12,7 +12,8 @@ const IGNORE = /Firebase SDK|GL Driver|ERR_FAILED|ERR_TUNNEL|gstatic|firebasejs|
     const p = await ctx.newPage();
     const errs = [];
     p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message.slice(0, 160)));
-    p.on('console', (m) => { const t = m.text(); if (m.type() === 'error' && !IGNORE.test(t)) errs.push('console ' + t.slice(0, 160)); });
+    p.on('console', (m) => { const t = m.text(); if (m.type() === 'error' && !IGNORE.test(t) && !/status of 4\d\d/.test(t)) errs.push('console ' + t.slice(0, 160)); });
+    p.on('response', (r) => { if (r.status() >= 400 && !/firebase|gstatic|googleapis/.test(r.url())) errs.push('HTTP ' + r.status() + ' ' + r.url().slice(-90)); });
     await p.route('**/phaser.min.js', (r) => r.fulfill({ path: S + '/ph/package/dist/phaser.min.js', contentType: 'application/javascript' }));
     await p.route(/firebasejs|gstatic|googleapis/, (r) => r.abort());
     await p.addInitScript(() => { let _P; Object.defineProperty(window, 'Phaser', { configurable: true, get() { return _P; }, set(x) { _P = x; const B = x.Game; x.Game = class extends B { constructor(c) { super(c); window.__G = this; } }; } }); });
