@@ -1,4 +1,6 @@
-import { SKILL_SOFT_LEVEL, skillMilestoneBonus } from './skillLevel.js?v=333';
+import { SKILL_SOFT_LEVEL, skillMilestoneBonus } from './skillLevel.js?v=337';
+import { parseRuneKey, runeFitsRole, runeEffect } from './runeSystem.js?v=337';
+import { buildExtraKeystones, EXTRA_KEYSTONE_CLASSES } from '../data/keystonesExtra.js?v=337';
 /**
  * buildEngine.js (v233 - 第 1 批：五層深度構築底層引擎)
  * - 涵蓋 6 職業 × 8 招（共 48 招舊技能）完整暗黑 4 標籤、狀態連攜與 4 階專精樹（Lv.2 / Lv.4 3選1 / Lv.6 2選1 / Lv.8 幸運一擊）
@@ -1829,6 +1831,19 @@ export function computeSkillBuildMods(state, classId, skillId, skillLevel = 1) {
     out.luckyChance += 0.10;
     out.luckyEffect = spec.t8;
   }
+  // V336：符文（每個技能最多 1 個）
+  const rk = state?.runes?.equipped?.[classId]?.[skillId];
+  if (rk) {
+    const pr = parseRuneKey(rk);
+    const eff = pr && runeFitsRole(pr.id, spec.role) ? runeEffect(rk) : null;
+    if (eff) {
+      out.dmgMult += eff.dmgPct / 100;
+      out.cdMult *= 1 - eff.cdPct / 100;
+      out.overpowerChance += eff.overpowerPct / 100;
+      out.luckyChance += eff.luckyPct / 100;
+      if (eff.addStatus) out.applyStatuses.add(eff.addStatus);
+    }
+  }
   // V334：Lv.11 以上的里程碑加成（Lv.10 以內不變）
   if (lv > SKILL_SOFT_LEVEL) {
     const ms = skillMilestoneBonus(lv);
@@ -1945,6 +1960,12 @@ export const KEYSTONE_PASSIVES = {
     { id: 'nk_lich_phylactery', name: '巫妖命匣',   icon: './assets/skills/ks_nk_lich_phylactery.png?v=251', badge: '變異高危', color: '#38bdf8', desc: '【變異】護甲 -40%，換取吸血 +14% 與全暗影／白骨技能傷害 +70%！' },
   ]
 };
+
+// V335：每職業再擴充 6 個關鍵被動（stats 欄位決定效果），總共 12 個
+for (const cid of EXTRA_KEYSTONE_CLASSES) {
+  const list = KEYSTONE_PASSIVES[cid] || (KEYSTONE_PASSIVES[cid] = []);
+  list.push(...buildExtraKeystones(cid, list[0]?.icon || ''));
+}
 
 export function getActiveKeystone(state, classId = null) {
   const cid = classId || state?.classId || 'warrior';

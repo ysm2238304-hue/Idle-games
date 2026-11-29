@@ -1,20 +1,21 @@
-import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=333';
-import { CLASSES } from './data/classes.js?v=333';
-import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult, setActiveTier } from './data/monsters.js?v=333';
-import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=333';
-import { RANGER_SKILLS } from './data/rangerSkills.js?v=333';
-import { MAGE_SKILLS } from './data/mageSkills.js?v=333';
-import { PALADIN_SKILLS } from './data/paladinSkills.js?v=333';
-import { NECRO_SKILLS } from './data/necroSkills.js?v=333';
-import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=333';
-import { RARITIES } from './data/items.js?v=333';
-import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=333';
-import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=333';
-import { SKILL_MAX_LEVEL } from './logic/skillLevel.js?v=333';
-import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, rerollSingleAffix, reforgeItem, generateBlackMarketItem, setLootTier } from './logic/lootGen.js?v=333';
-import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum, getCrystalShopLevel, getCrystalShopCost, getCrystalShopEffect, getSpendableCrystals } from './logic/statCalc.js?v=333';
-import { BALANCE } from './data/balance.js?v=333';
-import { createInitialState, loadGame, saveGame, calcOfflineProgress, migrateSave, sanitizeTier, compactForCloud, expandFromCloud, estimateSaveBytes, CLOUD_DOC_SOFT_LIMIT_BYTES } from './logic/saveSystem.js?v=333';
+import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=337';
+import { CLASSES } from './data/classes.js?v=337';
+import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult, setActiveTier } from './data/monsters.js?v=337';
+import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=337';
+import { RANGER_SKILLS } from './data/rangerSkills.js?v=337';
+import { MAGE_SKILLS } from './data/mageSkills.js?v=337';
+import { PALADIN_SKILLS } from './data/paladinSkills.js?v=337';
+import { NECRO_SKILLS } from './data/necroSkills.js?v=337';
+import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=337';
+import { RARITIES } from './data/items.js?v=337';
+import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=337';
+import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=337';
+import { SKILL_MAX_LEVEL } from './logic/skillLevel.js?v=337';
+import { rollRuneDrop, addRune, runeLabel, runeKey } from './logic/runeSystem.js?v=337';
+import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, rerollSingleAffix, reforgeItem, generateBlackMarketItem, setLootTier } from './logic/lootGen.js?v=337';
+import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum, getCrystalShopLevel, getCrystalShopCost, getCrystalShopEffect, getSpendableCrystals } from './logic/statCalc.js?v=337';
+import { BALANCE } from './data/balance.js?v=337';
+import { createInitialState, loadGame, saveGame, calcOfflineProgress, migrateSave, sanitizeTier, compactForCloud, expandFromCloud, estimateSaveBytes, CLOUD_DOC_SOFT_LIMIT_BYTES } from './logic/saveSystem.js?v=337';
 import {
   initCloudAuth,
   signInWithGoogle,
@@ -23,26 +24,26 @@ import {
   loadCloudSave,
   saveCloudData,
   deleteCloudSave,
-} from './auth/firebase.js?v=333';
-import { BattleScene } from './scenes/BattleScene.js?v=333';
-import { TownScene } from './scenes/TownScene.js?v=333';
-import { TOWN_SPLASHES } from './data/towns/splashes.js?v=333';
-import { DashboardUI } from './ui/DashboardUI.js?v=333';
-import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=333';
-import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=333';
-import { UniversalTooltip } from './ui/UniversalTooltip.js?v=333';
-import { SkillSpecModal } from './ui/SkillSpecModal.js?v=333';
-import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=333';
-import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=333';
-import { EndgameModal } from './ui/EndgameModal.js?v=333';
-import { TownBgmEngine } from './audio/TownBgmEngine.js?v=333';
-import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=333';
-import { HudSettingsManager } from './ui/HudSettingsManager.js?v=333';
-import { ShopModal } from './ui/ShopModal.js?v=333';
-import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=333';
-import { ACHIEVEMENTS } from './data/achievements.js?v=333';
-import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, getRerollAllCost, getRerollOneCost, getReforgeCost, reforgeKeptLevel, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=333';
-import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=333';
+} from './auth/firebase.js?v=337';
+import { BattleScene } from './scenes/BattleScene.js?v=337';
+import { TownScene } from './scenes/TownScene.js?v=337';
+import { TOWN_SPLASHES } from './data/towns/splashes.js?v=337';
+import { DashboardUI } from './ui/DashboardUI.js?v=337';
+import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=337';
+import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=337';
+import { UniversalTooltip } from './ui/UniversalTooltip.js?v=337';
+import { SkillSpecModal } from './ui/SkillSpecModal.js?v=337';
+import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=337';
+import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=337';
+import { EndgameModal } from './ui/EndgameModal.js?v=337';
+import { TownBgmEngine } from './audio/TownBgmEngine.js?v=337';
+import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=337';
+import { HudSettingsManager } from './ui/HudSettingsManager.js?v=337';
+import { ShopModal } from './ui/ShopModal.js?v=337';
+import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=337';
+import { ACHIEVEMENTS } from './data/achievements.js?v=337';
+import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, getRerollAllCost, getRerollOneCost, getReforgeCost, reforgeKeptLevel, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=337';
+import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=337';
 
 let gameState = loadGame() || createInitialState('warrior');
 let computedStats = recalcPlayerStats(gameState);
@@ -748,7 +749,7 @@ function syncActiveClassProgress(st = gameState) {
 }
 
 const HERO_ISOLATED_KEYS = [
-  'nickname', 'level', 'exp', 'skillPoints', 'skillTree', 'skillSpecs', 'classMechanic', 'activeKeystone', 'imprintedAspects', 'paragonNodes', 'paragonGlyphs', 'glyphLevels', 'glyphXp', 'codexUnlocked',
+  'nickname', 'level', 'exp', 'skillPoints', 'skillTree', 'skillSpecs', 'runes', 'autoCastByClass', 'classMechanic', 'activeKeystone', 'imprintedAspects', 'paragonNodes', 'paragonGlyphs', 'glyphLevels', 'glyphXp', 'codexUnlocked',
   'soulCrystals', 'crystalSpent', 'crystalShop', 'peakAlloc', 'abyssTier', 'abyssTierMax', 'rebirthCount', 'gold', 'dust',
   'stage', 'wave', 'maxStageReached', 'kills', 'upgrades',
   'equipment', 'inventory', 'vaultTabs', 'vaultItems', 'vaultRules', 'autoSalvage',
@@ -941,6 +942,8 @@ function initPhaserGame() {
 
   window.__IDLE_ARPG_BRIDGE__ = {
     getState: () => gameState,
+    // V335：原本只在模組載入時「若橋接物件已存在」才掛上 saveNow，但橋接物件在稍後才建立，所以技能樹／快換選單的即時存檔一直是空操作
+    saveNow: () => { try { refreshStatsAndUI(); persistAll(); } catch (e) { console.warn('saveNow 失敗', e); } },
     getStats: () => computedStats,
     addLog: (msg, type, cat) => ui.addLog(msg, type, cat),
     refreshUI: () => { refreshStatsAndUI(); persistAll(true); },
@@ -1221,6 +1224,11 @@ function initPhaserGame() {
         grantExp(Math.round(mob.exp * comboMult), { stage: mob.stage });
 
         const dropped = generateLoot(mob.stage, mob.isBoss, computedStats.magicFind, false, gameState.classId);
+        // V336：符文掉落（直接進符文背包）
+        const runeDrop = rollRuneDrop(mob.stage, mob.isBoss, computedStats.magicFind, gameState.abyssTier || 0);
+        if (runeDrop && addRune(gameState, runeDrop.id, runeDrop.tier)) {
+          ui.addLog(`🔶 獲得符文：${runeLabel(runeKey(runeDrop.id, runeDrop.tier))}（在技能面板裝備或合成）`, 'loot');
+        }
         const droppedPet = rollPetDrop(mob.stage, mob.isBoss, computedStats.magicFind);
 
         if (waveCleared) {

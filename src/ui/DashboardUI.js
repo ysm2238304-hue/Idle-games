@@ -1,27 +1,31 @@
-import { renderTownFacilityModal } from './NpcModalRenderer.js?v=333';
-import { TEMPERING_MANUALS } from '../data/items.js?v=333';
-import { temperItem } from '../logic/lootGen.js?v=333';
-import { SKILL_BUILD_SPECS, KEYSTONE_PASSIVES, getActiveKeystone } from '../logic/buildEngine.js?v=333';
-import { UniversalTooltip } from './UniversalTooltip.js?v=333';
-import { TOWN_SPLASHES } from '../data/towns/splashes.js?v=333';
-import { CLASSES } from '../data/classes.js?v=333';
-import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=333';
-import { RANGER_SKILLS } from '../data/rangerSkills.js?v=333';
-import { MAGE_SKILLS } from '../data/mageSkills.js?v=333';
-import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=333';
-import { NECRO_SKILLS } from '../data/necroSkills.js?v=333';
-import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=333';
-import { EQUIP_SLOTS, CLASS_REQ_LABELS, RARITIES, BASE_ITEMS, SET_DEFINITIONS } from '../data/items.js?v=333';
-import { PET_CATALOG, PET_SCHOOLS, getPetDef, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=333';
-import { getClaimableAchievementCount } from '../data/achievements.js?v=333';
-import { AUTOCAST_CONDS, AUTOCAST_PRIOS, getAutoCastRules, setAutoCastRule } from '../logic/autoCast.js?v=333';
-import { SKILL_MAX_LEVEL, effSkillLevel } from '../logic/skillLevel.js?v=333';
-import { getEnhanceRate, getEffectiveEnhanceRate, equipEnhanceMult, petEnhanceMult, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=333';
-import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=333';
-import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=333';
-import { calcItemPower, getSalvageReward } from '../logic/lootGen.js?v=333';
-import { formatNum, getExpToNext, getUpgradeCost, calcRebirthCrystals, crystalPowerMult, crystalFindBonus, getCrystalShopLevel, getCrystalShopCost, getSpendableCrystals } from '../logic/statCalc.js?v=333';
-import { BALANCE } from '../data/balance.js?v=333';
+import { renderTownFacilityModal } from './NpcModalRenderer.js?v=337';
+import { TEMPERING_MANUALS } from '../data/items.js?v=337';
+import { temperItem } from '../logic/lootGen.js?v=337';
+import { SKILL_BUILD_SPECS, KEYSTONE_PASSIVES, getActiveKeystone } from '../logic/buildEngine.js?v=337';
+import { UniversalTooltip } from './UniversalTooltip.js?v=337';
+import { TOWN_SPLASHES } from '../data/towns/splashes.js?v=337';
+import { CLASSES } from '../data/classes.js?v=337';
+import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=337';
+import { RANGER_SKILLS } from '../data/rangerSkills.js?v=337';
+import { MAGE_SKILLS } from '../data/mageSkills.js?v=337';
+import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=337';
+import { NECRO_SKILLS } from '../data/necroSkills.js?v=337';
+import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=337';
+import { EQUIP_SLOTS, CLASS_REQ_LABELS, RARITIES, BASE_ITEMS, SET_DEFINITIONS } from '../data/items.js?v=337';
+import { PET_CATALOG, PET_SCHOOLS, getPetDef, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=337';
+import { getClaimableAchievementCount } from '../data/achievements.js?v=337';
+import { SECOND_MECHANIC, describeSecond } from '../data/secondMechanic.js?v=337';
+import { getSecondMechanic, setSecondMechanic } from '../logic/classMechanics.js?v=337';
+import { RUNES, RUNE_TIER_COLORS, RUNE_MAX_TIER } from '../data/runes.js?v=337';
+import { ensureRunes, parseRuneKey, runeFitsRole, runeEffect, runeLabel, equipRune, fuseRune, RUNE_FUSE_COST } from '../logic/runeSystem.js?v=337';
+import { AUTOCAST_CONDS, AUTOCAST_PRIOS, getAutoCastRules, setAutoCastRule } from '../logic/autoCast.js?v=337';
+import { SKILL_MAX_LEVEL, effSkillLevel } from '../logic/skillLevel.js?v=337';
+import { getEnhanceRate, getEffectiveEnhanceRate, equipEnhanceMult, petEnhanceMult, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=337';
+import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=337';
+import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=337';
+import { calcItemPower, getSalvageReward } from '../logic/lootGen.js?v=337';
+import { formatNum, getExpToNext, getUpgradeCost, calcRebirthCrystals, crystalPowerMult, crystalFindBonus, getCrystalShopLevel, getCrystalShopCost, getSpendableCrystals } from '../logic/statCalc.js?v=337';
+import { BALANCE } from '../data/balance.js?v=337';
 
 const STAT_LABELS = {
   atkFlat: '攻擊力',
@@ -1390,6 +1394,44 @@ export class DashboardUI {
     }
     slotsHtml += '</div>';
 
+    // V336：符文（裝備選單與背包／合成）
+    const rs = ensureRunes(state);
+    const bagKeys = Object.keys(rs.bag).sort((a, b) => parseRuneKey(b).tier - parseRuneKey(a).tier || a.localeCompare(b));
+    const runeCols = [0, 1, 2].map((i) => {
+      const sk = eq[i] ? book[eq[i]] : null;
+      if (!sk) return '';
+      const role = SKILL_BUILD_SPECS[sk.id]?.role;
+      const cur = rs.equipped[cid]?.[sk.id] || '';
+      const opts = bagKeys.filter((k) => runeFitsRole(parseRuneKey(k).id, role)).map((k) => `<option value="${k}">${runeLabel(k)} ×${rs.bag[k]}</option>`).join('');
+      return `<label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#cbd5e1;margin:3px 0;"><span style="min-width:110px;">${sk.name}</span>
+        <select class="rune-sel" data-rune-skill="${sk.id}" data-rune-role="${role || ''}" style="background:#111827;color:#e2e8f0;border:1px solid #475569;border-radius:4px;padding:2px;max-width:230px;">
+          <option value="">（不裝符文）</option>${cur ? `<option value="${cur}" selected>${runeLabel(cur)}（已裝）</option>` : ''}${opts}
+        </select></label>`;
+    }).join('');
+    const bagHtml = bagKeys.length ? bagKeys.map((k) => {
+      const pr = parseRuneKey(k); const def = RUNES[pr.id];
+      const eff = runeEffect(k);
+      const effTxt = [eff.dmgPct && `傷害${eff.dmgPct > 0 ? '+' : ''}${eff.dmgPct.toFixed(1)}%`, eff.cdPct && `冷卻${eff.cdPct > 0 ? '-' : '+'}${Math.abs(eff.cdPct).toFixed(1)}%`, eff.overpowerPct && `強力+${eff.overpowerPct.toFixed(1)}%`, eff.luckyPct && `幸運+${eff.luckyPct.toFixed(1)}%`, eff.addStatus && `附加${eff.addStatus}`].filter(Boolean).join('、');
+      const canFuse = rs.bag[k] >= RUNE_FUSE_COST && pr.tier < RUNE_MAX_TIER;
+      return `<div style="display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 6px;border:1px solid ${RUNE_TIER_COLORS[pr.tier]}66;border-radius:5px;margin:2px 0;">
+        <b style="color:${RUNE_TIER_COLORS[pr.tier]};min-width:150px;">${runeLabel(k)} ×${rs.bag[k]}</b><span style="color:#94a3b8;flex:1;">${def.group}｜${effTxt}${def.roles === 'support' ? '｜限輔助技能' : ''}</span>
+        <button type="button" class="btn-secondary" data-rune-fuse="${k}" ${canFuse ? '' : 'disabled'} title="${RUNE_FUSE_COST} 個合成 1 個高一階的隨機符文">合成</button></div>`;
+    }).join('') : '<div style="color:#64748b;font-size:12px;">還沒有符文。首領有 10% 機率掉落，小怪約 0.5%。</div>';
+    const runeHtml = `<div class="section-subtitle">🔶 符文（每個技能最多 1 個，影響掛機與手動施放；${RUNE_FUSE_COST} 個同符文可合成高一階）</div>
+      <div class="rune-panel" style="padding:6px 8px;border:1px solid rgba(251,191,36,0.3);border-radius:8px;background:rgba(15,12,6,0.5);margin-bottom:8px;">${runeCols || '<div style="color:#64748b;font-size:12px;">先裝備技能才能裝符文。</div>'}
+      <div style="margin-top:6px;border-top:1px dashed rgba(148,163,184,0.3);padding-top:6px;">${bagHtml}</div></div>`;
+
+    // V337：職業第二機制（輪迴達標解鎖）
+    const rbN = Number(state.rebirthCount) || 0;
+    const secCur = getSecondMechanic(state, cid);
+    const secHtml = `<div class="section-subtitle">🌀 職業第二機制「秘傳」（輪迴 1／5／10 次分別解鎖一個，同時只能啟用 1 個；目前輪迴 ${rbN} 次）</div>
+      <div class="second-mech" style="display:grid;gap:6px;margin-bottom:8px;">${(SECOND_MECHANIC[cid] || []).map((o) => {
+        const locked = rbN < o.need; const on = secCur?.id === o.id;
+        return `<button type="button" data-second="${o.id}" ${locked ? 'disabled' : ''} style="text-align:left;padding:7px 10px;border-radius:7px;border:1px solid ${on ? o.color : 'rgba(148,163,184,0.3)'};background:${on ? 'rgba(30,41,59,0.95)' : 'rgba(15,23,42,0.6)'};color:#e2e8f0;cursor:${locked ? 'not-allowed' : 'pointer'};opacity:${locked ? 0.5 : 1};">
+          <b style="color:${o.color};">${o.name}</b> <small style="opacity:.8;">[${o.badge}]</small> ${on ? '✓ 啟用中' : (locked ? `🔒 需輪迴 ${o.need} 次` : '')}
+          <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">${describeSecond(o)}</div></button>`;
+      }).join('')}</div>`;
+
     let listHtml = '<div class="section-subtitle">職業技能庫（需先於「🌳 技能樹」解鎖對應節點）</div><div class="skill-library-list">';
     Object.values(book).forEach((sk) => {
       const lvl = state.skillTree?.[sk.treeNodeId] || 0;
@@ -1419,7 +1461,29 @@ export class DashboardUI {
     });
     listHtml += '</div>';
 
-    box.innerHTML = slotsHtml + listHtml;
+    box.innerHTML = slotsHtml + runeHtml + secHtml + listHtml;
+    box.querySelectorAll('[data-second]').forEach((btn) => {
+      btn.onclick = () => {
+        const id = btn.dataset.second;
+        const on = getSecondMechanic(state, cid)?.id === id;
+        if (setSecondMechanic(state, cid, on ? null : id)) window.__IDLE_ARPG_BRIDGE__?.saveNow?.();
+        this.renderSkillSelectPanel(state);
+      };
+    });
+    box.querySelectorAll('select.rune-sel').forEach((sel) => {
+      sel.onchange = () => {
+        const r = equipRune(state, cid, sel.dataset.runeSkill, sel.value || null, sel.dataset.runeRole);
+        if (r.ok) window.__IDLE_ARPG_BRIDGE__?.saveNow?.();
+        this.renderSkillSelectPanel(state);
+      };
+    });
+    box.querySelectorAll('[data-rune-fuse]').forEach((btn) => {
+      btn.onclick = () => {
+        const r = fuseRune(state, btn.dataset.runeFuse);
+        if (r.ok) { window.__IDLE_ARPG_BRIDGE__?.addLog?.(`🔶 符文合成成功：獲得 ${runeLabel(r.result)}`, 'loot'); window.__IDLE_ARPG_BRIDGE__?.saveNow?.(); }
+        this.renderSkillSelectPanel(state);
+      };
+    });
     box.querySelectorAll('.btn-eq-sk').forEach((btn) => {
       btn.onclick = () => this.handlers.onEquipSkill(Number(btn.dataset.slot), btn.dataset.skill);
     });

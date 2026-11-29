@@ -1,10 +1,10 @@
-import { calcEndgameBonuses } from './endgameSystems.js?v=333';
-import { getActiveKeystone } from './buildEngine.js?v=333';
-import { getClassMechanicStatBonuses } from './classMechanics.js?v=333';
-import { CLASSES } from '../data/classes.js?v=333';
-import { SET_DEFINITIONS } from '../data/items.js?v=333';
-import { BALANCE } from '../data/balance.js?v=333';
-import { equipEnhanceMult } from './enhanceSystem.js?v=333';
+import { calcEndgameBonuses } from './endgameSystems.js?v=337';
+import { getActiveKeystone } from './buildEngine.js?v=337';
+import { getClassMechanicStatBonuses } from './classMechanics.js?v=337';
+import { CLASSES } from '../data/classes.js?v=337';
+import { SET_DEFINITIONS } from '../data/items.js?v=337';
+import { BALANCE } from '../data/balance.js?v=337';
+import { equipEnhanceMult } from './enhanceSystem.js?v=337';
 
 export function formatNum(num) {
   const n = Math.floor(num);
@@ -413,6 +413,8 @@ export function recalcPlayerStats(state) {
     if (ks.id === 'nk_undead_overlord')  { cm.atkSpeedPct += 25; cm.critRate += 15; cm.skillDmgPct += 35; }
     if (ks.id === 'nk_bone_tyrant')      { cm.critDmg += 85; cm.overpowerPct += 15; }
     if (ks.id === 'nk_lich_phylactery')  { cm.armorPct -= 40; cm.lifesteal += 14; cm.skillDmgPct += 70; }
+    // V335：擴充關鍵被動由 stats 欄位決定效果
+    if (ks.stats) for (const [k, v] of Object.entries(ks.stats)) if (typeof cm[k] === 'number') cm[k] += v;
   }
   // v237: 注入傳奇威能法典（3槽倍率）＋ 深淵巔峰盤 ＋ 雕紋共鳴加成
   const eg = calcEndgameBonuses(state);

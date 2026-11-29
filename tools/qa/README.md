@@ -38,6 +38,8 @@
 | `tier.js S BASE seedgear.json` | V331 深淵階級：解鎖／降階、怪物與掉落倍率、世界地圖步進器與小地圖徽章、輪迴魂晶 ×(1+0.25·階級)、存檔版本 |
 | `forge.js S BASE seedgear.json` | V333 鐵匠鍛造台真實點擊：強化／突破（+10 以上）、單條詞綴重擲（費用遞增）、鎖定後全部洗鍊、重鑄；件數守恆、資源扣除、無 NaN |
 | `autocast.js S BASE seedskill資料夾 [職業]` | V334 自動施放條件：面板下拉選單寫入存檔、「只手動」不自動施放但手動可放、改回「隨時」恢復、「首領／精英在場」沒首領時不放 |
+| `runes.js S BASE seedskill資料夾 [職業]` | V336 符文：下拉裝備、背包扣除、輔助符文限制、合成、實戰施放帶符文異常、擊殺首領掉落、寫入存檔 |
+| `second.js S BASE seedskill資料夾 [職業]` | V335/V337：關鍵被動 12 個可列出可切換且生效；職業第二機制依輪迴次數解鎖／啟用／關閉、施放觸發計數 |
 | `savesize.mjs 專案根 版本號` | 最壞情況存檔大小（Firestore 1 MiB 上限）與 `compactForCloud` 瘦身效果，瘦身後需 < 700 KB |
 | `balance_equiv.mjs 舊src上層 新專案根 舊版號 新版號 [seedgear…]` | 平衡參數重構的等價性：舊新兩份程式的經驗／強化／輪迴公式與 `recalcPlayerStats` 輸出必須逐項相同 |
 | `oldsave.mjs 專案根 版本號 [variants.json]` | 22 種舊檔／壞檔（缺欄位、錯型別、已移除技能、關卡 0／負數…）讀檔後算屬性，不得拋錯、不得非有限值；第三參數可輸出變形存檔給 `oldsave_boot.js` |

@@ -8,6 +8,8 @@
  * 6. 影殺刺客：雙極調毒（主手毒 × 副手毒化合）＋ 5 星暗影印記終結爆裂
  */
 
+import { SECOND_MECHANIC } from '../data/secondMechanic.js?v=337';
+
 export const CLASS_MECHANIC_DEFS = {
   warrior: {
     title: '戰神武器庫 & 武器精通',
@@ -196,7 +198,45 @@ export function getClassMechanicStatBonuses(state) {
     if (vn.offHand === 'bloodtoxin') { b.lifesteal += 10; }
   }
 
+  // V337：職業第二機制（輪迴達標才生效）的常駐屬性
+  const sec = getSecondMechanic(state, cid);
+  if (sec) for (const [k, v] of Object.entries(sec.stats)) if (typeof b[k] === 'number') b[k] += v;
+
   return b;
+}
+
+/** 目前啟用且已解鎖的第二機制（沒選、未解鎖、壞資料都回 null） */
+export function getSecondMechanic(state, classId = null) {
+  const cid = classId || state?.classId || 'warrior';
+  const id = state?.classMechanic?.[cid]?.second;
+  if (!id) return null;
+  const opt = (SECOND_MECHANIC[cid] || []).find((o) => o.id === id);
+  if (!opt) return null;
+  return (Number(state?.rebirthCount) || 0) >= opt.need ? opt : null;
+}
+
+/** 每次施放技能時的觸發結果：count 為累計施放次數（從 1 開始） */
+export function secondMechanicProc(opt, count) {
+  const out = { dmgMult: 1, healPct: 0, cdRefundMs: 0, manaPct: 0 };
+  if (!opt?.proc) return out;
+  const p = opt.proc;
+  if (p.kind === 'everyN' && p.n > 0 && count % p.n === 0) out.dmgMult = 1 + p.pct / 100;
+  else if (p.kind === 'heal') out.healPct = p.pct;
+  else if (p.kind === 'cdRefund') out.cdRefundMs = p.ms;
+  else if (p.kind === 'mana') out.manaPct = p.pct;
+  return out;
+}
+
+/** 設定第二機制（需已解鎖）；opt=null 代表關閉。回傳是否成功。 */
+export function setSecondMechanic(state, classId, optId) {
+  if (!state) return false;
+  if (!state.classMechanic || typeof state.classMechanic !== 'object') state.classMechanic = {};
+  const cur = state.classMechanic[classId] && typeof state.classMechanic[classId] === 'object' ? state.classMechanic[classId] : {};
+  if (optId == null) { state.classMechanic[classId] = { ...cur, second: null }; return true; }
+  const opt = (SECOND_MECHANIC[classId] || []).find((o) => o.id === optId);
+  if (!opt || (Number(state.rebirthCount) || 0) < opt.need) return false;
+  state.classMechanic[classId] = { ...cur, second: opt.id };
+  return true;
 }
 
 

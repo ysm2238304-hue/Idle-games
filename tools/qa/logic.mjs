@@ -10,6 +10,10 @@ const loot = await import(`${R}/logic/lootGen.js${ver}`);
 const skl = await import(`${R}/logic/skillLevel.js${ver}`);
 const beng = await import(`${R}/logic/buildEngine.js${ver}`);
 const ac = await import(`${R}/logic/autoCast.js${ver}`);
+const rn = await import(`${R}/logic/runeSystem.js${ver}`);
+const cmech = await import(`${R}/logic/classMechanics.js${ver}`);
+const sdata = await import(`${R}/data/secondMechanic.js${ver}`);
+const rdata = await import(`${R}/data/runes.js${ver}`);
 const out = [];
 const bad = (m) => out.push('FAIL ' + m);
 const ok = (m) => out.push('ok   ' + m);
@@ -414,6 +418,119 @@ const ok = (m) => out.push('ok   ' + m);
   const o2 = ac.applyAutoCastRules([2, 0, 1], rules, ctxOf({ hasBoss: true }));
   if (JSON.stringify(o1) === '[0]' && JSON.stringify(o2) === '[1,0]') ok('自動施放：條件過濾（手動槽永不入列、首領條件）與優先／墊底排序'); else bad(`排序 ${JSON.stringify(o1)} ${JSON.stringify(o2)}`);
   if (JSON.stringify(ac.applyAutoCastRules([1, 0, 2], [], ctxOf({}))) === '[1,0,2]' && ac.applyAutoCastRules(null, null, ctxOf({})).length === 0) ok('自動施放：無規則時順序不變、空輸入安全'); else bad('無規則排序');
+}
+
+// ---- V335：關鍵被動擴充（每職業 12 個）----
+{
+  let n12 = true; let dup = false; let badStats = 0; let weak = 0; const seen = new Set();
+  for (const cid of ['warrior', 'ranger', 'mage', 'paladin', 'necro', 'assassin']) {
+    const list = beng.KEYSTONE_PASSIVES[cid];
+    if (list.length !== 12) n12 = false;
+    for (const k of list) { if (seen.has(k.id)) dup = true; seen.add(k.id); if (!k.badge || !k.name || !k.desc) badStats++; }
+    for (const k of list.filter((x) => x.extra)) {
+      const st = { classId: cid, level: 80, activeKeystone: { [cid]: k.id } };
+      const base = { classId: cid, level: 80, activeKeystone: { [cid]: list[0].id } };
+      const a = stat.recalcPlayerStats(st); const b0 = stat.recalcPlayerStats({ ...st, activeKeystone: { [cid]: '__none__' } });
+      if (![a.atk, a.maxHp, a.armor, a.critRate, a.atkSpeed || 1].every(Number.isFinite)) badStats++;
+      if (!k.stats || !Object.keys(k.stats).length) badStats++;
+      // 至少一項統計值和「未選擇該關鍵被動」不同
+      const changed = Object.keys(a).some((x) => typeof a[x] === 'number' && typeof b0[x] === 'number' && Math.abs(a[x] - b0[x]) > 1e-9);
+      if (!changed) weak++;
+    }
+  }
+  if (n12 && !dup && !badStats) ok(`關鍵被動：6 職業各 12 個、編號不重複、資料完整、效果值有限（共 ${seen.size} 個）`); else bad(`關鍵被動 n12=${n12} dup=${dup} bad=${badStats}`);
+  if (!weak) ok('36 個擴充關鍵被動選用後屬性都和未選用不同（效果有生效）'); else bad(`有 ${weak} 個擴充關鍵被動選用後屬性沒有變化`);
+}
+
+// ---- V336：通用符文 ----
+{
+  const ids = rdata.RUNE_IDS;
+  const dataOk = ids.length === 24 && ids.every((id) => { const r = rdata.RUNES[id]; return r.id === id && r.name && r.icon && r.group && (r.roles === 'any' || r.roles === 'support') && Object.values(r.effect).every((v) => typeof v === 'string' || Number.isFinite(v)); });
+  const groups = new Set(ids.map((id) => rdata.RUNES[id].group));
+  if (dataOk && groups.size === 4) ok('符文資料：24 種、4 個類別、效果值有限、限制欄位合法'); else bad(`符文資料 n=${ids.length} groups=${groups.size}`);
+  // 解析與壞資料
+  const st = { runes: { bag: { 'r_flame:1': 3, 'r_flame:9': 4, 'zzz:1': 2, 'r_might:2': -5, 'r_swift:3': 'abc', 'r_swift:1': 2.9 }, equipped: { mage: { m_fire_bolt: 'r_might:1', bad: 'nope' }, x: null } } };
+  rn.ensureRunes(st);
+  if (JSON.stringify(Object.keys(st.runes.bag).sort()) === JSON.stringify(['r_flame:1', 'r_swift:1']) && st.runes.bag['r_swift:1'] === 2 && st.runes.equipped.mage.m_fire_bolt === 'r_might:1' && !st.runes.equipped.mage.bad) ok('符文：壞資料（未知符文、負數、錯階級、字串）會被清掉，合法的保留'); else bad('ensureRunes ' + JSON.stringify(st.runes));
+  const e0 = { runes: 'garbage' }; rn.ensureRunes(e0); const e1 = {}; rn.ensureRunes(e1);
+  if (e0.runes.bag && e1.runes.equipped) ok('符文：缺欄位／錯型別安全補齊'); else bad('ensureRunes 空值');
+  // 裝備／卸下／替換守恆
+  const g = {}; rn.addRune(g, 'r_might', 1, 2); rn.addRune(g, 'r_flame', 2, 1);
+  const total = () => Object.values(g.runes.bag).reduce((a, b) => a + b, 0) + Object.values(g.runes.equipped).reduce((a, m) => a + Object.keys(m).length, 0);
+  const t0 = total();
+  const a1 = rn.equipRune(g, 'warrior', 'w_a', 'r_might:1', 'core'); const a2 = rn.equipRune(g, 'warrior', 'w_a', 'r_flame:2', 'core'); const a3 = rn.equipRune(g, 'warrior', 'w_a', null, 'core');
+  if (a1.ok && a2.ok && a2.replaced === 'r_might:1' && a3.ok && total() === t0 && g.runes.bag['r_might:1'] === 2 && !g.runes.equipped.warrior.w_a) ok('符文：裝備／替換／卸下，總數守恆（沒有複製或遺失）'); else bad('equipRune 守恆');
+  const miss = rn.equipRune(g, 'warrior', 'w_a', 'r_venom:1', 'core'); rn.addRune(g, 'r_guard', 1, 1);
+  const wrongRole = rn.equipRune(g, 'warrior', 'w_a', 'r_guard:1', 'core'); const rightRole = rn.equipRune(g, 'warrior', 'w_b', 'r_guard:1', 'buff');
+  if (!miss.ok && !wrongRole.ok && wrongRole.reason === 'role' && rightRole.ok) ok('符文：背包沒有不能裝、輔助符文只能裝在增益／防禦／戰術技能'); else bad('equipRune 限制');
+  // 合成
+  const f = {}; rn.addRune(f, 'r_swift', 1, 7); let seq = 0; const rng = () => [0.0, 0.5][seq++ % 2];
+  const f1 = rn.fuseRune(f, 'r_swift:1', rng); const f2 = rn.fuseRune(f, 'r_swift:1', rng); const f3 = rn.fuseRune(f, 'r_swift:1', rng);
+  const cnt = Object.values(f.runes.bag).reduce((a, b) => a + b, 0);
+  if (f1.ok && f2.ok && !f3.ok && f3.reason === 'count' && f.runes.bag['r_swift:1'] === 1 && cnt === 3 && parseInt(f1.result.split(':')[1]) === 2) ok('符文：3 合 1 升一階、材料不足時不合成、數量正確'); else bad('fuseRune ' + JSON.stringify([f1, f2, f3, f.runes.bag]));
+  const mx = {}; rn.addRune(mx, 'r_swift', 4, 5); if (!rn.fuseRune(mx, 'r_swift:4').ok) ok('符文：最高階不能再合成'); else bad('最高階合成');
+  // 掉落
+  let low = 0, hi = 0, bad3 = 0; const counts = { 1: 0, 2: 0, 3: 0, 4: 0 }; let n = 0;
+  for (let i = 0; i < 20000; i++) { const d = rn.rollRuneDrop(10, true, 0, 0); if (d) { n++; counts[d.tier]++; if (d.tier > 1) bad3++; } }
+  for (let i = 0; i < 20000; i++) { const d = rn.rollRuneDrop(95, true, 0, 10); if (d) { hi++; counts[d.tier]++; } }
+  const mobN = (() => { let c = 0; for (let i = 0; i < 40000; i++) if (rn.rollRuneDrop(10, false, 0, 0)) c++; return c; })();
+  if (!bad3 && n > 1500 && n < 2500 && counts[4] > 0 && mobN > 100 && mobN < 320) ok(`符文掉落：關卡 10 只出殘破階、首領約 10%（${n}/20000）、小怪約 0.5%（${mobN}/40000）、後期出完美階（${counts[4]}）`); else bad(`符文掉落 bad3=${bad3} n=${n} t4=${counts[4]} mob=${mobN}`);
+  // 效果套用
+  const base = { classId: 'warrior', skillSpecs: {} };
+  const sid = Object.keys(beng.SKILL_BUILD_SPECS).find((x) => beng.SKILL_BUILD_SPECS[x].role === 'core');
+  const sid2 = Object.keys(beng.SKILL_BUILD_SPECS).find((x) => beng.SKILL_BUILD_SPECS[x].role === 'buff');
+  const m0 = beng.computeSkillBuildMods(base, 'warrior', sid, 5);
+  const withR = (key, skill) => beng.computeSkillBuildMods({ ...base, runes: { bag: {}, equipped: { warrior: { [skill]: key } } } }, 'warrior', skill, 5);
+  const mMight = withR('r_might:4', sid); const mFlame = withR('r_flame:1', sid); const mSwift = withR('r_swift:2', sid);
+  const mGuardCore = withR('r_guard:4', sid); const mGuardBuff = withR('r_guard:4', sid2); const b0 = beng.computeSkillBuildMods(base, 'warrior', sid2, 5);
+  const mRuin = withR('r_ruin:1', sid);
+  const effOk = Math.abs(mMight.dmgMult - m0.dmgMult - 0.35) < 1e-9 && mFlame.applyStatuses.has('burn') && !m0.applyStatuses.has('burn') && mSwift.cdMult < m0.cdMult
+    && mGuardCore.cdMult === m0.cdMult && mGuardBuff.cdMult < b0.cdMult && mRuin.cdMult > m0.cdMult && mRuin.dmgMult > m0.dmgMult;
+  if (effOk) ok('符文效果：傷害／冷卻／異常正確套用，毀滅符文有冷卻代價，輔助符文裝在核心技能上無效'); else bad(`符文效果 might=${mMight.dmgMult - m0.dmgMult} flame=${mFlame.applyStatuses.has('burn')} swift=${mSwift.cdMult} guardCore=${mGuardCore.cdMult} guardBuff=${mGuardBuff.cdMult}/${b0.cdMult} ruin=${mRuin.cdMult}`);
+  // 全部符文 × 全部技能有限值
+  let nbad = 0;
+  for (const id of ids) for (const tier of [1, 2, 3, 4]) for (const skill of Object.keys(beng.SKILL_BUILD_SPECS).slice(0, 40)) {
+    const m = beng.computeSkillBuildMods({ ...base, runes: { equipped: { warrior: { [skill]: `${id}:${tier}` } } } }, 'warrior', skill, 12);
+    if (![m.dmgMult, m.cdMult, m.overpowerChance, m.luckyChance].every(Number.isFinite) || m.cdMult <= 0) nbad++;
+  }
+  if (!nbad) ok('符文：24 種 × 4 階 × 40 技能的修正值皆有限且冷卻倍率為正（3840 組）'); else bad('符文有限值 ' + nbad);
+  // 存檔往返
+  const sv = save.createInitialState('mage'); sv.characterCreated = true; sv.nickname = 'R'; rn.addRune(sv, 'r_tyrant', 3, 2); rn.equipRune(sv, 'mage', 'm_fire_bolt', 'r_tyrant:3', 'core'); save.saveGame(sv);
+  const lv = save.loadGame();
+  if (lv.runes.bag['r_tyrant:3'] === 1 && lv.runes.equipped.mage.m_fire_bolt === 'r_tyrant:3') ok('符文：存檔→讀檔往返'); else bad('符文存檔往返 ' + JSON.stringify(lv.runes));
+}
+
+// ---- V337：職業第二機制 ----
+{
+  const classes = ['warrior', 'ranger', 'mage', 'paladin', 'necro', 'assassin'];
+  let dataBad = 0; const ids = new Set();
+  for (const cid of classes) {
+    const list = sdata.SECOND_MECHANIC[cid] || [];
+    if (list.length !== 3 || JSON.stringify(list.map((o) => o.need)) !== '[1,5,10]') dataBad++;
+    for (const o of list) { if (ids.has(o.id)) dataBad++; ids.add(o.id); if (!o.name || !o.badge || !o.proc || !Object.keys(o.stats).length || !sdata.describeSecond(o)) dataBad++; if (!Object.values(o.stats).every(Number.isFinite)) dataBad++; }
+  }
+  if (!dataBad) ok('第二機制資料：6 職業 × 3 選項（輪迴 1／5／10 次解鎖）、編號不重複、效果完整'); else bad('第二機制資料 ' + dataBad);
+  let gateBad = 0; let statBad = 0;
+  for (const cid of classes) {
+    const o = sdata.SECOND_MECHANIC[cid][1];
+    const st = { classId: cid, level: 70, rebirthCount: 0, classMechanic: { [cid]: { second: o.id } } };
+    if (cmech.getSecondMechanic(st, cid) !== null) gateBad++;
+    st.rebirthCount = 4; if (cmech.getSecondMechanic(st, cid) !== null) gateBad++;
+    st.rebirthCount = 5; if (cmech.getSecondMechanic(st, cid)?.id !== o.id) gateBad++;
+    const withSec = stat.recalcPlayerStats({ ...st }); const without = stat.recalcPlayerStats({ ...st, classMechanic: {} });
+    const diff = Object.keys(withSec).some((k) => typeof withSec[k] === 'number' && Math.abs(withSec[k] - without[k]) > 1e-9);
+    const locked = stat.recalcPlayerStats({ ...st, rebirthCount: 0 }); const lockedNo = stat.recalcPlayerStats({ ...st, rebirthCount: 0, classMechanic: {} });
+    const same = Object.keys(locked).every((k) => typeof locked[k] !== 'number' || Math.abs(locked[k] - lockedNo[k]) < 1e-9);
+    if (!diff || !same) statBad++;
+  }
+  if (!gateBad) ok('第二機制：輪迴次數不足不生效，達標才生效'); else bad('第二機制解鎖門檻 ' + gateBad);
+  if (!statBad) ok('第二機制：達標後屬性有變化、未達標時屬性與沒選相同（6 職業）'); else bad('第二機制屬性 ' + statBad);
+  const st2 = { rebirthCount: 5 };
+  const r1 = cmech.setSecondMechanic(st2, 'mage', 'ms_saturate'); const r2 = cmech.setSecondMechanic(st2, 'mage', 'ms_vortex'); const r3 = cmech.setSecondMechanic(st2, 'mage', 'nope'); const r4 = cmech.setSecondMechanic(st2, 'mage', null);
+  if (r1 && !r2 && !r3 && r4 && st2.classMechanic.mage.second === null) ok('第二機制：設定／未解鎖拒絕／未知編號拒絕／關閉'); else bad(`setSecondMechanic ${r1} ${r2} ${r3} ${r4}`);
+  const ev = sdata.SECOND_MECHANIC.warrior[0]; const procs = [1, 2, 3, 4, 5, 6, 10].map((c) => cmech.secondMechanicProc(ev, c).dmgMult);
+  const heal = cmech.secondMechanicProc(sdata.SECOND_MECHANIC.warrior[1], 7); const cd = cmech.secondMechanicProc(sdata.SECOND_MECHANIC.warrior[2], 7); const mn = cmech.secondMechanicProc(sdata.SECOND_MECHANIC.mage[0], 7);
+  if (JSON.stringify(procs) === '[1,1,1,1,1.8,1,1.8]' && heal.healPct === 2.5 && cd.cdRefundMs === 500 && mn.manaPct === 4 && cmech.secondMechanicProc(null, 3).dmgMult === 1) ok('第二機制觸發：每第 N 次爆發、回血、縮短冷卻、回魔都正確'); else bad('secondMechanicProc ' + JSON.stringify(procs));
 }
 
 console.log(out.join('\n'));

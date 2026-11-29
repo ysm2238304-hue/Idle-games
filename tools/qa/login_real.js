@@ -73,7 +73,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const d2 = await cloud('uid_old');
   rec('金幣變動後雲端存檔更新（寫入通過安全規則）', !!d2 && d2.gold === 424242, String(d2 && d2.gold));
   // V329：雲端文件瘦身（省略與 vaultTabs[0] 相同的 vaultItems、省略目前英雄的 heroProfiles 副本）並帶版本與統計
-  rec('雲端文件含 saveVersion 與 playStats', !!d2 && d2.saveVersion === 1 && !!d2.playStats && typeof d2.playStats.playMs === 'number', JSON.stringify(d2 && { v: d2.saveVersion, pm: d2.playStats && d2.playStats.playMs }));
+  rec('雲端文件含 saveVersion 與 playStats', !!d2 && d2.saveVersion >= 2 && !!d2.playStats && typeof d2.playStats.playMs === 'number', JSON.stringify(d2 && { v: d2.saveVersion, pm: d2.playStats && d2.playStats.playMs }));
   rec('雲端文件已瘦身：省略重複的 vaultItems 與目前英雄的 heroProfiles 副本', !!d2 && !('vaultItems' in d2) && !(d2.heroProfiles && d2.heroProfiles[d2.classId]), JSON.stringify({ vaultItems: d2 && 'vaultItems' in d2, hp: d2 && d2.heroProfiles ? Object.keys(d2.heroProfiles) : null }));
   // 巢狀陣列轉換：真實 Firestore 不接受巢狀陣列，確認寫入的資料可還原
   rec('雲端文件為合法 Firestore 資料（含 skillTree、inventory）', !!d2 && typeof d2.skillTree === 'object' && Array.isArray(d2.inventory));

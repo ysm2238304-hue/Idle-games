@@ -1,6 +1,7 @@
-import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=333';
-import { generateLoot } from './lootGen.js?v=333';
-import { BALANCE } from '../data/balance.js?v=333';
+import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=337';
+import { generateLoot } from './lootGen.js?v=337';
+import { BALANCE } from '../data/balance.js?v=337';
+import { ensureRunes } from './runeSystem.js?v=337';
 
 const SAVE_KEY = 'desk_diablo_idle_save_v1';
 
@@ -71,6 +72,7 @@ export function createInitialState(classId = 'warrior') {
     skillPoints: 1,
     skillTree: { w_whirlwind: 1, r_volley: 1, m_meteor: 1, p_hammer: 1, n_skeleton: 1, a_blitz: 1 },
     autoCastByClass: {},
+    runes: { bag: {}, equipped: {} },
     equippedSkillsByClass: {
       warrior: ['whirlwind', null, null],
       ranger: ['volley', null, null],
@@ -210,6 +212,7 @@ export function loadGame() {
         ...(parsed.equippedSkillsByClass || {}),
       },
       autoCastByClass: (parsed.autoCastByClass && typeof parsed.autoCastByClass === 'object' && !Array.isArray(parsed.autoCastByClass)) ? parsed.autoCastByClass : {},
+      runes: parsed.runes,
       nickname: typeof parsed.nickname === 'string' ? parsed.nickname : '',
       characterCreated: !!parsed.characterCreated,
       classProgress: (parsed.classProgress && typeof parsed.classProgress === 'object') ? parsed.classProgress : null,
@@ -269,6 +272,7 @@ export function loadGame() {
     // 來源檔沒有版本欄位 = 舊版（v0）；base 預設的版本不能蓋過它，否則遷移會被跳過
     merged.saveVersion = parsed.saveVersion;
     merged.playStats = parsed.playStats;
+    ensureRunes(merged); // V336：修正壞掉的符文資料
     return migrateSave(merged);
   } catch (e) {
     console.warn('讀檔失敗:', e);

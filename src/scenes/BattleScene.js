@@ -1,39 +1,39 @@
-import { getClassMechanicConfig } from '../logic/classMechanics.js?v=333';
-import { computeSkillBuildMods, checkCompoundReaction, getSmartAutoSlotOrder } from '../logic/buildEngine.js?v=333';
-import { CLASSES } from '../data/classes.js?v=333';
-import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=333';
-import { RANGER_SKILLS } from '../data/rangerSkills.js?v=333';
-import { MAGE_SKILLS } from '../data/mageSkills.js?v=333';
-import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=333';
-import { NECRO_SKILLS } from '../data/necroSkills.js?v=333';
-import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=333';
-import { RARITIES } from '../data/items.js?v=333';
-import { getAutoCastRules, applyAutoCastRules } from '../logic/autoCast.js?v=333';
-import { effSkillLevel } from '../logic/skillLevel.js?v=333';
-import { petEnhanceMult } from '../logic/enhanceSystem.js?v=333';
-import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=333';
-import { createStageEncounters, spawnSingleMonster, getChapterIdx, getStageLabel, ZONE_OBSTACLES } from '../data/monsters.js?v=333';
-import { formatNum } from '../logic/statCalc.js?v=333';
-import { MageVfxDirector } from '../vfx/MageVfxDirector.js?v=333';
-import { NecroVfxDirector } from '../vfx/NecroVfxDirector.js?v=333';
-import { WarriorVfxDirector } from '../vfx/WarriorVfxDirector.js?v=333';
-import { RangerVfxDirector } from '../vfx/RangerVfxDirector.js?v=333';
-import { AssassinVfxDirector } from '../vfx/AssassinVfxDirector.js?v=333';
-import { PaladinVfxDirector } from '../vfx/PaladinVfxDirector.js?v=333';
-import { FloatingTextPool } from '../vfx/FloatingTextPool.js?v=333';
-import { ParticlePool } from '../vfx/ParticlePool.js?v=333';
-import { TrainingArenaController } from '../combat/TrainingArenaController.js?v=333';
-import { HERO_V307_READY, getHeroAtlasInfo, getSkillAnimAction, getActionAnimDurationMs, resolveHeroAnimKey, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=333';
-import { BattleMiniDpsHud } from '../ui/BattleMiniDpsHud.js?v=333';
-import { CameraZoomHelper } from './CameraZoomHelper.js?v=333';
-import { MonsterVfxDirector } from '../vfx/MonsterVfxDirector.js?v=333';
-import { MonsterSkillEngine } from '../combat/MonsterSkillEngine.js?v=333';
-import { warriorCombatMethods } from '../combat/classes/warriorCombat.js?v=333';
-import { rangerCombatMethods } from '../combat/classes/rangerCombat.js?v=333';
-import { mageCombatMethods } from '../combat/classes/mageCombat.js?v=333';
-import { paladinCombatMethods } from '../combat/classes/paladinCombat.js?v=333';
-import { necroCombatMethods } from '../combat/classes/necroCombat.js?v=333';
-import { assassinCombatMethods } from '../combat/classes/assassinCombat.js?v=333';
+import { getClassMechanicConfig, getSecondMechanic, secondMechanicProc } from '../logic/classMechanics.js?v=337';
+import { computeSkillBuildMods, checkCompoundReaction, getSmartAutoSlotOrder } from '../logic/buildEngine.js?v=337';
+import { CLASSES } from '../data/classes.js?v=337';
+import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=337';
+import { RANGER_SKILLS } from '../data/rangerSkills.js?v=337';
+import { MAGE_SKILLS } from '../data/mageSkills.js?v=337';
+import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=337';
+import { NECRO_SKILLS } from '../data/necroSkills.js?v=337';
+import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=337';
+import { RARITIES } from '../data/items.js?v=337';
+import { getAutoCastRules, applyAutoCastRules } from '../logic/autoCast.js?v=337';
+import { effSkillLevel } from '../logic/skillLevel.js?v=337';
+import { petEnhanceMult } from '../logic/enhanceSystem.js?v=337';
+import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=337';
+import { createStageEncounters, spawnSingleMonster, getChapterIdx, getStageLabel, ZONE_OBSTACLES } from '../data/monsters.js?v=337';
+import { formatNum } from '../logic/statCalc.js?v=337';
+import { MageVfxDirector } from '../vfx/MageVfxDirector.js?v=337';
+import { NecroVfxDirector } from '../vfx/NecroVfxDirector.js?v=337';
+import { WarriorVfxDirector } from '../vfx/WarriorVfxDirector.js?v=337';
+import { RangerVfxDirector } from '../vfx/RangerVfxDirector.js?v=337';
+import { AssassinVfxDirector } from '../vfx/AssassinVfxDirector.js?v=337';
+import { PaladinVfxDirector } from '../vfx/PaladinVfxDirector.js?v=337';
+import { FloatingTextPool } from '../vfx/FloatingTextPool.js?v=337';
+import { ParticlePool } from '../vfx/ParticlePool.js?v=337';
+import { TrainingArenaController } from '../combat/TrainingArenaController.js?v=337';
+import { HERO_V307_READY, getHeroAtlasInfo, getSkillAnimAction, getActionAnimDurationMs, resolveHeroAnimKey, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=337';
+import { BattleMiniDpsHud } from '../ui/BattleMiniDpsHud.js?v=337';
+import { CameraZoomHelper } from './CameraZoomHelper.js?v=337';
+import { MonsterVfxDirector } from '../vfx/MonsterVfxDirector.js?v=337';
+import { MonsterSkillEngine } from '../combat/MonsterSkillEngine.js?v=337';
+import { warriorCombatMethods } from '../combat/classes/warriorCombat.js?v=337';
+import { rangerCombatMethods } from '../combat/classes/rangerCombat.js?v=337';
+import { mageCombatMethods } from '../combat/classes/mageCombat.js?v=337';
+import { paladinCombatMethods } from '../combat/classes/paladinCombat.js?v=337';
+import { necroCombatMethods } from '../combat/classes/necroCombat.js?v=337';
+import { assassinCombatMethods } from '../combat/classes/assassinCombat.js?v=337';
 
 
 const MAP_W = 4096;
@@ -1143,6 +1143,16 @@ export class BattleScene extends Phaser.Scene {
     }
     const echoRefund = (curCid === 'mage' && this.getStats().activeEffects.has('arcane_echo') && Math.random() < 0.25);
     const buildMods = computeSkillBuildMods(this.getState(), curCid, info.id, info.level);
+    // V337：職業第二機制（輪迴達標後啟用）的施放觸發
+    const secOpt = getSecondMechanic(this.getState(), curCid);
+    if (secOpt) {
+      this._secondCastCount = (this._secondCastCount || 0) + 1;
+      const pr = secondMechanicProc(secOpt, this._secondCastCount);
+      if (pr.dmgMult !== 1) { buildMods.dmgMult *= pr.dmgMult; this.spawnFloatingText(this.hero.x, this.hero.y - 100, `${secOpt.name}！`, secOpt.color, 14); }
+      if (pr.healPct) this.healHero(Math.round(this.playerMaxHp * pr.healPct / 100));
+      if (pr.cdRefundMs) this.slotCdTimers.forEach((_, i) => { if (i !== slotIdx) this.slotCdTimers[i] += pr.cdRefundMs; });
+      if (pr.manaPct) this.restoreMana?.(Math.round(this.playerMaxMp * pr.manaPct / 100));
+    }
     this._activeBuildMods = buildMods;
     this._activeBuildModsUntil = (this.time?.now || 0) + 1200;
     this._activeDamageSource = info?.name || info?.id || '技能';
