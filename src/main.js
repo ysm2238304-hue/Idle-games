@@ -1,18 +1,18 @@
-import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=328';
-import { CLASSES } from './data/classes.js?v=328';
-import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult } from './data/monsters.js?v=328';
-import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=328';
-import { RANGER_SKILLS } from './data/rangerSkills.js?v=328';
-import { MAGE_SKILLS } from './data/mageSkills.js?v=328';
-import { PALADIN_SKILLS } from './data/paladinSkills.js?v=328';
-import { NECRO_SKILLS } from './data/necroSkills.js?v=328';
-import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=328';
-import { RARITIES } from './data/items.js?v=328';
-import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=328';
-import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=328';
-import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, generateBlackMarketItem } from './logic/lootGen.js?v=328';
-import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum } from './logic/statCalc.js?v=328';
-import { createInitialState, loadGame, saveGame, calcOfflineProgress } from './logic/saveSystem.js?v=328';
+import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=329';
+import { CLASSES } from './data/classes.js?v=329';
+import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult } from './data/monsters.js?v=329';
+import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=329';
+import { RANGER_SKILLS } from './data/rangerSkills.js?v=329';
+import { MAGE_SKILLS } from './data/mageSkills.js?v=329';
+import { PALADIN_SKILLS } from './data/paladinSkills.js?v=329';
+import { NECRO_SKILLS } from './data/necroSkills.js?v=329';
+import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=329';
+import { RARITIES } from './data/items.js?v=329';
+import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=329';
+import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=329';
+import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, generateBlackMarketItem } from './logic/lootGen.js?v=329';
+import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum } from './logic/statCalc.js?v=329';
+import { createInitialState, loadGame, saveGame, calcOfflineProgress, migrateSave, compactForCloud, expandFromCloud, estimateSaveBytes, CLOUD_DOC_SOFT_LIMIT_BYTES } from './logic/saveSystem.js?v=329';
 import {
   initCloudAuth,
   signInWithGoogle,
@@ -21,26 +21,26 @@ import {
   loadCloudSave,
   saveCloudData,
   deleteCloudSave,
-} from './auth/firebase.js?v=328';
-import { BattleScene } from './scenes/BattleScene.js?v=328';
-import { TownScene } from './scenes/TownScene.js?v=328';
-import { TOWN_SPLASHES } from './data/towns/splashes.js?v=328';
-import { DashboardUI } from './ui/DashboardUI.js?v=328';
-import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=328';
-import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=328';
-import { UniversalTooltip } from './ui/UniversalTooltip.js?v=328';
-import { SkillSpecModal } from './ui/SkillSpecModal.js?v=328';
-import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=328';
-import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=328';
-import { EndgameModal } from './ui/EndgameModal.js?v=328';
-import { TownBgmEngine } from './audio/TownBgmEngine.js?v=328';
-import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=328';
-import { HudSettingsManager } from './ui/HudSettingsManager.js?v=328';
-import { ShopModal } from './ui/ShopModal.js?v=328';
-import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=328';
-import { ACHIEVEMENTS } from './data/achievements.js?v=328';
-import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=328';
-import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=328';
+} from './auth/firebase.js?v=329';
+import { BattleScene } from './scenes/BattleScene.js?v=329';
+import { TownScene } from './scenes/TownScene.js?v=329';
+import { TOWN_SPLASHES } from './data/towns/splashes.js?v=329';
+import { DashboardUI } from './ui/DashboardUI.js?v=329';
+import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=329';
+import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=329';
+import { UniversalTooltip } from './ui/UniversalTooltip.js?v=329';
+import { SkillSpecModal } from './ui/SkillSpecModal.js?v=329';
+import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=329';
+import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=329';
+import { EndgameModal } from './ui/EndgameModal.js?v=329';
+import { TownBgmEngine } from './audio/TownBgmEngine.js?v=329';
+import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=329';
+import { HudSettingsManager } from './ui/HudSettingsManager.js?v=329';
+import { ShopModal } from './ui/ShopModal.js?v=329';
+import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=329';
+import { ACHIEVEMENTS } from './data/achievements.js?v=329';
+import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=329';
+import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=329';
 
 let gameState = loadGame() || createInitialState('warrior');
 let computedStats = recalcPlayerStats(gameState);
@@ -82,7 +82,13 @@ function persistAll(syncCloud = false) {
   saveGame(gameState);
   const user = getCurrentUser();
   if (syncCloud && user) {
-    saveCloudData(user.uid, gameState);
+    // v329: 先瘦身再上傳（Firestore 單檔 1 MiB 上限）；仍超過軟上限時略過雲端寫入、保留本機存檔並警告一次
+    const payload = compactForCloud(gameState);
+    if (estimateSaveBytes(payload) > CLOUD_DOC_SOFT_LIMIT_BYTES) {
+      if (!window.__CLOUD_SIZE_WARNED__) { window.__CLOUD_SIZE_WARNED__ = true; console.warn('存檔過大，已暫停雲端同步（本機存檔不受影響）'); ui.addLog('⚠️ 存檔過大，雲端同步已暫停，本機存檔不受影響。請清理背包與倉庫。', 'system'); }
+    } else {
+      saveCloudData(user.uid, payload);
+    }
   }
 }
 
@@ -111,6 +117,9 @@ const hudSettings = new HudSettingsManager({
       if (!parsed || typeof parsed !== 'object' || !parsed.classId) return false;
       const base = createInitialState(parsed.classId || 'warrior');
       Object.assign(gameState, base, parsed);
+      gameState.saveVersion = parsed.saveVersion;
+      gameState.playStats = parsed.playStats;
+      migrateSave(gameState);
       if (gameState.userSettings) hudSettings.importSettings(gameState.userSettings);
       refreshStatsAndUI();
       persistAll(true);
@@ -807,11 +816,18 @@ if (typeof window !== 'undefined') {
   };
 }
 
+// v329: 帳號層級遊玩統計（遊玩時間、掉落、擊殺首領、總收入）；缺欄位時由 migrateSave 補齊
+function ps() {
+  if (!gameState.playStats) migrateSave(gameState);
+  return gameState.playStats;
+}
+
 function grantExp(amount, opts = {}) {
   const expBuffMult = ((gameState.potionBuffs?.expUntil || 0) > Date.now()) ? 1.25 : 1.0;
   const gapMult = opts.skipGap ? 1.0 : calcLevelGapExpMult(gameState.level || 1, opts.stage || gameState.stage || 1);
   const gained = Math.max(1, Math.round(amount * (computedStats.expMult || 1) * expBuffMult * gapMult));
   gameState.exp += gained;
+  ps().totalExp += gained;
   if (!opts.skipTrack) window.__EXP_TRACKER__?.record?.(gained);
   let need = getExpToNext(gameState.level);
   while (gameState.exp >= need) {
@@ -1121,6 +1137,12 @@ function initPhaserGame() {
       },
       onLootPickedUp: (item) => {
         if (!item) return;
+        {
+          const d = ps().drops;
+          const key = item.isPet ? 'pet' : item.rarity;
+          if (key in d) d[key] += 1;
+          if (item.rarity === 'mythic') ps().bossesSinceMythic = 0;
+        }
         if (item.isPet) {
           if (powerSaveSession) powerSaveSession.pets += 1;
           if (!gameState.pets) gameState.pets = [];
@@ -1141,8 +1163,11 @@ function initPhaserGame() {
         const comboMult = cCnt >= 100 ? 1.3 : (cCnt >= 60 ? 1.18 : (cCnt >= 30 ? 1.1 : (cCnt >= 15 ? 1.05 : 1)));
         const goldGain = Math.round(mob.gold * (1 + computedStats.goldFind / 100) * comboMult);
         gameState.gold += goldGain;
+        ps().totalGold += goldGain;
         gameState.kills += 1;
         if (mob.isBoss) {
+          ps().bossKills += 1;
+          ps().bossesSinceMythic += 1;
           if (!gameState.bountyProgress) gameState.bountyProgress = { bossKills: 0, claimed: {} };
           gameState.bountyProgress.bossKills = (gameState.bountyProgress.bossKills || 0) + 1;
           gameState.glyphXp = (gameState.glyphXp || 0) + Math.round(25 + (mob.stage || 1) * 4);
@@ -2480,6 +2505,8 @@ function startAdventure() {
   if (offline) {
     ui.showOfflineModal(offline, () => {
       gameState.gold += offline.goldEarned;
+      ps().totalGold += offline.goldEarned;
+      ps().offlineMs += Math.max(0, Math.round((offline.elapsedSec || 0) * 1000));
       grantExp(offline.expEarned, { skipGap: true, skipTrack: true });
       offline.itemsFound.forEach((it) => handleLootDrop(it));
       refreshStatsAndUI();
@@ -2771,7 +2798,12 @@ initCloudAuth(async (user) => {
         classProgress: cloudData.classProgress || gameState.classProgress || null,
         userSettings: cloudData.userSettings || gameState.userSettings || null,
         inventory: Array.isArray(cloudData.inventory) ? cloudData.inventory : [],
+        saveVersion: cloudData.saveVersion,
+        playStats: cloudData.playStats,
       };
+      migrateSave(gameState);
+      expandFromCloud(gameState);
+      if (gameState.classId) snapshotHeroToProfile(gameState, gameState.classId);
       if (gameState.userSettings) hudSettings.importSettings(gameState.userSettings);
       refreshStatsAndUI();
     }
@@ -2794,6 +2826,14 @@ initCloudAuth(async (user) => {
 setInterval(() => {
   if (gameStarted) persistAll(true);
 }, 15000);
+// v329: 累計遊玩時間。以實際經過毫秒計，單次最多算 65 秒（背景分頁計時器被節流到每分鐘一次時仍可計入）
+let _lastPlayTick = Date.now();
+setInterval(() => {
+  const now = Date.now();
+  const dt = Math.min(65000, Math.max(0, now - _lastPlayTick));
+  _lastPlayTick = now;
+  if (gameStarted && gameState) ps().playMs += dt;
+}, 1000);
 window.addEventListener('beforeunload', () => persistAll(true));
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') persistAll(true);

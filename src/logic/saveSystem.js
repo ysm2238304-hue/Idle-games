@@ -1,10 +1,56 @@
-import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=328';
-import { generateLoot } from './lootGen.js?v=328';
+import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=329';
+import { generateLoot } from './lootGen.js?v=329';
+import { BALANCE } from '../data/balance.js?v=329';
 
 const SAVE_KEY = 'desk_diablo_idle_save_v1';
 
+// v329: 存檔結構版本。每次改存檔欄位時 +1，並在 MIGRATIONS 末端加一個「從舊版升到新版」的函式。
+// 讀檔（本機、雲端、匯入）一律先經過 migrateSave，舊檔會自動補欄位與換算。
+export const SAVE_VERSION = 1;
+
+const DROP_RARITIES = ['common', 'magic', 'rare', 'legendary', 'set', 'mythic', 'pet'];
+
+// v329: 帳號層級遊玩統計（不隨英雄切換；供成長回饋面板、保底與平衡校準使用）
+export function createPlayStats() {
+  const drops = {};
+  for (const r of DROP_RARITIES) drops[r] = 0;
+  return { firstPlayedAt: Date.now(), playMs: 0, offlineMs: 0, bossKills: 0, bossesSinceMythic: 0, totalGold: 0, totalExp: 0, drops };
+}
+
+export function sanitizePlayStats(ps) {
+  const base = createPlayStats();
+  const src = (ps && typeof ps === 'object') ? ps : {};
+  const num = (v, d) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : d; };
+  const out = { ...base };
+  out.firstPlayedAt = num(src.firstPlayedAt, base.firstPlayedAt) || base.firstPlayedAt;
+  for (const k of ['playMs', 'offlineMs', 'bossKills', 'bossesSinceMythic', 'totalGold', 'totalExp']) out[k] = num(src[k], 0);
+  const sd = (src.drops && typeof src.drops === 'object') ? src.drops : {};
+  for (const r of DROP_RARITIES) out.drops[r] = num(sd[r], 0);
+  return out;
+}
+
+const MIGRATIONS = [
+  // v0 → v1（V329）：加入 saveVersion 與 playStats
+  (s) => { s.playStats = sanitizePlayStats(s.playStats); },
+];
+
+export function migrateSave(state) {
+  if (!state || typeof state !== 'object') return state;
+  let v = Number.isFinite(Number(state.saveVersion)) ? Math.max(0, Math.floor(Number(state.saveVersion))) : 0;
+  if (v > SAVE_VERSION) return state; // 來自更新版本的存檔：不降版、不動它
+  while (v < SAVE_VERSION) {
+    try { MIGRATIONS[v](state); } catch (e) { console.warn(`存檔遷移 v${v}→v${v + 1} 失敗:`, e); }
+    v += 1;
+  }
+  state.saveVersion = SAVE_VERSION;
+  state.playStats = sanitizePlayStats(state.playStats);
+  return state;
+}
+
 export function createInitialState(classId = 'warrior') {
   return {
+    saveVersion: SAVE_VERSION,
+    playStats: createPlayStats(),
     classId,
     nickname: '',
     characterCreated: false,
@@ -65,9 +111,54 @@ export function createInitialState(classId = 'warrior') {
   };
 }
 
+// v329: 雲端存檔瘦身。Firestore 單一文件上限 1 MiB，1000 小時後 6 個英雄 × 背包／倉庫的最壞情況約 850 KB。
+// 去掉兩種純重複資料：① 與 vaultTabs[0] 內容相同的 vaultItems；② 與頂層資料相同的「目前英雄」heroProfiles 副本
+// （讀檔後由 main.js 的 snapshotHeroToProfile 重建）。回傳新物件，不改動傳入的 state。
+export const CLOUD_DOC_SOFT_LIMIT_BYTES = 950 * 1024;
+
+export function compactForCloud(state) {
+  if (!state || typeof state !== 'object') return state;
+  const out = { ...state };
+  const sameAsTab0 = (obj) => {
+    if (!obj || !Array.isArray(obj.vaultTabs) || !Array.isArray(obj.vaultItems)) return false;
+    try { return JSON.stringify(obj.vaultItems) === JSON.stringify(obj.vaultTabs[0] || []); } catch { return false; }
+  };
+  if (sameAsTab0(state)) delete out.vaultItems;
+  if (state.heroProfiles && typeof state.heroProfiles === 'object') {
+    out.heroProfiles = {};
+    for (const [cid, prof] of Object.entries(state.heroProfiles)) {
+      if (cid === state.classId) continue;
+      const q = { ...prof };
+      if (sameAsTab0(prof)) delete q.vaultItems;
+      out.heroProfiles[cid] = q;
+    }
+  }
+  return out;
+}
+
+// 雲端讀回後還原被省略的別名欄位（vaultItems = vaultTabs[0]）。目前英雄的 heroProfiles 由呼叫端重建。
+export function expandFromCloud(state) {
+  if (!state || typeof state !== 'object') return state;
+  if (Array.isArray(state.vaultTabs) && !Array.isArray(state.vaultItems)) state.vaultItems = state.vaultTabs[0] || [];
+  if (state.heroProfiles && typeof state.heroProfiles === 'object') {
+    for (const prof of Object.values(state.heroProfiles)) {
+      if (prof && Array.isArray(prof.vaultTabs) && !Array.isArray(prof.vaultItems)) prof.vaultItems = prof.vaultTabs[0] || [];
+    }
+  }
+  return state;
+}
+
+export function estimateSaveBytes(state) {
+  try {
+    const s = JSON.stringify(state);
+    return typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(s).length : s.length * 2;
+  } catch { return 0; }
+}
+
 export function saveGame(state) {
   try {
     state.lastSavedAt = Date.now();
+    if (!(Number(state.saveVersion) > SAVE_VERSION)) state.saveVersion = SAVE_VERSION;
     localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   } catch (e) {
     console.warn('存檔失敗:', e);
@@ -157,7 +248,10 @@ export function loadGame() {
     if (merged.level - 1 > spent + (merged.skillPoints || 0)) {
       merged.skillPoints = Math.max(0, (merged.level - 1) - spent);
     }
-    return merged;
+    // 來源檔沒有版本欄位 = 舊版（v0）；base 預設的版本不能蓋過它，否則遷移會被跳過
+    merged.saveVersion = parsed.saveVersion;
+    merged.playStats = parsed.playStats;
+    return migrateSave(merged);
   } catch (e) {
     console.warn('讀檔失敗:', e);
     return null;
@@ -167,18 +261,19 @@ export function loadGame() {
 export function calcOfflineProgress(state, computedStats) {
   const now = Date.now();
   const elapsedSec = Math.floor((now - (state.lastSavedAt || now)) / 1000);
-  if (elapsedSec < 25) return null;
+  const OFF = BALANCE.offline;
+  if (elapsedSec < OFF.minElapsedSec) return null;
 
   const offTree = state.skillTree?.greed_offline || 0;
-  const capHours = 6 + offTree;
-  const effRate = 0.50 + offTree * 0.08;
+  const capHours = OFF.baseCapHours + offTree * OFF.perTreeLevel.capHours;
+  const effRate = OFF.baseRate + offTree * OFF.perTreeLevel.rate;
   const cappedSec = Math.min(elapsedSec, capHours * 3600);
 
   const squad = createWaveSquad(state.stage, 1);
   const sampleMob = squad[0];
   // v322: 屬性異常（NaN／負值）時不要把 NaN 寫進金幣與經驗而污染存檔
   const dps = Number.isFinite(computedStats.dps) ? Math.max(1, computedStats.dps) : 1;
-  const timePerKill = Math.max(1.8, sampleMob.maxHp / dps + 0.9);
+  const timePerKill = Math.max(OFF.minSecPerKill, sampleMob.maxHp / dps + OFF.killOverheadSec);
   const estKills = Math.floor((cappedSec / timePerKill) * effRate);
 
   if (estKills <= 0) return null;
@@ -186,7 +281,7 @@ export function calcOfflineProgress(state, computedStats) {
   const goldFind = Number.isFinite(computedStats.goldFind) ? computedStats.goldFind : 0;
   const goldEarned = Math.round(estKills * sampleMob.gold * (1 + goldFind / 100));
   const gapMult = calcLevelGapExpMult(state.level || 1, state.stage || 1);
-  const expEarned = Math.round(estKills * sampleMob.exp * (Number.isFinite(computedStats.expMult) ? computedStats.expMult : 1) * 0.45 * gapMult);
+  const expEarned = Math.round(estKills * sampleMob.exp * (Number.isFinite(computedStats.expMult) ? computedStats.expMult : 1) * OFF.expFactor * gapMult);
   const itemsFound = [];
   const rollCount = Math.min(6, Math.floor(estKills / 6));
   for (let i = 0; i < rollCount; i++) {

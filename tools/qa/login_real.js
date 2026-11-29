@@ -72,20 +72,23 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await p.waitForTimeout(3500);
   const d2 = await cloud('uid_old');
   rec('金幣變動後雲端存檔更新（寫入通過安全規則）', !!d2 && d2.gold === 424242, String(d2 && d2.gold));
+  // V329：雲端文件瘦身（省略與 vaultTabs[0] 相同的 vaultItems、省略目前英雄的 heroProfiles 副本）並帶版本與統計
+  rec('雲端文件含 saveVersion 與 playStats', !!d2 && d2.saveVersion === 1 && !!d2.playStats && typeof d2.playStats.playMs === 'number', JSON.stringify(d2 && { v: d2.saveVersion, pm: d2.playStats && d2.playStats.playMs }));
+  rec('雲端文件已瘦身：省略重複的 vaultItems 與目前英雄的 heroProfiles 副本', !!d2 && !('vaultItems' in d2) && !(d2.heroProfiles && d2.heroProfiles[d2.classId]), JSON.stringify({ vaultItems: d2 && 'vaultItems' in d2, hp: d2 && d2.heroProfiles ? Object.keys(d2.heroProfiles) : null }));
   // 巢狀陣列轉換：真實 Firestore 不接受巢狀陣列，確認寫入的資料可還原
   rec('雲端文件為合法 Firestore 資料（含 skillTree、inventory）', !!d2 && typeof d2.skillTree === 'object' && Array.isArray(d2.inventory));
   // 規則：他人文件不可讀
-  const denied = await p.evaluate(async () => { const m = await import('/src/auth/firebase.js?v=328'); const r = await m.loadCloudSave('uid_n2'); return r === null; });
+  const denied = await p.evaluate(async () => { const m = await import(`/src/auth/firebase.js?v=${(document.querySelector('script[src*="main.js"]').src.match(/v=(\d+)/)||[])[1]}`); const r = await m.loadCloudSave('uid_n2'); return r === null; });
   rec('安全規則：讀取他人存檔被拒（回傳 null、不拋錯）', denied);
   // 世界頻道：遊戲在登入前就訂閱（被規則擋下），登入後應自動重新訂閱並收到訊息
   await p.waitForTimeout(2500);
   const chatText = await p.evaluate(() => document.body.innerText.includes('HELLO_FROM_EMULATOR'));
   rec('世界頻道：登入後遊戲自己的訂閱收到訊息', chatText);
-  const chatSend = await p.evaluate(async () => { const m = await import('/src/auth/firebase.js?v=328'); const r = await m.sendWorldChatMessage({ sender: 'T', channel: 'world', text: 'SEND_TEST' }); return r.ok; });
+  const chatSend = await p.evaluate(async () => { const m = await import(`/src/auth/firebase.js?v=${(document.querySelector('script[src*="main.js"]').src.match(/v=(\d+)/)||[])[1]}`); const r = await m.sendWorldChatMessage({ sender: 'T', channel: 'world', text: 'SEND_TEST' }); return r.ok; });
   rec('世界頻道：登入後可發言（寫入通過規則）', chatSend);
   // 主城多人即時同步（town_presence_chN）：遊戲每幾秒寫入自己的位置、並訂閱同章其他玩家
   const presence = await p.evaluate(async () => {
-    const m = await import('/src/auth/firebase.js?v=328');
+    const m = await import(`/src/auth/firebase.js?v=${(document.querySelector('script[src*="main.js"]').src.match(/v=(\d+)/)||[])[1]}`);
     const pub = await m.publishTownPresence(0, { name: 'T', classId: 'warrior', level: 33, x: 100, y: 100, dir: 'down', moving: false, power: 1 });
     const sub = await new Promise((res) => { let done = false; m.subscribeTownPresence(0, () => { if (!done) { done = true; res('ok'); } }, (e) => { if (!done) { done = true; res('err:' + String(e).slice(0, 60)); } }).catch(() => res('throw')); setTimeout(() => { if (!done) { done = true; res('timeout'); } }, 5000); });
     return { pub: pub.ok ? 'ok' : (pub.reason || 'fail').slice(0, 60), sub };

@@ -33,6 +33,9 @@
 | `gearsweep.js S BASE seedgear_職業.json` | 角色與裝備視窗：逐一點擊已穿戴欄位與檢視面板按鈕、14 次換裝後「穿戴＋背包」總件數不變 |
 | `worldmap.js S BASE seed.json` | 世界地圖 10 章×（第 1／5／10 關）共 30 次傳送，驗證 stage 與戰鬥場景；再驗證「回本章主城」 |
 | `settings.js S BASE seed.json` | 設定視窗五個分頁：聲音、畫面、玩法開關、HUD 13 個面板顯示／縮放、改鍵／衝突交換／恢復預設、BGM 熱鍵、刪除進度防呆 |
+| `playstats.js S BASE seed.json` | V329 遊玩統計：舊檔補齊 saveVersion／playStats、戰鬥 40 秒後遊玩時間／總金幣／總經驗／掉落累計、存檔寫入 |
+| `savesize.mjs 專案根 版本號` | 最壞情況存檔大小（Firestore 1 MiB 上限）與 `compactForCloud` 瘦身效果，瘦身後需 < 700 KB |
+| `balance_equiv.mjs 舊src上層 新專案根 舊版號 新版號 [seedgear…]` | 平衡參數重構的等價性：舊新兩份程式的經驗／強化／輪迴公式與 `recalcPlayerStats` 輸出必須逐項相同 |
 | `oldsave.mjs 專案根 版本號 [variants.json]` | 22 種舊檔／壞檔（缺欄位、錯型別、已移除技能、關卡 0／負數…）讀檔後算屬性，不得拋錯、不得非有限值；第三參數可輸出變形存檔給 `oldsave_boot.js` |
 | `oldsave_boot.js S BASE variants.json` | 把上述每種存檔實際載入遊戲，不得有 pageerror／console 錯誤，且能進入主城或戰鬥 |
 | `soak.js S BASE seed.json 章 分鐘` | 戰鬥與主城來回切換長時間掛機，每 15 秒取樣記憶體、FPS、場景物件數、補間數、貼圖數；結尾輸出記憶體前後段差異 |
@@ -44,3 +47,8 @@
 | `drawerclick.js S BASE seed.json` | 背包／裝備／強化／技能樹／技能／轉生／寵物／成就塔／商店／設定／世界地圖 11 個視窗內按鈕全點，並檢查狀態無 NaN |
 
 靜態掃描：`npm i eslint@9 globals@15`（裝在暫存資料夾），把 `src/` 複製到 `eslint.config.mjs` 所在資料夾底下後執行 `eslint -c eslint.config.mjs src_copy`；任何 `no-undef` 都是真實的執行期 ReferenceError。
+
+## 成長模擬器（tools/sim）
+純公式模擬 1000 小時的成長曲線，直接呼叫遊戲本身的函式；詳見 `docs/sim-baseline-v329.md`。
+- `node tools/sim/growth.mjs --root <專案根> --ver <版本號> [--class warrior] [--hours 1000] [--every 25] [--rebirth 100] [--stall 20] [--out run.csv]`
+- `node tools/sim/run_all.mjs --root <專案根> --ver <版本號>`：六職業總表與警示（每個階段改版後與基準線對照）

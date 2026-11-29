@@ -15,7 +15,7 @@ const [,, S, BASE, CLS, MIN, OUT] = process.argv;
     await p.evaluate(() => { document.querySelectorAll('#v294-win-tree button:not([disabled])').forEach((b) => { if (/升級|\+|學習|投入/.test(b.textContent) && !/關閉|重置/.test(b.textContent)) b.click(); }); });
     await p.keyboard.press('Escape'); await p.waitForTimeout(250);
     // 自動換上更好的裝備（背包裡戰力高於已穿戴者）
-    await p.evaluate(async () => { const m = await import('/src/logic/lootGen.js?v=328'); const s = window.__IDLE_ARPG_BRIDGE__.getState(); for (const it of [...s.inventory]) { const cur = s.equipment[it.slot]; if (it.slot && (!cur || m.calcItemPower(it) > m.calcItemPower(cur))) { const i = s.inventory.indexOf(it); s.inventory.splice(i, 1); if (cur) s.inventory.unshift(cur); s.equipment[it.slot] = it; } } window.__IDLE_ARPG_BRIDGE__.refreshUI(); });
+    await p.evaluate(async () => { const m = await import(`/src/logic/lootGen.js?v=${(document.querySelector('script[src*="main.js"]').src.match(/v=(\d+)/)||[])[1]}`); const s = window.__IDLE_ARPG_BRIDGE__.getState(); for (const it of [...s.inventory]) { const cur = s.equipment[it.slot]; if (it.slot && (!cur || m.calcItemPower(it) > m.calcItemPower(cur))) { const i = s.inventory.indexOf(it); s.inventory.splice(i, 1); if (cur) s.inventory.unshift(cur); s.equipment[it.slot] = it; } } window.__IDLE_ARPG_BRIDGE__.refreshUI(); });
   };
   const rows = []; const t0 = Date.now(); let lastStage = 1, lastStageT = t0; let stuckFlag = false; let deaths = 0, prevHp = 1;
   while (Date.now() - t0 < Number(MIN) * 60000) {

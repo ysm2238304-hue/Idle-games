@@ -8,7 +8,7 @@ const [,, S, BASE, CLS, DIR, SKIPB] = process.argv;
 const ROOT = '/home/user/Idle-games';
 (async () => {
   globalThis.localStorage = { getItem: () => null, setItem() {} };
-  const m = await import(`${ROOT}/src/data/${CLS}Skills.js?v=328`);
+  const m = await import(`${ROOT}/src/data/${CLS}Skills.js?v=x`);
   const B = m[Object.keys(m).find((k) => /_SKILLS$/.test(k))];
   const ids = Object.keys(B);
   const seed = JSON.parse(fs.readFileSync(`${DIR}/seedgear_${CLS}.json`, 'utf8'));

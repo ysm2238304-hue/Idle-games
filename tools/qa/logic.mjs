@@ -41,6 +41,41 @@ const ok = (m) => out.push('ok   ' + m);
   out.push('info 預設 skillTree 項數=' + Object.keys(d.skillTree).length + ' 總點=' + Object.values(d.skillTree).reduce((a, b) => a + b, 0));
 }
 
+// ---- V329：存檔版本遷移、遊玩統計、雲端瘦身 ----
+{
+  // v0（沒有 saveVersion／playStats）→ 目前版本
+  mem['desk_diablo_idle_save_v1'] = JSON.stringify({ classId: 'warrior', level: 12, gold: 99 });
+  const a = save.loadGame();
+  if (a.saveVersion === save.SAVE_VERSION && a.playStats && a.playStats.drops && a.playStats.playMs === 0 && a.playStats.drops.mythic === 0) ok('舊檔（無版本）讀入後補齊 saveVersion 與 playStats'); else bad('舊檔遷移 ' + JSON.stringify({ v: a.saveVersion, ps: a.playStats }));
+  // 已有 playStats 的檔：數值保留、壞值修正
+  mem['desk_diablo_idle_save_v1'] = JSON.stringify({ classId: 'mage', saveVersion: 1, playStats: { playMs: 5000, totalGold: 'abc', drops: { legendary: 7, mythic: -3 }, bossKills: 4 } });
+  const b = save.loadGame();
+  if (b.playStats.playMs === 5000 && b.playStats.bossKills === 4 && b.playStats.totalGold === 0 && b.playStats.drops.legendary === 7 && b.playStats.drops.mythic === 0) ok('playStats 保留合法值、壞值歸零'); else bad('playStats 清理 ' + JSON.stringify(b.playStats));
+  // 來自更新版本的存檔不降版
+  mem['desk_diablo_idle_save_v1'] = JSON.stringify({ classId: 'mage', saveVersion: 99 });
+  const c = save.loadGame();
+  if (c.saveVersion === 99) ok('更高版本的存檔不被降版'); else bad('高版本存檔被改成 ' + c.saveVersion);
+  // 存檔→讀檔往返保留 playStats
+  const s2 = save.createInitialState('ranger'); s2.characterCreated = true; s2.playStats.playMs = 123456; s2.playStats.drops.set = 3;
+  save.saveGame(s2);
+  const d = save.loadGame();
+  if (d.playStats.playMs === 123456 && d.playStats.drops.set === 3 && d.saveVersion === save.SAVE_VERSION) ok('playStats 存檔往返'); else bad('playStats 往返 ' + JSON.stringify(d.playStats));
+  // 雲端瘦身：不改動原物件、vaultItems 與 vaultTabs[0] 相同時省略、目前英雄副本省略、讀回後還原別名
+  const st = save.createInitialState('warrior');
+  const it = loot.generateBlackMarketItem(60, 'warrior', 'legendary');
+  st.vaultTabs = [[it], [], [], []]; st.vaultItems = st.vaultTabs[0];
+  st.heroProfiles = { warrior: { vaultTabs: st.vaultTabs, vaultItems: st.vaultItems, gold: 1 }, mage: { vaultTabs: [[it], [], [], []], vaultItems: [it], gold: 2 } };
+  const before = JSON.stringify(st);
+  const cp = save.compactForCloud(st);
+  if (JSON.stringify(st) === before) ok('compactForCloud 不改動原狀態'); else bad('compactForCloud 改動了原狀態');
+  if (!('vaultItems' in cp) && !cp.heroProfiles.warrior && cp.heroProfiles.mage && !('vaultItems' in cp.heroProfiles.mage)) ok('compactForCloud 省略重複資料'); else bad('compactForCloud 結果 ' + JSON.stringify(Object.keys(cp)));
+  const back = save.expandFromCloud(JSON.parse(JSON.stringify(cp)));
+  if (JSON.stringify(back.vaultItems) === JSON.stringify(st.vaultItems) && JSON.stringify(back.heroProfiles.mage.vaultItems) === JSON.stringify([it])) ok('expandFromCloud 還原 vaultItems'); else bad('expandFromCloud 未還原');
+  // vaultItems 與 vaultTabs[0] 內容不同時不可省略（避免丟資料）
+  const st2 = save.createInitialState('warrior'); st2.vaultTabs = [[], [], [], []]; st2.vaultItems = [it];
+  if ('vaultItems' in save.compactForCloud(st2)) ok('內容不同的 vaultItems 不會被省略'); else bad('內容不同的 vaultItems 被省略，會丟資料');
+}
+
 // ---- 離線收益 ----
 {
   const mk = (stage, level, ago) => {

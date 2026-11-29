@@ -1,4 +1,5 @@
-import { EQUIP_SLOTS, RARITIES, BASE_ITEMS, AFFIX_POOL, LEGENDARY_EFFECTS, SET_DEFINITIONS, CLASS_ARCHETYPE_SETS, TEMPERING_MANUALS, MYTHIC_UNIQUES } from '../data/items.js?v=328';
+import { BALANCE } from '../data/balance.js?v=329';
+import { EQUIP_SLOTS, RARITIES, BASE_ITEMS, AFFIX_POOL, LEGENDARY_EFFECTS, SET_DEFINITIONS, CLASS_ARCHETYPE_SETS, TEMPERING_MANUALS, MYTHIC_UNIQUES } from '../data/items.js?v=329';
 
 let itemUidCounter = Date.now();
 
@@ -128,9 +129,10 @@ function sortAffixesByClassAndZone(affixes, playerClassId, stage) {
 
 export function generateLoot(stage, isBoss = false, magicFindPct = 0, guaranteed = false, playerClassId = 'warrior') {
   // v240: 第 5 章（Stage 41+）起首領與高難度關卡極低機率掉落「神話暗金（Mythic Unique）」
-  if (stage >= 41) {
-    const mfBonus = 1 + Math.min(2.5, (magicFindPct || 0) / 150);
-    const mythicChance = (isBoss ? 0.018 : 0.0018) * mfBonus;
+  const MY = BALANCE.mythic;
+  if (stage >= MY.minStage) {
+    const mfBonus = 1 + Math.min(MY.mfCapMult, (magicFindPct || 0) / MY.mfDivisor);
+    const mythicChance = (isBoss ? MY.bossChance : MY.mobChance) * mfBonus;
     if (Math.random() < mythicChance) {
       const pool = MYTHIC_UNIQUES.filter((m) => m.classReq === 'all' || m.classReq === playerClassId);
       const mTpl = pool[Math.floor(Math.random() * pool.length)] || MYTHIC_UNIQUES[0];
