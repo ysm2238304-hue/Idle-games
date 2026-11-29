@@ -1544,7 +1544,7 @@ export class BattleScene extends Phaser.Scene {
     this.updateSummons(dt, stats);
 
     const TARGET_MOBS = 29;
-    if (!this.isTrainingMode && !this.trainingArena?.active && !window.__PENDING_TRAINING_ARENA__) {
+    if (!this.isTrainingMode && !this.trainingArena?.active && !window.__PENDING_TRAINING_ARENA__ && !this.towerMode) {
     this.rollingSpawnTimer = (this.rollingSpawnTimer || 0) + delta;
     if (this.rollingSpawnTimer >= 850) {
       this.rollingSpawnTimer = 0;
@@ -3275,7 +3275,7 @@ export class BattleScene extends Phaser.Scene {
         onComplete: () => orb.destroy(),
       });
     }
-    if (this.mapKills % 24 === 0) {
+    if (this.mapKills % 24 === 0 && !this.towerMode) {
       this.potionCharges = Math.min(this.potionMaxCharges, this.potionCharges + 1);
       const curStage = this.getState().stage || 1;
       const bossMob = spawnSingleMonster(curStage, true);
@@ -3342,13 +3342,15 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
-  startTowerRun(floor = 1) {
+  startTowerRun(floor = 1, attempt = 0) {
+    // v327: 原本呼叫不存在的 this.clearMonsters()／this.spawnBossAt()，整個無盡塔一進入就拋錯、永遠無法通關。
     this.towerMode = true;
     this.towerFloor = Math.max(1, floor);
     this.towerEndAt = (this.time?.now || 0) + 60000;
     this.towerClearing = false;
+    this.towerSpawned = 0;
     this.monsterSkills?.clearAll();
-    this.clearMonsters();
+    this.clearAllMonsters();
     this.collectAllGroundLoot?.();
 
     const banner = document.getElementById('tower-hud-banner');
@@ -3359,6 +3361,7 @@ export class BattleScene extends Phaser.Scene {
     const effStage = Math.min(100, Math.max(1, this.towerFloor * 3));
     const scaleMult = Math.pow(1.16, this.towerFloor - 1);
     const count = Math.min(12, 5 + Math.floor(this.towerFloor / 2));
+    let spawned = 0;
     for (let i = 0; i < count; i++) {
       const mob = spawnSingleMonster(effStage, i === count - 1);
       mob.maxHp = Math.round(mob.maxHp * scaleMult);
@@ -3369,7 +3372,14 @@ export class BattleScene extends Phaser.Scene {
       const dist = i === count - 1 ? 340 : 250 + (i % 3) * 55;
       const mx = Phaser.Math.Clamp(this.hero.x + Math.cos(ang) * dist, 280, MAP_W - 280);
       const my = Phaser.Math.Clamp(this.hero.y + Math.sin(ang) * dist, 280, MAP_H - 240);
-      this.spawnBossAt(mob, mx, my);
+      if (this.spawnMonsterInstance(mob, ang, mx, my)) spawned++;
+    }
+    this.towerSpawned = spawned;
+    if (spawned === 0) {
+      // 該章節怪物圖集尚未載入（spawnMonsterInstance 會先觸發載入並回傳 null）：稍後重試，避免「沒有怪物＝直接通關」
+      if (attempt >= 8) { this.exitTowerMode('怪物資源載入失敗，已安全撤退回主城。'); return; }
+      this.time.delayedCall(1500, () => { if (this.towerMode && this.towerFloor === Math.max(1, floor)) this.startTowerRun(floor, attempt + 1); });
+      return;
     }
     this.showBossAlertBanner?.(`無盡深淵 第 ${this.towerFloor} 層試煉`);
   }
@@ -3454,7 +3464,7 @@ export class BattleScene extends Phaser.Scene {
       const ml = document.getElementById('tower-mobs-lbl');
       if (tl) tl.textContent = `⏱️ ${(leftMs / 1000).toFixed(1)}s`;
       if (ml) ml.textContent = `剩餘 ${aliveCnt} 隻`;
-      if (aliveCnt === 0 && !this.towerClearing) {
+      if (aliveCnt === 0 && !this.towerClearing && (this.towerSpawned || 0) > 0) {
         this.towerClearing = true;
         this.callbacks?.onTowerFloorCleared?.(this.towerFloor);
         this.time.delayedCall(2000, () => {
