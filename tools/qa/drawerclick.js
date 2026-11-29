@@ -6,10 +6,10 @@ const [,, S, BASE, SEEDFILE] = process.argv;
 const base = JSON.parse(require('fs').readFileSync(SEEDFILE, 'utf8'));
 const IGNORE = /Firebase SDK|GL Driver|ERR_FAILED|ERR_TUNNEL|gstatic|firebasejs|Failed to load resource: net::ERR/;
 const WINS = [
-  ['KeyB', '背包', '#v294-win-bag', 40], ['KeyI', '裝備', '#v294-win-gear', 40], ['KeyU', '強化', '#v294-win-upgrade', 40],
-  ['KeyK', '技能樹', '#v294-win-tree', 70], ['KeyN', '技能', '#v294-win-skills', 40], ['KeyV', '轉生', '#v294-win-rebirth', 10],
-  ['KeyP', '寵物', '#v294-win-pets', 40], ['KeyJ', '成就塔', '#modal-ach-tower', 40], ['KeyF', '商店', '#modal-shop', 40],
-  ['KeyO', '設定', '#modal-settings', 40], ['KeyM', '世界地圖', '#worldmap-25d-overlay', 15],
+  ['KeyB', '背包', '#v294-win-bag', 150], ['KeyI', '裝備', '#v294-win-gear', 150], ['KeyU', '強化', '#v294-win-upgrade', 150],
+  ['KeyK', '技能樹', '#v294-win-tree', 150], ['KeyN', '技能', '#v294-win-skills', 150], ['KeyV', '轉生', '#v294-win-rebirth', 30],
+  ['KeyP', '寵物', '#v294-win-pets', 150], ['KeyJ', '成就塔', '#modal-ach-tower', 150], ['KeyF', '商店', '#modal-shop', 150],
+  ['KeyO', '設定', '#modal-settings', 150], ['KeyM', '世界地圖', '#worldmap-25d-overlay', 40],
 ];
 const SKIP = '關閉|close|✕|×|btn-close|modal-close';
 (async () => {
@@ -35,22 +35,24 @@ const SKIP = '關閉|close|✕|×|btn-close|modal-close';
   const isOpen = (sel) => p.evaluate((s) => { const r = document.querySelector(s); return !!r && getComputedStyle(r).display !== 'none' && r.getBoundingClientRect().width > 200 && !r.classList.contains('hidden'); }, sel);
   let total = 0, bad = 0;
   for (const [key, name, sel, max] of WINS) {
-    errs = []; let n = 0; const fails = [];
+    errs = []; let n = 0; const fails = []; const done = new Set(); let seen = 0;
     for (let k = 0; k < max; k++) {
       if (!(await isOpen(sel))) { await p.keyboard.press(key); await p.waitForTimeout(900); if (!(await isOpen(sel))) break; }
-      const label = await p.evaluate(([sel, k, skip]) => {
+      const label = await p.evaluate(([sel, done, skip]) => {
         const re = new RegExp(skip, 'i');
         const root = document.querySelector(sel); if (!root) return null;
-        const bs = [...root.querySelectorAll('button:not([disabled]), [role="button"]:not([disabled])')].filter((b) => b.getBoundingClientRect().width > 4 && !re.test((b.textContent || '') + ' ' + (b.id || '') + ' ' + (b.className || '')));
-        const b = bs[k]; if (!b) return null;
-        b.setAttribute('data-sweep', '1'); return (b.textContent || b.id || '').trim().replace(/\s+/g, ' ').slice(0, 22);
-      }, [sel, k, SKIP]).catch(() => null);
-      if (label === null) break;
+        const sigOf = (b) => (b.id || '') + '|' + (b.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30) + '|' + JSON.stringify({ ...b.dataset });
+        const bs = [...root.querySelectorAll('button:not([disabled]), [role="button"]:not([disabled]), [data-act]:not([disabled])')].filter((b) => b.getBoundingClientRect().width > 4 && !re.test((b.textContent || '') + ' ' + (b.id || '') + ' ' + (b.className || '')));
+        const b = bs.find((x) => !done.includes(sigOf(x))); if (!b) return { none: true, total: bs.length };
+        b.setAttribute('data-sweep', '1'); return { sig: sigOf(b), label: (b.textContent || b.id || '').trim().replace(/\s+/g, ' ').slice(0, 22) };
+      }, [sel, [...done], SKIP]).catch(() => null);
+      if (label === null || label.none) { seen = label ? label.total : 0; break; }
+      done.add(label.sig);
       const before = errs.length;
       await p.evaluate(() => { const b = document.querySelector('[data-sweep="1"]'); if (b) { b.click(); b.removeAttribute('data-sweep'); } }).catch((e) => errs.push('clickFail ' + e.message.slice(0, 80)));
       await p.waitForTimeout(220);
       n++; total++;
-      if (errs.length > before) fails.push(`「${label}」→ ${errs.slice(before).slice(0, 2).join(' | ')}`);
+      if (errs.length > before) fails.push(`「${label.label}」→ ${errs.slice(before).slice(0, 2).join(' | ')}`);
     }
     await p.keyboard.press('Escape'); await p.waitForTimeout(250); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
     const st = await p.evaluate(() => { const s = window.__IDLE_ARPG_BRIDGE__?.getState?.() || {}; const bad = ['gold', 'dust', 'exp', 'level', 'stage', 'soulCrystals', 'petEssence', 'skillPoints', 'protectStones'].filter((k) => s[k] !== undefined && !Number.isFinite(s[k])); return { bad, sc: window.__G.scene.getScenes(true).map((x) => x.scene.key).join(',') }; });
