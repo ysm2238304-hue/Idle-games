@@ -1084,3 +1084,38 @@ body.hud-edit-active .hud-edit-bar {
 @media (max-width: 1180px) { #hud-bottom-left { zoom: 0.60; } }
 @media (max-width: 1120px) { #hud-bottom-left { zoom: 0.52; } }
 @media (max-width: 1050px) { #hud-bottom-left { zoom: 0.44; } }
+
+/* v324: 右下功能列單排寬約 724px，視窗寬度 < 約 2060px 時會蓋住中央經驗條右端與技能列（1366 寬度時蓋住 350px）。
+   視窗寬度 < 1950px 改為兩排堆疊（寬約 360px，不再與中央區塊水平重疊）；更寬的螢幕維持單排。 */
+@media (max-width: 1949px) {
+  #hud-bottom-right-dock .matrix-rows {
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    gap: 5px !important;
+  }
+  #hud-bottom-right-dock .matrix-row + .matrix-row {
+    padding-left: 0 !important;
+    margin-left: 0 !important;
+    border-left: none !important;
+    padding-top: 5px !important;
+    border-top: 1px solid rgba(200, 155, 60, 0.38) !important;
+  }
+}
+
+/* v324: 視窗寬度 < 1480px 時兩排的按鈕再縮小（34px），避免右端仍蓋到中央經驗條與技能列 */
+@media (max-width: 1479px) {
+  #hud-bottom-right-dock .mmo-micro-btn {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+  }
+  #hud-bottom-right-dock .mmo-micro-btn .mmo-ui-img {
+    width: 24px !important;
+    height: 24px !important;
+  }
+  #hud-bottom-right-dock .mmo-collapse-btn {
+    height: 34px !important;
+    min-height: 34px !important;
+  }
+}

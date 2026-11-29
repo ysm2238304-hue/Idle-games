@@ -116,16 +116,16 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   queueMicrotask(async () => {
     try {
       const [{ DashboardUI }, { renderTownFacilityModal }, monsters, { initLobbyClassClarity }, { initWelcomeAuthUI }, { initBagSalvageFix }, { initBattleStuckGuard }, { initHudOverhaulV217 }, { hookWorldMap25D }, { initSpriteWhiteCleaner }] = await Promise.all([
-        import('../../ui/DashboardUI.js?v=324'),
-        import('../../ui/NpcModalRenderer.js?v=324'),
-        import('../monsters.js?v=324'),
-        import('../../ui/LobbyClassClarity.js?v=324'),
-        import('../../ui/WelcomeAuthUI.js?v=324'),
-        import('../../ui/BagFixEnhancer.js?v=324'),
-        import('../../ui/BattleStuckGuard.js?v=324'),
-        import('../../ui/HudOverhaulV217.js?v=324'),
-        import('../../ui/WorldMap25D.js?v=324'),
-        import('../../ui/SpriteWhiteCleaner.js?v=324'),
+        import('../../ui/DashboardUI.js?v=325'),
+        import('../../ui/NpcModalRenderer.js?v=325'),
+        import('../monsters.js?v=325'),
+        import('../../ui/LobbyClassClarity.js?v=325'),
+        import('../../ui/WelcomeAuthUI.js?v=325'),
+        import('../../ui/BagFixEnhancer.js?v=325'),
+        import('../../ui/BattleStuckGuard.js?v=325'),
+        import('../../ui/HudOverhaulV217.js?v=325'),
+        import('../../ui/WorldMap25D.js?v=325'),
+        import('../../ui/SpriteWhiteCleaner.js?v=325'),
       ]);
       initLobbyClassClarity();
       initWelcomeAuthUI();

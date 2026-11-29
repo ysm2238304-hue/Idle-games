@@ -163,8 +163,30 @@ export class MonsterSkillEngine {
     // 4. 更新動態召喚實體（祕法哨塔 / 冰霜追蹤球 / 深淵小鬼 / 鮮血圖騰）
     this._updateDynamicEntities(time, delta, stats);
 
+    // 4b. v324: 自動戰鬥也要能打碎可破壞實體（鮮血圖騰、深淵小鬼）。原本只有玩家點擊才打得到，
+    //     自動戰鬥下圖騰會一直治療周遭怪物。英雄在近戰範圍內時，每 0.9 秒自動打一下（傷害同點擊）。
+    this._autoBreakDynamicEntities(delta, stats);
+
     // 5. 更新怪物技能投射物
     this._updateEnemyProjectiles(delta, stats);
+  }
+
+  _autoBreakDynamicEntities(delta, stats) {
+    const hero = this.scene?.hero;
+    if (!hero || !this.dynamicEntities.length) { this._autoBreakT = 0; return; }
+    this._autoBreakT = (this._autoBreakT || 0) + delta;
+    if (this._autoBreakT < 900) return;
+    this._autoBreakT = 0;
+    let best = null;
+    let bestD = 175;
+    for (const e of this.dynamicEntities) {
+      if (!e.destructible || e.hp <= 0) continue;
+      const d = Math.hypot(e.x - hero.x, e.y - hero.y);
+      if (d < bestD) { bestD = d; best = e; }
+    }
+    if (!best) return;
+    const atk = (stats && stats.atk) || this.scene.getStats?.()?.atk || 20;
+    this.tryHitDynamicEntity(best.x, best.y, 4, Math.max(2, Math.round(atk * 0.75)));
   }
 
   // 供玩家點擊或 AoE 技能擊打「可破壞動態實體（鮮血圖騰 / 深淵小鬼）」
