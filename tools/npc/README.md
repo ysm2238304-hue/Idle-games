@@ -43,3 +43,12 @@ python3 tools/npc/pack_npc_dir.py --chapter 1 --src art/npc_dir/ch1             
 
 ## Gemini 提示詞整合包
 `docs/npc-prompts-gemini-index.md` 是總表；各章檔案 `docs/npc-prompts-chN-gemini.md` 由 `python3 tools/npc/gen_gemini_prompts.py --chapters 2-10` 依 `docs/npc-ai-prompts.md` 的角色描述自動產生（改描述後重跑即可）。
+
+
+## 批次處理 Gemini 3×2 走路圖（V330）
+`art/npc_raw/chN/<角色>_walk_<side|front|back>.png` 是 Gemini 產生的整張 3×2 走路圖（6 格，背景為綠或洋紅）。
+```bash
+python3 tools/npc/batch_prep.py --chapters 2-10             # 拆格、去背、縮放、腳底對齊 → art/npc_dir/chN/（可加 --mirror ch3:temple 修正朝左的角色）
+python3 tools/npc/pack_npc_dir.py --chapter 2 --src art/npc_dir/ch2   # 逐章驗證並合圖（圖集寬 4096，高度壓在 4096 內）
+```
+`art/npc_dir/` 是可重新產生的中間檔，不進版控（`.gitignore`）；圖集與 `src/town/npcDirConfig.js` 才進版控。
