@@ -83,6 +83,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   rec('世界頻道：登入後遊戲自己的訂閱收到訊息', chatText);
   const chatSend = await p.evaluate(async () => { const m = await import('/src/auth/firebase.js?v=326'); const r = await m.sendWorldChatMessage({ sender: 'T', channel: 'world', text: 'SEND_TEST' }); return r.ok; });
   rec('世界頻道：登入後可發言（寫入通過規則）', chatSend);
+  // 主城多人即時同步（town_presence_chN）：遊戲每幾秒寫入自己的位置、並訂閱同章其他玩家
+  const presence = await p.evaluate(async () => {
+    const m = await import('/src/auth/firebase.js?v=326');
+    const pub = await m.publishTownPresence(0, { name: 'T', classId: 'warrior', level: 33, x: 100, y: 100, dir: 'down', moving: false, power: 1 });
+    const sub = await new Promise((res) => { let done = false; m.subscribeTownPresence(0, () => { if (!done) { done = true; res('ok'); } }, (e) => { if (!done) { done = true; res('err:' + String(e).slice(0, 60)); } }).catch(() => res('throw')); setTimeout(() => { if (!done) { done = true; res('timeout'); } }, 5000); });
+    return { pub: pub.ok ? 'ok' : (pub.reason || 'fail').slice(0, 60), sub };
+  });
+  rec('主城多人同步：寫入自己的位置並可訂閱（需 town_presence_chN 規則）', presence.pub === 'ok' && presence.sub === 'ok', JSON.stringify(presence));
   rec('登出按鈕顯示', await vis('#btn-cloud-logout'));
   await p.evaluate(() => document.getElementById('btn-cloud-logout')?.click()); await p.waitForTimeout(1500);
   rec('登出後回到登入畫面', await vis('#welcome-step-auth'));

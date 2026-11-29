@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /saves/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    match /idle_arpg_saves/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    match /idle_arpg_chat/{msgId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+                    && request.resource.data.text is string
+                    && request.resource.data.text.size() > 0
+                    && request.resource.data.text.size() <= 200;
+    }
+    // 新增：主城多人即時同步（town_presence_ch0 ～ town_presence_ch9）。
+    // 登入者可讀取同章所有玩家；只能寫自己的文件，且文件內的 uid 必須是自己。
+    match /{presenceCol}/{userId} {
+      allow read: if presenceCol.matches('town_presence_ch[0-9]+') && request.auth != null;
+      allow write: if presenceCol.matches('town_presence_ch[0-9]+')
+                   && request.auth != null
+                   && request.auth.uid == userId
+                   && request.resource.data.uid == request.auth.uid;
+    }
+  }
+}

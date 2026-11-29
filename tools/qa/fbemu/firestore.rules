@@ -1,16 +1,18 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 遊戲目前使用的集合：雲端存檔（只允許本人讀寫自己的文件）、世界頻道（登入者可讀、可新增）
-    match /idle_arpg_saves/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+    match /saves/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    match /idle_arpg_saves/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
     }
     match /idle_arpg_chat/{msgId} {
       allow read: if request.auth != null;
-      allow create: if request.auth != null;
-    }
-    match /{document=**} {
-      allow read, write: if false;
+      allow create: if request.auth != null
+                    && request.resource.data.text is string
+                    && request.resource.data.text.size() > 0
+                    && request.resource.data.text.size() <= 200;
     }
   }
 }

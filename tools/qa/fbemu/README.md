@@ -14,5 +14,7 @@ npx firebase emulators:start --only auth,firestore --project hoshino-game &
 node tools/qa/login_real.js <S> http://localhost:8080 /tmp/fbemu
 ```
 
-`firestore.rules` 是**遊戲目前需要的最小規則**（本人讀寫 `idle_arpg_saves/{uid}`、登入者可讀寫世界頻道 `idle_arpg_chat`）。
-正式專案的規則請與它比對；若正式規則更嚴，雲端存檔或世界頻道會被 `permission-denied`，遊戲會自動退回本機存檔。
+`firestore.rules` 是**使用者提供的正式規則原文**（2026-11-29）；`firestore.rules.proposed` 是在它之外**多加主城多人同步 `town_presence_chN` 的規則**。
+測試結果：正式規則下，雲端存檔、世界頻道（含 1～200 字限制）都正常；但 `town_presence_ch0～9` 沒有對應規則，
+主城多人即時同步會被 `permission-denied` 並在該次連線中停用。加上 proposed 的規則後，寫入與訂閱都通過。
+換規則測試：把要測的規則檔複製成模擬器使用的 `firestore.rules`（模擬器會自動重新載入）。
