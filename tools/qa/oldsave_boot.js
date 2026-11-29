@@ -29,7 +29,8 @@ const IGNORE = /Firebase SDK|GL Driver|ERR_FAILED|ERR_TUNNEL|gstatic|firebasejs|
       const g = window.__G; const st = window.__IDLE_ARPG_BRIDGE__?.getState?.() || {};
       return { scenes: g ? g.scene.getScenes(true).map((s) => s.scene.key).join(',') : 'noGame', stage: st.stage, level: st.level };
     }).catch((e) => ({ scenes: 'evalFail ' + e.message }));
-    const ok = errs.length === 0 && /Town|Battle/.test(info.scenes);
+    // 沒有 characterCreated 的存檔視為新玩家，不會進入遊戲（停在選角／登入畫面）屬正常，只要求無錯誤
+    const ok = errs.length === 0 && (/Town|Battle/.test(info.scenes) || (!v.characterCreated && info.scenes === 'noGame'));
     if (!ok) bad++;
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}  scenes=${info.scenes} stage=${info.stage} lv=${info.level}${errs.length ? '\n     ' + [...new Set(errs)].slice(0, 3).join('\n     ') : ''}`);
     await ctx.close();
