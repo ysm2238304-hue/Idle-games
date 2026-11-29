@@ -39,19 +39,19 @@ const SKIP_BTN = /關閉|close|✕|×|出城|傳送|進入戰鬥|演武場|前�
       for (let k = 0; k < 30; k++) {
         const opened = await p.evaluate((i) => {
           const root = document.getElementById('modal-town-facility');
-          const visible = root && root.offsetParent !== null && !root.classList.contains('hidden') && getComputedStyle(root).display !== 'none';
+          const visible = root && !root.classList.contains('hidden') && getComputedStyle(root).display !== 'none' && root.getBoundingClientRect().width > 200;
           if (visible) return true;
           const sc = window.__G.scene.getScene('TownScene'); if (!sc) return false;
           const x = sc.interactables[i]; sc.callbacks.onTownAction(x.action, x.data); return 'reopened';
         }, it.i).catch(() => false);
         if (opened === 'reopened') await p.waitForTimeout(900);
-        const btn = await p.evaluate((k, skipSrc) => {
+        const btn = await p.evaluate(([k, skipSrc]) => {
           const skip = new RegExp(skipSrc, 'i');
           const root = document.getElementById('modal-town-facility'); if (!root) return null;
           const bs = [...root.querySelectorAll('button:not([disabled]), [role="button"]:not([disabled])')].filter((b) => b.offsetParent !== null && b.getBoundingClientRect().width > 4 && !skip.test((b.textContent || '') + ' ' + (b.id || '') + ' ' + [...b.attributes].map((a) => a.name).join(' ')));
           const b = bs[k]; if (!b) return null;
           b.setAttribute('data-sweep', '1'); return (b.textContent || b.id || b.className || '').trim().slice(0, 24);
-        }, k, SKIP_BTN.source).catch(() => null);
+        }, [k, SKIP_BTN.source]).catch(() => null);
         if (btn === null) break;
         errs = [];
         await p.evaluate(() => { const b = document.querySelector('[data-sweep="1"]'); if (b) { b.click(); b.removeAttribute('data-sweep'); } }).catch((e) => errs.push('clickFail ' + e.message.slice(0, 100)));
