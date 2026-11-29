@@ -39,3 +39,7 @@ python3 tools/npc/pack_npc_dir.py --chapter 1 --src art/npc_dir/ch1             
 `python3 -m http.server 8080` 後開 `http://localhost:8080/index.html`，進入該章主城，看巡邏的守衛與走動的 NPC：
 水平走動用側面（往左自動翻轉）、往下走用正面、往上走用背面；沒有交圖的角色維持舊動畫。
 自動化驗證可用 `tools/qa/dirtest.js`。
+
+
+## Gemini 提示詞整合包
+`docs/npc-prompts-gemini-index.md` 是總表；各章檔案 `docs/npc-prompts-chN-gemini.md` 由 `python3 tools/npc/gen_gemini_prompts.py --chapters 2-10` 依 `docs/npc-ai-prompts.md` 的角色描述自動產生（改描述後重跑即可）。
