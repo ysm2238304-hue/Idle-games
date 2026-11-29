@@ -1119,3 +1119,13 @@ body.hud-edit-active .hud-edit-bar {
     min-height: 34px !important;
   }
 }
+
+/* v328: 視窗寬度 <= 1100px（約 1024 寬）時的水平重疊修正
+   - 目標血條 310px 置中會蓋住左上名片（右緣 382px）與右上小地圖 → 縮為 250px
+   - 右下功能列 328px 蓋住技能列／經驗條右端 125px → 縮小為 0.6 倍
+   - 左下聊天室（zoom 0.44，寬 145px）右緣越過血球左緣 → 再縮一級 */
+@media (max-width: 1100px) {
+  #hud-top-center #target-frame { min-width: 240px !important; max-width: 250px !important; }
+  #hud-bottom-right-dock { zoom: 0.6; }
+  #hud-bottom-left { zoom: 0.38; }
+}
