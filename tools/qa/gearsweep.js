@@ -37,6 +37,9 @@ const [,, S, BASE, F] = process.argv;
   // 種子存檔背包是空的：把已穿戴裝備複製成 10 件不同 uid 的背包裝備
   await p.evaluate(() => { const s = window.__IDLE_ARPG_BRIDGE__.getState(); Object.values(s.equipment).filter(Boolean).forEach((e, i) => { for (let k = 0; k < 2; k++) s.inventory.push({ ...JSON.parse(JSON.stringify(e)), uid: `qa_${i}_${k}`, upgradeLevel: k * 3, name: e.name + '·複製' + k }); }); window.__IDLE_ARPG_BRIDGE__.refreshUI?.(); });
   await p.keyboard.press('KeyB'); await p.waitForTimeout(800);
+  // 戰鬥中英雄會自動撿掉落物，使背包件數在量測之間 +1（真實行為、非複製錯誤）；先暫停戰鬥再量換裝
+  await p.evaluate(() => { try { window.__G.scene.getScene('BattleScene')?.setPaused?.(true); } catch (e) {} });
+  await p.waitForTimeout(400);
   let swaps = 0, totalBroken = 0;
   for (let k = 0; k < 14; k++) {
     const before = await st();

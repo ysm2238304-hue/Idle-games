@@ -1,4 +1,4 @@
-import { effSkillLevel, skillMilestoneBonus, SKILL_MAX_LEVEL } from '../logic/skillLevel.js?v=337';
+import { effSkillLevel, skillMilestoneBonus, SKILL_MAX_LEVEL } from '../logic/skillLevel.js?v=338';
 /**
  * UniversalTooltip.js (v232)
  * 全域暗黑奇幻懸停詳情引擎：
@@ -9,11 +9,13 @@ import { effSkillLevel, skillMilestoneBonus, SKILL_MAX_LEVEL } from '../logic/sk
  * 5. 經驗條懸停即時顯示 EXP/hr 與預估升級剩餘時間
  */
 
-import { RARITIES, EQUIP_SLOTS, BASE_ITEMS, SET_DEFINITIONS } from '../data/items.js?v=337';
-import { getPetDef, getPetRarityMeta, PET_SCHOOLS } from '../data/pets.js?v=337';
-import { calcItemPower } from '../logic/lootGen.js?v=337';
-import { getExpToNext, formatNum } from '../logic/statCalc.js?v=337';
-import { SKILL_BUILD_SPECS, STATUS_META, getSkillSpecChoice } from '../logic/buildEngine.js?v=337';
+import { RARITIES, EQUIP_SLOTS, BASE_ITEMS, SET_DEFINITIONS } from '../data/items.js?v=338';
+import { getPetDef, getPetRarityMeta, PET_SCHOOLS } from '../data/pets.js?v=338';
+import { calcItemPower } from '../logic/lootGen.js?v=338';
+import { equipEnhanceMult } from '../logic/enhanceSystem.js?v=338';
+import { BALANCE } from '../data/balance.js?v=338';
+import { getExpToNext, formatNum } from '../logic/statCalc.js?v=338';
+import { SKILL_BUILD_SPECS, STATUS_META, getSkillSpecChoice } from '../logic/buildEngine.js?v=338';
 
 const STAT_LABELS = {
   atk: '攻擊力',
@@ -88,7 +90,7 @@ export function resolveItemIconUniversal(item) {
 function collectItemStatMap(item) {
   const map = {};
   if (!item) return map;
-  const upgMult = 1 + (item.upgradeLevel || 0) * 0.12;
+  const upgMult = equipEnhanceMult(item.upgradeLevel || 0);
   if (item.baseStat && item.baseStat.key) {
     map[item.baseStat.key] = (map[item.baseStat.key] || 0) + Math.round(item.baseStat.value * upgMult);
   }
@@ -195,23 +197,24 @@ class UniversalTooltipEngine {
     const reqInfo = CLASS_REQ_LABELS[reqKey] || CLASS_REQ_LABELS.all;
     const canWear = reqKey === 'all' || reqKey === (state?.classId || 'warrior');
     const slotLabel = item.subType || EQUIP_SLOTS[item.slot]?.label || item.slot || '裝備';
-    const upgMult = 1 + (item.upgradeLevel || 0) * 0.12;
+    const upgMult = equipEnhanceMult(item.upgradeLevel || 0);
     const baseVal = item.baseStat ? Math.round(item.baseStat.value * upgMult) : 0;
     const baseKey = item.baseStat?.key || 'atk';
     const baseUnit = PCT_KEYS.has(baseKey) ? '%' : '';
 
     const affixesHtml = (item.affixes || []).map((a) => {
       const scaled = Math.round(a.value * upgMult * 10) / 10;
+      const pf = a.perfect ? ' <span style="color:#fb923c;font-weight:900;" title="骰值落在區間上緣">✦完美</span>' : '';
       if (a.isGreater) {
-        return `<div class="ut-affix" style="color:#fde047;font-weight:900;">★ [太古] ${a.label || STAT_LABELS[a.key] || a.key} +${scaled}${a.unit || ''}</div>`;
+        return `<div class="ut-affix" style="color:#fde047;font-weight:900;">★ [太古] ${a.label || STAT_LABELS[a.key] || a.key} +${scaled}${a.unit || ''}${pf}</div>`;
       }
-      return `<div class="ut-affix">◆ ${a.label || STAT_LABELS[a.key] || a.key} +${scaled}${a.unit || ''}</div>`;
+      return `<div class="ut-affix">◆ ${a.label || STAT_LABELS[a.key] || a.key} +${scaled}${a.unit || ''}${pf}</div>`;
     }).join('') + (item.temperedAffixes || []).map((t) =>
       `<div class="ut-affix" style="color:#5eead4;font-weight:800;">⚒️ ${t.label} +${t.value}${t.unit || ''}</div>`
     ).join('');
 
     const mythHtml = item.mythicEffect
-      ? `<div class="ut-legendary" style="background:rgba(225,29,72,0.22);border-color:#fb7185;color:#fecdd3;">🌌 <b>[神話暗金] ${item.mythicEffect.name}</b>：${item.mythicEffect.desc}</div>`
+      ? `<div class="ut-legendary" style="background:rgba(225,29,72,0.22);border-color:#fb7185;color:#fecdd3;">🌌 <b>[神話暗金] ${item.mythicEffect.name}</b>：${item.mythicEffect.desc}<div style="margin-top:3px;color:#fde047;">完美度 ${'★'.repeat(Math.max(1, item.perfection || 1))}${'☆'.repeat(3 - Math.max(1, item.perfection || 1))}（神話屬性 ×${BALANCE.mythic.perfection.mult[Math.max(1, Math.min(3, item.perfection || 1)) - 1]}，重複掉落可升級）</div></div>`
       : '';
     const legHtml = item.legendaryEffect
       ? `<div class="ut-legendary">★ <b>${item.legendaryEffect.name}</b>：${item.legendaryEffect.desc}</div>`

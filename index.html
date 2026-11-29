@@ -12,7 +12,7 @@
   <link id="welcome-auth-v207-css" rel="stylesheet" href="./src/ui/welcomeAuth.css?v=215" />
   <link id="class-hall-v102-css" rel="stylesheet" href="./src/ui/classHall.css?v=322" />
   <link id="npc-modal-v100-css" rel="stylesheet" href="./src/ui/npcModal.css?v=231" />
-  <link id="hud-overhaul-v217-css" rel="stylesheet" href="./src/ui/hudOverhaul.css?v=337" />
+  <link id="hud-overhaul-v217-css" rel="stylesheet" href="./src/ui/hudOverhaul.css?v=338" />
   <link id="worldmap-25d-v222-css" rel="stylesheet" href="./src/ui/worldMap25d.css?v=222" />
 <link id="custom-cursor-v232-css" rel="stylesheet" href="./src/ui/customCursor.css?v=232" />
   <link id="skill-spec-v233-css" rel="stylesheet" href="./src/ui/skillSpec.css?v=258" />
@@ -422,6 +422,29 @@
                   <label style="color:#4ade80;"><input type="checkbox" id="auto-salvage-set" /> 套裝</label>
                 </div>
               </div>
+              <details id="drop-filter-box" style="background:rgba(15,23,42,0.55);border:1px solid rgba(100,116,139,0.4);border-radius:6px;padding:4px 8px;font-size:12px;">
+                <summary style="cursor:pointer;color:#fde68a;">🎯 撿取過濾（符合規則以外的裝備自動分解）<span id="df-state" style="margin-left:6px;color:#94a3b8;"></span></summary>
+                <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">
+                  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <label><input type="checkbox" id="df-enabled" /> 啟用</label>
+                    <span id="df-slots" style="display:flex;gap:4px;"></span>
+                    <button type="button" id="df-reset" class="btn-ghost-sm" style="padding:1px 8px;">重設此組</button>
+                  </div>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <span>最低品質</span>
+                    <select id="df-min"><option value="common">普通</option><option value="magic">魔法</option><option value="rare">稀有</option><option value="legendary">傳奇</option><option value="set">套裝</option></select>
+                    <label><input type="checkbox" id="df-class" /> 只留本職／通用</label>
+                    <label><input type="checkbox" id="df-perfect" /> 稀有以上含「完美」詞綴例外保留</label>
+                  </div>
+                  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <span>必含詞綴</span>
+                    <select id="df-mode"><option value="any">任一</option><option value="all">全部</option></select>
+                    <span style="color:#64748b;">（不選＝不限；神話永遠保留）</span>
+                  </div>
+                  <div id="df-affixes" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
+                </div>
+              </details>
+              <div id="pity-line" style="font-size:12px;color:#fda4af;"></div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button id="btn-auto-equip" class="btn-gold-sm" style="flex:1;">⚔️ 一鍵最佳裝備</button>
                 <button id="btn-sort-bag" class="btn-ghost-sm" style="flex:1;">🧹 整理排序</button>
@@ -782,6 +805,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=337"></script>
+  <script type="module" src="./src/main.js?v=338"></script>
 </body>
 </html>

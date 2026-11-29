@@ -112,11 +112,25 @@ export const BALANCE = {
   // 神話暗金
   mythic: {
     minStage: 41,
-    bossChance: 0.018,
+    bossChance: 0.012,
     mobChance: 0.0018,
     mfDivisor: 150,
     mfCapMult: 2.5,
+    // V338 保底：連續首領無神話達 start 次後，每多一次首領機率 +step（加算）；達 hard 次必出
+    pity: { start: 80, step: 0.003, hard: 250 },
+    // V338 完美度：同一神話重複掉落會升級（1→2→3），屬性乘數如下；滿級後再掉落轉為獎勵
+    perfection: { max: 3, mult: [1, 1.12, 1.25], dupeCrystal: 3, dupeDust: 400 },
   },
+  // V338 魔法尋寶遞減：0~knee1 全額；knee1~knee2 只算 rate1；超過 knee2 只算 rate2
+  magicFind: { knee1: 150, rate1: 0.5, knee2: 400, rate2: 0.25 },
+  // V338 詞綴「完美」判定：骰值落在區間上緣 top 比例內；神話滿值判定同
+  perfectAffix: { top: 0.9 },
+  // V338 高階底材：階級 ≥ minTier 的高關卡（stage ≥ minStage）才會出現，數值比最高階底材高 mult 倍
+  endgameBase: { minStage: 91, prefixes: [
+    { prefix: '深淵・', minTier: 1, mult: 1.25 },
+    { prefix: '虛空・', minTier: 3, mult: 1.55 },
+    { prefix: '終焉・', minTier: 6, mult: 1.9 },
+  ], baseChance: 0.25, perTier: 0.1, maxChance: 0.7 },
   // 離線收益
   offline: {
     minElapsedSec: 25,

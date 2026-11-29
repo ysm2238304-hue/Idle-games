@@ -1,7 +1,8 @@
-import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=337';
-import { generateLoot } from './lootGen.js?v=337';
-import { BALANCE } from '../data/balance.js?v=337';
-import { ensureRunes } from './runeSystem.js?v=337';
+import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=338';
+import { generateLoot } from './lootGen.js?v=338';
+import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=338';
+import { BALANCE } from '../data/balance.js?v=338';
+import { ensureRunes } from './runeSystem.js?v=338';
 
 const SAVE_KEY = 'desk_diablo_idle_save_v1';
 
@@ -15,7 +16,7 @@ const DROP_RARITIES = ['common', 'magic', 'rare', 'legendary', 'set', 'mythic', 
 export function createPlayStats() {
   const drops = {};
   for (const r of DROP_RARITIES) drops[r] = 0;
-  return { firstPlayedAt: Date.now(), playMs: 0, offlineMs: 0, deaths: 0, bossKills: 0, bossesSinceMythic: 0, totalGold: 0, totalExp: 0, drops };
+  return { firstPlayedAt: Date.now(), playMs: 0, offlineMs: 0, deaths: 0, bossKills: 0, bossesSinceMythic: 0, totalGold: 0, totalExp: 0, drops, mythicPity: 0, mythicTotal: 0, mythicGaps: [], gearDrops: 0, perfectAffixes: 0, perfectGear: 0 };
 }
 
 export function sanitizePlayStats(ps) {
@@ -24,7 +25,8 @@ export function sanitizePlayStats(ps) {
   const num = (v, d) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : d; };
   const out = { ...base };
   out.firstPlayedAt = num(src.firstPlayedAt, base.firstPlayedAt) || base.firstPlayedAt;
-  for (const k of ['playMs', 'offlineMs', 'deaths', 'bossKills', 'bossesSinceMythic', 'totalGold', 'totalExp']) out[k] = num(src[k], 0);
+  for (const k of ['playMs', 'offlineMs', 'deaths', 'bossKills', 'bossesSinceMythic', 'totalGold', 'totalExp', 'mythicPity', 'mythicTotal', 'gearDrops', 'perfectAffixes', 'perfectGear']) out[k] = num(src[k], 0);
+  out.mythicGaps = Array.isArray(src.mythicGaps) ? src.mythicGaps.map((n) => Math.floor(Number(n))).filter((n) => Number.isFinite(n) && n >= 0).slice(-30) : [];
   const sd = (src.drops && typeof src.drops === 'object') ? src.drops : {};
   for (const r of DROP_RARITIES) out.drops[r] = num(sd[r], 0);
   return out;
@@ -72,6 +74,7 @@ export function createInitialState(classId = 'warrior') {
     skillPoints: 1,
     skillTree: { w_whirlwind: 1, r_volley: 1, m_meteor: 1, p_hammer: 1, n_skeleton: 1, a_blitz: 1 },
     autoCastByClass: {},
+    dropFilter: defaultDropFilter(),
     runes: { bag: {}, equipped: {} },
     equippedSkillsByClass: {
       warrior: ['whirlwind', null, null],
@@ -273,6 +276,7 @@ export function loadGame() {
     merged.saveVersion = parsed.saveVersion;
     merged.playStats = parsed.playStats;
     ensureRunes(merged); // V336：修正壞掉的符文資料
+    ensureDropFilter(merged); // V338：撿取過濾規則
     return migrateSave(merged);
   } catch (e) {
     console.warn('讀檔失敗:', e);

@@ -1,31 +1,32 @@
-import { renderTownFacilityModal } from './NpcModalRenderer.js?v=337';
-import { TEMPERING_MANUALS } from '../data/items.js?v=337';
-import { temperItem } from '../logic/lootGen.js?v=337';
-import { SKILL_BUILD_SPECS, KEYSTONE_PASSIVES, getActiveKeystone } from '../logic/buildEngine.js?v=337';
-import { UniversalTooltip } from './UniversalTooltip.js?v=337';
-import { TOWN_SPLASHES } from '../data/towns/splashes.js?v=337';
-import { CLASSES } from '../data/classes.js?v=337';
-import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=337';
-import { RANGER_SKILLS } from '../data/rangerSkills.js?v=337';
-import { MAGE_SKILLS } from '../data/mageSkills.js?v=337';
-import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=337';
-import { NECRO_SKILLS } from '../data/necroSkills.js?v=337';
-import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=337';
-import { EQUIP_SLOTS, CLASS_REQ_LABELS, RARITIES, BASE_ITEMS, SET_DEFINITIONS } from '../data/items.js?v=337';
-import { PET_CATALOG, PET_SCHOOLS, getPetDef, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=337';
-import { getClaimableAchievementCount } from '../data/achievements.js?v=337';
-import { SECOND_MECHANIC, describeSecond } from '../data/secondMechanic.js?v=337';
-import { getSecondMechanic, setSecondMechanic } from '../logic/classMechanics.js?v=337';
-import { RUNES, RUNE_TIER_COLORS, RUNE_MAX_TIER } from '../data/runes.js?v=337';
-import { ensureRunes, parseRuneKey, runeFitsRole, runeEffect, runeLabel, equipRune, fuseRune, RUNE_FUSE_COST } from '../logic/runeSystem.js?v=337';
-import { AUTOCAST_CONDS, AUTOCAST_PRIOS, getAutoCastRules, setAutoCastRule } from '../logic/autoCast.js?v=337';
-import { SKILL_MAX_LEVEL, effSkillLevel } from '../logic/skillLevel.js?v=337';
-import { getEnhanceRate, getEffectiveEnhanceRate, equipEnhanceMult, petEnhanceMult, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=337';
-import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=337';
-import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=337';
-import { calcItemPower, getSalvageReward } from '../logic/lootGen.js?v=337';
-import { formatNum, getExpToNext, getUpgradeCost, calcRebirthCrystals, crystalPowerMult, crystalFindBonus, getCrystalShopLevel, getCrystalShopCost, getSpendableCrystals } from '../logic/statCalc.js?v=337';
-import { BALANCE } from '../data/balance.js?v=337';
+import { renderTownFacilityModal } from './NpcModalRenderer.js?v=338';
+import { TEMPERING_MANUALS } from '../data/items.js?v=338';
+import { temperItem } from '../logic/lootGen.js?v=338';
+import { SKILL_BUILD_SPECS, KEYSTONE_PASSIVES, getActiveKeystone } from '../logic/buildEngine.js?v=338';
+import { UniversalTooltip } from './UniversalTooltip.js?v=338';
+import { TOWN_SPLASHES } from '../data/towns/splashes.js?v=338';
+import { CLASSES } from '../data/classes.js?v=338';
+import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=338';
+import { RANGER_SKILLS } from '../data/rangerSkills.js?v=338';
+import { MAGE_SKILLS } from '../data/mageSkills.js?v=338';
+import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=338';
+import { NECRO_SKILLS } from '../data/necroSkills.js?v=338';
+import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=338';
+import { EQUIP_SLOTS, CLASS_REQ_LABELS, RARITIES, BASE_ITEMS, SET_DEFINITIONS, AFFIX_POOL } from '../data/items.js?v=338';
+import { ensureDropFilter, RULE_SLOTS } from '../logic/lootRules.js?v=338';
+import { PET_CATALOG, PET_SCHOOLS, getPetDef, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=338';
+import { getClaimableAchievementCount } from '../data/achievements.js?v=338';
+import { SECOND_MECHANIC, describeSecond } from '../data/secondMechanic.js?v=338';
+import { getSecondMechanic, setSecondMechanic } from '../logic/classMechanics.js?v=338';
+import { RUNES, RUNE_TIER_COLORS, RUNE_MAX_TIER } from '../data/runes.js?v=338';
+import { ensureRunes, parseRuneKey, runeFitsRole, runeEffect, runeLabel, equipRune, fuseRune, RUNE_FUSE_COST } from '../logic/runeSystem.js?v=338';
+import { AUTOCAST_CONDS, AUTOCAST_PRIOS, getAutoCastRules, setAutoCastRule } from '../logic/autoCast.js?v=338';
+import { SKILL_MAX_LEVEL, effSkillLevel } from '../logic/skillLevel.js?v=338';
+import { getEnhanceRate, getEffectiveEnhanceRate, equipEnhanceMult, petEnhanceMult, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=338';
+import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=338';
+import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=338';
+import { calcItemPower, getSalvageReward } from '../logic/lootGen.js?v=338';
+import { formatNum, getExpToNext, getUpgradeCost, calcRebirthCrystals, crystalPowerMult, crystalFindBonus, getCrystalShopLevel, getCrystalShopCost, getSpendableCrystals } from '../logic/statCalc.js?v=338';
+import { BALANCE } from '../data/balance.js?v=338';
 
 const STAT_LABELS = {
   atkFlat: '攻擊力',
@@ -869,6 +870,48 @@ export class DashboardUI {
     }
   }
 
+  // V338：撿取過濾規則面板與神話保底進度
+  renderDropFilter(state) {
+    const box = document.getElementById('drop-filter-box');
+    if (!box) return;
+    const f = ensureDropFilter(state);
+    const rule = f.sets[f.active];
+    const $ = (id) => document.getElementById(id);
+    const send = (patch) => this.handlers.onSetDropFilter?.(patch);
+    $('df-state').textContent = f.enabled ? `（啟用中：${rule.name}）` : '（未啟用）';
+    const en = $('df-enabled'); en.checked = f.enabled; en.onchange = () => send({ enabled: en.checked });
+    const slots = $('df-slots'); slots.innerHTML = '';
+    for (let i = 0; i < RULE_SLOTS; i++) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = f.sets[i].name; b.className = i === f.active ? 'btn-gold-sm' : 'btn-ghost-sm';
+      b.style.padding = '1px 8px'; b.onclick = () => send({ active: i });
+      slots.appendChild(b);
+    }
+    $('df-reset').onclick = () => send({ resetRule: true });
+    const mn = $('df-min'); mn.value = rule.minRarity; mn.onchange = () => send({ rule: { minRarity: mn.value } });
+    const cl = $('df-class'); cl.checked = rule.keepClass; cl.onchange = () => send({ rule: { keepClass: cl.checked } });
+    const pf = $('df-perfect'); pf.checked = rule.keepPerfect; pf.onchange = () => send({ rule: { keepPerfect: pf.checked } });
+    const md = $('df-mode'); md.value = rule.needMode; md.onchange = () => send({ rule: { needMode: md.value } });
+    const wrap = $('df-affixes'); wrap.innerHTML = '';
+    const seen = new Set();
+    for (const a of AFFIX_POOL) {
+      if (seen.has(a.key)) continue; seen.add(a.key);
+      const on = rule.needAffixes.includes(a.key);
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = a.label; b.className = on ? 'btn-gold-sm' : 'btn-ghost-sm';
+      b.style.cssText = 'padding:0 6px;font-size:11px;';
+      b.onclick = () => send({ rule: { needAffixes: on ? rule.needAffixes.filter((k) => k !== a.key) : [...rule.needAffixes, a.key].slice(0, 8) } });
+      wrap.appendChild(b);
+    }
+    const pl = $('pity-line');
+    if (pl) {
+      const ps = state.playStats || {};
+      const P = BALANCE.mythic.pity;
+      const n = ps.mythicPity || 0;
+      pl.textContent = `🌌 神話保底：${n}/${P.hard}（第 ${BALANCE.mythic.minStage} 關起的首領；${n > P.start ? `機率已提升 +${((n - P.start) * P.step * 100).toFixed(0)}%` : `${P.start} 次後開始提升`}）　已獲神話 ${ps.mythicTotal || 0} 件`;
+    }
+  }
+
   renderInventory(state) {
     const invCount = document.getElementById('inv-count');
     if (invCount) invCount.textContent = `${state.inventory.length}`;
@@ -880,6 +923,8 @@ export class DashboardUI {
         cb.onchange = () => this.handlers.onToggleAutoSalvage(rar, cb.checked);
       }
     });
+
+    this.renderDropFilter(state);
 
     const grid = document.getElementById('inventory-grid');
     grid.innerHTML = '';

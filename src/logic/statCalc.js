@@ -1,10 +1,10 @@
-import { calcEndgameBonuses } from './endgameSystems.js?v=337';
-import { getActiveKeystone } from './buildEngine.js?v=337';
-import { getClassMechanicStatBonuses } from './classMechanics.js?v=337';
-import { CLASSES } from '../data/classes.js?v=337';
-import { SET_DEFINITIONS } from '../data/items.js?v=337';
-import { BALANCE } from '../data/balance.js?v=337';
-import { equipEnhanceMult } from './enhanceSystem.js?v=337';
+import { calcEndgameBonuses } from './endgameSystems.js?v=338';
+import { getActiveKeystone } from './buildEngine.js?v=338';
+import { getClassMechanicStatBonuses } from './classMechanics.js?v=338';
+import { CLASSES } from '../data/classes.js?v=338';
+import { SET_DEFINITIONS } from '../data/items.js?v=338';
+import { BALANCE } from '../data/balance.js?v=338';
+import { equipEnhanceMult } from './enhanceSystem.js?v=338';
 
 export function formatNum(num) {
   const n = Math.floor(num);
@@ -425,9 +425,12 @@ export function recalcPlayerStats(state) {
     if (!it) return;
     if (it.rarity === 'set' && it.setId) _setCnt[it.setId] = (_setCnt[it.setId] || 0) + 1;
     if (it.rarity === 'mythic' && it.mythicStats) {
+      // V338：神話完美度（1~3 級）放大數值型屬性；布林型（暴傷翻倍）不受影響
+      const pm = BALANCE.mythic.perfection.mult;
+      const pMult = pm[Math.max(0, Math.min(pm.length - 1, Math.floor(Number(it.perfection) || 1) - 1))] || 1;
       Object.entries(it.mythicStats).forEach(([k, v]) => {
         if (k === 'critDmgMult2x' && v) eg.critDmgMult2x = true;
-        else if (typeof v === 'number' && typeof eg[k] === 'number') eg[k] += v;
+        else if (typeof v === 'number' && typeof eg[k] === 'number') eg[k] += v * pMult;
       });
     }
     (it.temperedAffixes || []).forEach((tf) => {

@@ -14,6 +14,9 @@ const rn = await import(`${R}/logic/runeSystem.js${ver}`);
 const cmech = await import(`${R}/logic/classMechanics.js${ver}`);
 const sdata = await import(`${R}/data/secondMechanic.js${ver}`);
 const rdata = await import(`${R}/data/runes.js${ver}`);
+const lr = await import(`${R}/logic/lootRules.js${ver}`);
+const idata = await import(`${R}/data/items.js${ver}`);
+const balD = await import(`${R}/data/balance.js${ver}`);
 const out = [];
 const bad = (m) => out.push('FAIL ' + m);
 const ok = (m) => out.push('ok   ' + m);
@@ -531,6 +534,134 @@ const ok = (m) => out.push('ok   ' + m);
   const ev = sdata.SECOND_MECHANIC.warrior[0]; const procs = [1, 2, 3, 4, 5, 6, 10].map((c) => cmech.secondMechanicProc(ev, c).dmgMult);
   const heal = cmech.secondMechanicProc(sdata.SECOND_MECHANIC.warrior[1], 7); const cd = cmech.secondMechanicProc(sdata.SECOND_MECHANIC.warrior[2], 7); const mn = cmech.secondMechanicProc(sdata.SECOND_MECHANIC.mage[0], 7);
   if (JSON.stringify(procs) === '[1,1,1,1,1.8,1,1.8]' && heal.healPct === 2.5 && cd.cdRefundMs === 500 && mn.manaPct === 4 && cmech.secondMechanicProc(null, 3).dmgMult === 1) ok('第二機制觸發：每第 N 次爆發、回血、縮短冷卻、回魔都正確'); else bad('secondMechanicProc ' + JSON.stringify(procs));
+}
+
+// ---- 階段 5：神話完美度／保底／完美詞綴／撿取過濾／魔寶遞減／高階底材 ----
+{
+  const MY = balD.BALANCE.mythic;
+  const mlist = idata.MYTHIC_UNIQUES;
+  const ids = new Set(mlist.map((m) => m.id));
+  const slotOk = mlist.every((m) => idata.EQUIP_SLOTS[m.slot] && m.name && m.icon && m.mythicEffect && m.stats && Object.keys(m.stats).length >= 3);
+  const perClass = ['warrior', 'ranger', 'mage', 'paladin', 'necro', 'assassin'].map((c) => mlist.filter((m) => m.classReq === c).length);
+  if (mlist.length >= 30 && ids.size === mlist.length && slotOk && perClass.every((n) => n >= 3)) ok(`神話暗金 ${mlist.length} 件、編號不重複、各職業專屬 ≥3（${perClass.join('/')}）`); else bad('神話資料 ' + JSON.stringify({ n: mlist.length, perClass, slotOk }));
+  // 完美度乘數
+  const mk = (perf) => ({ classId: 'warrior', level: 60, equipment: { helm: { rarity: 'mythic', mythicId: 'mythic_shako', mythicStats: { skillDmgPct: 55 }, perfection: perf, upgradeLevel: 0, affixes: [], baseStat: { key: 'armor', value: 1 } } } });
+  const p1 = stat.recalcPlayerStats(mk(1)), p2 = stat.recalcPlayerStats(mk(2)), p3 = stat.recalcPlayerStats(mk(3)), p0 = stat.recalcPlayerStats(mk(undefined));
+  const key = Object.keys(p1).find((k) => typeof p1[k] === 'number' && /skillDmg/i.test(k));
+  if (key && p2[key] > p1[key] && p3[key] > p2[key] && Math.abs(p0[key] - p1[key]) < 1e-9) ok(`完美度 1→2→3 屬性遞增（${key}: ${p1[key]} → ${p2[key]} → ${p3[key]}）、舊檔（無欄位）視為 1 級`); else bad('完美度屬性 ' + JSON.stringify({ key, a: p1[key], b: p2[key], c: p3[key], d: p0[key] }));
+  const ratio = (p3[key] - p0[key]) / (p0[key] || 1);
+  // 重複掉落：升級→滿級轉獎勵
+  const st = { equipment: {}, inventory: [], vaultItems: [], soulCrystals: 0, dust: 0 };
+  const newMyth = () => loot.generateLoot(60, true, 3000, true, 'warrior');
+  let it = null; for (let i = 0; i < 40000 && !(it && it.rarity === 'mythic'); i++) { loot.setLootTier(0); it = loot.generateLoot(60, true, 99999, false, 'warrior', { pity: MY.pity.hard }); }
+  if (it && it.rarity === 'mythic' && it.perfection === 1) ok('保底達上限的首領必出神話（新神話完美度 1）'); else bad('保底硬上限 ' + (it && it.rarity));
+  const r0 = lr.resolveMythicDrop(st, it);
+  st.inventory.push(it);
+  const cp = { ...it, uid: 'x1', perfection: 1 };
+  const r1 = lr.resolveMythicDrop(st, cp); const pf1 = it.perfection; const r2 = lr.resolveMythicDrop(st, { ...it, uid: 'x2' }); const pf2 = it.perfection; const r3 = lr.resolveMythicDrop(st, { ...it, uid: 'x3' });
+  if (r0.action === 'keep' && r1.action === 'upgrade' && pf1 === 2 && r2.action === 'upgrade' && pf2 === 3 && r3.action === 'dupe' && st.soulCrystals === MY.perfection.dupeCrystal && st.dust === MY.perfection.dupeDust) ok('重複神話：首次保留 → 升 2 → 升 3 → 滿級轉魂晶／粉塵'); else bad('神話升級流程 ' + JSON.stringify({ r0, r1: r1.action, r2: r2.action, r3: r3.action, perf: it.perfection }));
+  // 穿戴／金庫中的複本也算
+  const st2 = { equipment: { helm: { rarity: 'mythic', mythicId: 'mythic_shako', perfection: 1 } }, inventory: [], vaultItems: [{ rarity: 'mythic', mythicId: 'mythic_tyrael', perfection: 2 }] };
+  const a = lr.resolveMythicDrop(st2, { rarity: 'mythic', mythicId: 'mythic_shako' }); const b = lr.resolveMythicDrop(st2, { rarity: 'mythic', mythicId: 'mythic_tyrael' });
+  if (a.action === 'upgrade' && st2.equipment.helm.perfection === 2 && b.action === 'upgrade' && st2.vaultItems[0].perfection === 3) ok('重複神話：穿戴中與金庫內的複本都能升級'); else bad('複本位置 ' + a.action + b.action);
+  // 保底：機率函式
+  const c0 = loot.getMythicChance(60, true, 0, 0), cS = loot.getMythicChance(60, true, 0, MY.pity.start), cM = loot.getMythicChance(60, true, 0, MY.pity.start + 20), cH = loot.getMythicChance(60, true, 0, MY.pity.hard), cMob = loot.getMythicChance(60, false, 0, 9999), cLow = loot.getMythicChance(MY.minStage - 1, true, 0, 9999);
+  if (c0 === cS && cM > cS && Math.abs(cM - cS - 20 * MY.pity.step) < 1e-9 && cH === 1 && cMob === MY.mobChance && cLow === 0) ok('保底曲線：start 前不變、之後每次 +step、hard 必出；小怪不受保底；未到解鎖關卡為 0'); else bad('保底曲線 ' + JSON.stringify({ c0, cS, cM, cH, cMob, cLow }));
+  // 模擬 10 萬次首領：間隔分佈
+  let pity = 0, gaps = [], n = 0; const rnd = Math.random; let seed = 12345; Math.random = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+  for (let i = 0; i < 100000; i++) { const c = loot.getMythicChance(60, true, 0, pity); if (Math.random() < c) { gaps.push(pity + 1); pity = 0; } else pity++; n++; }
+  Math.random = rnd;
+  gaps.sort((x, y) => x - y); const mean = gaps.reduce((x, y) => x + y, 0) / gaps.length; const mx = gaps[gaps.length - 1];
+  if (mx <= MY.pity.hard + 1 && mean > 45 && mean < 75) ok(`保底模擬 10 萬次首領：神話 ${gaps.length} 件、平均間隔 ${mean.toFixed(1)}、最大 ${mx}（≤ ${MY.pity.hard + 1}）`); else bad(`保底模擬 mean=${mean} max=${mx}`);
+  const noPityMean = 1 / MY.bossChance;
+  if (mean < noPityMean) ok(`保底使平均間隔（${mean.toFixed(1)}）短於無保底期望（${noPityMean.toFixed(1)}）`); else bad('保底沒有縮短間隔');
+}
+{
+  // 魔寶遞減
+  const e = loot.effectiveMagicFind; const M = balD.BALANCE.magicFind;
+  const vals = [0, 100, 150, 300, 400, 800, 1600].map(e);
+  const marg = []; for (let i = 1; i < vals.length; i++) marg.push((vals[i] - vals[i - 1]) / ([0, 100, 150, 300, 400, 800, 1600][i] - [0, 100, 150, 300, 400, 800, 1600][i - 1]));
+  const mono = vals.every((v, i) => i === 0 || v > vals[i - 1]);
+  const dim = marg.every((m, i) => i === 0 || m <= marg[i - 1] + 1e-9);
+  if (e(0) === 0 && e(M.knee1) === M.knee1 && mono && dim && e(-5) === 0 && e(NaN) === 0 && e(1e9) < 1e9) ok('魔寶遞減：嚴格遞增、邊際遞減、負值與 NaN 為 0'); else bad('魔寶遞減 ' + JSON.stringify({ vals, marg }));
+  // 掉落品質隨魔寶：效果存在但被壓縮
+  const cnt = (mf) => { let n = 0; for (let i = 0; i < 20000; i++) { const r = loot.rollRarity(false, e(mf), 80); if (r === 'legendary' || r === 'set') n++; } return n; };
+  const a = cnt(0), b = cnt(200), c = cnt(1600);
+  if (b > a && c > b && (c - b) < (b - a) * 8) ok(`魔寶對高稀有度仍有效但遞減（0:${a} / 200:${b} / 1600:${c}）`); else bad('魔寶效果 ' + [a, b, c]);
+}
+{
+  // 完美詞綴、值域
+  loot.setLootTier(0);
+  let total = 0, perfect = 0, outOfRange = 0, nonFinite = 0;
+  for (let stage = 1; stage <= 100; stage += 11) {
+    for (let i = 0; i < 300; i++) {
+      const it = loot.generateLoot(stage, i % 3 === 0, 0, true, ['warrior', 'ranger', 'mage', 'paladin', 'necro', 'assassin'][i % 6]);
+      if (!it || it.rarity === 'mythic') continue;
+      for (const af of it.affixes) {
+        total++;
+        const tpl = idata.AFFIX_POOL.find((a) => a.key === af.key); if (!tpl) { outOfRange++; continue; }
+        const grow = (stage - 1) * tpl.scalePerLvl; const hi = (tpl.max + grow) * 1.15 * (af.isGreater ? 1.5 : 1) + 1; const lo = Math.max(1, (tpl.min + grow) * 0.85) - 1;
+        if (!Number.isFinite(af.value)) nonFinite++;
+        if (af.value > hi || af.value < lo) outOfRange++;
+        if (af.perfect) perfect++;
+      }
+      if ((it.perfectCount || 0) !== it.affixes.filter((a) => a.perfect).length) outOfRange++;
+    }
+  }
+  const frac = perfect / total;
+  if (!outOfRange && !nonFinite && frac > 0.01 && frac < 0.20) ok(`詞綴值皆為有限值且在區間內；完美比例 ${(frac * 100).toFixed(1)}%（${perfect}/${total}）`); else bad(`詞綴區間 out=${outOfRange} nan=${nonFinite} frac=${frac}`);
+  // 重擲後完美標記一致
+  const it = loot.generateLoot(70, true, 0, true, 'warrior'); let rr = 0;
+  for (let i = 0; i < 200; i++) { loot.rerollItemAffixes(it); if (it.perfectCount !== it.affixes.filter((a) => a.perfect).length) rr++; loot.rerollSingleAffix(it, 0); if (it.perfectCount !== it.affixes.filter((a) => a.perfect).length) rr++; }
+  if (!rr) ok('重擲全部／單條詞綴後，完美標記與計數一致'); else bad('重擲完美標記 ' + rr);
+}
+{
+  // 撿取過濾
+  const mkItem = (rarity, keys, extra = {}) => ({ rarity, slot: 'weapon', classReq: 'all', affixes: keys.map((k) => ({ key: k, value: 5 })), ...extra });
+  const base = { classId: 'warrior' };
+  const f = lr.ensureDropFilter(base);
+  if (!f.enabled && f.sets.length === 3 && f.active === 0) ok('過濾規則預設：停用、3 組'); else bad('過濾預設');
+  base.dropFilter.enabled = true; base.dropFilter.sets[0] = { ...base.dropFilter.sets[0], minRarity: 'rare', needAffixes: [], keepPerfect: false };
+  const r = (it) => lr.filterRejects(it, base);
+  if (r(mkItem('common', [])) && r(mkItem('magic', [])) && !r(mkItem('rare', [])) && !r(mkItem('legendary', [])) && !r(mkItem('set', []))) ok('過濾：低於最低品質被分解、達標保留'); else bad('過濾稀有度');
+  if (!r({ rarity: 'mythic', mythicId: 'x', affixes: [] }) && !r({ isPet: true, rarity: 'common' })) ok('過濾：神話與寵物永遠保留'); else bad('神話被過濾');
+  base.dropFilter.sets[0].needAffixes = ['critRate', 'critDmg']; base.dropFilter.sets[0].needMode = 'any';
+  const anyOk = !r(mkItem('rare', ['critRate', 'atkFlat'])) && r(mkItem('rare', ['atkFlat']));
+  base.dropFilter.sets[0].needMode = 'all';
+  const allOk = !r(mkItem('rare', ['critRate', 'critDmg'])) && r(mkItem('rare', ['critRate']));
+  if (anyOk && allOk) ok('過濾：必含詞綴（任一／全部）'); else bad(`過濾詞綴 any=${anyOk} all=${allOk}`);
+  base.dropFilter.sets[0].needMode = 'any'; base.dropFilter.sets[0].keepPerfect = true;
+  const pOk = !r(mkItem('rare', ['atkFlat'], { perfectCount: 1 })) && r(mkItem('magic', [], { perfectCount: 2 })) && r(mkItem('rare', ['atkFlat'], { perfectCount: 0 }));
+  if (pOk) ok('過濾：完美詞綴例外只適用稀有以上'); else bad('過濾完美例外');
+  base.dropFilter.sets[0].needAffixes = []; base.dropFilter.sets[0].keepClass = true;
+  if (!r(mkItem('rare', [], { classReq: 'warrior' })) && !r(mkItem('rare', [], { classReq: 'all' })) && r(mkItem('rare', [], { classReq: 'mage' }))) ok('過濾：只留本職／通用'); else bad('過濾職業');
+  base.dropFilter.enabled = false; if (!r(mkItem('common', []))) ok('過濾：停用時不分解'); else bad('停用仍分解');
+  // 壞資料修復
+  const junk = { dropFilter: { enabled: 1, active: 99, sets: [{ minRarity: 'zzz', needAffixes: 'x', needMode: 5 }, null, 7] } };
+  const fx = lr.ensureDropFilter(junk);
+  if (fx.active === 2 && fx.sets.length === 3 && fx.sets[0].minRarity === 'rare' && Array.isArray(fx.sets[0].needAffixes) && fx.sets[0].needMode === 'any') ok('過濾：壞資料自動修復'); else bad('過濾修復 ' + JSON.stringify(fx));
+  // 存檔往返
+  const s = save.createInitialState('mage'); s.dropFilter.enabled = true; s.dropFilter.sets[1].minRarity = 'legendary'; s.dropFilter.active = 1; s.characterCreated = true;
+  save.saveGame(s); const l = save.loadGame();
+  if (l.dropFilter.enabled && l.dropFilter.active === 1 && l.dropFilter.sets[1].minRarity === 'legendary') ok('過濾規則存檔往返'); else bad('過濾存檔 ' + JSON.stringify(l.dropFilter));
+  mem['desk_diablo_idle_save_v1'] = JSON.stringify({ classId: 'warrior', gold: 5 });
+  const old = save.loadGame(); if (old.dropFilter && old.dropFilter.sets.length === 3 && Array.isArray(old.playStats.mythicGaps) && old.playStats.mythicPity === 0) ok('舊檔補齊過濾規則與新統計欄位'); else bad('舊檔補欄位');
+}
+{
+  // 高階底材
+  const EB = balD.BALANCE.endgameBase;
+  loot.setLootTier(0);
+  let eg0 = 0; for (let i = 0; i < 3000; i++) { const it = loot.generateLoot(99, true, 0, true, 'warrior'); if (it && /^(深淵|虛空|終焉)・/.test(it.name.replace(/^T\d+・/, '').replace(/^(套裝|遠古|精良)・/, ''))) eg0++; }
+  loot.setLootTier(1);
+  let eg1 = 0, lowStage = 0, fin = 0;
+  for (let i = 0; i < 3000; i++) { const it = loot.generateLoot(99, true, 0, true, 'warrior'); if (it && /(深淵|虛空|終焉)・/.test(it.name)) eg1++; if (it && !Number.isFinite(it.powerScore)) fin++; const lo = loot.generateLoot(40, true, 0, true, 'warrior'); if (lo && /(深淵|虛空|終焉)・/.test(lo.name)) lowStage++; }
+  loot.setLootTier(7);
+  let tags = new Set(); for (let i = 0; i < 3000; i++) { const it = loot.generateLoot(99, true, 0, true, 'warrior'); const m = it && it.name.match(/(深淵|虛空|終焉)・/); if (m) tags.add(m[1]); }
+  loot.setLootTier(0);
+  if (eg0 === 0 && lowStage === 0 && eg1 > 3000 * 0.1 && eg1 < 3000 * 0.5 && fin === 0 && tags.size === 3) ok(`高階底材：T0 與低關卡不出現；T1 約 ${(eg1 / 30).toFixed(0)}%；T7 三種前綴都出現`); else bad(`高階底材 eg0=${eg0} low=${lowStage} eg1=${eg1} tags=${[...tags]}`);
+  const eb = loot.getEndgameBases('weapon'); const top = idata.BASE_ITEMS.weapon.filter((b) => b.classReq === 'warrior').reduce((m, b) => Math.max(m, b.baseVal), 0);
+  const w = eb.filter((b) => b.classReq === 'warrior').map((b) => b.baseVal).sort((a, b) => a - b);
+  if (w.length === 3 && w[0] > top && w[0] < w[1] && w[1] < w[2]) ok('高階底材數值：皆高於原最高階，且逐級遞增'); else bad('高階底材數值 ' + w + ' top=' + top);
 }
 
 console.log(out.join('\n'));

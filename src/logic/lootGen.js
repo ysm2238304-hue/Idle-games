@@ -1,6 +1,6 @@
-import { BALANCE } from '../data/balance.js?v=337';
-import { equipEnhanceMult } from './enhanceSystem.js?v=337';
-import { EQUIP_SLOTS, RARITIES, BASE_ITEMS, AFFIX_POOL, LEGENDARY_EFFECTS, SET_DEFINITIONS, CLASS_ARCHETYPE_SETS, TEMPERING_MANUALS, MYTHIC_UNIQUES } from '../data/items.js?v=337';
+import { BALANCE } from '../data/balance.js?v=338';
+import { equipEnhanceMult } from './enhanceSystem.js?v=338';
+import { EQUIP_SLOTS, RARITIES, BASE_ITEMS, AFFIX_POOL, LEGENDARY_EFFECTS, SET_DEFINITIONS, CLASS_ARCHETYPE_SETS, TEMPERING_MANUALS, MYTHIC_UNIQUES } from '../data/items.js?v=338';
 
 let itemUidCounter = Date.now();
 
@@ -78,6 +78,47 @@ export function tierScaleStat(key, val, tier = LOOT_TIER) {
   return Math.round(val * (1 + BALANCE.tier.lootPct * tier));
 }
 
+// V338：魔法尋寶遞減（分段邊際遞減；固定值的寶箱獎勵也走同一條曲線）
+export function effectiveMagicFind(raw) {
+  const M = BALANCE.magicFind;
+  const v = Math.max(0, Number(raw) || 0);
+  if (!Number.isFinite(v)) return 0;
+  const a = Math.min(v, M.knee1);
+  const b = Math.max(0, Math.min(v, M.knee2) - M.knee1);
+  const c = Math.max(0, v - M.knee2);
+  return a + b * M.rate1 + c * M.rate2;
+}
+
+// V338：詞綴骰值（含完美判定）。值域 = [min×0.85, max×1.15]（含關卡成長），骰在上緣 top 比例內 → 完美
+export function rollAffixValue(a, stage, tier = LOOT_TIER) {
+  const grow = (stage - 1) * a.scalePerLvl;
+  const raw = randInt(a.min, a.max) + grow;
+  const pre = Math.round(raw * (0.85 + Math.random() * 0.3));
+  const lo = (a.min + grow) * 0.85, hi = (a.max + grow) * 1.15;
+  const frac = hi > lo ? (pre - lo) / (hi - lo) : 0;
+  return { value: Math.max(1, tierScaleStat(a.key, pre, tier)), perfect: frac >= BALANCE.perfectAffix.top };
+}
+
+// V338：高階底材（階級 ≥ 1 且高關卡才會出現）。每個部位×職業群取最高階底材往上延伸三個版本
+const _ENDGAME_CACHE = {};
+export function getEndgameBases(slot) {
+  if (_ENDGAME_CACHE[slot]) return _ENDGAME_CACHE[slot];
+  const list = BASE_ITEMS[slot] || [];
+  const byCls = {};
+  for (const b of list) {
+    const k = b.classReq || 'all';
+    if (!byCls[k] || b.baseVal > byCls[k].baseVal) byCls[k] = b;
+  }
+  const out = [];
+  for (const top of Object.values(byCls)) {
+    for (const e of BALANCE.endgameBase.prefixes) {
+      out.push({ ...top, name: `${e.prefix}${top.name}`, baseVal: Math.round(top.baseVal * e.mult), minTier: e.minTier, endgame: true });
+    }
+  }
+  _ENDGAME_CACHE[slot] = out;
+  return out;
+}
+
 export function rollRarity(isBoss, magicFindPct = 0, stage = 1) {
   const ch = getChapterNum(stage);
   const cfg = CHAPTER_LOOT_TABLE[ch];
@@ -141,19 +182,36 @@ function sortAffixesByClassAndZone(affixes, playerClassId, stage) {
   });
 }
 
-export function generateLoot(stage, isBoss = false, magicFindPct = 0, guaranteed = false, playerClassId = 'warrior') {
+// V338 保底：目前連續未出神話的首領數（只計 stage ≥ minStage 的首領）
+export function getMythicChance(stage, isBoss, magicFindPct = 0, pity = 0) {
+  const MY = BALANCE.mythic;
+  if (stage < MY.minStage) return 0;
+  const mf = effectiveMagicFind(magicFindPct);
+  const mfBonus = 1 + Math.min(MY.mfCapMult, mf / MY.mfDivisor);
+  let c = (isBoss ? MY.bossChance : MY.mobChance) * mfBonus;
+  if (isBoss) {
+    const p = Math.max(0, Math.floor(Number(pity) || 0));
+    if (p >= MY.pity.hard) return 1;
+    if (p > MY.pity.start) c += (p - MY.pity.start) * MY.pity.step;
+  }
+  return Math.min(1, c);
+}
+
+export function generateLoot(stage, isBoss = false, magicFindPct = 0, guaranteed = false, playerClassId = 'warrior', opts = null) {
   // v240: 第 5 章（Stage 41+）起首領與高難度關卡極低機率掉落「神話暗金（Mythic Unique）」
   const MY = BALANCE.mythic;
+  const pity = opts && Number.isFinite(opts.pity) ? opts.pity : 0;
   if (stage >= MY.minStage) {
-    const mfBonus = 1 + Math.min(MY.mfCapMult, (magicFindPct || 0) / MY.mfDivisor);
-    const mythicChance = (isBoss ? MY.bossChance : MY.mobChance) * mfBonus;
+    const mythicChance = getMythicChance(stage, isBoss, magicFindPct, pity);
+    magicFindPct = effectiveMagicFind(magicFindPct);
     if (Math.random() < mythicChance) {
       const pool = MYTHIC_UNIQUES.filter((m) => m.classReq === 'all' || m.classReq === playerClassId);
       const mTpl = pool[Math.floor(Math.random() * pool.length)] || MYTHIC_UNIQUES[0];
       const baseVal = tierScaleStat('atkFlat', Math.round((28 + stage * 4.5) * 3.1));
       const baseKey = mTpl.slot === 'weapon' || mTpl.slot === 'gloves' || mTpl.slot === 'offhand' ? 'atk' : (mTpl.slot === 'armor' || mTpl.slot === 'helm' ? 'armor' : 'maxHp');
+      const _cr = Math.random();
       const affixes = [
-        { key: 'critRate', label: '暴擊率', value: Number((6 + Math.random() * 6).toFixed(1)), unit: '%', isGreater: true },
+        { key: 'critRate', label: '暴擊率', value: Number((6 + _cr * 6).toFixed(1)), unit: '%', isGreater: true, perfect: _cr >= BALANCE.perfectAffix.top },
         { key: 'critDmg',  label: '暴擊傷害', value: Math.round(35 + stage * 0.6), unit: '%', isGreater: true },
         { key: 'atk',      label: '攻擊力', value: Math.round(24 + stage * 3.2), unit: '', isGreater: Math.random() < 0.6 },
         { key: 'maxHp',    label: '生命上限', value: Math.round(120 + stage * 18), unit: '', isGreater: false },
@@ -173,6 +231,8 @@ export function generateLoot(stage, isBoss = false, magicFindPct = 0, guaranteed
         baseStat: { key: baseKey, value: baseVal },
         affixes,
         greaterCount: affixes.filter((a) => a.isGreater).length,
+        perfectCount: affixes.filter((a) => a.perfect).length,
+        perfection: 1,
         temperedAffixes: [],
         temperCount: 0,
         mythicEffect: mTpl.mythicEffect,
@@ -183,6 +243,7 @@ export function generateLoot(stage, isBoss = false, magicFindPct = 0, guaranteed
       return mythicItem;
     }
   }
+  if (stage < MY.minStage) magicFindPct = effectiveMagicFind(magicFindPct);
   const ch = getChapterNum(stage);
   const cfg = CHAPTER_LOOT_TABLE[ch];
   const isChapterBoss = isBoss && (stage % 10 === 0);
@@ -214,7 +275,13 @@ export function generateLoot(stage, isBoss = false, magicFindPct = 0, guaranteed
   const tierRatio = Math.min(1, (Math.max(1, stage) - 1) / 90);
   const maxIdx = Math.min(bases.length - 1, Math.floor(tierRatio * bases.length) + 1);
   const minIdx = Math.max(0, maxIdx - 2);
-  const baseTpl = bases[randInt(minIdx, maxIdx)];
+  let baseTpl = bases[randInt(minIdx, maxIdx)];
+  // V338：階級 ≥ 1 的高關卡有機會掉「深淵／虛空／終焉」高階底材
+  const EB = BALANCE.endgameBase;
+  if (LOOT_TIER >= 1 && stage >= EB.minStage && Math.random() < Math.min(EB.maxChance, EB.baseChance + EB.perTier * LOOT_TIER)) {
+    const egPool = getEndgameBases(slot).filter((b) => b.minTier <= LOOT_TIER && bases.some((x) => (x.classReq || 'all') === (b.classReq || 'all')));
+    if (egPool.length) baseTpl = pickRandom(egPool);
+  }
 
   const levelFactor = 1 + (stage - 1) * 0.22;
   const baseValue = Math.max(1, tierScaleStat(baseTpl.baseStat, Math.round(baseTpl.baseVal * levelFactor * rarity.mult * (0.9 + Math.random() * 0.25))));
@@ -226,9 +293,10 @@ export function generateLoot(stage, isBoss = false, magicFindPct = 0, guaranteed
   const affixes = [];
   for (let i = 0; i < affixCount && i < shuffledPool.length; i++) {
     const a = shuffledPool[i];
-    const rawVal = randInt(a.min, a.max) + (stage - 1) * a.scalePerLvl;
-    const val = Math.max(1, tierScaleStat(a.key, Math.round(rawVal * (0.85 + Math.random() * 0.3))));
-    affixes.push({ key: a.key, label: a.label, unit: a.unit, value: val });
+    const rv = rollAffixValue(a, stage);
+    const af = { key: a.key, label: a.label, unit: a.unit, value: rv.value };
+    if (rv.perfect) af.perfect = true;
+    affixes.push(af);
   }
 
   let legendaryEffect = null;
@@ -260,6 +328,7 @@ export function generateLoot(stage, isBoss = false, magicFindPct = 0, guaranteed
   }
   const item = {
     greaterCount,
+    perfectCount: affixes.filter((x) => x.perfect).length,
     temperedAffixes: [],
     temperCount: 0,
     uid: `item_${++itemUidCounter}_${Math.random().toString(36).slice(2, 6)}`,
@@ -300,12 +369,13 @@ export function calcItemPower(item) {
   }
   score *= equipEnhanceMult(item.upgradeLevel || 0);
   if (item.legendaryEffect || item.mythicEffect) score += 95;
+  if (item.rarity === 'mythic') score += 60 * (Math.max(1, Math.min(BALANCE.mythic.perfection.max, Math.floor(Number(item.perfection) || 1))) - 1);
   if (item.setId) score += 120;
   return Math.round(score);
 }
 
 export function getSalvageReward(item) {
-  const rarityMult = { common: 1, magic: 2.2, rare: 5, legendary: 14, set: 18 }[item.rarity] || 1;
+  const rarityMult = { common: 1, magic: 2.2, rare: 5, legendary: 14, set: 18, mythic: 40 }[item.rarity] || 1;
   const gold = Math.round((5 + item.level * 3) * rarityMult);
   const dust = Math.max(1, Math.round((1 + item.level * 0.5) * rarityMult));
   return { gold, dust };
@@ -327,11 +397,13 @@ export function rerollItemAffixes(item, lockedIdx = -1) {
   if (locked) newAffixes.push({ ...locked });
   for (let i = 0; newAffixes.length < affixCount && i < shuffledPool.length; i++) {
     const a = shuffledPool[i];
-    const rawVal = randInt(a.min, a.max) + (stage - 1) * a.scalePerLvl;
-    const val = Math.max(1, tierScaleStat(a.key, Math.round(rawVal * (0.85 + Math.random() * 0.3)), item.tier || 0));
-    newAffixes.push({ key: a.key, label: a.label, unit: a.unit, value: val });
+    const rv = rollAffixValue(a, stage, item.tier || 0);
+    const af = { key: a.key, label: a.label, unit: a.unit, value: rv.value };
+    if (rv.perfect) af.perfect = true;
+    newAffixes.push(af);
   }
   item.affixes = newAffixes;
+  item.perfectCount = newAffixes.filter((x) => x.perfect).length;
   item.powerScore = calcItemPower(item);
   return { oldAffixes, oldPower, newPower: item.powerScore, locked };
 }
@@ -351,13 +423,14 @@ export function rerollSingleAffix(item, idx) {
   const sorted = sortAffixesByClassAndZone(pool, itemCls, stage);
   // 取前段候選（職業／地區加權後的前 8 名）再隨機，避免永遠只抽到同一條
   const a = sorted[Math.floor(Math.random() * Math.min(8, sorted.length))];
-  const rawVal = randInt(a.min, a.max) + (stage - 1) * a.scalePerLvl;
-  const val = Math.max(1, tierScaleStat(a.key, Math.round(rawVal * (0.85 + Math.random() * 0.3)), item.tier || 0));
+  const rv = rollAffixValue(a, stage, item.tier || 0);
   const oldPower = calcItemPower(item);
-  const neu = { key: a.key, label: a.label, unit: a.unit, value: val };
+  const neu = { key: a.key, label: a.label, unit: a.unit, value: rv.value };
+  if (rv.perfect) neu.perfect = true;
   if (old.isGreater) neu.isGreater = false; // 大詞綴星標不會被帶到新詞綴
   item.affixes[idx] = neu;
   item.greaterCount = item.affixes.filter((x) => x.isGreater).length;
+  item.perfectCount = item.affixes.filter((x) => x.perfect).length;
   item.rerollCount = (item.rerollCount || 0) + 1;
   item.powerScore = calcItemPower(item);
   return { ok: true, old, neu, oldPower, newPower: item.powerScore };
