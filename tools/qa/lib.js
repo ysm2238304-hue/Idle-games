@@ -7,7 +7,7 @@ async function boot({ S, BASE, seed, browser = 'chromium', viewport = { width: 1
   const p = await ctx.newPage();
   p.on('dialog', (d) => d.accept().catch(() => {}));
   const errs = [];
-  p.on('pageerror', (e) => errs.push('PAGEERROR ' + String(e.message).slice(0, 200)));
+  p.on('pageerror', (e) => { errs.push('PAGEERROR ' + String(e.message).slice(0, 200)); if (process.env.QA_STACK) console.log('STACK', String(e.stack).slice(0, 900)); });
   p.on('console', (m) => { const t = m.text(); if (m.type() === 'error' && !IGNORE.test(t) && !/status of 4\d\d|404/.test(t)) errs.push('console ' + t.slice(0, 200)); });
   p.on('response', (r) => { if (r.status() >= 400 && !/firebase|gstatic|googleapis/.test(r.url())) errs.push('HTTP ' + r.status() + ' ' + r.url().slice(-80)); });
   await p.route('**/phaser.min.js', (r) => r.fulfill({ path: S + '/ph/package/dist/phaser.min.js', contentType: 'application/javascript' }));

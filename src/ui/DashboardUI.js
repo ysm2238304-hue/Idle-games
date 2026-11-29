@@ -1,25 +1,25 @@
-import { renderTownFacilityModal } from './NpcModalRenderer.js?v=330';
-import { TEMPERING_MANUALS } from '../data/items.js?v=330';
-import { temperItem } from '../logic/lootGen.js?v=330';
-import { SKILL_BUILD_SPECS, KEYSTONE_PASSIVES, getActiveKeystone } from '../logic/buildEngine.js?v=330';
-import { UniversalTooltip } from './UniversalTooltip.js?v=330';
-import { TOWN_SPLASHES } from '../data/towns/splashes.js?v=330';
-import { CLASSES } from '../data/classes.js?v=330';
-import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=330';
-import { RANGER_SKILLS } from '../data/rangerSkills.js?v=330';
-import { MAGE_SKILLS } from '../data/mageSkills.js?v=330';
-import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=330';
-import { NECRO_SKILLS } from '../data/necroSkills.js?v=330';
-import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=330';
-import { EQUIP_SLOTS, CLASS_REQ_LABELS, RARITIES, BASE_ITEMS, SET_DEFINITIONS } from '../data/items.js?v=330';
-import { PET_CATALOG, PET_SCHOOLS, getPetDef, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=330';
-import { getClaimableAchievementCount } from '../data/achievements.js?v=330';
-import { getEnhanceRate, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=330';
-import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=330';
-import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=330';
-import { calcItemPower, getSalvageReward } from '../logic/lootGen.js?v=330';
-import { formatNum, getExpToNext, getUpgradeCost, calcRebirthCrystals, crystalPowerMult, crystalFindBonus, getCrystalShopLevel, getCrystalShopCost, getSpendableCrystals } from '../logic/statCalc.js?v=330';
-import { BALANCE } from '../data/balance.js?v=330';
+import { renderTownFacilityModal } from './NpcModalRenderer.js?v=333';
+import { TEMPERING_MANUALS } from '../data/items.js?v=333';
+import { temperItem } from '../logic/lootGen.js?v=333';
+import { SKILL_BUILD_SPECS, KEYSTONE_PASSIVES, getActiveKeystone } from '../logic/buildEngine.js?v=333';
+import { UniversalTooltip } from './UniversalTooltip.js?v=333';
+import { TOWN_SPLASHES } from '../data/towns/splashes.js?v=333';
+import { CLASSES } from '../data/classes.js?v=333';
+import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=333';
+import { RANGER_SKILLS } from '../data/rangerSkills.js?v=333';
+import { MAGE_SKILLS } from '../data/mageSkills.js?v=333';
+import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=333';
+import { NECRO_SKILLS } from '../data/necroSkills.js?v=333';
+import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=333';
+import { EQUIP_SLOTS, CLASS_REQ_LABELS, RARITIES, BASE_ITEMS, SET_DEFINITIONS } from '../data/items.js?v=333';
+import { PET_CATALOG, PET_SCHOOLS, getPetDef, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=333';
+import { getClaimableAchievementCount } from '../data/achievements.js?v=333';
+import { getEnhanceRate, getEffectiveEnhanceRate, equipEnhanceMult, petEnhanceMult, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=333';
+import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=333';
+import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=333';
+import { calcItemPower, getSalvageReward } from '../logic/lootGen.js?v=333';
+import { formatNum, getExpToNext, getUpgradeCost, calcRebirthCrystals, crystalPowerMult, crystalFindBonus, getCrystalShopLevel, getCrystalShopCost, getSpendableCrystals } from '../logic/statCalc.js?v=333';
+import { BALANCE } from '../data/balance.js?v=333';
 
 const STAT_LABELS = {
   atkFlat: '攻擊力',
@@ -412,7 +412,7 @@ export class DashboardUI {
       miniMpBar.classList.toggle('assassin', state.classId === 'assassin');
     }
     const zoneEl = document.getElementById('minimap-zone-name');
-    if (zoneEl) zoneEl.textContent = getZoneName(state.stage);
+    if (zoneEl) zoneEl.textContent = `${getZoneName(state.stage)}${(state.abyssTier || 0) > 0 ? ` ・ 深淵 T${state.abyssTier}` : ''}`;
     document.getElementById('hud-class-badge').textContent = `${cls.name} 等級 ${state.level}`;
     document.getElementById('hud-class-badge').style.borderColor = cls.color;
     document.getElementById('hud-dps').textContent = `秒傷 ${formatNum(stats.dps)}`;
@@ -430,9 +430,9 @@ export class DashboardUI {
     const sLabel = getStageLabel(state.stage);
     const sub = getSubStage(state.stage);
     const _stTitle = document.getElementById('hud-stage-title');
-    if (_stTitle) _stTitle.textContent = `第 ${sLabel} 關・${getZoneName(state.stage)}`;
+    if (_stTitle) _stTitle.textContent = `第 ${sLabel} 關・${getZoneName(state.stage)}${(state.abyssTier || 0) > 0 ? `・T${state.abyssTier}` : ''}`;
     const _wBadge = document.getElementById('hud-wave-badge');
-    if (_wBadge) _wBadge.textContent = `難度 ${state.stage} 階`;
+    if (_wBadge) _wBadge.textContent = `難度 ${state.stage} 階${(state.abyssTier || 0) > 0 ? ` ・ 深淵 T${state.abyssTier}` : ''}`;
     const _stNext = document.getElementById('btn-stage-next');
     if (_stNext) _stNext.disabled = state.stage >= 100;
     const _stPrev = document.getElementById('btn-stage-prev');
@@ -518,7 +518,7 @@ export class DashboardUI {
   collectItemStatMap(item) {
     const map = {};
     if (!item) return map;
-    const upgMult = 1 + (item.upgradeLevel || 0) * 0.12;
+    const upgMult = equipEnhanceMult(item.upgradeLevel || 0);
     if (item.baseStat) {
       map[item.baseStat.key] = (map[item.baseStat.key] || 0) + Math.round(item.baseStat.value * upgMult);
     }
@@ -931,7 +931,10 @@ export class DashboardUI {
         ? `<span style="color:#4ade80">▲ 戰力 +${delta}</span>`
         : `<span style="color:#f87171">▼ 戰力 ${delta}</span>`);
 
-    const upgCost = Math.round(12 * Math.pow(1.45, item.upgradeLevel || 0) + item.level * 2);
+    const _ec = getEquipEnhanceCost(item);
+    const upgCost = _ec.gold;
+    const upgMaxed = (item.upgradeLevel || 0) >= MAX_ENHANCE_LEVEL;
+    const upgRate = Number(getEffectiveEnhanceRate(item).toFixed(1));
     const salvage = getSalvageReward(item);
 
     const affixesHtml = (item.affixes || []).map((a) =>
@@ -971,7 +974,7 @@ export class DashboardUI {
       ${legHtml}${setHtml}
       <div class="insp-actions">
         ${isEquipped ? '' : `<button id="insp-equip" class="btn-primary" ${!canWear ? 'disabled' : ''}>${canWear ? '穿戴裝備' : '職業不符'}</button>`}
-        <button id="insp-upgrade" class="btn-secondary">強化 (+1) 💎${upgCost}</button>
+        <button id="insp-upgrade" class="btn-secondary" ${upgMaxed ? 'disabled' : ''} title="成功率 ${upgRate}%">${upgMaxed ? `已達 +${MAX_ENHANCE_LEVEL}` : `${(item.upgradeLevel || 0) >= 10 ? '突破' : '強化'} +${(item.upgradeLevel || 0) + 1}（${upgRate}%）💰${upgCost.toLocaleString()}${_ec.dust ? ` ✨${_ec.dust.toLocaleString()}` : ''}`}</button>
         ${isEquipped ? '' : `<button id="insp-salvage" class="btn-danger">分解 (+${salvage.gold}金 / +${salvage.dust}粉)</button>`}
       </div>
     `;
@@ -1259,7 +1262,7 @@ export class DashboardUI {
             <button type="button" class="btn-ghost-sm btn-unequip-pet">卸下</button>
           </div>
         ` : '<div style="font-size:12px;color:#94a3b8;">尚未出戰寵物（出戰後會跟隨於英雄身旁並觸發技能衍生特效與擴大拾取）</div>'}
-        <label style="display:flex;align-items:center;gap:6px;margin-top:7px;font-size:11px;color:#86efac;"><input type="checkbox" class="chk-pet-protect" ${(state.protectStones || 0) > 0 ? 'checked' : 'disabled'} /> +6 以上強化使用保護石防降階（+6:40% +7:30% +8:20% +9:10% +10:1%）</label>
+        <label style="display:flex;align-items:center;gap:6px;margin-top:7px;font-size:11px;color:#86efac;"><input type="checkbox" class="chk-pet-protect" ${(state.protectStones || 0) > 0 ? 'checked' : 'disabled'} /> +6 以上強化失敗使用保護石防降階（+6:40% +7:30% +8:20% +9:10% +10:1%；+11 起為突破，成功率 6%→0.5%，連續失敗會累積保底）</label>
         <div style="margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
           <button type="button" class="btn-gold-sm btn-summon-pet" style="flex:1;" ${(state.petEssence || 0) < 30 ? 'disabled' : ''}>✨ 召喚寵物 (30精華)</button>
           <button type="button" class="btn-ghost-sm btn-salvage-dup-pets" title="保留每種最高階的 1 隻，分解多餘重複寵物">🧹 一鍵分解重複</button>
@@ -1279,7 +1282,7 @@ export class DashboardUI {
             const sch = PET_SCHOOLS[def.school];
             const isEq = eqId === def.id;
             const lv = p.upgradeLevel || 0;
-            const rate = getEnhanceRate(lv);
+            const rate = Number(getEffectiveEnhanceRate(p).toFixed(1));
             const { gold, essence } = getPetEnhanceCost(p);
             const canEnh = lv < MAX_ENHANCE_LEVEL && (state.gold || 0) >= gold && (state.petEssence || 0) >= essence;
             return `
@@ -1289,7 +1292,7 @@ export class DashboardUI {
                   <div style="font-size:12.5px;"><b style="color:${rar.color};">[${rar.label}] ${def.name}${lv > 0 ? ` +${lv}` : ''}</b> <span style="font-size:10.5px;color:${sch.color};">${sch.label}</span></div>
                   <div style="font-size:10.5px;color:#94a3b8;">${def.desc}</div>
                 </div>
-                <button type="button" class="btn-gold-sm" data-enh-pet="${p.uid}" ${canEnh ? '' : 'disabled'} title="消耗 ${gold} 金幣 + ${essence} 精華">${lv >= 10 ? '+10滿' : `⚒️+${lv + 1}(${rate}%)`}</button>
+                <button type="button" class="btn-gold-sm" data-enh-pet="${p.uid}" ${canEnh ? '' : 'disabled'} title="消耗 ${gold} 金幣 + ${essence} 精華">${lv >= MAX_ENHANCE_LEVEL ? `+${MAX_ENHANCE_LEVEL}滿` : `${lv >= 10 ? '🌟突破' : '⚒️'}+${lv + 1}(${rate}%)`}</button>
                 <button type="button" class="btn-gold-sm" data-equip-pet="${def.id}">${isEq ? '出戰中' : '出戰'}</button>
                 <button type="button" class="btn-ghost-sm" data-salvage-pet="${p.uid}">分解</button>
               </div>
@@ -1408,7 +1411,7 @@ export class DashboardUI {
   renderRebirthPanel(state) {
     const box = document.getElementById('rebirth-container');
     if (!box) return;
-    const gain = calcRebirthCrystals(state.maxStageReached || 1);
+    const gain = calcRebirthCrystals(state.maxStageReached || 1, state.abyssTier || 0);
     const crystals = state.soulCrystals || 0;
 
     box.innerHTML = `
@@ -1433,7 +1436,7 @@ export class DashboardUI {
             const cost = getCrystalShopCost(id, lv);
             const can = !maxed && getSpendableCrystals(state) >= cost;
             return `<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;padding:6px 8px;border:1px solid rgba(180,140,60,0.35);border-radius:6px;background:rgba(0,0,0,0.25);">
-              <div style="min-width:0;"><div style="font-weight:700;color:#e2e8f0;">${d.label} <span style="color:#fbbf24;">Lv.${lv}/${d.max}</span></div><div style="font-size:11px;color:#94a3b8;">${d.desc}</div></div>
+              <div style="min-width:0;"><div style="font-weight:700;color:#e2e8f0;">${d.label} <span style="color:#fbbf24;">Lv.${lv}${d.max < 1000 ? `/${d.max}` : ''}</span></div><div style="font-size:11px;color:#94a3b8;">${d.desc}</div></div>
               <button type="button" class="btn-gold-sm" data-cshop="${id}" ${can ? '' : 'disabled'} style="white-space:nowrap;">${maxed ? '已滿級' : `🔮 ${formatNum(cost)}`}</button>
             </div>`;
           }).join('')}
@@ -1533,7 +1536,7 @@ export class DashboardUI {
     const nameEl = document.getElementById('minimap-zone-name');
     if (nameEl && zoneName) nameEl.textContent = zoneName;
     const chEl = document.getElementById('minimap-ch-badge');
-    if (chEl) chEl.textContent = `CH.${chapterIdx + 1}`;
+    { const tr = window.__IDLE_ARPG_BRIDGE__?.getAbyssTier?.()?.tier || 0; if (chEl) chEl.textContent = `CH.${chapterIdx + 1}${tr > 0 ? ` ・T${tr}` : ''}`; }
     const coordsEl = document.getElementById('minimap-coords');
     if (coordsEl) coordsEl.textContent = `${Math.round(heroX)}, ${Math.round(heroY)}`;
     const statusEl = document.getElementById('minimap-status-line');
@@ -2171,7 +2174,7 @@ export class DashboardUI {
               <b style="color:${rColor};font-size:14px;">${it.icon || '⚔️'} ${it.name} ${lv > 0 ? `<span style="color:#38bdf8;">+${lv}</span>` : ''}</b>
               <span style="color:#fde047;">戰力評分：${it.powerScore || 0}${deltaHtml}</span>
             </div>
-            <div style="color:#cbd5e1;">主屬性：${statName} +${Math.round((it.baseStat?.value || 0) * (1 + lv * 0.12))}</div>
+            <div style="color:#cbd5e1;">主屬性：${statName} +${Math.round((it.baseStat?.value || 0) * equipEnhanceMult(lv))}</div>
             <div style="color:#93c5fd;margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;"><span>隨機詞綴：</span>${(it.affixes || []).length ? it.affixes.map((a, ai) => `<button type="button" data-bs-lock="${ai}" style="padding:2px 7px;border-radius:5px;border:1px solid ${this._bsLockIdx === ai ? '#fbbf24' : 'rgba(147,197,253,0.4)'};background:${this._bsLockIdx === ai ? 'rgba(120,53,15,0.45)' : 'rgba(15,23,42,0.75)'};color:${this._bsLockIdx === ai ? '#fde047' : '#bfdbfe'};font-size:11px;cursor:pointer;">${this._bsLockIdx === ai ? '🔒' : '🔓'} ${a.label} +${a.value}${a.unit}</button>`).join('') : '<span>無隨機詞綴</span>'}</div>
             ${it.legendaryEffect ? `<div style="color:#fb923c;margin-top:4px;">★ 傳奇特效：${it.legendaryEffect.name} — ${it.legendaryEffect.desc}</div>` : ''}
           </div>

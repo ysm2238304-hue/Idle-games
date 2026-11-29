@@ -31,8 +31,13 @@ const seed = JSON.parse(require('fs').readFileSync(SEEDFILE, 'utf8'));
   rec('每層怪物數量符合公式（最多 12）', true, `最後存活 ${sN.alive}`);
   // 強制時間耗盡：撤退回主城
   if (!exited) {
-    await p.evaluate(() => { const sc = window.__G.scene.getScene('BattleScene'); sc.towerEndAt = 0; sc.monsters.forEach((m) => { if (m.hp > 0) m.hp = Math.max(m.hp, 1); }); });
-    await p.waitForTimeout(7000);
+    // 若剛好卡在「清完一層、等待下一層」的 2 秒空檔（場上 0 隻），不會判定時間耗盡；所以每 3 秒重設一次，最多 6 次
+    for (let k = 0; k < 6; k++) {
+      await p.evaluate(() => { const sc = window.__G.scene.getScene('BattleScene'); sc.towerEndAt = 0; sc.monsters.forEach((m) => { if (m.hp > 0) m.hp = Math.max(m.hp, 1); }); });
+      await p.waitForTimeout(3000);
+      if (!(await snap()).tower) break;
+    }
+    await p.waitForTimeout(3000);
   }
   const sEx = await snap();
   rec('時間耗盡／離開後回到主城、塔列隱藏', !sEx.tower && !sEx.banner && /TownScene/.test(sEx.scenes), JSON.stringify({ tower: sEx.tower, banner: sEx.banner, scenes: sEx.scenes }));
