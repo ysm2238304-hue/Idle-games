@@ -46,6 +46,8 @@ export const BALANCE = {
     startGold:  { label: '輪迴起始金幣', desc: '輪迴後獲得 3000 × 等級 金幣', max: 10, costBase: 4, costGrowth: 1.45, perLevel: 3000 },
     expPct:     { label: '永久經驗加成', desc: '經驗值 +3% × 等級', max: 20, costBase: 8, costGrowth: 1.35, perLevel: 3 },
     offlineCap: { label: '離線收益上限', desc: '離線收益時數上限 +1 小時 × 等級', max: 12, costBase: 10, costGrowth: 1.4, perLevel: 1 },
+    // V333：永遠花得完的魂晶去處。加成遞減（上限 +100%），但等級沒有上限，每級費用 ×1.12
+    blessing:   { label: '深淵加護', desc: '攻擊與生命 +% （遞減趨近 +100%，可無限升級）', max: 9999, costBase: 30, costGrowth: 1.12, perLevel: 0, diminish: { cap: 100, tau: 60 } },
   },
   // 巔峰點（V330）：Lv.100 之後每升 1 級得 1 點，投入 6 項通用屬性；每項「加成 = cap × (1 − e^(−點數/tau))」遞減但不封頂，可免費重置
   peak: {
@@ -67,13 +69,32 @@ export const BALANCE = {
   tier: { max: 16, hp: 2.0, atk: 1.74, armor: 1.41, exp: 1.12, gold: 1.3, loot: 1.25, lootPct: 0.12, hpJump: 2000, atkJump: 21, armorJump: 4.6, lootJump: 1400, rebirthCrystalPerTier: 0.25, unlockStage: 100 },
   // 裝備與寵物強化
   enhance: {
-    rates: [100, 100, 100, 100, 100, 40, 30, 20, 10, 1],
-    max: 10,
+    // 索引 = 目前強化等級（0 → +1 的機率為第 0 格）；+10 之後為「突破」階段（V333）
+    rates: [100, 100, 100, 100, 100, 40, 30, 20, 10, 1, 6, 5, 4, 3, 2.5, 2, 1.5, 1, 0.7, 0.5],
+    max: 20,
+    softMax: 10,            // 到此為止是一般強化，之後是突破
     equip: { goldBase: 180, goldGrowth: 1.55, goldPerItemLevel: 25, dustFromLv: 5, dustBase: 12, dustGrowth: 1.45 },
     pet: { goldBase: 250, goldGrowth: 1.5, essenceBase: 4, essencePerLv: 3, rarityMult: { common: 1, magic: 1.2, rare: 1.5, legendary: 1.9, set: 2.3 } },
     protectFromLv: 6,        // +6 以上失敗才會降階／消耗保護石
     demoteChance: 0.5,
     demoteFloor: 5,
+    // 突破（+10 以上）：費用另乘每級倍率；失敗必降 1 階（保護石可擋）；連續失敗累積保底加成
+    breakthrough: {
+      goldMult: 1.8, dustMult: 1.35, essenceMult: 1.4,
+      demoteChance: 1, demoteFloor: 10,
+      pityStep: 0.5, pityCap: 20,      // 每連續失敗 1 次 +0.5%，最多 +20%
+      equipPerLv: 0.06, petPerLv: 0.09, // 每級增益（+10 之前：裝備 0.12、寵物 0.18）
+    },
+    equipPerLv: 0.12, petPerLv: 0.18,
+  },
+  // 鐵匠：詞綴重擲與重鑄（V333）
+  forge: {
+    // 洗鍊全部詞綴（可鎖定一條）：金幣 = 等級 × 120（傳奇／套裝 ×2），鎖定 ×1.5＋15 粉塵
+    rerollAll: { goldPerLv: 120, minGold: 200, highRarityMult: 2, lockMult: 1.5, lockDust: 15 },
+    // 單條詞綴重擲：次數越多越貴（每件裝備獨立計次，上限 40 次後不再增加）
+    rerollOne: { goldPerLv: 80, minGold: 300, growth: 1.28, dustBase: 6, dustPerCount: 3, countCap: 40 },
+    // 重鑄：換同部位新底材，保留詞綴與稀有度；強化等級保留 keepPct，其餘退回
+    reforge: { goldPerLv: 400, minGold: 2000, dustBase: 40, dustPerLv: 2, essence: 0, keepPct: 0.6 },
   },
   // 神話暗金
   mythic: {

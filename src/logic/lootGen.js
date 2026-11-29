@@ -1,5 +1,6 @@
-import { BALANCE } from '../data/balance.js?v=331';
-import { EQUIP_SLOTS, RARITIES, BASE_ITEMS, AFFIX_POOL, LEGENDARY_EFFECTS, SET_DEFINITIONS, CLASS_ARCHETYPE_SETS, TEMPERING_MANUALS, MYTHIC_UNIQUES } from '../data/items.js?v=331';
+import { BALANCE } from '../data/balance.js?v=333';
+import { equipEnhanceMult } from './enhanceSystem.js?v=333';
+import { EQUIP_SLOTS, RARITIES, BASE_ITEMS, AFFIX_POOL, LEGENDARY_EFFECTS, SET_DEFINITIONS, CLASS_ARCHETYPE_SETS, TEMPERING_MANUALS, MYTHIC_UNIQUES } from '../data/items.js?v=333';
 
 let itemUidCounter = Date.now();
 
@@ -297,7 +298,7 @@ export function calcItemPower(item) {
   for (const a of item.affixes || []) {
     score += a.value * (weights[a.key] || 1);
   }
-  score *= 1 + (item.upgradeLevel || 0) * 0.12;
+  score *= equipEnhanceMult(item.upgradeLevel || 0);
   if (item.legendaryEffect || item.mythicEffect) score += 95;
   if (item.setId) score += 120;
   return Math.round(score);
@@ -333,6 +334,65 @@ export function rerollItemAffixes(item, lockedIdx = -1) {
   item.affixes = newAffixes;
   item.powerScore = calcItemPower(item);
   return { oldAffixes, oldPower, newPower: item.powerScore, locked };
+}
+
+/**
+ * V333 單條詞綴重擲：只換第 idx 條，新詞綴不與其餘詞綴重複（鍵值不同）。
+ * 回傳 { ok, old, neu, oldPower, newPower }；失敗（沒有可用詞綴）回傳 { ok:false }。
+ */
+export function rerollSingleAffix(item, idx) {
+  if (!item || !Array.isArray(item.affixes) || idx < 0 || idx >= item.affixes.length) return { ok: false };
+  const stage = Math.max(1, item.level || 1);
+  const itemCls = item.classReq || 'all';
+  const old = { ...item.affixes[idx] };
+  const used = new Set(item.affixes.map((a, i) => (i === idx ? null : a.key)));
+  const pool = AFFIX_POOL.filter((a) => (!a.classReq || itemCls === 'all' || a.classReq === itemCls) && !used.has(a.key) && a.key !== old.key);
+  if (!pool.length) return { ok: false };
+  const sorted = sortAffixesByClassAndZone(pool, itemCls, stage);
+  // 取前段候選（職業／地區加權後的前 8 名）再隨機，避免永遠只抽到同一條
+  const a = sorted[Math.floor(Math.random() * Math.min(8, sorted.length))];
+  const rawVal = randInt(a.min, a.max) + (stage - 1) * a.scalePerLvl;
+  const val = Math.max(1, tierScaleStat(a.key, Math.round(rawVal * (0.85 + Math.random() * 0.3)), item.tier || 0));
+  const oldPower = calcItemPower(item);
+  const neu = { key: a.key, label: a.label, unit: a.unit, value: val };
+  if (old.isGreater) neu.isGreater = false; // 大詞綴星標不會被帶到新詞綴
+  item.affixes[idx] = neu;
+  item.greaterCount = item.affixes.filter((x) => x.isGreater).length;
+  item.rerollCount = (item.rerollCount || 0) + 1;
+  item.powerScore = calcItemPower(item);
+  return { ok: true, old, neu, oldPower, newPower: item.powerScore };
+}
+
+/** V333 重鑄：同部位、同職業限制換一個新底材，保留詞綴／稀有度／特效；強化等級依 keepPct 保留。 */
+export function reforgeItem(item, keptUpgradeLevel = 0) {
+  if (!item || !item.slot || item.rarity === 'mythic' || item.mythicId) return { ok: false, reason: 'unsupported' };
+  const allBases = BASE_ITEMS[item.slot] || [];
+  const cls = item.classReq || 'all';
+  let bases = allBases.filter((b) => (b.classReq || 'all') === cls);
+  if (!bases.length) bases = allBases.filter((b) => !b.classReq || b.classReq === 'all');
+  if (!bases.length) return { ok: false, reason: 'nobase' };
+  const stage = Math.max(1, item.level || 1);
+  const rarity = RARITIES[item.rarity] || RARITIES.common;
+  const tierRatio = Math.min(1, (stage - 1) / 90);
+  const maxIdx = Math.min(bases.length - 1, Math.floor(tierRatio * bases.length) + 1);
+  const minIdx = Math.max(0, maxIdx - 2);
+  const oldName = item.name;
+  const choices = bases.slice(minIdx, maxIdx + 1);
+  const others = choices.filter((b) => !String(item.name || '').endsWith(b.name));
+  const baseTpl = pickRandom(others.length ? others : choices);
+  const levelFactor = 1 + (stage - 1) * 0.22;
+  const baseValue = Math.max(1, tierScaleStat(baseTpl.baseStat, Math.round(baseTpl.baseVal * levelFactor * rarity.mult * (0.9 + Math.random() * 0.25)), item.tier || 0));
+  const prefixLabel = item.rarity === 'set' ? '套裝・' : (item.rarity === 'legendary' ? '遠古・' : (item.rarity === 'rare' ? '精良・' : ''));
+  const oldPower = calcItemPower(item);
+  item.name = `${(item.tier || 0) > 0 ? `T${item.tier}・` : ''}${prefixLabel}${baseTpl.name}`;
+  item.icon = baseTpl.icon;
+  item.subType = baseTpl.subType || EQUIP_SLOTS[item.slot]?.label || item.subType;
+  item.baseStat = { key: baseTpl.baseStat, value: baseValue };
+  item.upgradeLevel = Math.max(0, Math.min(item.upgradeLevel || 0, keptUpgradeLevel));
+  item.enhFails = 0;
+  item.reforgeCount = (item.reforgeCount || 0) + 1;
+  item.powerScore = calcItemPower(item);
+  return { ok: true, oldName, newName: item.name, oldPower, newPower: item.powerScore };
 }
 
 export function generateBlackMarketItem(stage, playerClassId = 'warrior', forceRarity = null) {

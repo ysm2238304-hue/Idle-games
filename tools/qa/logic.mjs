@@ -294,4 +294,79 @@ const ok = (m) => out.push('ok   ' + m);
   if (!lb) ok('一般掉落裝備數值皆為有限值'); else bad('一般掉落出現非有限值 ' + lb);
 }
 
+// ---- V333：突破（+11～+20）、單條詞綴重擲、重鑄 ----
+{
+  // 倍率：+10 以內與舊公式相同，突破後每級較少、單調遞增
+  let mono = true; let same = true;
+  for (let l = 0; l <= 20; l++) { const m = enh.equipEnhanceMult(l); if (!Number.isFinite(m) || (l > 0 && m <= enh.equipEnhanceMult(l - 1))) mono = false; if (l <= 10 && Math.abs(m - (1 + l * 0.12)) > 1e-9) same = false; }
+  if (mono && same) ok('強化倍率：+10 以內與舊公式相同、+11～+20 單調遞增'); else bad(`強化倍率 mono=${mono} same=${same}`);
+  if (enh.MAX_ENHANCE_LEVEL === 20 && enh.getEnhanceRate(10) > 0 && enh.getEnhanceRate(20) === 0) ok('突破上限 +20、+10 之後仍有成功率'); else bad('突破上限設定');
+  // 成本單調、有限
+  let cm = true; let prev = null;
+  for (let l = 0; l < 20; l++) { const c = enh.getEquipEnhanceCost({ upgradeLevel: l, level: 60 }); const p = enh.getPetEnhanceCost({ upgradeLevel: l, rarity: 'legendary' }); if (![c.gold, c.dust, p.gold, p.essence].every(Number.isFinite)) cm = false; if (prev && (c.gold <= prev.gold || p.gold <= prev.pg)) cm = false; prev = { gold: c.gold, pg: p.gold }; }
+  if (cm) ok('+1～+20 強化成本有限且逐級遞增（裝備與寵物）'); else bad('強化成本不單調或非有限');
+  // 保底：連續失敗提高成功率、成功後歸零
+  const e = { upgradeLevel: 12, enhFails: 0 };
+  const r0 = enh.getEffectiveEnhanceRate(e); e.enhFails = 10; const r10 = enh.getEffectiveEnhanceRate(e); e.enhFails = 999; const rcap = enh.getEffectiveEnhanceRate(e);
+  if (r10 > r0 && rcap === r0 + 20) ok(`突破保底：連敗 10 次 ${r0}%→${r10}%，上限 +20%`); else bad(`突破保底 ${r0}/${r10}/${rcap}`);
+  const low = { upgradeLevel: 7, enhFails: 50 };
+  if (enh.getEffectiveEnhanceRate(low) === enh.getEnhanceRate(7)) ok('+10 以內不吃保底（維持原機率）'); else bad('一般強化不應有保底');
+  // 失敗：突破階段降 1 階但不低於 +10；保護石擋降階並消耗
+  const origRandom = Math.random; let demoteOk = true; let protOk = true; let floorOk = true; let resetOk = true;
+  Math.random = () => 0.9999;
+  for (let lv = 10; lv < 20; lv++) {
+    const it = { upgradeLevel: lv }; const gs = { protectStones: 0 };
+    const r = enh.rollEnhance(it, false, gs);
+    if (r.ok || it.upgradeLevel !== Math.max(10, lv - 1) || it.enhFails !== 1) demoteOk = false;
+    const it2 = { upgradeLevel: lv }; const gs2 = { protectStones: 2 };
+    const r2 = enh.rollEnhance(it2, true, gs2);
+    if (it2.upgradeLevel !== lv || gs2.protectStones !== 1 || !r2.protectedUsed) protOk = false;
+  }
+  { const it = { upgradeLevel: 10 }; enh.rollEnhance(it, false, { protectStones: 0 }); if (it.upgradeLevel !== 10) floorOk = false; }
+  Math.random = () => 0;
+  { const it = { upgradeLevel: 13, enhFails: 7 }; const r = enh.rollEnhance(it, false, {}); if (!r.ok || it.upgradeLevel !== 14 || it.enhFails !== 0) resetOk = false; }
+  Math.random = origRandom;
+  if (demoteOk && protOk && floorOk && resetOk) ok('突破失敗：降 1 階（不低於 +10）、保護石擋下、成功後保底歸零'); else bad(`突破規則 demote=${demoteOk} prot=${protOk} floor=${floorOk} reset=${resetOk}`);
+  const full = { upgradeLevel: 20 }; if (enh.rollEnhance(full, false, {}).maxed) ok('+20 為上限（maxed）'); else bad('+20 應回傳 maxed');
+
+  // 單條詞綴重擲
+  let rbad = 0;
+  for (const cls of ['warrior', 'mage', 'necro']) for (const stage of [1, 40, 100]) for (let i = 0; i < 20; i++) {
+    const it = loot.generateBlackMarketItem(stage, cls, 'legendary');
+    const before = JSON.parse(JSON.stringify(it.affixes));
+    const idx = i % it.affixes.length; const cnt0 = it.rerollCount || 0;
+    const c0 = enh.getRerollOneCost(it);
+    const r = loot.rerollSingleAffix(it, idx);
+    if (!r.ok) { rbad++; continue; }
+    const keys = it.affixes.map((a) => a.key);
+    const others = before.filter((_, j) => j !== idx).every((a) => it.affixes.some((b) => b.key === a.key && b.value === a.value));
+    if (new Set(keys).size !== keys.length || it.affixes.length !== before.length || !others || !Number.isFinite(it.affixes[idx].value) || it.affixes[idx].value < 1 || it.rerollCount !== cnt0 + 1 || !Number.isFinite(it.powerScore)) rbad++;
+    if (enh.getRerollOneCost(it).gold <= c0.gold) rbad++;
+  }
+  if (!rbad) ok('單條詞綴重擲 180 次：其餘詞綴不變、鍵值不重複、數值合法、計次與成本遞增'); else bad('單條重擲異常 ' + rbad);
+  if (loot.rerollSingleAffix({ affixes: [] }, 0).ok === false && loot.rerollSingleAffix(null, 0).ok === false) ok('單條重擲：空詞綴／空物件安全回傳'); else bad('單條重擲邊界');
+  const cap = enh.getRerollOneCost({ level: 50, rerollCount: 9999 }); const cap2 = enh.getRerollOneCost({ level: 50, rerollCount: 40 });
+  if (cap.gold === cap2.gold && Number.isFinite(cap.gold)) ok('單條重擲成本在 40 次後封頂（不溢位）'); else bad('單條重擲成本上限');
+
+  // 重鑄
+  let fbad = 0;
+  for (const cls of ['warrior', 'ranger', 'mage', 'paladin', 'necro', 'assassin']) for (const rar of ['rare', 'legendary', 'set']) for (let i = 0; i < 6; i++) {
+    const it = loot.generateBlackMarketItem(10 + i * 15, cls, rar); it.upgradeLevel = 9 + i;
+    const snap = { uid: it.uid, slot: it.slot, rar: it.rarity, lvl: it.level, cls: it.classReq, aff: JSON.stringify(it.affixes), leg: it.legendaryEffect?.name, set: it.setId, tier: it.tier };
+    const r = loot.reforgeItem(it, enh.reforgeKeptLevel(it.upgradeLevel));
+    if (!r.ok || it.uid !== snap.uid || it.slot !== snap.slot || it.rarity !== snap.rar || it.level !== snap.lvl || it.classReq !== snap.cls || JSON.stringify(it.affixes) !== snap.aff || it.legendaryEffect?.name !== snap.leg || it.setId !== snap.set || it.tier !== snap.tier) fbad++;
+    else if (it.upgradeLevel !== Math.floor((9 + i) * 0.6) || !Number.isFinite(it.baseStat.value) || it.baseStat.value < 1 || !Number.isFinite(it.powerScore) || !it.name || !it.icon) fbad++;
+  }
+  if (!fbad) ok('重鑄 108 件：uid／部位／稀有度／等級／詞綴／特效／套裝／階級皆保留，強化保留 60%'); else bad('重鑄異常 ' + fbad);
+  const myth = { slot: 'weapon', rarity: 'mythic', mythicId: 'x', affixes: [], baseStat: { key: 'atk', value: 1 } };
+  if (loot.reforgeItem(myth, 0).ok === false) ok('神話暗金無法重鑄'); else bad('神話暗金不應能重鑄');
+  // 魂晶商店「深淵加護」：無上限等級、加成遞減且低於 +100%
+  { const st = { crystalShop: { blessing: 1 } }; const e1 = stat.getCrystalShopEffect(st, 'blessing'); st.crystalShop.blessing = 60; const e60 = stat.getCrystalShopEffect(st, 'blessing'); st.crystalShop.blessing = 9999; const eMax = stat.getCrystalShopEffect(st, 'blessing');
+    const c0 = stat.getCrystalShopCost('blessing', 0), c50 = stat.getCrystalShopCost('blessing', 50);
+    if (e1 > 0 && e60 > e1 && eMax <= 100 && eMax > e60 && c50 > c0 * 100) ok(`深淵加護：Lv.1 +${e1.toFixed(2)}%、Lv.60 +${e60.toFixed(1)}%、極限 ≤100%，費用 ${c0}→${c50}`); else bad(`深淵加護 ${e1}/${e60}/${eMax}/${c0}/${c50}`);
+    const base = save.createInitialState('warrior'); base.level = 60; const a0 = stat.recalcPlayerStats ? stat.recalcPlayerStats(base).atk : 0; base.crystalShop = { blessing: 60 }; const a1 = stat.recalcPlayerStats ? stat.recalcPlayerStats(base).atk : 0;
+    if (a1 > a0) ok(`深淵加護實際提升攻擊（${a0} → ${a1}）`); else bad(`深淵加護未生效 ${a0} → ${a1}`); }
+  const rc = enh.getReforgeCost({ level: 80, rarity: 'legendary' }); if (rc.gold > 0 && rc.dust > 0 && Number.isFinite(rc.gold)) ok('重鑄成本為正且有限'); else bad('重鑄成本');
+}
+
 console.log(out.join('\n'));

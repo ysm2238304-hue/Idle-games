@@ -1,9 +1,10 @@
-import { calcEndgameBonuses } from './endgameSystems.js?v=331';
-import { getActiveKeystone } from './buildEngine.js?v=331';
-import { getClassMechanicStatBonuses } from './classMechanics.js?v=331';
-import { CLASSES } from '../data/classes.js?v=331';
-import { SET_DEFINITIONS } from '../data/items.js?v=331';
-import { BALANCE } from '../data/balance.js?v=331';
+import { calcEndgameBonuses } from './endgameSystems.js?v=333';
+import { getActiveKeystone } from './buildEngine.js?v=333';
+import { getClassMechanicStatBonuses } from './classMechanics.js?v=333';
+import { CLASSES } from '../data/classes.js?v=333';
+import { SET_DEFINITIONS } from '../data/items.js?v=333';
+import { BALANCE } from '../data/balance.js?v=333';
+import { equipEnhanceMult } from './enhanceSystem.js?v=333';
 
 export function formatNum(num) {
   const n = Math.floor(num);
@@ -61,7 +62,10 @@ export function getSpendableCrystals(state) {
   return Math.max(0, Math.floor((state?.soulCrystals || 0) - (state?.crystalSpent || 0)));
 }
 export function getCrystalShopEffect(state, id) {
-  return getCrystalShopLevel(state, id) * (BALANCE.crystalShop[id]?.perLevel || 0);
+  const d = BALANCE.crystalShop[id];
+  const lv = getCrystalShopLevel(state, id);
+  if (d?.diminish) return d.diminish.cap * (1 - Math.exp(-lv / d.diminish.tau));
+  return lv * (d?.perLevel || 0);
 }
 
 export function getUpgradeCost(type, lvl) {
@@ -133,7 +137,7 @@ export function recalcPlayerStats(state) {
   for (const slotKey of Object.keys(state.equipment || {})) {
     const item = state.equipment[slotKey];
     if (!item) continue;
-    const upgMult = 1 + (item.upgradeLevel || 0) * 0.12;
+    const upgMult = equipEnhanceMult(item.upgradeLevel || 0);
 
     const applyStat = (key, val) => {
       const v = val * upgMult;
@@ -278,6 +282,9 @@ export function recalcPlayerStats(state) {
   flat.goldFind += crystalFind;
   flat.magicFind += crystalFind;
   expMult += getCrystalShopEffect(state, 'expPct') / 100;
+  const blessPct = getCrystalShopEffect(state, 'blessing');
+  atkPct += blessPct;
+  hpPct += blessPct;
   const nowTs = Date.now();
   const buffs = state.potionBuffs || {};
   if ((buffs.furyUntil || 0) > nowTs) {

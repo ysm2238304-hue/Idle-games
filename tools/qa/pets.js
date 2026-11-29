@@ -1,4 +1,4 @@
-// 寵物完整流程：召喚（精華扣除、機率分佈）→ 出戰／卸下 → 強化至 +10 → 單隻分解／一鍵分解重複 → 圖鑑與里程碑 → 帶寵物戰鬥
+// 寵物完整流程：召喚（精華扣除、機率分佈）→ 出戰／卸下 → 強化至 +20（含突破）→ 單隻分解／一鍵分解重複 → 圖鑑與里程碑 → 帶寵物戰鬥
 // 用法：node tools/qa/pets.js <S> <BASE> <seed.json>
 const { boot } = require('./lib.js');
 const [,, S, BASE, SEEDFILE] = process.argv;
@@ -35,19 +35,21 @@ const seed = JSON.parse(require('fs').readFileSync(SEEDFILE, 'utf8'));
   await p.evaluate(() => document.querySelector('#v294-win-pets .btn-unequip-pet')?.click());
   rec('卸下後 equippedPetId 為空', (await S0()).eq == null);
   // 5) 強化：給足金幣、精華、保護石，把第一隻強化到 +10
-  await p.evaluate(() => { const s = window.__IDLE_ARPG_BRIDGE__.getState(); s.pets = s.pets.slice(0, 3); s.gold = 5e9; s.petEssence = 1e5; s.protectStones = 200; s.pets[0].upgradeLevel = 0; window.__IDLE_ARPG_BRIDGE__.refreshUI(); });
+  await p.evaluate(() => { const s = window.__IDLE_ARPG_BRIDGE__.getState(); s.pets = s.pets.slice(0, 3); s.gold = 1e16; s.petEssence = 1e9; s.protectStones = 99999; s.pets[0].upgradeLevel = 0; window.__IDLE_ARPG_BRIDGE__.refreshUI(); });
   await closeW(); await openPets();
   let lv = 0, tries = 0, maxSeen = 0;
-  while (tries < 500) {
+  let sawBreak = false;
+  while (tries < 4000) {
     const r = await p.evaluate(() => { const b = document.querySelector('#v294-win-pets [data-enh-pet]:not([disabled])'); if (!b) return null; b.click(); const s = window.__IDLE_ARPG_BRIDGE__.getState(); return s.pets.find((x) => x.uid === b.dataset.enhPet)?.upgradeLevel; });
     if (r == null) break; lv = r; maxSeen = Math.max(maxSeen, r); tries++;
-    if (lv >= 10) break;
+    if (lv === 10 && !sawBreak) { sawBreak = true; const t = await p.evaluate(() => document.querySelector('#v294-win-pets [data-enh-pet]:not([disabled])')?.textContent || ''); rec('+10 時按鈕改為「突破」', /突破/.test(t), t); }
+    if (lv >= 20) break;
   }
   const e1 = await S0();
-  rec('強化最高可達 +10 且不超過', maxSeen === 10, `嘗試 ${tries} 次，最高 +${maxSeen}`);
-  rec('強化資源無 NaN、精華與金幣有扣除', e1.bad.length === 0 && e1.ess < 1e5 && e1.gold < 5e9, JSON.stringify({ ess: e1.ess, gold: e1.gold, prot: e1.prot }));
+  rec('強化（含突破）最高可達 +20 且不超過', maxSeen === 20, `嘗試 ${tries} 次，最高 +${maxSeen}`);
+  rec('強化資源無 NaN、精華與金幣有扣除', e1.bad.length === 0 && e1.ess < 1e9 && e1.gold < 1e16, JSON.stringify({ ess: e1.ess, gold: e1.gold, prot: e1.prot }));
   const atMax = await p.evaluate(() => { const b = document.querySelector('#v294-win-pets [data-enh-pet]'); return b ? b.disabled || /滿/.test(b.textContent) : null; });
-  rec('+10 後強化鈕停用', atMax === true || atMax === null);
+  rec('+20 後強化鈕停用', atMax === true || atMax === null);
   // 6) 單隻分解與一鍵分解重複
   const sv = await p.evaluate(() => { const s = window.__IDLE_ARPG_BRIDGE__.getState(); const n0 = s.pets.length, e0 = s.petEssence; const b = document.querySelector('#v294-win-pets [data-salvage-pet]'); const uid = b?.dataset.salvagePet; b?.click(); return { n0, n1: s.pets.length, gain: s.petEssence - e0, uid }; });
   rec('單隻分解：寵物 -1、精華增加', sv.n1 === sv.n0 - 1 && sv.gain > 0, JSON.stringify(sv));

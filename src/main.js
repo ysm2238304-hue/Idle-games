@@ -1,19 +1,19 @@
-import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=331';
-import { CLASSES } from './data/classes.js?v=331';
-import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult, setActiveTier } from './data/monsters.js?v=331';
-import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=331';
-import { RANGER_SKILLS } from './data/rangerSkills.js?v=331';
-import { MAGE_SKILLS } from './data/mageSkills.js?v=331';
-import { PALADIN_SKILLS } from './data/paladinSkills.js?v=331';
-import { NECRO_SKILLS } from './data/necroSkills.js?v=331';
-import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=331';
-import { RARITIES } from './data/items.js?v=331';
-import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=331';
-import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=331';
-import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, generateBlackMarketItem, setLootTier } from './logic/lootGen.js?v=331';
-import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum, getCrystalShopLevel, getCrystalShopCost, getCrystalShopEffect, getSpendableCrystals } from './logic/statCalc.js?v=331';
-import { BALANCE } from './data/balance.js?v=331';
-import { createInitialState, loadGame, saveGame, calcOfflineProgress, migrateSave, sanitizeTier, compactForCloud, expandFromCloud, estimateSaveBytes, CLOUD_DOC_SOFT_LIMIT_BYTES } from './logic/saveSystem.js?v=331';
+import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=333';
+import { CLASSES } from './data/classes.js?v=333';
+import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult, setActiveTier } from './data/monsters.js?v=333';
+import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=333';
+import { RANGER_SKILLS } from './data/rangerSkills.js?v=333';
+import { MAGE_SKILLS } from './data/mageSkills.js?v=333';
+import { PALADIN_SKILLS } from './data/paladinSkills.js?v=333';
+import { NECRO_SKILLS } from './data/necroSkills.js?v=333';
+import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=333';
+import { RARITIES } from './data/items.js?v=333';
+import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=333';
+import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=333';
+import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, rerollSingleAffix, reforgeItem, generateBlackMarketItem, setLootTier } from './logic/lootGen.js?v=333';
+import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum, getCrystalShopLevel, getCrystalShopCost, getCrystalShopEffect, getSpendableCrystals } from './logic/statCalc.js?v=333';
+import { BALANCE } from './data/balance.js?v=333';
+import { createInitialState, loadGame, saveGame, calcOfflineProgress, migrateSave, sanitizeTier, compactForCloud, expandFromCloud, estimateSaveBytes, CLOUD_DOC_SOFT_LIMIT_BYTES } from './logic/saveSystem.js?v=333';
 import {
   initCloudAuth,
   signInWithGoogle,
@@ -22,26 +22,26 @@ import {
   loadCloudSave,
   saveCloudData,
   deleteCloudSave,
-} from './auth/firebase.js?v=331';
-import { BattleScene } from './scenes/BattleScene.js?v=331';
-import { TownScene } from './scenes/TownScene.js?v=331';
-import { TOWN_SPLASHES } from './data/towns/splashes.js?v=331';
-import { DashboardUI } from './ui/DashboardUI.js?v=331';
-import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=331';
-import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=331';
-import { UniversalTooltip } from './ui/UniversalTooltip.js?v=331';
-import { SkillSpecModal } from './ui/SkillSpecModal.js?v=331';
-import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=331';
-import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=331';
-import { EndgameModal } from './ui/EndgameModal.js?v=331';
-import { TownBgmEngine } from './audio/TownBgmEngine.js?v=331';
-import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=331';
-import { HudSettingsManager } from './ui/HudSettingsManager.js?v=331';
-import { ShopModal } from './ui/ShopModal.js?v=331';
-import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=331';
-import { ACHIEVEMENTS } from './data/achievements.js?v=331';
-import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=331';
-import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=331';
+} from './auth/firebase.js?v=333';
+import { BattleScene } from './scenes/BattleScene.js?v=333';
+import { TownScene } from './scenes/TownScene.js?v=333';
+import { TOWN_SPLASHES } from './data/towns/splashes.js?v=333';
+import { DashboardUI } from './ui/DashboardUI.js?v=333';
+import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=333';
+import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=333';
+import { UniversalTooltip } from './ui/UniversalTooltip.js?v=333';
+import { SkillSpecModal } from './ui/SkillSpecModal.js?v=333';
+import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=333';
+import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=333';
+import { EndgameModal } from './ui/EndgameModal.js?v=333';
+import { TownBgmEngine } from './audio/TownBgmEngine.js?v=333';
+import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=333';
+import { HudSettingsManager } from './ui/HudSettingsManager.js?v=333';
+import { ShopModal } from './ui/ShopModal.js?v=333';
+import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=333';
+import { ACHIEVEMENTS } from './data/achievements.js?v=333';
+import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, getRerollAllCost, getRerollOneCost, getReforgeCost, reforgeKeptLevel, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=333';
+import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=333';
 
 let gameState = loadGame() || createInitialState('warrior');
 let computedStats = recalcPlayerStats(gameState);
@@ -645,7 +645,7 @@ const ui = new DashboardUI({
     if (!pet) return;
     const lv = pet.upgradeLevel || 0;
     if (lv >= MAX_ENHANCE_LEVEL) {
-      ui.addLog('🐾 此寵物已達強化上限 +10！', 'system');
+      ui.addLog(`🐾 此寵物已達強化上限 +${MAX_ENHANCE_LEVEL}！`, 'system');
       return;
     }
     const { gold, essence } = getPetEnhanceCost(pet);
@@ -1821,11 +1821,9 @@ function enterTown(chapterIdx = 0, instant = false) {
               : (gameState.inventory || []).find((i) => i && i.uid === uid);
             if (!item) return;
             const hasLock = lockedIdx >= 0 && lockedIdx < (item.affixes || []).length;
-            const baseCost = Math.max(200, (item.level || 1) * 120 * (item.rarity === 'legendary' || item.rarity === 'set' ? 2 : 1));
-            const cost = hasLock ? Math.round(baseCost * 1.5) : baseCost;
-            const dustCost = hasLock ? 15 : 0;
-            if ((gameState.dust || 0) < dustCost) { ui.addLog('鎖定洗鍊需要 15 奧術粉塵！', 'warn'); return; }
-            if ((gameState.gold || 0) < cost) return;
+            const { gold: cost, dust: dustCost } = getRerollAllCost(item, hasLock);
+            if ((gameState.dust || 0) < dustCost) { ui.addLog(`鎖定洗鍊需要 ${dustCost} 奧術粉塵！`, 'warn'); return; }
+            if ((gameState.gold || 0) < cost) { ui.addLog(`洗鍊需要 ${cost.toLocaleString()} 金幣！`, 'warn'); return; }
             gameState.gold -= cost;
             if (dustCost > 0) gameState.dust -= dustCost;
             const res = rerollItemAffixes(item, lockedIdx);
@@ -1836,6 +1834,44 @@ function enterTown(chapterIdx = 0, instant = false) {
             }
             refreshStatsAndUI();
             persistAll();
+          },
+          onRerollAffix: (uid, isEq, affixIdx) => {
+            const item = isEq
+              ? Object.values(gameState.equipment || {}).find((i) => i && i.uid === uid)
+              : (gameState.inventory || []).find((i) => i && i.uid === uid);
+            if (!item || !(item.affixes || [])[affixIdx]) return;
+            const { gold, dust } = getRerollOneCost(item);
+            if ((gameState.gold || 0) < gold || (gameState.dust || 0) < dust) {
+              ui.addLog(`單條重擲需要 ${gold.toLocaleString()} 金幣 + ${dust} 粉塵！`, 'warn');
+              return;
+            }
+            const res = rerollSingleAffix(item, affixIdx);
+            if (!res.ok) { ui.addLog('這件裝備沒有可替換的詞綴。', 'warn'); return; }
+            gameState.gold -= gold;
+            gameState.dust -= dust;
+            const delta = res.newPower - res.oldPower;
+            item._lastRerollDelta = delta;
+            ui.addLog(`🎯 單條重擲「${item.name}」：${res.old.label} ${res.old.value}${res.old.unit || ''} → ${res.neu.label} ${res.neu.value}${res.neu.unit || ''}（戰力 ${delta >= 0 ? '+' : ''}${delta}）`, delta >= 0 ? 'victory' : 'loot');
+            refreshStatsAndUI();
+            persistAll();
+          },
+          onReforgeItem: (uid, isEq) => {
+            const item = isEq
+              ? Object.values(gameState.equipment || {}).find((i) => i && i.uid === uid)
+              : (gameState.inventory || []).find((i) => i && i.uid === uid);
+            if (!item || item.rarity === 'mythic' || item.mythicId) { ui.addLog('神話暗金裝備無法重鑄。', 'warn'); return; }
+            const { gold, dust } = getReforgeCost(item);
+            if ((gameState.gold || 0) < gold || (gameState.dust || 0) < dust) {
+              ui.addLog(`重鑄需要 ${gold.toLocaleString()} 金幣 + ${dust} 粉塵！`, 'warn');
+              return;
+            }
+            const res = reforgeItem(item, reforgeKeptLevel(item.upgradeLevel || 0));
+            if (!res.ok) { ui.addLog('這件裝備無法重鑄。', 'warn'); return; }
+            gameState.gold -= gold;
+            gameState.dust -= dust;
+            ui.addLog(`🔨 重鑄成功：「${res.oldName}」→「${res.newName}」（戰力 ${res.oldPower} → ${res.newPower}）`, 'victory');
+            refreshStatsAndUI();
+            persistAll(true);
           },
           onRefineItem: (uid, isEq, useProtect = false) => {
             const item = isEq

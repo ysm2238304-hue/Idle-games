@@ -11,7 +11,7 @@ const [,, S, BASE, F] = process.argv;
   // ---- 魂晶商店 ----
   await p.keyboard.press('KeyV'); await p.waitForTimeout(900);
   const shopN = await p.evaluate(() => document.querySelectorAll('#v294-win-rebirth [data-cshop]').length);
-  rec('輪迴視窗有 4 項魂晶商店商品', shopN === 4, String(shopN));
+  rec('輪迴視窗有 5 項魂晶商店商品（含深淵加護）', shopN === 5, String(shopN));
   const a0 = await st();
   const clicked = await p.evaluate(() => { const b = document.querySelector('#v294-win-rebirth [data-cshop="expPct"]'); if (!b || b.disabled) return false; b.click(); return true; });
   await p.waitForTimeout(500);

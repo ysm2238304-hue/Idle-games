@@ -1,5 +1,6 @@
 // v275: 暗黑 4 級深度城鎮設施介面（鐵匠鍛造台 4 分頁＋祕法煉金工坊 3 分頁）
-import { resolveItemIconUniversal } from './UniversalTooltip.js?v=331';
+import { resolveItemIconUniversal } from './UniversalTooltip.js?v=333';
+import { getEffectiveEnhanceRate, equipEnhanceMult, getEquipEnhanceCost, getRerollAllCost, getRerollOneCost, getReforgeCost, reforgeKeptLevel, isBreakthroughLv, MAX_ENHANCE_LEVEL, SOFT_MAX_ENHANCE } from '../logic/enhanceSystem.js?v=333';
 
 const RARITY_COLOR = {
   common: '#cbd5e1',
@@ -90,20 +91,26 @@ export function renderDeepBlacksmithHTML(ui, st) {
   const gold = st.gold || 0;
   const dust = st.dust || 0;
   const protCount = st.protectStones || 0;
-  const lv = curTarget?.enhance || 0;
-  const succRate = lv < 3 ? 100 : (lv < 6 ? 85 - (lv - 3) * 10 : Math.max(35, 60 - (lv - 6) * 8));
-  const refineCost = Math.floor(450 * (1 + lv * 0.45));
-  const rerollCost = Math.floor(20 + (curTarget?.level || 1) * 3);
+  const lv = curTarget?.upgradeLevel || 0;
+  const maxed = lv >= MAX_ENHANCE_LEVEL;
+  const inBreak = isBreakthroughLv(lv);
+  const succRate = curTarget ? Number(getEffectiveEnhanceRate(curTarget).toFixed(1)) : 0;
+  const enhCost = curTarget ? getEquipEnhanceCost(curTarget) : { gold: 0, dust: 0 };
+  const hasLockSel = ui._bsLockIdx != null && ui._bsLockIdx >= 0 && ui._bsLockIdx < (curTarget?.affixes || []).length;
+  const rerollAllCost = curTarget ? getRerollAllCost(curTarget, hasLockSel) : { gold: 0, dust: 0 };
+  const rerollOneCost = curTarget ? getRerollOneCost(curTarget) : { gold: 0, dust: 0 };
+  const reforgeCost = curTarget ? getReforgeCost(curTarget) : { gold: 0, dust: 0 };
   const temperCost = Math.floor(65 + (curTarget?.level || 1) * 4);
   const baseVal = curTarget?.baseStat?.value || 0;
-  const curStatVal = Math.round(baseVal * (1 + lv * 0.12));
-  const nextStatVal = Math.round(baseVal * (1 + (lv + 1) * 0.12));
+  const curStatVal = Math.round(baseVal * equipEnhanceMult(lv));
+  const nextStatVal = Math.round(baseVal * equipEnhanceMult(Math.min(MAX_ENHANCE_LEVEL, lv + 1)));
   const statLabel = curTarget?.baseStat?.label || curTarget?.baseStat?.stat || '主屬性';
   const rCol = RARITY_COLOR[curTarget?.rarity] || '#fde68a';
 
   const tabsHtml = [
     ['refine', '⚒️ 精煉強化'],
     ['reroll', '🎲 詞綴洗鍊'],
+    ['reforge', '🔨 裝備重鑄'],
     ['temper', '🔥 裝備回火'],
     ['salvage','♻️ 批次拆解'],
   ].map(([id, label]) => `
@@ -114,10 +121,10 @@ export function renderDeepBlacksmithHTML(ui, st) {
     const col = RARITY_COLOR[it.rarity] || '#94a3b8';
     const sel = curTarget?.uid === it.uid;
     return `
-      <button type="button" data-bs-uid="${it.uid}" title="${it.name} (+${it.enhance || 0})" style="position:relative;flex:0 0 56px;width:56px;height:56px;padding:4px;border-radius:8px;border:2px solid ${sel ? '#fde047' : col};background:rgba(12,14,20,0.92);box-shadow:${sel ? '0 0 12px rgba(253,224,71,0.7)' : 'none'};cursor:pointer;">
+      <button type="button" data-bs-uid="${it.uid}" title="${it.name} (+${it.upgradeLevel || 0})" style="position:relative;flex:0 0 56px;width:56px;height:56px;padding:4px;border-radius:8px;border:2px solid ${sel ? '#fde047' : col};background:rgba(12,14,20,0.92);box-shadow:${sel ? '0 0 12px rgba(253,224,71,0.7)' : 'none'};cursor:pointer;">
         ${renderItemTileIcon(it)}
         ${it.isEq ? '<span style="position:absolute;top:-5px;left:-4px;background:#b45309;color:#fef3c7;font-size:9px;padding:1px 4px;border-radius:4px;font-weight:800;">身上</span>' : ''}
-        <span style="position:absolute;bottom:1px;right:3px;background:rgba(0,0,0,0.8);color:#fde047;font-size:10px;font-weight:900;padding:0 3px;border-radius:3px;">+${it.enhance || 0}</span>
+        <span style="position:absolute;bottom:1px;right:3px;background:rgba(0,0,0,0.8);color:#fde047;font-size:10px;font-weight:900;padding:0 3px;border-radius:3px;">+${it.upgradeLevel || 0}</span>
       </button>
     `;
   }).join('') : '<div style="font-size:12px;color:#94a3b8;padding:8px;">此篩選條件下無裝備。</div>';
@@ -159,7 +166,7 @@ export function renderDeepBlacksmithHTML(ui, st) {
     if (tab === 'refine') {
       rightPanel = `
         <div style="display:flex;flex-direction:column;gap:10px;padding:14px;background:rgba(10,12,18,0.82);border:1px solid rgba(245,158,11,0.35);border-radius:10px;">
-          <div style="font-size:13px;font-weight:800;color:#fde68a;">⚒️ 精煉預覽（+${lv} → +${Math.min(10, lv + 1)}）</div>
+          <div style="font-size:13px;font-weight:800;color:#fde68a;">${inBreak ? '🌟 突破' : '⚒️ 精煉'}預覽（+${lv} → +${Math.min(MAX_ENHANCE_LEVEL, lv + 1)}）</div>
           <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:10px;background:rgba(20,24,34,0.9);border-radius:8px;font-size:12.5px;">
             <div><span style="color:#94a3b8;">${statLabel}</span><br/><b style="color:#f8fafc;font-size:15px;">+${curStatVal}</b></div>
             <div style="color:#f59e0b;font-weight:900;">➔</div>
@@ -167,19 +174,19 @@ export function renderDeepBlacksmithHTML(ui, st) {
           </div>
           <div>
             <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px;">
-              <span style="color:#cbd5e1;">本次精煉成功率</span>
+              <span style="color:#cbd5e1;">本次${inBreak ? '突破' : '精煉'}成功率${inBreak && (curTarget.enhFails || 0) > 0 ? `（含連敗保底 +${Math.min(20, (curTarget.enhFails || 0) * 0.5)}%）` : ''}</span>
               <b style="color:${succRate >= 70 ? '#4ade80' : '#fb923c'};">${succRate}%</b>
             </div>
             <div style="height:7px;background:#1e293b;border-radius:4px;overflow:hidden;">
-              <div style="width:${succRate}%;height:100%;background:linear-gradient(90deg,#f59e0b,#4ade80);"></div>
+              <div style="width:${Math.min(100, Math.max(succRate, 1))}%;height:100%;background:linear-gradient(90deg,#f59e0b,#4ade80);"></div>
             </div>
           </div>
           <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#fde68a;cursor:pointer;">
             <input type="checkbox" id="chk-bs-protect" ${protCount > 0 ? '' : 'disabled'} />
-            啟用強化保護石（失敗不降階｜剩餘 <b>${protCount}</b> 顆）
+            啟用強化保護石（+6 以上失敗不降階｜剩餘 <b>${protCount}</b> 顆）
           </label>
-          <button type="button" id="btn-bs-refine" ${lv >= 10 || gold < refineCost ? 'disabled' : ''} style="margin-top:auto;padding:10px 14px;border-radius:8px;border:1px solid #fbbf24;background:linear-gradient(180deg,#d97706,#92400e);color:#fffbeb;font-size:13.5px;font-weight:900;cursor:pointer;">
-            ${lv >= 10 ? '已達精煉上限 (+10)' : `⚒️ 揮鎚精煉強化（${fmtNum(refineCost)} 金幣）`}
+          <button type="button" id="btn-bs-refine" ${maxed || gold < enhCost.gold || dust < enhCost.dust ? 'disabled' : ''} style="margin-top:auto;padding:10px 14px;border-radius:8px;border:1px solid #fbbf24;background:linear-gradient(180deg,#d97706,#92400e);color:#fffbeb;font-size:13.5px;font-weight:900;cursor:pointer;">
+            ${maxed ? `已達強化上限 (+${MAX_ENHANCE_LEVEL})` : `${inBreak ? '🌟 突破' : '⚒️ 揮鎚精煉強化'}（${fmtNum(enhCost.gold)} 金幣${enhCost.dust ? ` + ${fmtNum(enhCost.dust)} 粉塵` : ''}）`}
           </button>
         </div>
       `;
@@ -187,18 +194,40 @@ export function renderDeepBlacksmithHTML(ui, st) {
       const affixes = curTarget.affixes || [];
       rightPanel = `
         <div style="display:flex;flex-direction:column;gap:8px;padding:14px;background:rgba(10,12,18,0.82);border:1px solid rgba(245,158,11,0.35);border-radius:10px;">
-          <div style="font-size:13px;font-weight:800;color:#fde68a;">🎲 詞綴銘文槽（點擊可鎖定 1 條保留）</div>
+          <div style="font-size:13px;font-weight:800;color:#fde68a;">🎲 詞綴銘文槽（🔒 鎖定 1 條後「全部洗鍊」保留它；🎯 只重擲單條，次數越多越貴）</div>
           ${affixes.length ? affixes.map((af, idx) => {
             const locked = ui._bsLockIdx === idx;
             return `
-              <button type="button" data-bs-lock="${idx}" style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:7px;border:1px solid ${locked ? '#fbbf24' : 'rgba(148,163,184,0.3)'};background:${locked ? 'rgba(120,53,15,0.5)' : 'rgba(18,22,32,0.88)'};color:${locked ? '#fef08a' : '#e2e8f0'};font-size:12.5px;cursor:pointer;">
-                <span><b>${getAffixDisplay(af)}</b></span>
-                <span style="font-size:11px;color:${locked ? '#fde047' : '#94a3b8'};">${locked ? '🔒 已鎖定' : '🔓 點擊鎖定'}</span>
-              </button>
+              <div style="display:flex;gap:6px;align-items:stretch;">
+                <button type="button" data-bs-lock="${idx}" style="flex:1;display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:7px;border:1px solid ${locked ? '#fbbf24' : 'rgba(148,163,184,0.3)'};background:${locked ? 'rgba(120,53,15,0.4)' : 'rgba(20,24,34,0.9)'};color:#e2e8f0;font-size:12.5px;cursor:pointer;">
+                  <span><b>${getAffixDisplay(af)}</b>${af.isGreater ? ' <span style="color:#fbbf24;">★</span>' : ''}</span>
+                  <span style="font-size:11px;color:${locked ? '#fde047' : '#94a3b8'};">${locked ? '🔒 已鎖定' : '🔓 點擊鎖定'}</span>
+                </button>
+                <button type="button" data-bs-reroll1="${idx}" ${gold < rerollOneCost.gold || dust < rerollOneCost.dust ? 'disabled' : ''} title="單條重擲：${fmtNum(rerollOneCost.gold)} 金幣 + ${fmtNum(rerollOneCost.dust)} 粉塵" style="padding:0 10px;border-radius:7px;border:1px solid #a78bfa;background:#312e81;color:#ede9fe;font-size:12px;font-weight:800;cursor:pointer;">🎯 重擲</button>
+              </div>
             `;
           }).join('') : '<div style="font-size:12px;color:#94a3b8;padding:14px 0;">此裝備無隨機詞綴可洗鍊。</div>'}
-          <button type="button" id="btn-bs-reroll" ${!affixes.length || dust < rerollCost ? 'disabled' : ''} style="margin-top:auto;padding:10px 14px;border-radius:8px;border:1px solid #38bdf8;background:linear-gradient(180deg,#0284c7,#075985);color:#f0f9ff;font-size:13.5px;font-weight:900;cursor:pointer;">
-            🎲 重鑄洗鍊詞綴（${fmtNum(rerollCost)} 粉塵）
+          <div style="font-size:11.5px;color:#94a3b8;">單條重擲：${fmtNum(rerollOneCost.gold)} 金幣 + ${fmtNum(rerollOneCost.dust)} 粉塵（已重擲 ${curTarget.rerollCount || 0} 次，每次 ×1.28）</div>
+          <button type="button" id="btn-bs-reroll" ${!affixes.length || gold < rerollAllCost.gold || dust < rerollAllCost.dust ? 'disabled' : ''} style="margin-top:auto;padding:10px 14px;border-radius:8px;border:1px solid #38bdf8;background:linear-gradient(180deg,#0284c7,#075985);color:#f0f9ff;font-size:13.5px;font-weight:900;cursor:pointer;">
+            🎲 全部洗鍊${hasLockSel ? '（保留鎖定）' : ''}（${fmtNum(rerollAllCost.gold)} 金幣${rerollAllCost.dust ? ` + ${rerollAllCost.dust} 粉塵` : ''}）
+          </button>
+        </div>
+      `;
+    } else if (tab === 'reforge') {
+      const mythic = curTarget.rarity === 'mythic' || curTarget.mythicId;
+      const keep = reforgeKeptLevel(lv);
+      rightPanel = `
+        <div style="display:flex;flex-direction:column;gap:10px;padding:14px;background:rgba(10,12,18,0.82);border:1px solid rgba(251,146,60,0.45);border-radius:10px;">
+          <div style="font-size:13px;font-weight:800;color:#fdba74;">🔨 裝備重鑄：換成同部位的另一種底材</div>
+          <div style="font-size:12.5px;color:#cbd5e1;line-height:1.7;">
+            保留：稀有度、等級、詞綴、傳奇特效、套裝歸屬<br/>
+            重新抽取：底材名稱、圖示、主屬性數值<br/>
+            強化等級：+${lv} → <b style="color:#fde047;">+${Math.min(lv, keep)}</b>（保留 60%）<br/>
+            ${curTarget.reforgeCount ? `已重鑄 ${curTarget.reforgeCount} 次` : '尚未重鑄過'}
+          </div>
+          ${mythic ? '<div style="color:#f87171;font-size:12px;">神話暗金裝備的底材固定，無法重鑄。</div>' : ''}
+          <button type="button" id="btn-bs-reforge" ${mythic || gold < reforgeCost.gold || dust < reforgeCost.dust ? 'disabled' : ''} style="margin-top:auto;padding:10px 14px;border-radius:8px;border:1px solid #fb923c;background:linear-gradient(180deg,#c2410c,#7c2d12);color:#fff7ed;font-size:13.5px;font-weight:900;cursor:pointer;">
+            🔨 重鑄底材（${fmtNum(reforgeCost.gold)} 金幣 + ${fmtNum(reforgeCost.dust)} 粉塵）
           </button>
         </div>
       `;
@@ -256,6 +285,20 @@ export function bindDeepBlacksmithEvents(bodyEl, ui, st, ctx, reopen, say, close
     const isEq = Object.values(st.equipment || {}).some((x) => x?.uid === uid);
     ctx?.onRerollItem?.(uid, isEq, ui._bsLockIdx ?? -1);
     say('叮噹！詞綴銘文已重新鑄造！', 'impact');
+    setTimeout(reopen, 260);
+  });
+  bodyEl.querySelectorAll('button[data-bs-reroll1]').forEach((b) => b.addEventListener('click', () => {
+    const uid = ui._bsSelectedUid;
+    const isEq = Object.values(st.equipment || {}).some((x) => x?.uid === uid);
+    ctx?.onRerollAffix?.(uid, isEq, Number(b.dataset.bsReroll1));
+    say('叮！單條詞綴已重新鑄造！', 'impact');
+    setTimeout(reopen, 260);
+  }));
+  bodyEl.querySelector('#btn-bs-reforge')?.addEventListener('click', () => {
+    const uid = ui._bsSelectedUid;
+    const isEq = Object.values(st.equipment || {}).some((x) => x?.uid === uid);
+    ctx?.onReforgeItem?.(uid, isEq);
+    say('熔爐重鑄！底材煥然一新！', 'impact');
     setTimeout(reopen, 260);
   });
   bodyEl.querySelectorAll('button[data-bs-temper]').forEach((btn) => {

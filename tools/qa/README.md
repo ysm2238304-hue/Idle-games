@@ -36,6 +36,7 @@
 | `playstats.js S BASE seed.json` | V329 遊玩統計：舊檔補齊 saveVersion／playStats、戰鬥 40 秒後遊玩時間／總金幣／總經驗／掉落累計、存檔寫入 |
 | `phase1.js S BASE seedgear.json` | V330 輪迴：魂晶商店購買／花費不降戰力／起始等級金幣、巔峰點投點／重置、Lv.100 以上經驗不受等級差懲罰、輪迴里程碑成就 |
 | `tier.js S BASE seedgear.json` | V331 深淵階級：解鎖／降階、怪物與掉落倍率、世界地圖步進器與小地圖徽章、輪迴魂晶 ×(1+0.25·階級)、存檔版本 |
+| `forge.js S BASE seedgear.json` | V333 鐵匠鍛造台真實點擊：強化／突破（+10 以上）、單條詞綴重擲（費用遞增）、鎖定後全部洗鍊、重鑄；件數守恆、資源扣除、無 NaN |
 | `savesize.mjs 專案根 版本號` | 最壞情況存檔大小（Firestore 1 MiB 上限）與 `compactForCloud` 瘦身效果，瘦身後需 < 700 KB |
 | `balance_equiv.mjs 舊src上層 新專案根 舊版號 新版號 [seedgear…]` | 平衡參數重構的等價性：舊新兩份程式的經驗／強化／輪迴公式與 `recalcPlayerStats` 輸出必須逐項相同 |
 | `oldsave.mjs 專案根 版本號 [variants.json]` | 22 種舊檔／壞檔（缺欄位、錯型別、已移除技能、關卡 0／負數…）讀檔後算屬性，不得拋錯、不得非有限值；第三參數可輸出變形存檔給 `oldsave_boot.js` |
