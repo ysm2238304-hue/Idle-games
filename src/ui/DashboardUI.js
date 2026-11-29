@@ -1417,7 +1417,7 @@ export class DashboardUI {
         <div class="rebirth-stats">
           <div>目前輪迴次數：<strong>${state.rebirthCount || 0} 次</strong></div>
           <div>持有深淵魂晶：<strong>🔮 ${formatNum(crystals)}</strong></div>
-          <div>當前永久加成：<strong style="color:#4ade80">全攻防 +${crystals * 15}% / 金幣掉寶 +${crystals * 5}%</strong></div>
+          <div>當前永久加成：<strong style="color:#4ade80">攻擊與生命 +${Math.min(250, crystals * 8)}%${crystals * 8 >= 250 ? '（已達上限）' : '（每顆 +8%，上限 +250%）'} / 金幣與掉寶 +${crystals * 5}%</strong></div>
           <div>本次輪迴可獲得：<strong style="color:#fbbf24">+${formatNum(gain)} 🔮</strong></div>
         </div>
         <button id="btn-do-rebirth" class="btn-gold-lg" style="width:100%;" ${gain <= 0 ? 'disabled' : ''}>
