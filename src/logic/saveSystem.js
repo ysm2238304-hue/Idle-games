@@ -1,12 +1,12 @@
-import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=330';
-import { generateLoot } from './lootGen.js?v=330';
-import { BALANCE } from '../data/balance.js?v=330';
+import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=331';
+import { generateLoot } from './lootGen.js?v=331';
+import { BALANCE } from '../data/balance.js?v=331';
 
 const SAVE_KEY = 'desk_diablo_idle_save_v1';
 
 // v329: 存檔結構版本。每次改存檔欄位時 +1，並在 MIGRATIONS 末端加一個「從舊版升到新版」的函式。
 // 讀檔（本機、雲端、匯入）一律先經過 migrateSave，舊檔會自動補欄位與換算。
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 const DROP_RARITIES = ['common', 'magic', 'rare', 'legendary', 'set', 'mythic', 'pet'];
 
@@ -14,7 +14,7 @@ const DROP_RARITIES = ['common', 'magic', 'rare', 'legendary', 'set', 'mythic', 
 export function createPlayStats() {
   const drops = {};
   for (const r of DROP_RARITIES) drops[r] = 0;
-  return { firstPlayedAt: Date.now(), playMs: 0, offlineMs: 0, bossKills: 0, bossesSinceMythic: 0, totalGold: 0, totalExp: 0, drops };
+  return { firstPlayedAt: Date.now(), playMs: 0, offlineMs: 0, deaths: 0, bossKills: 0, bossesSinceMythic: 0, totalGold: 0, totalExp: 0, drops };
 }
 
 export function sanitizePlayStats(ps) {
@@ -23,15 +23,25 @@ export function sanitizePlayStats(ps) {
   const num = (v, d) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : d; };
   const out = { ...base };
   out.firstPlayedAt = num(src.firstPlayedAt, base.firstPlayedAt) || base.firstPlayedAt;
-  for (const k of ['playMs', 'offlineMs', 'bossKills', 'bossesSinceMythic', 'totalGold', 'totalExp']) out[k] = num(src[k], 0);
+  for (const k of ['playMs', 'offlineMs', 'deaths', 'bossKills', 'bossesSinceMythic', 'totalGold', 'totalExp']) out[k] = num(src[k], 0);
   const sd = (src.drops && typeof src.drops === 'object') ? src.drops : {};
   for (const r of DROP_RARITIES) out.drops[r] = num(sd[r], 0);
   return out;
 }
 
+// V331：深淵階級。abyssTierMax＝已解鎖的最高階級，abyssTier＝目前選擇（不得超過已解鎖）
+export function sanitizeTier(s) {
+  const max = BALANCE.tier.max;
+  const toI = (v) => Math.max(0, Math.min(max, Math.floor(Number(v) || 0)));
+  s.abyssTierMax = toI(s.abyssTierMax);
+  s.abyssTier = Math.min(toI(s.abyssTier), s.abyssTierMax);
+}
+
 const MIGRATIONS = [
   // v0 → v1（V329）：加入 saveVersion 與 playStats
   (s) => { s.playStats = sanitizePlayStats(s.playStats); },
+  // v1 → v2（V331）：加入深淵階級（舊檔一律從 T0 開始）
+  (s) => { s.abyssTier = 0; s.abyssTierMax = 0; },
 ];
 
 export function migrateSave(state) {
@@ -44,6 +54,7 @@ export function migrateSave(state) {
   }
   state.saveVersion = SAVE_VERSION;
   state.playStats = sanitizePlayStats(state.playStats);
+  sanitizeTier(state);
   return state;
 }
 
@@ -71,6 +82,8 @@ export function createInitialState(classId = 'warrior') {
     crystalSpent: 0,
     crystalShop: {},
     peakAlloc: {},
+    abyssTier: 0,
+    abyssTierMax: 0,
     rebirthCount: 0,
     gold: 0,
     dust: 0,

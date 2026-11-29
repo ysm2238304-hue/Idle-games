@@ -1,5 +1,5 @@
-import { BALANCE } from '../data/balance.js?v=330';
-import { EQUIP_SLOTS, RARITIES, BASE_ITEMS, AFFIX_POOL, LEGENDARY_EFFECTS, SET_DEFINITIONS, CLASS_ARCHETYPE_SETS, TEMPERING_MANUALS, MYTHIC_UNIQUES } from '../data/items.js?v=330';
+import { BALANCE } from '../data/balance.js?v=331';
+import { EQUIP_SLOTS, RARITIES, BASE_ITEMS, AFFIX_POOL, LEGENDARY_EFFECTS, SET_DEFINITIONS, CLASS_ARCHETYPE_SETS, TEMPERING_MANUALS, MYTHIC_UNIQUES } from '../data/items.js?v=331';
 
 let itemUidCounter = Date.now();
 
@@ -63,6 +63,19 @@ const ZONE_AFFIX_BIAS = {
   9: new Set(['critRate', 'critDmg', 'lifesteal', 'mpRegenFlat']),
   10: new Set(['cdrPct', 'critRate', 'critDmg', 'atkPct', 'magicFind']),
 };
+
+// V331：深淵階級對掉落裝備的倍率（基礎值與詞綴 ×loot^階級）。由 main.js 在換階時設定
+let LOOT_TIER = 0;
+export function setLootTier(t) { LOOT_TIER = Math.max(0, Math.min(BALANCE.tier.max, Math.floor(Number(t) || 0))); }
+export function getLootTier() { return LOOT_TIER; }
+const TIER_UNSCALED = new Set(['critRate', 'atkSpeedPct', 'lifesteal', 'dodge', 'cdrPct', 'moveSpeedPct', 'moveAtkSpdPct', 'dodgeHealPct', 'blockHealPct', 'mpRegenFlat', 'killEssence', 'dodgeShadow', 'magicFind', 'goldFind']);
+// 依階級放大單一屬性值：固定值 × loot^階級、百分比 × (1 + lootPct × 階級)、有上限的屬性不放大
+export function tierScaleStat(key, val, tier = LOOT_TIER) {
+  if (!tier || !Number.isFinite(val)) return val;
+  if (TIER_UNSCALED.has(key)) return val;
+  if (/Flat$/.test(key) || key === 'atk' || key === 'hp' || key === 'armor') return Math.round(val * BALANCE.tier.lootJump * Math.pow(BALANCE.tier.loot, tier));
+  return Math.round(val * (1 + BALANCE.tier.lootPct * tier));
+}
 
 export function rollRarity(isBoss, magicFindPct = 0, stage = 1) {
   const ch = getChapterNum(stage);
@@ -136,7 +149,7 @@ export function generateLoot(stage, isBoss = false, magicFindPct = 0, guaranteed
     if (Math.random() < mythicChance) {
       const pool = MYTHIC_UNIQUES.filter((m) => m.classReq === 'all' || m.classReq === playerClassId);
       const mTpl = pool[Math.floor(Math.random() * pool.length)] || MYTHIC_UNIQUES[0];
-      const baseVal = Math.round((28 + stage * 4.5) * 3.1);
+      const baseVal = tierScaleStat('atkFlat', Math.round((28 + stage * 4.5) * 3.1));
       const baseKey = mTpl.slot === 'weapon' || mTpl.slot === 'gloves' || mTpl.slot === 'offhand' ? 'atk' : (mTpl.slot === 'armor' || mTpl.slot === 'helm' ? 'armor' : 'maxHp');
       const affixes = [
         { key: 'critRate', label: '暴擊率', value: Number((6 + Math.random() * 6).toFixed(1)), unit: '%', isGreater: true },
@@ -148,7 +161,8 @@ export function generateLoot(stage, isBoss = false, magicFindPct = 0, guaranteed
       const mythicItem = {
         uid: `myth_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         mythicId: mTpl.id,
-        name: mTpl.name,
+        name: `${LOOT_TIER > 0 ? `T${LOOT_TIER}・` : ''}${mTpl.name}`,
+        tier: LOOT_TIER,
         slot: mTpl.slot,
         subType: `神話・${EQUIP_SLOTS[mTpl.slot]?.label || ''}`,
         rarity: 'mythic',
@@ -202,7 +216,7 @@ export function generateLoot(stage, isBoss = false, magicFindPct = 0, guaranteed
   const baseTpl = bases[randInt(minIdx, maxIdx)];
 
   const levelFactor = 1 + (stage - 1) * 0.22;
-  const baseValue = Math.max(1, Math.round(baseTpl.baseVal * levelFactor * rarity.mult * (0.9 + Math.random() * 0.25)));
+  const baseValue = Math.max(1, tierScaleStat(baseTpl.baseStat, Math.round(baseTpl.baseVal * levelFactor * rarity.mult * (0.9 + Math.random() * 0.25))));
 
   const affixCount = randInt(rarity.affixes[0], rarity.affixes[1]);
   const itemCls = baseTpl.classReq || 'all';
@@ -212,7 +226,7 @@ export function generateLoot(stage, isBoss = false, magicFindPct = 0, guaranteed
   for (let i = 0; i < affixCount && i < shuffledPool.length; i++) {
     const a = shuffledPool[i];
     const rawVal = randInt(a.min, a.max) + (stage - 1) * a.scalePerLvl;
-    const val = Math.max(1, Math.round(rawVal * (0.85 + Math.random() * 0.3)));
+    const val = Math.max(1, tierScaleStat(a.key, Math.round(rawVal * (0.85 + Math.random() * 0.3))));
     affixes.push({ key: a.key, label: a.label, unit: a.unit, value: val });
   }
 
@@ -248,13 +262,14 @@ export function generateLoot(stage, isBoss = false, magicFindPct = 0, guaranteed
     temperedAffixes: [],
     temperCount: 0,
     uid: `item_${++itemUidCounter}_${Math.random().toString(36).slice(2, 6)}`,
-    name: `${prefixLabel}${baseTpl.name}`,
+    name: `${LOOT_TIER > 0 ? `T${LOOT_TIER}・` : ''}${prefixLabel}${baseTpl.name}`,
     icon: baseTpl.icon,
     slot,
     classReq: itemCls,
     subType: baseTpl.subType || EQUIP_SLOTS[slot].label,
     rarity: rarityId,
     level: stage,
+    tier: LOOT_TIER,
     upgradeLevel: 0,
     baseStat: { key: baseTpl.baseStat, value: baseValue },
     affixes,
@@ -270,6 +285,7 @@ export function generateLoot(stage, isBoss = false, magicFindPct = 0, guaranteed
 export function calcItemPower(item) {
   if (!item) return 0;
   const weights = {
+    atk: 4.5, maxHp: 0.6, armor: 3.0,
     atkFlat: 4.5, atkPct: 6.0, hpFlat: 0.6, hpPct: 3.5, armorFlat: 3.0,
     critRate: 8.0, critDmg: 2.2, atkSpeedPct: 6.5, dodge: 5.0, lifesteal: 9.0,
     goldFind: 1.5, magicFind: 1.8, bleedDmgPct: 3.5, skillRadiusPct: 4.0,
@@ -311,7 +327,7 @@ export function rerollItemAffixes(item, lockedIdx = -1) {
   for (let i = 0; newAffixes.length < affixCount && i < shuffledPool.length; i++) {
     const a = shuffledPool[i];
     const rawVal = randInt(a.min, a.max) + (stage - 1) * a.scalePerLvl;
-    const val = Math.max(1, Math.round(rawVal * (0.85 + Math.random() * 0.3)));
+    const val = Math.max(1, tierScaleStat(a.key, Math.round(rawVal * (0.85 + Math.random() * 0.3)), item.tier || 0));
     newAffixes.push({ key: a.key, label: a.label, unit: a.unit, value: val });
   }
   item.affixes = newAffixes;

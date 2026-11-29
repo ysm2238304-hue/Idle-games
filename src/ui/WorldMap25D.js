@@ -53,6 +53,12 @@ function buildOverlay() {
         <h2 id="wm25-title" class="wm25-title">🗺️ 無限深淵・世界大陸地圖</h2>
       </div>
       <div class="wm25-top-tools">
+        <span class="wm25-tier-box" style="display:inline-flex;align-items:center;gap:4px;margin-right:6px;color:#fde68a;font-weight:700;" title="通關第 100 關首領即可解鎖下一階；階級越高怪物越強、掉落越好">
+          🌌 深淵階級
+          <button type="button" id="wm25-tier-minus" class="wm25-tool-btn" style="padding:2px 8px;">－</button>
+          <b id="wm25-tier-lbl" style="min-width:34px;text-align:center;">T0</b>
+          <button type="button" id="wm25-tier-plus" class="wm25-tool-btn" style="padding:2px 8px;">＋</button>
+        </span>
         <button type="button" id="wm25-zoom-in" class="wm25-tool-btn">＋ 放大</button>
         <button type="button" id="wm25-zoom-out" class="wm25-tool-btn">－ 縮小</button>
         <button type="button" id="wm25-reset" class="wm25-tool-btn">↺ 重置視角</button>
@@ -114,6 +120,16 @@ function buildOverlay() {
     applyTransform();
   }, { passive: false });
 
+  const refreshTierBox = () => {
+    const b = window.__IDLE_ARPG_BRIDGE__?.getAbyssTier?.() || { tier: 0, max: 0 };
+    const lbl = el.querySelector('#wm25-tier-lbl');
+    if (lbl) lbl.textContent = `T${b.tier}${b.max > b.tier ? `/${b.max}` : ''}`;
+    el.querySelector('#wm25-tier-minus').disabled = b.tier <= 0;
+    el.querySelector('#wm25-tier-plus').disabled = b.tier >= b.max;
+  };
+  el._refreshTierBox = refreshTierBox;
+  el.querySelector('#wm25-tier-minus').onclick = () => { const b = window.__IDLE_ARPG_BRIDGE__?.getAbyssTier?.(); if (b) { window.__IDLE_ARPG_BRIDGE__.setAbyssTier(b.tier - 1); refreshTierBox(); } };
+  el.querySelector('#wm25-tier-plus').onclick = () => { const b = window.__IDLE_ARPG_BRIDGE__?.getAbyssTier?.(); if (b) { window.__IDLE_ARPG_BRIDGE__.setAbyssTier(b.tier + 1); refreshTierBox(); } };
   el.querySelector('#wm25-zoom-in').onclick = () => { zoom = Math.min(2.8, +(zoom + 0.3).toFixed(2)); applyTransform(); };
   el.querySelector('#wm25-zoom-out').onclick = () => { zoom = Math.max(1.0, +(zoom - 0.3).toFixed(2)); if (zoom <= 1.02) { panX = 0; panY = 0; } applyTransform(); };
   el.querySelector('#wm25-reset').onclick = () => showOverview();
@@ -274,6 +290,7 @@ function renderStageDetail(r, stageNum) {
 export function openWorldMap25D() {
   const el = buildOverlay();
   el.classList.remove('hidden');
+  el._refreshTierBox?.();
   showOverview();
 }
 

@@ -59,6 +59,12 @@ export const BALANCE = {
       armor: { key: 'armorPct',    label: '護甲',     cap: 150, tau: 150 },
     },
   },
+  // 深淵階級（V331）：T0～T16。階級只放大「怪物」與「掉落裝備」，關卡編號仍是 1～100。
+  // 掉落裝備：「…Flat」類（攻擊／生命／護甲等固定值）× loot^階級；百分比類 × (1 + lootPct × 階級)；暴擊率、攻速、吸血、閃避、冷卻、移速等有上限的屬性不放大。
+  // 倍率 = (T≥1 時再乘 xxxJump) × xxx^階級，所以 T1 就比 T0 難一大截（避免 T0 的 100 關內容遠弱於後期玩家，前幾階形同虛設）。
+  // 怪物血量／攻擊／護甲 = hp／atk／armor；經驗 exp、金幣 gold 只小幅放大（等級靠這個爆炸會讓巔峰等級失去意義）；掉落裝備固定值 = loot；輪迴魂晶 +rebirthCrystalPerTier。
+  // 在目前階級擊破第 100 關首領（第 10 章最終首領）即解鎖下一階。參數由 tools/sim 依實際成長曲線校準。
+  tier: { max: 16, hp: 2.0, atk: 1.74, armor: 1.41, exp: 1.12, gold: 1.3, loot: 1.25, lootPct: 0.12, hpJump: 2000, atkJump: 21, armorJump: 4.6, lootJump: 1400, rebirthCrystalPerTier: 0.25, unlockStage: 100 },
   // 裝備與寵物強化
   enhance: {
     rates: [100, 100, 100, 100, 100, 40, 30, 20, 10, 1],

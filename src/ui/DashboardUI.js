@@ -1,25 +1,25 @@
-import { renderTownFacilityModal } from './NpcModalRenderer.js?v=330';
-import { TEMPERING_MANUALS } from '../data/items.js?v=330';
-import { temperItem } from '../logic/lootGen.js?v=330';
-import { SKILL_BUILD_SPECS, KEYSTONE_PASSIVES, getActiveKeystone } from '../logic/buildEngine.js?v=330';
-import { UniversalTooltip } from './UniversalTooltip.js?v=330';
-import { TOWN_SPLASHES } from '../data/towns/splashes.js?v=330';
-import { CLASSES } from '../data/classes.js?v=330';
-import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=330';
-import { RANGER_SKILLS } from '../data/rangerSkills.js?v=330';
-import { MAGE_SKILLS } from '../data/mageSkills.js?v=330';
-import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=330';
-import { NECRO_SKILLS } from '../data/necroSkills.js?v=330';
-import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=330';
-import { EQUIP_SLOTS, CLASS_REQ_LABELS, RARITIES, BASE_ITEMS, SET_DEFINITIONS } from '../data/items.js?v=330';
-import { PET_CATALOG, PET_SCHOOLS, getPetDef, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=330';
-import { getClaimableAchievementCount } from '../data/achievements.js?v=330';
-import { getEnhanceRate, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=330';
-import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=330';
-import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=330';
-import { calcItemPower, getSalvageReward } from '../logic/lootGen.js?v=330';
-import { formatNum, getExpToNext, getUpgradeCost, calcRebirthCrystals, crystalPowerMult, crystalFindBonus, getCrystalShopLevel, getCrystalShopCost, getSpendableCrystals } from '../logic/statCalc.js?v=330';
-import { BALANCE } from '../data/balance.js?v=330';
+import { renderTownFacilityModal } from './NpcModalRenderer.js?v=331';
+import { TEMPERING_MANUALS } from '../data/items.js?v=331';
+import { temperItem } from '../logic/lootGen.js?v=331';
+import { SKILL_BUILD_SPECS, KEYSTONE_PASSIVES, getActiveKeystone } from '../logic/buildEngine.js?v=331';
+import { UniversalTooltip } from './UniversalTooltip.js?v=331';
+import { TOWN_SPLASHES } from '../data/towns/splashes.js?v=331';
+import { CLASSES } from '../data/classes.js?v=331';
+import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=331';
+import { RANGER_SKILLS } from '../data/rangerSkills.js?v=331';
+import { MAGE_SKILLS } from '../data/mageSkills.js?v=331';
+import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=331';
+import { NECRO_SKILLS } from '../data/necroSkills.js?v=331';
+import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=331';
+import { EQUIP_SLOTS, CLASS_REQ_LABELS, RARITIES, BASE_ITEMS, SET_DEFINITIONS } from '../data/items.js?v=331';
+import { PET_CATALOG, PET_SCHOOLS, getPetDef, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=331';
+import { getClaimableAchievementCount } from '../data/achievements.js?v=331';
+import { getEnhanceRate, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=331';
+import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=331';
+import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=331';
+import { calcItemPower, getSalvageReward } from '../logic/lootGen.js?v=331';
+import { formatNum, getExpToNext, getUpgradeCost, calcRebirthCrystals, crystalPowerMult, crystalFindBonus, getCrystalShopLevel, getCrystalShopCost, getSpendableCrystals } from '../logic/statCalc.js?v=331';
+import { BALANCE } from '../data/balance.js?v=331';
 
 const STAT_LABELS = {
   atkFlat: '攻擊力',
@@ -412,7 +412,7 @@ export class DashboardUI {
       miniMpBar.classList.toggle('assassin', state.classId === 'assassin');
     }
     const zoneEl = document.getElementById('minimap-zone-name');
-    if (zoneEl) zoneEl.textContent = getZoneName(state.stage);
+    if (zoneEl) zoneEl.textContent = `${getZoneName(state.stage)}${(state.abyssTier || 0) > 0 ? ` ・ 深淵 T${state.abyssTier}` : ''}`;
     document.getElementById('hud-class-badge').textContent = `${cls.name} 等級 ${state.level}`;
     document.getElementById('hud-class-badge').style.borderColor = cls.color;
     document.getElementById('hud-dps').textContent = `秒傷 ${formatNum(stats.dps)}`;
@@ -430,9 +430,9 @@ export class DashboardUI {
     const sLabel = getStageLabel(state.stage);
     const sub = getSubStage(state.stage);
     const _stTitle = document.getElementById('hud-stage-title');
-    if (_stTitle) _stTitle.textContent = `第 ${sLabel} 關・${getZoneName(state.stage)}`;
+    if (_stTitle) _stTitle.textContent = `第 ${sLabel} 關・${getZoneName(state.stage)}${(state.abyssTier || 0) > 0 ? `・T${state.abyssTier}` : ''}`;
     const _wBadge = document.getElementById('hud-wave-badge');
-    if (_wBadge) _wBadge.textContent = `難度 ${state.stage} 階`;
+    if (_wBadge) _wBadge.textContent = `難度 ${state.stage} 階${(state.abyssTier || 0) > 0 ? ` ・ 深淵 T${state.abyssTier}` : ''}`;
     const _stNext = document.getElementById('btn-stage-next');
     if (_stNext) _stNext.disabled = state.stage >= 100;
     const _stPrev = document.getElementById('btn-stage-prev');
@@ -1408,7 +1408,7 @@ export class DashboardUI {
   renderRebirthPanel(state) {
     const box = document.getElementById('rebirth-container');
     if (!box) return;
-    const gain = calcRebirthCrystals(state.maxStageReached || 1);
+    const gain = calcRebirthCrystals(state.maxStageReached || 1, state.abyssTier || 0);
     const crystals = state.soulCrystals || 0;
 
     box.innerHTML = `
@@ -1533,7 +1533,7 @@ export class DashboardUI {
     const nameEl = document.getElementById('minimap-zone-name');
     if (nameEl && zoneName) nameEl.textContent = zoneName;
     const chEl = document.getElementById('minimap-ch-badge');
-    if (chEl) chEl.textContent = `CH.${chapterIdx + 1}`;
+    { const tr = window.__IDLE_ARPG_BRIDGE__?.getAbyssTier?.()?.tier || 0; if (chEl) chEl.textContent = `CH.${chapterIdx + 1}${tr > 0 ? ` ・T${tr}` : ''}`; }
     const coordsEl = document.getElementById('minimap-coords');
     if (coordsEl) coordsEl.textContent = `${Math.round(heroX)}, ${Math.round(heroY)}`;
     const statusEl = document.getElementById('minimap-status-line');

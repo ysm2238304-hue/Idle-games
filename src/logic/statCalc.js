@@ -1,9 +1,9 @@
-import { calcEndgameBonuses } from './endgameSystems.js?v=330';
-import { getActiveKeystone } from './buildEngine.js?v=330';
-import { getClassMechanicStatBonuses } from './classMechanics.js?v=330';
-import { CLASSES } from '../data/classes.js?v=330';
-import { SET_DEFINITIONS } from '../data/items.js?v=330';
-import { BALANCE } from '../data/balance.js?v=330';
+import { calcEndgameBonuses } from './endgameSystems.js?v=331';
+import { getActiveKeystone } from './buildEngine.js?v=331';
+import { getClassMechanicStatBonuses } from './classMechanics.js?v=331';
+import { CLASSES } from '../data/classes.js?v=331';
+import { SET_DEFINITIONS } from '../data/items.js?v=331';
+import { BALANCE } from '../data/balance.js?v=331';
 
 export function formatNum(num) {
   const n = Math.floor(num);
@@ -69,9 +69,11 @@ export function getUpgradeCost(type, lvl) {
   return Math.round(base * Math.pow(BALANCE.upgrade.costGrowth, lvl));
 }
 
-export function calcRebirthCrystals(maxStageReached) {
+export function calcRebirthCrystals(maxStageReached, tier = 0) {
   if (maxStageReached < BALANCE.rebirth.minStage) return 0;
-  return Math.max(1, Math.floor(Math.pow(maxStageReached - BALANCE.rebirth.offset, BALANCE.rebirth.exponent)));
+  const base = Math.max(1, Math.floor(Math.pow(maxStageReached - BALANCE.rebirth.offset, BALANCE.rebirth.exponent)));
+  // v331：深淵階級越高，輪迴魂晶越多（每階 +25%）
+  return Math.max(1, Math.floor(base * (1 + BALANCE.tier.rebirthCrystalPerTier * Math.max(0, tier || 0))));
 }
 
 export function recalcPlayerStats(state) {
@@ -135,7 +137,10 @@ export function recalcPlayerStats(state) {
 
     const applyStat = (key, val) => {
       const v = val * upgMult;
-      if (key === 'atkFlat') flat.atk += v;
+      // v331：神話暗金的主屬性與詞綴使用 atk／maxHp／armor（舊版沒有對應處理，數值完全沒有生效）
+      if (key === 'atkFlat' || key === 'atk') flat.atk += v;
+      else if (key === 'maxHp') flat.hp += v;
+      else if (key === 'armor') flat.armor += v;
       else if (key === 'atkPct') atkPct += v;
       else if (key === 'hpFlat') flat.hp += v;
       else if (key === 'hpPct') hpPct += v;

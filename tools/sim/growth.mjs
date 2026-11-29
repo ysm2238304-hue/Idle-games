@@ -7,6 +7,8 @@
 //   --eff        打小怪的有效傷害效率（≥1 是因為遊戲的 DPS 欄位不含主動技能傷害；用 fresh.js 前 20 分鐘六職業實測網格校準，預設 1.5）
 //   --ttk        單隻小怪可接受的擊殺秒數上限（決定能推到幾關；預設 2.0）
 //   --expf/--goldf  經驗與金幣的校準倍率（連擊、藥水、滾動生怪等未模擬的加成；預設 2；與 eff 同一組網格校準）
+//   --tier k=v,…   覆寫階級參數（hp,atk,armor,exp,gold,loot,lootPct,rebirthCrystalPerTier），掃參數校準用
+//   --tierstage N  階級選擇：最高已解鎖階起算，第一個至少能推到第 N 關的階級（預設 10）
 //   --stall N    最高關卡連續 N 小時沒有推進、且可得魂晶 ≥ 1 時也輪迴（0＝只依 --rebirth 門檻；預設 20）
 //   --bossttk    首領可接受的擊殺秒數上限（預設 90）
 //   --surv       生命至少為怪物攻擊力的幾倍才敢推該關（預設 5）
@@ -25,6 +27,7 @@ const REBIRTH_AT = Number(arg('rebirth', 100)), EVERY = Number(arg('every', 25))
 const CLASS_CAP = { warrior: 1.2, ranger: 1.0, mage: 0.7, paladin: 0.8, necro: 2.6, assassin: 1.8 };
 const EFF = Number(arg('eff', 1.5)), EFF_BOSS = Number(arg('effboss', 1.4)), TTK = Number(arg('ttk', 2.0)), SURV = Number(arg('surv', 5)), CAP = Number(arg('cap', CLASS_CAP[CLASS] || 1.2));
 const EXPF = Number(arg('expf', 2.0)), GOLDF = Number(arg('goldf', 2.0));
+const TIER_MIN_STAGE = Number(arg('tierstage', 10));
 const STALL_H = Number(arg('stall', 20));
 const BOSS_TTK = Number(arg('bossttk', 90));
 const QUIET = A.includes('--quiet'), NOPUSH = A.includes('--nopush');
@@ -38,6 +41,8 @@ const stat = await imp('logic/statCalc.js'), save = await imp('logic/saveSystem.
 const enh = await imp('logic/enhanceSystem.js'), mon = await imp('data/monsters.js'), sk = await imp('data/skillTree.js');
 const eg = await imp('logic/endgameSystems.js');
 const { BALANCE } = await imp('data/balance.js');
+// --tier hp=1.3,atk=1.2,loot=1.25 ：覆寫階級參數（用來掃參數校準，不改遊戲檔案）
+{ const ov = arg('tier', ''); if (ov) for (const kv of ov.split(',')) { const [k, v] = kv.split('='); if (k in BALANCE.tier) BALANCE.tier[k] = Number(v); } }
 
 // ---- 技能點分配：優先投「增傷／爆擊／生命」被動，再投其他通用被動 ----
 const PRIORITY = {
@@ -113,6 +118,12 @@ function spendGold() {
   }
 }
 
+function applyTier(tr) {
+  st.abyssTier = tr;
+  if (mon.setActiveTier) mon.setActiveTier(tr);
+  if (loot.setLootTier) loot.setLootTier(tr);
+}
+
 function levelGap(stage) { return mon.calcLevelGapExpMult(st.level, stage); }
 
 function chooseStage() {
@@ -130,14 +141,15 @@ function chooseStage() {
 
 const squadCache = new Map();
 function stageInfo(s) {
-  if (!squadCache.has(s)) {
+  const key = s + ':' + (st.abyssTier || 0);
+  if (!squadCache.has(key)) {
     const sq = mon.createWaveSquad(s, 1);
     const n = mon.getWaveTargetKills(s, 1);
     const boss = mon.createWaveSquad(s, 2).slice(-1)[0];
     const avg = (f) => sq.reduce((a, m) => a + f(m), 0) / sq.length;
-    squadCache.set(s, { n, mobHp: avg((m) => m.maxHp), mobGold: avg((m) => m.gold), mobExp: avg((m) => m.exp), boss });
+    squadCache.set(key, { n, mobHp: avg((m) => m.maxHp), mobGold: avg((m) => m.gold), mobExp: avg((m) => m.exp), boss });
   }
-  return squadCache.get(s);
+  return squadCache.get(key);
 }
 
 function grantExp(amount, stage) {
@@ -170,7 +182,7 @@ function spendPeak() {
 }
 
 function doRebirth(h) {
-  const gain = stat.calcRebirthCrystals(st.maxStageReached);
+  const gain = stat.calcRebirthCrystals(st.maxStageReached, st.abyssTier || 0);
   if (gain <= 0) return;
   st.soulCrystals += gain; st.rebirthCount += 1; rebirths += 1; if (firstRebirthH === null) firstRebirthH = h;
   spendCrystals();
@@ -182,14 +194,20 @@ function doRebirth(h) {
 
 // ---- 主迴圈 ----
 let t = 0; // 秒
-let lastProgressT = 0, lastMaxStage = 1, peakLevel = 1, peakDps = 0;
+let lastProgressT = 0, lastMaxStage = 1, peakLevel = 1, peakDps = 0, justUnlocked = false;
 const total = HOURS * 3600;
 let lastSnapT = -1e9, lastDps = [], t0 = Date.now();
 while (t < total) {
   const h = t / 3600;
   const dt = h < 3 ? 20 : (h < 60 ? 60 : 180);
   cs = stat.recalcPlayerStats(st);
-  const stage = chooseStage();
+  // 深淵階級：從最高已解鎖階往下找，第一個「至少能推到第 TIER_MIN_STAGE 關」的階級就去打；都不行就 T0
+  let stage = 1;
+  for (let tr = st.abyssTierMax || 0; tr >= 0; tr--) {
+    applyTier(tr);
+    stage = chooseStage();
+    if (stage >= TIER_MIN_STAGE || tr === 0) break;
+  }
   const info = stageInfo(stage);
   // 實測：小怪由「滾動生怪」持續刷出，首領戰與擊殺並行（fresh.js 顯示首領戰進行中擊殺數照樣上升），
   // 所以擊殺速度 = min(職業生怪上限, 效率 × DPS ÷ 小怪血量)，首領只是每 n 隻小怪多出 1 隻，不阻塞時間。
@@ -221,6 +239,10 @@ while (t < total) {
     st.maxStageReached += 1;
     const sub = ((st.maxStageReached - 1) % 10) + 1; if (sub === 5 || sub === 10) st.skillPoints += 1;
   }
+  // 擊破第 100 關首領 → 解鎖下一階（在目前最高階打才算）
+  if (stage >= 100 && st.abyssTier >= (st.abyssTierMax || 0) && (st.abyssTierMax || 0) < BALANCE.tier.max && bossKillsStep >= 1) {
+    st.abyssTierMax = (st.abyssTierMax || 0) + 1; mark('T' + st.abyssTierMax, t / 3600); justUnlocked = true;
+  }
   st.stage = stage;
   spendSkillPoints(st); spendPeak(); spendGold();
   t += usedTime;
@@ -229,8 +251,11 @@ while (t < total) {
   if (st.level >= 20) mark('Lv.20', hh); if (st.level >= 50) mark('Lv.50', hh); if (st.level >= 100) mark('Lv.100', hh); if (st.level >= 200) mark('Lv.200', hh);
   if (st.maxStageReached >= 10) mark('第10關', hh); if (st.maxStageReached >= 50) mark('第50關', hh); if (st.maxStageReached >= 100) mark('第100關', hh);
   if (st.maxStageReached > lastMaxStage) { lastMaxStage = st.maxStageReached; lastProgressT = t; }
-  const stalled = STALL_H > 0 && (t - lastProgressT) / 3600 >= STALL_H && stat.calcRebirthCrystals(st.maxStageReached) > 0;
-  if ((REBIRTH_AT > 0 && st.maxStageReached >= REBIRTH_AT) || stalled) { doRebirth(hh); mark('首次輪迴', hh); lastMaxStage = 1; lastProgressT = t; }
+  const stalled = STALL_H > 0 && (t - lastProgressT) / 3600 >= STALL_H && stat.calcRebirthCrystals(st.maxStageReached, st.abyssTier || 0) > 0;
+  // 輪迴時機：剛解鎖新階級（通關第 100 關）、或最高階都解完且到第 100 關、或成長停滯；沒有階級系統的舊版（--ver 330 以前）仍依 --rebirth 門檻
+  const hasTier = !!mon.setActiveTier;
+  const wantRebirth = hasTier ? (justUnlocked || ((st.abyssTierMax || 0) >= BALANCE.tier.max && st.maxStageReached >= 100)) : (REBIRTH_AT > 0 && st.maxStageReached >= REBIRTH_AT);
+  if ((REBIRTH_AT > 0 && wantRebirth) || stalled) { doRebirth(hh); mark('首次輪迴', hh); lastMaxStage = 1; lastProgressT = t; justUnlocked = false; }
   if (t - lastSnapT >= EVERY * 3600) {
     lastSnapT = t;
     const eqPow = SLOTS.reduce((a, s) => a + (st.equipment[s] ? loot.calcItemPower(st.equipment[s]) : 0), 0);
@@ -238,7 +263,7 @@ while (t < total) {
     cs = stat.recalcPlayerStats(st);
     peakDps = Math.max(peakDps, cs.dps);
     const crystalMult = stat.crystalPowerMult ? stat.crystalPowerMult(st.soulCrystals) : 1 + Math.min(BALANCE.crystal.atkHpCap, st.soulCrystals * BALANCE.crystal.atkHpPerCrystal);
-    rows.push({ hour: +hh.toFixed(1), level: st.level, maxStage: st.maxStageReached, farm: stage, rebirths, crystals: st.soulCrystals, crystalMult: +crystalMult.toFixed(2), dps: cs.dps, maxHp: cs.maxHp, eqPower: eqPow, avgEnh: +avgEnh.toFixed(1), upgSum: Object.values(st.upgrades).reduce((a, b) => a + b, 0), gold: Math.round(st.gold), kills, mythic: Math.round(dropTally.mythic), legendary: Math.round(dropTally.legendary), goldFind: cs.goldFind });
+    rows.push({ hour: +hh.toFixed(1), tier: st.abyssTier || 0, tierMax: st.abyssTierMax || 0, level: st.level, maxStage: st.maxStageReached, farm: stage, rebirths, crystals: st.soulCrystals, crystalMult: +crystalMult.toFixed(2), dps: cs.dps, maxHp: cs.maxHp, eqPower: eqPow, avgEnh: +avgEnh.toFixed(1), upgSum: Object.values(st.upgrades).reduce((a, b) => a + b, 0), gold: Math.round(st.gold), kills, mythic: Math.round(dropTally.mythic), legendary: Math.round(dropTally.legendary), goldFind: cs.goldFind });
     lastDps.push([hh, cs.dps]);
     rows[rows.length - 1].peakLv = Math.max(0, st.level - 100);
   }
@@ -248,10 +273,10 @@ while (t < total) {
 const fmt = (n) => (n >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(n));
 if (!QUIET) {
   console.log(`成長模擬：${CLASS}　${HOURS} 小時　輪迴門檻關 ${REBIRTH_AT}　seed ${SEED}　（耗時 ${((Date.now() - t0) / 1000).toFixed(1)} 秒）`);
-  console.log('小時   等級  最高關 打關  輪迴 魂晶  魂晶倍率  DPS       生命      裝備戰力  平均強化  金幣');
-  rows.forEach((r) => console.log(`${String(r.hour).padStart(6)} ${String(r.level).padStart(5)} ${String(r.maxStage).padStart(5)} ${String(r.farm).padStart(4)} ${String(r.rebirths).padStart(4)} ${String(r.crystals).padStart(5)} ${String(r.crystalMult).padStart(7)}  ${fmt(r.dps).padEnd(9)} ${fmt(r.maxHp).padEnd(9)} ${fmt(r.eqPower).padEnd(9)} ${String(r.avgEnh).padStart(6)}   ${fmt(r.gold)}`));
+  console.log('小時   階級 等級  最高關 打關  輪迴 魂晶  魂晶倍率  DPS       生命      裝備戰力  平均強化  金幣');
+  rows.forEach((r) => console.log(`${String(r.hour).padStart(6)} ${('T' + r.tier + '/' + r.tierMax).padStart(6)} ${String(r.level).padStart(5)} ${String(r.maxStage).padStart(5)} ${String(r.farm).padStart(4)} ${String(r.rebirths).padStart(4)} ${String(r.crystals).padStart(5)} ${String(r.crystalMult).padStart(7)}  ${fmt(r.dps).padEnd(9)} ${fmt(r.maxHp).padEnd(9)} ${fmt(r.eqPower).padEnd(9)} ${String(r.avgEnh).padStart(6)}   ${fmt(r.gold)}`));
 }
-console.log(`\n終點：Lv.${st.level}（歷史最高 Lv.${peakLevel}）、最高關 ${st.maxStageReached}、擊殺 ${Math.round(kills)}、累計金幣 ${fmt(Math.round(totalGoldEarned))}、強化 ${Object.values(st.upgrades).join('/')}、魂晶 ${st.soulCrystals}、最高DPS ${peakDps}`);
+console.log(`\n終點：Lv.${st.level}（歷史最高 Lv.${peakLevel}）、最高關 ${st.maxStageReached}、擊殺 ${Math.round(kills)}、累計金幣 ${fmt(Math.round(totalGoldEarned))}、強化 ${Object.values(st.upgrades).join('/')}、魂晶 ${st.soulCrystals}、最高DPS ${peakDps}、最高解鎖階級 T${st.abyssTierMax || 0}`);
 console.log('里程碑（模擬小時）：' + (Object.entries(milestones).map(([k, v]) => `${k} ${v.toFixed(1)}h`).join('，') || '無'));
 const last = rows[rows.length - 1] || {};
 const findAt = (hh) => { let best = null; for (const [x, d] of lastDps) if (x <= hh) best = d; return best; };

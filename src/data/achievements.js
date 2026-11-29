@@ -1,5 +1,5 @@
 // 24 項分階段成就里程碑與專屬稱號系統 (v97)
-import { getPetCodexInfo, codexIds } from './pets.js?v=330';
+import { getPetCodexInfo, codexIds } from './pets.js?v=331';
 
 export const ACHIEVEMENTS = [
   // === 狩獵征途 (6) ===
@@ -25,6 +25,13 @@ export const ACHIEVEMENTS = [
   { id: 'rb_25',  cat: '深淵輪迴', name: '深淵老兵',     desc: '完成 25 次深淵輪迴',  goal: 25,  val: (s) => s.rebirthCount || 0, reward: { crystals: 100, petEssence: 150 } },
   { id: 'rb_50',  cat: '深淵輪迴', name: '無盡輪迴',     desc: '完成 50 次深淵輪迴',  goal: 50,  val: (s) => s.rebirthCount || 0, reward: { crystals: 250, protectStones: 8, title: '無盡輪迴者' } },
   { id: 'rb_100', cat: '深淵輪迴', name: '百世輪迴',     desc: '完成 100 次深淵輪迴', goal: 100, val: (s) => s.rebirthCount || 0, reward: { crystals: 600, protectStones: 12, title: '百世輪迴王' } },
+
+  // === 深淵階級 (5)：V331 ===
+  { id: 'tier_1',  cat: '深淵階級', name: '踏入更深處',   desc: '解鎖深淵階級 T1',  goal: 1,  val: (s) => s.abyssTierMax || 0, reward: { crystals: 10, protectStones: 3, title: '深淵探索者' } },
+  { id: 'tier_4',  cat: '深淵階級', name: '四重深淵',     desc: '解鎖深淵階級 T4',  goal: 4,  val: (s) => s.abyssTierMax || 0, reward: { crystals: 40, petEssence: 120 } },
+  { id: 'tier_8',  cat: '深淵階級', name: '八重深淵',     desc: '解鎖深淵階級 T8',  goal: 8,  val: (s) => s.abyssTierMax || 0, reward: { crystals: 120, protectStones: 8, title: '深淵行者' } },
+  { id: 'tier_12', cat: '深淵階級', name: '十二重深淵',   desc: '解鎖深淵階級 T12', goal: 12, val: (s) => s.abyssTierMax || 0, reward: { crystals: 300, petEssence: 400 } },
+  { id: 'tier_16', cat: '深淵階級', name: '深淵盡頭',     desc: '解鎖深淵階級 T16（最高階）', goal: 16, val: (s) => s.abyssTierMax || 0, reward: { crystals: 800, protectStones: 20, title: '深淵君王' } },
 
   // === 靈獸收藏 (6) ===
   { id: 'pet_3',      cat: '靈獸收藏', name: '靈獸契約師',   desc: '圖鑑解鎖 3 隻不同寵物',       goal: 3,    val: (s) => getPetCodexInfo(s.pets, codexIds(s)).count, reward: { petEssence: 25, crystals: 2 } },

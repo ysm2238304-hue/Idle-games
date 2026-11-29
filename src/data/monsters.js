@@ -1,4 +1,17 @@
-import { BALANCE } from './balance.js?v=330';
+import { BALANCE } from './balance.js?v=331';
+// V331：深淵階級。階級由 main.js 在讀檔／換階時設定，所有怪物生成（戰鬥、無盡塔、離線收益估算）都吃同一個階級
+let ACTIVE_TIER = 0;
+export function setActiveTier(t) {
+  ACTIVE_TIER = Math.max(0, Math.min(BALANCE.tier.max, Math.floor(Number(t) || 0)));
+}
+export function getActiveTier() { return ACTIVE_TIER; }
+export function tierMult(key, tier = ACTIVE_TIER) {
+  const T = BALANCE.tier;
+  const n = Math.max(0, tier);
+  if (n === 0) return 1;
+  return (T[key + 'Jump'] || 1) * Math.pow(T[key] || 1, n);
+}
+
 export const MONSTER_TEMPLATES = {
   ch1_wolf:    { id: 'ch1_wolf',    name: '腐化野狼', scale: 0.44, speed: 126, hpMult: 0.85, atkMult: 0.88, goldMult: 1.0,  expMult: 1.0,  isBoss: false, isRanged: false, moveStyle: 'hop',     atkStyle: 'claw' },
   ch1_bandit:  { id: 'ch1_bandit',  name: '荒野強盜', scale: 0.46, speed: 108, hpMult: 0.95, atkMult: 0.95, goldMult: 1.15, expMult: 1.1,  isBoss: false, isRanged: false, moveStyle: 'march',   atkStyle: 'slash' },
@@ -393,14 +406,15 @@ function buildMonster(tpl, stage, scaleFactor, idx, forceAggressive = null) {
     isProvoked: false,
     moveStyle: tpl.moveStyle || 'hop',
     atkStyle: tpl.atkStyle || 'claw',
-    maxHp: Math.round(baseHp * tpl.hpMult * bossHpBoost),
-    hp: Math.round(baseHp * tpl.hpMult * bossHpBoost),
-    atk: Math.round(baseAtk * tpl.atkMult),
-    armor: Math.round(armorVal * (tpl.isBoss ? 1.65 : 1.0)),
+    maxHp: Math.round(baseHp * tpl.hpMult * bossHpBoost * tierMult('hp')),
+    hp: Math.round(baseHp * tpl.hpMult * bossHpBoost * tierMult('hp')),
+    atk: Math.round(baseAtk * tpl.atkMult * tierMult('atk')),
+    armor: Math.round(armorVal * (tpl.isBoss ? 1.65 : 1.0) * tierMult('armor')),
     bossDr,
     mobLevel: getStageRecommendedLevel(stage),
-    gold: Math.round(baseGold * tpl.goldMult),
-    exp: Math.round(baseExp * tpl.expMult),
+    gold: Math.round(baseGold * tpl.goldMult * tierMult('gold')),
+    exp: Math.round(baseExp * tpl.expMult * tierMult('exp')),
+    tier: ACTIVE_TIER,
     atkIntervalMs: tpl.isBoss ? 1320 : (tpl.isRanged ? 1850 : 1480),
     stage,
   };

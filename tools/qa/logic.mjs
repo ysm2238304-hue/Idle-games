@@ -131,6 +131,73 @@ const ok = (m) => out.push('ok   ' + m);
   if (lowered.atk === pre.atk || lowered.atk <= stat.recalcPlayerStats(Object.assign(save.createInitialState('warrior'), { level: 100 })).atk) ok('等級降回 100 後投入的巔峰點不再生效'); else bad('等級降低後巔峰點仍生效');
 }
 
+// ---- V331：深淵階級 ----
+{
+  const mon = await import(`${R}/data/monsters.js${ver}`);
+  const { BALANCE } = await import(`${R}/data/balance.js${ver}`);
+  const T = BALANCE.tier;
+  // 怪物倍率：T0 與舊版相同；T1 = Jump × growth；單調遞增
+  mon.setActiveTier(0);
+  const m0 = mon.createWaveSquad(50, 1)[0];
+  mon.setActiveTier(1);
+  const m1 = mon.createWaveSquad(50, 1)[0];
+  mon.setActiveTier(2);
+  const m2 = mon.createWaveSquad(50, 1)[0];
+  mon.setActiveTier(0);
+  const ratio = (a, b) => a / b;
+  if (Math.abs(ratio(m1.maxHp, m0.maxHp) / (T.hpJump * T.hp) - 1) < 0.01 && Math.abs(ratio(m2.maxHp, m1.maxHp) / T.hp - 1) < 0.01) ok(`階級怪物血量：T1 = ×${(m1.maxHp / m0.maxHp).toFixed(0)}、T2 再 ×${T.hp}`); else bad('階級怪物血量倍率 ' + [m0.maxHp, m1.maxHp, m2.maxHp]);
+  const sum = (tier, k) => { mon.setActiveTier(tier); const sq = Array.from({ length: 30 }, () => mon.createWaveSquad(50, 1)).flat(); mon.setActiveTier(0); return sq.reduce((a, m) => a + m[k], 0); };
+  if (m1.atk > m0.atk && m2.atk > m1.atk && m1.armor > m0.armor && sum(1, 'exp') > sum(0, 'exp') && sum(1, 'gold') > sum(0, 'gold') && m1.tier === 1 && m0.tier === 0) ok('階級怪物攻擊／護甲／經驗／金幣皆上升並標示 tier'); else bad('階級怪物其他屬性');
+  mon.setActiveTier(99); if (mon.getActiveTier() === T.max) ok('階級上限夾在 ' + T.max); else bad('階級上限 ' + mon.getActiveTier());
+  mon.setActiveTier(-5); if (mon.getActiveTier() === 0) ok('負階級夾為 0'); else bad('負階級');
+  mon.setActiveTier(0);
+  // 掉落倍率：固定值 × lootJump × loot^階級；暴擊率等有上限的屬性不放大；T0 不變
+  loot.setLootTier(0);
+  const avg = (n, f) => { let s = 0; for (let i = 0; i < n; i++) s += f(); return s / n; };
+  const baseAvg = avg(200, () => loot.generateLoot(60, true, 0, true, 'warrior').baseStat.value);
+  loot.setLootTier(2);
+  const tierItems = Array.from({ length: 200 }, () => loot.generateLoot(60, true, 0, true, 'warrior'));
+  const tierAvg = tierItems.reduce((a, b) => a + b.baseStat.value, 0) / tierItems.length;
+  loot.setLootTier(0);
+  const expect = T.lootJump * T.loot * T.loot;
+  const baseKeyFlat = true;
+  if (tierAvg / baseAvg > expect * 0.6 && tierAvg / baseAvg < expect * 1.6) ok(`T2 掉落基礎值約為 T0 的 ×${(tierAvg / baseAvg).toFixed(0)}（預期約 ×${expect.toFixed(0)}）`); else bad(`T2 掉落倍率 ${(tierAvg / baseAvg).toFixed(1)} 預期約 ${expect.toFixed(0)}`);
+  const crit0 = tierItems.flatMap((i) => i.affixes).filter((a) => a.key === 'critRate').map((a) => a.value);
+  if (crit0.every((v) => v <= 20)) ok('階級不放大暴擊率等有上限的詞綴'); else bad('暴擊率被放大 ' + Math.max(...crit0));
+  if (tierItems.every((i) => i.tier === 2 && i.name.startsWith('T2・') && Number.isFinite(i.powerScore))) ok('階級掉落標示 tier、名稱加 T2・前綴、戰力為有限值'); else bad('階級掉落標示');
+  if (loot.generateLoot(60, true, 0, true, 'warrior').tier === 0) ok('回到 T0 後掉落不再放大'); else bad('T0 掉落仍帶 tier');
+  // 重擲詞條沿用裝備的階級
+  const it2 = tierItems[0]; const before = JSON.stringify(it2.affixes.map((a) => a.key));
+  loot.rerollItemAffixes(it2);
+  if (it2.affixes.every((a) => Number.isFinite(a.value) && a.value >= 1)) ok('階級裝備重擲詞條數值有效'); else bad('重擲詞條');
+  // 神話暗金主屬性（atk／maxHp／armor）現在會生效
+  let myth = null; for (let i = 0; i < 6000 && !myth; i++) { const x = loot.generateLoot(60, true, 3000, true, 'warrior'); if (x && x.rarity === 'mythic') myth = x; }
+  if (myth) {
+    const sA = save.createInitialState('warrior'); sA.level = 60; const a0 = stat.recalcPlayerStats(JSON.parse(JSON.stringify(sA)));
+    sA.equipment[myth.slot] = myth; const a1 = stat.recalcPlayerStats(sA);
+    const wantFlat = myth.baseStat.key === 'atk' || myth.affixes.some((a) => a.key === 'atk');
+    if (a1.atk + a1.maxHp + a1.armor > a0.atk + a0.maxHp + a0.armor + 100) ok('神話暗金的主屬性與詞綴現在確實加成屬性'); else bad('神話暗金數值仍無效 ' + JSON.stringify([a0.atk, a1.atk, a0.maxHp, a1.maxHp]));
+  } else bad('找不到神話暗金測試樣本');
+  // 輪迴魂晶：階級加成
+  const g0 = stat.calcRebirthCrystals(100, 0), g4 = stat.calcRebirthCrystals(100, 4);
+  if (g0 > 0 && g4 === Math.floor(g0 * (1 + T.rebirthCrystalPerTier * 4))) ok(`輪迴魂晶隨階級增加（T0 ${g0} → T4 ${g4}）`); else bad('輪迴魂晶階級加成 ' + [g0, g4]);
+  if (stat.calcRebirthCrystals(5, 3) === 0) ok('關卡不足仍不可輪迴'); else bad('關卡不足可輪迴');
+  // 存檔：v1 舊檔遷移到 v2 補齊階級；階級不得超過已解鎖；壞值夾住
+  mem['desk_diablo_idle_save_v1'] = JSON.stringify({ classId: 'warrior', saveVersion: 1, abyssTier: 5, abyssTierMax: 2 });
+  const l1 = save.loadGame();
+  if (l1.abyssTier === 0 && l1.abyssTierMax === 0 && l1.saveVersion === save.SAVE_VERSION) ok('v1 存檔遷移到新版：階級從 T0 開始'); else bad('v1 遷移 ' + JSON.stringify([l1.abyssTier, l1.abyssTierMax, l1.saveVersion]));
+  mem['desk_diablo_idle_save_v1'] = JSON.stringify({ classId: 'warrior', saveVersion: save.SAVE_VERSION, abyssTier: 9, abyssTierMax: 4 });
+  const l2 = save.loadGame();
+  if (l2.abyssTierMax === 4 && l2.abyssTier === 4) ok('目前階級不得超過已解鎖階級（9 → 4）'); else bad('階級夾住 ' + JSON.stringify([l2.abyssTier, l2.abyssTierMax]));
+  mem['desk_diablo_idle_save_v1'] = JSON.stringify({ classId: 'warrior', saveVersion: save.SAVE_VERSION, abyssTier: 'x', abyssTierMax: 999 });
+  const l3 = save.loadGame();
+  if (l3.abyssTierMax === T.max && l3.abyssTier === 0) ok('壞值：最高階夾到上限、目前階歸 0'); else bad('壞值階級 ' + JSON.stringify([l3.abyssTier, l3.abyssTierMax]));
+  // 離線收益隨目前階級的怪物計算（T1 的怪物更強 → 擊殺更少）
+  const mkO = (tier) => { mon.setActiveTier(tier); const s = save.createInitialState('warrior'); s.stage = 30; s.level = 40; s.maxStageReached = 30; s.lastSavedAt = Date.now() - 3600 * 1000; return save.calcOfflineProgress(s, { dps: 1e6, goldFind: 0, magicFind: 0, expMult: 1 }); };
+  const o0 = mkO(0), o1 = mkO(1); mon.setActiveTier(0);
+  if (o1.kills < o0.kills) ok(`離線收益：T1 擊殺數較少（${o0.kills} → ${o1.kills}）`); else bad('離線收益未受階級影響 ' + [o0.kills, o1.kills]);
+}
+
 // ---- 離線收益 ----
 {
   const mk = (stage, level, ago) => {
