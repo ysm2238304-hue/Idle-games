@@ -30,5 +30,9 @@
 | `oldsave.mjs 專案根 版本號 [variants.json]` | 22 種舊檔／壞檔（缺欄位、錯型別、已移除技能、關卡 0／負數…）讀檔後算屬性，不得拋錯、不得非有限值；第三參數可輸出變形存檔給 `oldsave_boot.js` |
 | `oldsave_boot.js S BASE variants.json` | 把上述每種存檔實際載入遊戲，不得有 pageerror／console 錯誤，且能進入主城或戰鬥 |
 | `soak.js S BASE seed.json 章 分鐘` | 戰鬥與主城來回切換長時間掛機，每 15 秒取樣記憶體、FPS、場景物件數、補間數、貼圖數；結尾輸出記憶體前後段差異 |
+| `townsweep.js S BASE seed.json [章,…]` | 每章主城對每個設施觸發互動（onTownAction），檢查彈窗開啟是否拋錯／404（10 章共約 155 次） |
+| `townclick.js S BASE seed.json [章,…]` | 每個設施彈窗內逐一點擊前幾顆按鈕（每窗最多 30 顆，跳過傳送／出城／關閉），自動接受確認（10 章約 700 次） |
+| `travel.js S BASE seed.json` | 跨章傳送（第 1 章→10 章主城）、傳送陣出城打關、G 鍵來回切換、進出實戰演武場 |
+| `drawerclick.js S BASE seed.json` | 背包／裝備／強化／技能樹／技能／轉生／寵物／成就塔／商店／設定／世界地圖 11 個視窗內按鈕全點，並檢查狀態無 NaN |
 
 靜態掃描：`npm i eslint@9 globals@15`（裝在暫存資料夾），把 `src/` 複製到 `eslint.config.mjs` 所在資料夾底下後執行 `eslint -c eslint.config.mjs src_copy`；任何 `no-undef` 都是真實的執行期 ReferenceError。
