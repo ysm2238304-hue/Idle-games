@@ -3372,7 +3372,7 @@ export class BattleScene extends Phaser.Scene {
       const dist = i === count - 1 ? 340 : 250 + (i % 3) * 55;
       const mx = Phaser.Math.Clamp(this.hero.x + Math.cos(ang) * dist, 280, MAP_W - 280);
       const my = Phaser.Math.Clamp(this.hero.y + Math.sin(ang) * dist, 280, MAP_H - 240);
-      if (this.spawnMonsterInstance(mob, ang, mx, my)) spawned++;
+      if (this.spawnMonsterInstance(mob, ang, mx, my) !== null) spawned++; // 圖集未載入時回傳 null，其餘成功情況回傳 undefined
     }
     this.towerSpawned = spawned;
     if (spawned === 0) {
