@@ -101,11 +101,14 @@ const ok = (m) => out.push('ok   ' + m);
   if (!lv5used) ok('+5→+6 不消耗保護石'); else bad('+5 仍消耗保護石 ' + lv5used);
   const gz = { protectStones: 0 }; let dz = 0; for (let i = 0; i < 3000; i++) { const it = { upgradeLevel: 8 }; if (enh.rollEnhance(it, true, gz).demoted) dz++; }
   if (dz > 0) ok(`沒有保護石時仍會降階（${dz}/3000）`); else bad('沒有保護石時不會降階');
-  // 寵物強化 呼叫端簽名（main.js onEnhancePet 目前傳 (lv, protectedUsed)）
-  let threw = null, res = null;
-  try { res = enh.rollEnhance(3, false); } catch (e) { threw = e.message; }
-  out.push(`info rollEnhance(數字, bool)（寵物強化目前的呼叫方式）→ ${threw ? '拋錯：' + threw : '回傳 ' + JSON.stringify(res)}`);
-  if (threw || !res || res.nextLevel === undefined) bad('寵物強化呼叫方式與 rollEnhance 簽名不符');
+  // 寵物強化：main.js onEnhancePet 目前傳 (pet 物件, 是否用保護石, gameState)（v321 修正）
+  {
+    let threw = null, res = null;
+    const pet = { upgradeLevel: 3 };
+    try { res = enh.rollEnhance(pet, false, { protectStones: 0 }); } catch (e) { threw = e.message; }
+    if (threw || !res || typeof res.ok !== 'boolean') bad('寵物強化呼叫 rollEnhance(pet, bool, gameState) 失敗：' + (threw || JSON.stringify(res)));
+    else ok('寵物強化以 (物件, 布林, gameState) 呼叫 rollEnhance 正常');
+  }
   // 成本函式
   for (const lv of [0, 5, 9]) { const c = enh.getEquipEnhanceCost({ upgradeLevel: lv, level: 30 }); const p = enh.getPetEnhanceCost({ upgradeLevel: lv, rarity: 'rare' }); if (![c.gold, c.dust, p.gold, p.essence].every(Number.isFinite)) bad('成本非有限值 lv' + lv); }
   ok('強化成本函式為有限值');

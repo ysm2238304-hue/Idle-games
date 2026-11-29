@@ -1,18 +1,18 @@
-import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=323';
-import { CLASSES } from './data/classes.js?v=323';
-import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult } from './data/monsters.js?v=323';
-import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=323';
-import { RANGER_SKILLS } from './data/rangerSkills.js?v=323';
-import { MAGE_SKILLS } from './data/mageSkills.js?v=323';
-import { PALADIN_SKILLS } from './data/paladinSkills.js?v=323';
-import { NECRO_SKILLS } from './data/necroSkills.js?v=323';
-import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=323';
-import { RARITIES } from './data/items.js?v=323';
-import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=323';
-import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=323';
-import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, generateBlackMarketItem } from './logic/lootGen.js?v=323';
-import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum } from './logic/statCalc.js?v=323';
-import { createInitialState, loadGame, saveGame, calcOfflineProgress } from './logic/saveSystem.js?v=323';
+import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=324';
+import { CLASSES } from './data/classes.js?v=324';
+import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult } from './data/monsters.js?v=324';
+import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=324';
+import { RANGER_SKILLS } from './data/rangerSkills.js?v=324';
+import { MAGE_SKILLS } from './data/mageSkills.js?v=324';
+import { PALADIN_SKILLS } from './data/paladinSkills.js?v=324';
+import { NECRO_SKILLS } from './data/necroSkills.js?v=324';
+import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=324';
+import { RARITIES } from './data/items.js?v=324';
+import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=324';
+import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=324';
+import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, generateBlackMarketItem } from './logic/lootGen.js?v=324';
+import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum } from './logic/statCalc.js?v=324';
+import { createInitialState, loadGame, saveGame, calcOfflineProgress } from './logic/saveSystem.js?v=324';
 import {
   initCloudAuth,
   signInWithGoogle,
@@ -21,26 +21,26 @@ import {
   loadCloudSave,
   saveCloudData,
   deleteCloudSave,
-} from './auth/firebase.js?v=323';
-import { BattleScene } from './scenes/BattleScene.js?v=323';
-import { TownScene } from './scenes/TownScene.js?v=323';
-import { TOWN_SPLASHES } from './data/towns/splashes.js?v=323';
-import { DashboardUI } from './ui/DashboardUI.js?v=323';
-import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=323';
-import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=323';
-import { UniversalTooltip } from './ui/UniversalTooltip.js?v=323';
-import { SkillSpecModal } from './ui/SkillSpecModal.js?v=323';
-import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=323';
-import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=323';
-import { EndgameModal } from './ui/EndgameModal.js?v=323';
-import { TownBgmEngine } from './audio/TownBgmEngine.js?v=323';
-import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=323';
-import { HudSettingsManager } from './ui/HudSettingsManager.js?v=323';
-import { ShopModal } from './ui/ShopModal.js?v=323';
-import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=323';
-import { ACHIEVEMENTS } from './data/achievements.js?v=323';
-import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=323';
-import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=323';
+} from './auth/firebase.js?v=324';
+import { BattleScene } from './scenes/BattleScene.js?v=324';
+import { TownScene } from './scenes/TownScene.js?v=324';
+import { TOWN_SPLASHES } from './data/towns/splashes.js?v=324';
+import { DashboardUI } from './ui/DashboardUI.js?v=324';
+import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=324';
+import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=324';
+import { UniversalTooltip } from './ui/UniversalTooltip.js?v=324';
+import { SkillSpecModal } from './ui/SkillSpecModal.js?v=324';
+import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=324';
+import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=324';
+import { EndgameModal } from './ui/EndgameModal.js?v=324';
+import { TownBgmEngine } from './audio/TownBgmEngine.js?v=324';
+import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=324';
+import { HudSettingsManager } from './ui/HudSettingsManager.js?v=324';
+import { ShopModal } from './ui/ShopModal.js?v=324';
+import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=324';
+import { ACHIEVEMENTS } from './data/achievements.js?v=324';
+import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=324';
+import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=324';
 
 let gameState = loadGame() || createInitialState('warrior');
 let computedStats = recalcPlayerStats(gameState);

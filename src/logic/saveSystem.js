@@ -1,5 +1,5 @@
-import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=323';
-import { generateLoot } from './lootGen.js?v=323';
+import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=324';
+import { generateLoot } from './lootGen.js?v=324';
 
 const SAVE_KEY = 'desk_diablo_idle_save_v1';
 
@@ -106,6 +106,13 @@ export function loadGame() {
       activeTitle: parsed.activeTitle || '',
       maxTowerFloor: parsed.maxTowerFloor || 0,
     };
+    // v324: 核心數值防呆（壞檔／舊檔可能是 null、字串、負數或 0）：等級與關卡至少為 1，資源不得為負或非有限值
+    const toNum = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
+    merged.level = Math.max(1, Math.floor(toNum(parsed.level, base.level)));
+    merged.stage = Math.max(1, Math.floor(toNum(parsed.stage, base.stage)));
+    merged.maxStageReached = Math.max(merged.stage, Math.floor(toNum(parsed.maxStageReached, base.maxStageReached)));
+    merged.wave = Math.max(1, Math.floor(toNum(parsed.wave, base.wave)));
+    for (const k of ['exp', 'gold', 'dust', 'soulCrystals', 'rebirthCount']) merged[k] = Math.max(0, toNum(parsed[k], base[k]));
     // v322: 舊版法師技能 void_beam／mana_overload／icicle_rain 已不在技能資料中，舊檔若裝備了就清掉
     const REMOVED_SKILLS = new Set(['void_beam', 'mana_overload', 'icicle_rain']);
     for (const cid of Object.keys(merged.equippedSkillsByClass)) {

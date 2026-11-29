@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 const [,, ROOT, VER, CLS] = process.argv;
 globalThis.localStorage = { getItem: () => null, setItem() {} };
-const books = { necro: ['necroSkills', 'NECRO_SKILLS'], ranger: ['rangerSkills', 'RANGER_SKILLS'], mage: ['mageSkills', 'MAGE_SKILLS'], paladin: ['paladinSkills', 'PALADIN_SKILLS'], assassin: ['assassinSkills', 'ASSASSIN_SKILLS'] };
+const books = { warrior: ['warriorSkills', 'WARRIOR_SKILLS'], necro: ['necroSkills', 'NECRO_SKILLS'], ranger: ['rangerSkills', 'RANGER_SKILLS'], mage: ['mageSkills', 'MAGE_SKILLS'], paladin: ['paladinSkills', 'PALADIN_SKILLS'], assassin: ['assassinSkills', 'ASSASSIN_SKILLS'] };
 const [f, n] = books[CLS];
 const m = await import(`${ROOT}/src/data/${f}.js?v=${VER}`);
 const B = m[n];

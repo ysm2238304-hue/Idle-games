@@ -1,22 +1,22 @@
-import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=323';
-import { CameraZoomHelper } from './CameraZoomHelper.js?v=323';
-import { TOWN_CH1 } from '../data/towns/ch1.js?v=323';
-import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=323';
-import { npcGaitStep } from '../town/npcGait.js?v=323';
-import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=323';
-import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=323';
-import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=323';
-import { TOWN_CH2 } from '../data/towns/ch2.js?v=323';
-import { TOWN_CH3 } from '../data/towns/ch3.js?v=323';
-import { TOWN_CH4 } from '../data/towns/ch4.js?v=323';
-import { TOWN_CH5 } from '../data/towns/ch5.js?v=323';
-import { TOWN_CH6 } from '../data/towns/ch6.js?v=323';
-import { TOWN_CH7 } from '../data/towns/ch7.js?v=323';
-import { TOWN_CH8 } from '../data/towns/ch8.js?v=323';
-import { TOWN_CH9 } from '../data/towns/ch9.js?v=323';
-import { TOWN_CH10 } from '../data/towns/ch10.js?v=323';
-import { formatNum } from '../logic/statCalc.js?v=323';
-import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta } from '../data/pets.js?v=323';
+import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=324';
+import { CameraZoomHelper } from './CameraZoomHelper.js?v=324';
+import { TOWN_CH1 } from '../data/towns/ch1.js?v=324';
+import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=324';
+import { npcGaitStep } from '../town/npcGait.js?v=324';
+import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=324';
+import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=324';
+import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=324';
+import { TOWN_CH2 } from '../data/towns/ch2.js?v=324';
+import { TOWN_CH3 } from '../data/towns/ch3.js?v=324';
+import { TOWN_CH4 } from '../data/towns/ch4.js?v=324';
+import { TOWN_CH5 } from '../data/towns/ch5.js?v=324';
+import { TOWN_CH6 } from '../data/towns/ch6.js?v=324';
+import { TOWN_CH7 } from '../data/towns/ch7.js?v=324';
+import { TOWN_CH8 } from '../data/towns/ch8.js?v=324';
+import { TOWN_CH9 } from '../data/towns/ch9.js?v=324';
+import { TOWN_CH10 } from '../data/towns/ch10.js?v=324';
+import { formatNum } from '../logic/statCalc.js?v=324';
+import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta } from '../data/pets.js?v=324';
 
 const TOWN_REGISTRY = {
   0: TOWN_CH1,
@@ -194,12 +194,9 @@ export class TownScene extends Phaser.Scene {
         lmZone.on('pointerout', () => ring.setStrokeStyle(2.5, td.ambientColor, 0.78));
       } else {
         // v298: 移除地標下方浮空黑橢圓陰影，讓建築底座自然貼合地面
-        const lm3d = this.get3DBuildingTexKey(lm);
-        const lmSpr = lm3d
-          ? this.add.image(lm.x, lm.y, lm3d).setOrigin(0.5, 0.92)
-          : ((lm.imgKey && this.textures.exists(lm.imgKey))
-            ? this.add.image(lm.x, lm.y, lm.imgKey).setOrigin(0.5, 0.72)
-            : this.add.image(lm.x, lm.y, td.atlasKey, lm.frame));
+        const lmSpr = (lm.imgKey && this.textures.exists(lm.imgKey))
+          ? this.add.image(lm.x, lm.y, lm.imgKey).setOrigin(0.5, 0.72)
+          : this.add.image(lm.x, lm.y, td.atlasKey, lm.frame);
         lmSpr.setScale(lm.scale).setDepth(lm.y);
         if (td.modularBuildings) {
           lmSpr.setOrigin(0.5, 0.92).setInteractive({ useHandCursor: true });
@@ -215,7 +212,7 @@ export class TownScene extends Phaser.Scene {
         let lmX1 = lm.x - lmHw;
         let lmX2 = lm.x + lmHw;
         let lmY2 = lm.y - 6;
-        if (td.modularBuildings && !lm3d && lm.imgKey && this.textures.exists(lm.imgKey)) {
+        if (td.modularBuildings && lm.imgKey && this.textures.exists(lm.imgKey)) {
           // v317: 地標也依貼圖真實地基校準碰撞、陰影與 Y 排序
           const fp = this._buildingFootprint(lmSpr, lm.imgKey, 0.92);
           lmX1 = Math.min(lmX1, fp.x1);
@@ -661,10 +658,6 @@ export class TownScene extends Phaser.Scene {
     });
   }
 
-  get3DBuildingTexKey() {
-    return null;
-  }
-
   // v317: 依貼圖「實際不透明像素」量出建築地基（左右邊界取下半部、底邊取最低像素），
   // 讓碰撞盒、接地陰影與 Y 排序都對齊真實地基，而不是用固定比例猜測。
   _artBounds(key) {
@@ -735,16 +728,13 @@ export class TownScene extends Phaser.Scene {
   placeBuilding(atlasKey, b) {
     // v283: 正統 2.5D 三層分離式主城建築（純淨地基底圖 ＋ 獨立風格化 2.5D 建築本體 ＋ doorOffset 門口綁定 NPC，完全廢除粗糙發光圓陣）
     if (this.townData?.modularBuildings) {
-      const tex3d = this.get3DBuildingTexKey(b);
       const useStandalone = b.imgKey && this.textures.exists(b.imgKey);
-      const sc = tex3d ? Math.max(0.74, (b.scale || 0.80) * 0.96) : (b.scale || 0.78);
+      const sc = b.scale || 0.78;
       // v298: 移除建築下方浮空黑橢圓陰影，讓寫實建築本體穩妥貼合地面
-      const spr = tex3d
-        ? this.add.image(b.x, b.y, tex3d).setOrigin(0.5, 0.92).setScale(sc).setDepth(b.y - 20)
-        : (useStandalone
-          ? this.add.image(b.x, b.y, b.imgKey).setOrigin(0.5, 0.96).setScale(sc).setDepth(b.y - 20)
-          : this.add.image(b.x, b.y, atlasKey, b.frame).setOrigin(0.5, 0.92).setScale(sc).setDepth(b.y - 20));
-      if (b.flipX && !tex3d) spr.setFlipX(true);
+      const spr = useStandalone
+        ? this.add.image(b.x, b.y, b.imgKey).setOrigin(0.5, 0.96).setScale(sc).setDepth(b.y - 20)
+        : this.add.image(b.x, b.y, atlasKey, b.frame).setOrigin(0.5, 0.92).setScale(sc).setDepth(b.y - 20);
+      if (b.flipX) spr.setFlipX(true);
       // v298: 依實際放大後建築貼圖寬高建立嚴格實體矩形碰撞盒，杜絕穿模與穿牆
       const dispW = Math.round(spr.displayWidth || (512 * sc));
       const dispH = Math.round(spr.displayHeight || (512 * sc));
@@ -754,7 +744,7 @@ export class TownScene extends Phaser.Scene {
       let obX1 = b.x - hw;
       let obX2 = b.x + hw;
       let obY2 = b.y - 6;
-      if (useStandalone && !tex3d) {
+      if (useStandalone) {
         // v317: 碰撞盒與 Y 排序改依貼圖真實地基；陰影貼合地基底邊
         const fp = this._buildingFootprint(spr, b.imgKey, 0.96);
         obX1 = Math.min(obX1, fp.x1);
