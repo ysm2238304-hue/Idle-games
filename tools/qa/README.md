@@ -30,6 +30,8 @@
 | `oldsave.mjs 專案根 版本號 [variants.json]` | 22 種舊檔／壞檔（缺欄位、錯型別、已移除技能、關卡 0／負數…）讀檔後算屬性，不得拋錯、不得非有限值；第三參數可輸出變形存檔給 `oldsave_boot.js` |
 | `oldsave_boot.js S BASE variants.json` | 把上述每種存檔實際載入遊戲，不得有 pageerror／console 錯誤，且能進入主城或戰鬥 |
 | `soak.js S BASE seed.json 章 分鐘` | 戰鬥與主城來回切換長時間掛機，每 15 秒取樣記憶體、FPS、場景物件數、補間數、貼圖數；結尾輸出記憶體前後段差異 |
+| `login_real.js S BASE fbemu資料夾 [瀏覽器]` | 官方 Firebase SDK 10.8.0 + 本機 Auth／Firestore 模擬器（見 `fbemu/README.md`）：登入／註冊／忘記密碼／雲端存檔／安全規則／世界頻道／換帳號，可指定 chromium／firefox／webkit |
+| `compat.js S BASE seed.json 輸出資料夾 [瀏覽器,…]` | Chromium／Firefox／WebKit 相容：載入、主城、戰鬥、視窗、存檔、HUD 重疊、渲染器，並各截圖（需先 `playwright install firefox webkit` 與 `install-deps`） |
 | `townsweep.js S BASE seed.json [章,…]` | 每章主城對每個設施觸發互動（onTownAction），檢查彈窗開啟是否拋錯／404（10 章共約 155 次） |
 | `townclick.js S BASE seed.json [章,…]` | 每個設施彈窗內逐一點擊前幾顆按鈕（每窗最多 30 顆，跳過傳送／出城／關閉），自動接受確認（10 章約 700 次） |
 | `travel.js S BASE seed.json` | 跨章傳送（第 1 章→10 章主城）、傳送陣出城打關、G 鍵來回切換、進出實戰演武場 |
