@@ -44,7 +44,7 @@ const IGNORE = /Firebase SDK|GL Driver|ERR_FAILED|ERR_TUNNEL|gstatic|firebasejs|
   await step('按 G 再出城', async () => { await p.keyboard.press('KeyG'); }, 5000);
   await step('按 G 再回城', async () => { await p.keyboard.press('KeyG'); }, 5000);
   // 3) 演武場
-  await step('進入實戰演武場', async () => { await p.evaluate(() => { const sc = window.__G.scene.getScene('TownScene'); const x = sc.interactables.find((i) => i.action === 'modal_trainer' || i.action === 'drawer_skills'); sc.callbacks.onTownAction(x.action, x.data); }); await p.waitForTimeout(1000); await clickSel('#btn-enter-arena, [data-action="enter-arena"], [id*="arena"]'); }, 6000);
+  await step('進入實戰演武場', async () => { await p.evaluate(() => { const sc = window.__G.scene.getScene('TownScene'); const x = sc.interactables.find((i) => i.action === 'drawer_skills'); sc.callbacks.onTownAction(x.action, x.data); }); await p.waitForTimeout(1000); await clickSel('#btn-start-dummy'); }, 6000);
   await step('離開演武場（G）', async () => { await p.keyboard.press('KeyG'); }, 6000);
   let bad = 0;
   out.forEach((o) => { const flag = o.errs.length ? 'FAIL' : 'ok  '; if (o.errs.length) bad++; console.log(`${flag} ${o.name.padEnd(22)} → scenes=${o.act} 章=${o.ch} 關=${o.stage}${o.errs.length ? '\n       ' + o.errs.join('\n       ') : ''}`); });
