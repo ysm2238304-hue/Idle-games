@@ -75,3 +75,8 @@
 | 第 8 章 | guard 187×242、mechanic 158×242、smith 192×224、alchemy 144×224、guild 152×224、temple 218×224、bounty 195×224、market 195×224、altar 192×224、portal 209×224、engineer 188×224 |
 | 第 9 章 | guard 182×242、nun 150×242、smith 174×224、alchemy 114×224、guild 166×224、temple 191×224、bounty 198×224、market 151×224、altar 196×224、portal 212×224、penitent 132×224 |
 | 第 10 章 | guard 240×242、scholar 199×242、smith 223×224、guild 179×224、temple 231×224、bounty 202×224、market 214×224、altar 210×224、portal 221×224、weaver 220×224、alchemy 211×223 |
+
+## 相關文件與工具
+- AI 出圖提示詞（風格、背景、方向、走路循環、110 個角色描述）：`docs/npc-ai-prompts.md`
+- 從原始畫面整理成規格單張：`tools/npc/prep_npc_frames.py`
+- 驗證並合圖：`tools/npc/pack_npc_dir.py`；使用說明：`tools/npc/README.md`
