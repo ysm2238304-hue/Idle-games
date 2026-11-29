@@ -74,6 +74,13 @@ export function saveGame(state) {
   }
 }
 
+// v324: 裝備物件的最低完整性（槽位、稀有度、基礎屬性），壞檔裡殘缺的項目一律丟棄
+function isValidItem(it) {
+  return !!it && typeof it === 'object' && !Array.isArray(it)
+    && typeof it.slot === 'string' && typeof it.rarity === 'string'
+    && !!it.baseStat && typeof it.baseStat === 'object';
+}
+
 export function loadGame() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
@@ -97,8 +104,8 @@ export function loadGame() {
       nickname: typeof parsed.nickname === 'string' ? parsed.nickname : '',
       characterCreated: !!parsed.characterCreated,
       classProgress: (parsed.classProgress && typeof parsed.classProgress === 'object') ? parsed.classProgress : null,
-      // v324: 背包過濾掉 null／非物件的壞項目（否則讀取 rarity 會拋錯、遊戲無法啟動）
-      inventory: Array.isArray(parsed.inventory) ? parsed.inventory.filter((it) => it && typeof it === 'object') : [],
+      // v324: 背包過濾掉殘缺的壞項目（null、缺 slot／rarity／baseStat 會讓讀取 rarity／value 拋錯、遊戲無法啟動）
+      inventory: Array.isArray(parsed.inventory) ? parsed.inventory.filter(isValidItem) : [],
       equippedPetId: parsed.equippedPetId !== undefined ? parsed.equippedPetId : 'pet_c1',
       pets: Array.isArray(parsed.pets) && parsed.pets.length ? parsed.pets : [{ uid: 'starter_pet_1', petId: 'pet_c1', name: '火精靈幼雛', rarity: 'common', school: 'fire', emoji: '🔥', obtainedAt: Date.now() }],
       petEssence: parsed.petEssence || 0,
@@ -115,7 +122,7 @@ export function loadGame() {
     // 已穿戴裝備：只接受物件，壞值（字串、數字）視為未穿戴
     for (const k of Object.keys(merged.equipment)) {
       const e = merged.equipment[k];
-      if (e !== null && (typeof e !== 'object' || Array.isArray(e))) merged.equipment[k] = null;
+      if (e !== null && !isValidItem(e)) merged.equipment[k] = null;
     }
     merged.level = Math.max(1, Math.floor(toNum(parsed.level, base.level)));
     merged.stage = Math.max(1, Math.floor(toNum(parsed.stage, base.stage)));

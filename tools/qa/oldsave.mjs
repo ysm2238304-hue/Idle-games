@@ -51,6 +51,20 @@ for (const [name, v] of Object.entries(variants)) {
     if (prob.length) { out.push(`WARN ${name}：${prob.join('；')}`); fail++; } else out.push(`ok   ${name}`);
   } catch (e) { out.push(`FAIL ${name}：拋錯 ${e.message}`); fail++; }
 }
+// 防呆過濾不能誤殺正常裝備：各產生器產出的裝備放進背包與穿戴欄，讀檔後數量必須不變
+{
+  const loot = await import(`${ROOT}/src/logic/lootGen.js?v=${VER}`);
+  const items = [];
+  for (let st = 1; st <= 100; st += 11) for (let i = 0; i < 25; i++) items.push(loot.generateLoot(st, i % 5 === 0, 40, i % 7 === 0, ['warrior', 'mage', 'necro'][i % 3]));
+  for (const cls of ['warrior', 'ranger', 'mage', 'paladin', 'necro', 'assassin']) for (const rar of ['rare', 'legendary', 'set']) items.push(loot.generateBlackMarketItem(30, cls, rar));
+  const good = items.filter(Boolean);
+  const eq = {}; ['weapon', 'helmet', 'chest', 'boots'].forEach((k, i) => { eq[k] = good[i]; });
+  mem[K] = JSON.stringify({ ...base, inventory: good, equipment: eq });
+  const st2 = save.loadGame();
+  const kept = st2.inventory.length, eqKept = Object.values(st2.equipment).filter(Boolean).length;
+  if (kept === good.length && eqKept === 4) out.push(`ok   正常裝備不被過濾（背包 ${kept}/${good.length}、穿戴 ${eqKept}/4）`);
+  else { out.push(`FAIL 正常裝備被過濾：背包 ${kept}/${good.length}、穿戴 ${eqKept}/4`); fail++; }
+}
 console.log(out.join('\n'));
 console.log(fail ? `\n${fail} 項需要注意` : '\n全部通過');
 if (OUT) fs.writeFileSync(OUT, JSON.stringify(variants));
