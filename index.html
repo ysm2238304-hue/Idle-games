@@ -12,7 +12,7 @@
   <link id="welcome-auth-v207-css" rel="stylesheet" href="./src/ui/welcomeAuth.css?v=215" />
   <link id="class-hall-v102-css" rel="stylesheet" href="./src/ui/classHall.css?v=322" />
   <link id="npc-modal-v100-css" rel="stylesheet" href="./src/ui/npcModal.css?v=231" />
-  <link id="hud-overhaul-v217-css" rel="stylesheet" href="./src/ui/hudOverhaul.css?v=338" />
+  <link id="hud-overhaul-v217-css" rel="stylesheet" href="./src/ui/hudOverhaul.css?v=340" />
   <link id="worldmap-25d-v222-css" rel="stylesheet" href="./src/ui/worldMap25d.css?v=222" />
 <link id="custom-cursor-v232-css" rel="stylesheet" href="./src/ui/customCursor.css?v=232" />
   <link id="skill-spec-v233-css" rel="stylesheet" href="./src/ui/skillSpec.css?v=258" />
@@ -682,9 +682,11 @@
         <h2>🏆 成就里程碑 & 🌀 無盡深淵爬塔 <small style="color:#94a3b8;font-size:12px;font-weight:400;">[快捷鍵 J]</small></h2>
         <button id="btn-close-ach-tower" class="btn-ghost">關閉</button>
       </div>
-      <div class="settings-tabs" style="grid-template-columns:1fr 1fr;">
-        <button type="button" class="acht-tab-btn settings-tab-btn active" data-achtab="ach">🏆 24 項成就與稱號</button>
-        <button type="button" class="acht-tab-btn settings-tab-btn" data-achtab="tower">🌀 無盡深淵挑戰塔</button>
+      <div class="settings-tabs" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));">
+        <button type="button" class="acht-tab-btn settings-tab-btn active" data-achtab="ach">🏆 成就與稱號</button>
+        <button type="button" class="acht-tab-btn settings-tab-btn" data-achtab="quest">📅 每日／每週</button>
+        <button type="button" class="acht-tab-btn settings-tab-btn" data-achtab="growth">📈 成長紀錄</button>
+        <button type="button" class="acht-tab-btn settings-tab-btn" data-achtab="tower">🌀 無盡深淵塔</button>
       </div>
       <div id="ach-tower-body" class="settings-modal-body"></div>
     </div>
@@ -805,6 +807,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=338"></script>
+  <script type="module" src="./src/main.js?v=340"></script>
 </body>
 </html>

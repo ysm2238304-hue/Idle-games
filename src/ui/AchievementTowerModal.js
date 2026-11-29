@@ -1,9 +1,16 @@
 // 成就里程碑稱號 ＋ 無盡深淵爬塔限時副本介面模組 (v97)
-import { ACHIEVEMENTS } from '../data/achievements.js?v=338';
+import { ACHIEVEMENTS } from '../data/achievements.js?v=340';
+import { renderGrowthTab, renderQuestsTab } from './GrowthTabs.js?v=340';
 
 export class AchievementTowerModal {
-  constructor({ getState, onClaimAchievement, onEquipTitle, onStartTower } = {}) {
+  constructor({ getState, getDps, onClaimAchievement, onClaimAllAchievements, onClaimQuest, onClaimQuestBonus, onEquipTitle, onStartTower } = {}) {
     this.getState = getState;
+    this.getDps = getDps;
+    this.onClaimAllAchievements = onClaimAllAchievements;
+    this.onClaimQuest = onClaimQuest;
+    this.onClaimQuestBonus = onClaimQuestBonus;
+    this.achCat = '';
+    this.achHideClaimed = false;
     this.onClaimAchievement = onClaimAchievement;
     this.onEquipTitle = onEquipTitle;
     this.onStartTower = onStartTower;
@@ -47,6 +54,11 @@ export class AchievementTowerModal {
     });
     if (!body) return;
 
+    if (this.activeTab === 'growth') { renderGrowthTab(body, st, this.getDps ? this.getDps() : 0); return; }
+    if (this.activeTab === 'quest') {
+      renderQuestsTab(body, st, { onClaimQuest: this.onClaimQuest, onClaimQuestBonus: this.onClaimQuestBonus, rerender: () => this.render() });
+      return;
+    }
     if (this.activeTab === 'tower') {
       const maxF = st.maxTowerFloor || 0;
       const nextF = maxF + 1;
@@ -83,7 +95,21 @@ export class AchievementTowerModal {
     const unlockedTitles = ACHIEVEMENTS.filter((a) => claimed[a.id] && a.reward.title).map((a) => a.reward.title);
     const activeTitle = st.activeTitle || '';
 
+    const cats = [...new Set(ACHIEVEMENTS.map((a) => a.cat))];
+    const catStat = (c) => { const l = ACHIEVEMENTS.filter((a) => !c || a.cat === c); return `${l.filter((a) => claimed[a.id]).length}/${l.length}`; };
+    const claimableAll = ACHIEVEMENTS.filter((a) => !claimed[a.id] && a.val(st) >= a.goal && (!this.achCat || a.cat === this.achCat)).length;
+    const shown = ACHIEVEMENTS.filter((a) => (!this.achCat || a.cat === this.achCat) && !(this.achHideClaimed && claimed[a.id]));
     body.innerHTML = `
+      <div class="set-section" style="margin-bottom:10px;">
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+          <button type="button" class="${!this.achCat ? 'btn-gold-sm' : 'btn-ghost-sm'}" data-ach-cat="" style="padding:2px 8px;font-size:11.5px;">全部 ${catStat('')}</button>
+          ${cats.map((c) => `<button type="button" class="${this.achCat === c ? 'btn-gold-sm' : 'btn-ghost-sm'}" data-ach-cat="${c}" style="padding:2px 8px;font-size:11.5px;">${c} ${catStat(c)}</button>`).join('')}
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="${claimableAll ? 'btn-epic-gold' : 'btn-ghost-sm'}" id="btn-ach-claim-all" ${claimableAll ? '' : 'disabled'}>🎁 一鍵領取（${claimableAll}）</button>
+          <label style="font-size:12px;color:#cbd5e1;"><input type="checkbox" id="chk-ach-hide" ${this.achHideClaimed ? 'checked' : ''}/> 隱藏已領取</label>
+        </div>
+      </div>
       <div class="set-section" style="margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <b style="color:#fde68a;font-size:12.5px;">🎖️ 目前配戴稱號：${activeTitle ? `【${activeTitle}】` : '未配戴'}</b>
@@ -94,7 +120,7 @@ export class AchievementTowerModal {
         </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:7px;">
-        ${ACHIEVEMENTS.map((a) => {
+        ${shown.map((a) => {
           const cur = Math.min(a.goal, a.val(st));
           const done = cur >= a.goal;
           const isClaimed = !!claimed[a.id];
@@ -128,6 +154,9 @@ export class AchievementTowerModal {
       </div>
     `;
 
+    body.querySelectorAll('[data-ach-cat]').forEach((b) => { b.onclick = () => { this.achCat = b.dataset.achCat; this.render(); }; });
+    const hide = body.querySelector('#chk-ach-hide'); if (hide) hide.onchange = () => { this.achHideClaimed = hide.checked; this.render(); };
+    const all = body.querySelector('#btn-ach-claim-all'); if (all) all.onclick = () => { this.onClaimAllAchievements?.(this.achCat); this.render(); };
     body.querySelectorAll('[data-claim-ach]').forEach((b) => {
       b.onclick = () => { this.onClaimAchievement?.(b.dataset.claimAch); this.render(); };
     });

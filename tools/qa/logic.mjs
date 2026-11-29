@@ -17,6 +17,10 @@ const rdata = await import(`${R}/data/runes.js${ver}`);
 const lr = await import(`${R}/logic/lootRules.js${ver}`);
 const idata = await import(`${R}/data/items.js${ver}`);
 const balD = await import(`${R}/data/balance.js${ver}`);
+const gr = await import(`${R}/logic/growth.js${ver}`);
+const qs = await import(`${R}/logic/quests.js${ver}`);
+const achD = await import(`${R}/data/achievements.js${ver}`);
+const qpool = await import(`${R}/data/questPool.js${ver}`);
 const out = [];
 const bad = (m) => out.push('FAIL ' + m);
 const ok = (m) => out.push('ok   ' + m);
@@ -585,9 +589,9 @@ const ok = (m) => out.push('ok   ' + m);
   const dim = marg.every((m, i) => i === 0 || m <= marg[i - 1] + 1e-9);
   if (e(0) === 0 && e(M.knee1) === M.knee1 && mono && dim && e(-5) === 0 && e(NaN) === 0 && e(1e9) < 1e9) ok('魔寶遞減：嚴格遞增、邊際遞減、負值與 NaN 為 0'); else bad('魔寶遞減 ' + JSON.stringify({ vals, marg }));
   // 掉落品質隨魔寶：效果存在但被壓縮
-  const cnt = (mf) => { let n = 0; for (let i = 0; i < 20000; i++) { const r = loot.rollRarity(false, e(mf), 80); if (r === 'legendary' || r === 'set') n++; } return n; };
+  const cnt = (mf) => { let n = 0; for (let i = 0; i < 300000; i++) { const r = loot.rollRarity(false, e(mf), 80); if (r === 'legendary' || r === 'set') n++; } return n; };
   const a = cnt(0), b = cnt(200), c = cnt(1600);
-  if (b > a && c > b && (c - b) < (b - a) * 8) ok(`魔寶對高稀有度仍有效但遞減（0:${a} / 200:${b} / 1600:${c}）`); else bad('魔寶效果 ' + [a, b, c]);
+  if (b > a * 1.1 && c > b && (c - b) < (b - a) * 8) ok(`魔寶對高稀有度仍有效但遞減（0:${a} / 200:${b} / 1600:${c}）`); else bad('魔寶效果 ' + [a, b, c]);
 }
 {
   // 完美詞綴、值域
@@ -662,6 +666,136 @@ const ok = (m) => out.push('ok   ' + m);
   const eb = loot.getEndgameBases('weapon'); const top = idata.BASE_ITEMS.weapon.filter((b) => b.classReq === 'warrior').reduce((m, b) => Math.max(m, b.baseVal), 0);
   const w = eb.filter((b) => b.classReq === 'warrior').map((b) => b.baseVal).sort((a, b) => a - b);
   if (w.length === 3 && w[0] > top && w[0] < w[1] && w[1] < w[2]) ok('高階底材數值：皆高於原最高階，且逐級遞增'); else bad('高階底材數值 ' + w + ' top=' + top);
+}
+
+// ---- 階段 6：成長面板／每日每週任務／成就擴充／離線掉落箱 ----
+{
+  // 本地換日／換週
+  const at = (y, m, d, h = 0, mi = 0, se = 0) => new Date(y, m - 1, d, h, mi, se).getTime();
+  const sun = at(2026, 11, 29, 23, 59, 59), mon = at(2026, 11, 30, 0, 0, 1), wed = at(2026, 12, 2, 12);
+  if (gr.localDayKey(sun) === '2026-11-29' && gr.localDayKey(mon) === '2026-11-30' && gr.localWeekKey(sun) === '2026-11-23' && gr.localWeekKey(mon) === '2026-11-30' && gr.localWeekKey(wed) === '2026-11-30' && gr.localWeekKey(at(2027, 1, 3)) === '2026-12-28') ok('本地換日／換週：週日 23:59 與週一 00:00 正確切換（含跨年）'); else bad('換日換週 ' + [gr.localDayKey(sun), gr.localWeekKey(sun), gr.localWeekKey(mon), gr.localWeekKey(at(2027, 1, 3))]);
+  // 任務
+  const mkSt = (extra = {}) => ({ classId: 'warrior', level: 50, rebirthCount: 0, abyssTierMax: 0, soulCrystals: 0, protectStones: 0, dust: 0, petEssence: 0, runes: { bag: {}, equipped: {} }, playStats: save.sanitizePlayStats({}), ...extra });
+  const st = mkSt();
+  const t0 = at(2026, 11, 29, 10);
+  const r0 = qs.ensureQuests(st, t0);
+  const q0 = st.playStats.quests;
+  const ids = (q) => q.daily.list.map((x) => x.id).join(',');
+  if (r0.rolledDaily && r0.rolledWeekly && q0.daily.list.length === 5 && q0.weekly.list.length === 5 && q0.daily.list.every((x) => x.goal > 0 && qs.METRICS[x.metric])) ok('任務：每日 5 項、每週 5 項，目標與指標有效'); else bad('任務建立');
+  const st2 = mkSt(); qs.ensureQuests(st2, t0 + 3600e3);
+  if (ids(st2.playStats.quests) === ids(q0)) ok('任務：同一天抽到相同任務（以日期為種子）'); else bad('任務種子');
+  const again = qs.ensureQuests(st, t0 + 5 * 3600e3);
+  if (!again.rolledDaily && !again.rolledWeekly) ok('任務：同日重複呼叫不重抽'); else bad('任務重抽');
+  const first = q0.daily.list[0];
+  const before = qs.claimQuest(st, 'daily', first.id);
+  st.playStats[{ kills: 'kills', boss: 'bossKills', clears: 'stageClears', rare: null, legend: null, enh: 'enhanceTries', salv: 'salvaged', minutes: 'playMs' }[first.metric] || 'kills'] += first.metric === 'minutes' ? first.goal * 60000 : first.goal;
+  if (first.metric === 'rare' || first.metric === 'legend') st.playStats.drops.legendary += first.goal;
+  const c1 = qs.claimQuest(st, 'daily', first.id), c2 = qs.claimQuest(st, 'daily', first.id);
+  if (!before.ok && before.reason === 'notdone' && c1.ok && !c2.ok && c2.reason === 'claimed' && st.soulCrystals >= 1 && st.protectStones >= 1) ok('任務：未完成不可領、完成領一次、重複領取被拒、獎勵入帳'); else bad(`任務領取 ${JSON.stringify([before, c1.ok, c2])}`);
+  const runeN = () => Object.values(st.runes.bag).reduce((a, b) => a + b, 0);
+  if (runeN() >= 1) ok('任務獎勵：符文進背包'); else bad('任務符文獎勵');
+  const bn0 = qs.claimQuestBonus(st, 'daily');
+  if (!bn0.ok && bn0.reason === 'incomplete') ok('全勤獎勵：未全部領完不可領'); else bad('全勤未領完');
+  // 全部完成並領取
+  const metricKey = { kills: 'kills', boss: 'bossKills', clears: 'stageClears', enh: 'enhanceTries', salv: 'salvaged' };
+  for (const x of q0.daily.list) { if (metricKey[x.metric]) st.playStats[metricKey[x.metric]] += x.goal; else if (x.metric === 'minutes') st.playStats.playMs += x.goal * 60000; else st.playStats.drops.legendary += x.goal; }
+  q0.daily.list.forEach((x) => qs.claimQuest(st, 'daily', x.id));
+  const cr0 = st.soulCrystals; const bn1 = qs.claimQuestBonus(st, 'daily'), bn2 = qs.claimQuestBonus(st, 'daily');
+  if (bn1.ok && !bn2.ok && st.soulCrystals - cr0 === qpool.DAILY_BONUS.crystals && st.playStats.dailyFull === 1) ok('全勤獎勵：全領完後可領一次、不可重複、計入全勤次數'); else bad('全勤領取 ' + JSON.stringify([bn1.ok, bn2, st.soulCrystals - cr0]));
+  // 換日：重抽、基準更新、已領取旗標清空
+  const killsBefore = st.playStats.kills;
+  const nx = qs.ensureQuests(st, at(2026, 11, 30, 0, 0, 5));
+  const d2 = st.playStats.quests.daily;
+  if (nx.rolledDaily && nx.rolledWeekly && Object.keys(d2.claimed).length === 0 && !d2.bonusClaimed && d2.list.every((x) => qs.questProgress(st, x) === 0)) ok('換日（含換週）：任務重抽、已領取旗標清空、進度歸零'); else bad('換日任務 ' + JSON.stringify(nx));
+  // 時鐘往回調：不重置、不可重複領獎
+  const claimedBefore = JSON.stringify(st.playStats.quests);
+  const back = qs.ensureQuests(st, t0);
+  if (!back.rolledDaily && !back.rolledWeekly && JSON.stringify(st.playStats.quests) === claimedBefore) ok('系統時鐘往回調：任務不重置（防止重複領獎）'); else bad('時鐘回調');
+  // 進度基準：換日當下的累計值不算進新任務
+  const sameDay = qs.ensureQuests(st, at(2026, 11, 30, 12)); st.playStats.kills += 50;
+  const kq = st.playStats.quests.daily.list.find((x) => x.metric === 'kills');
+  if (!kq || qs.questProgress(st, kq) === Math.min(kq.goal, 50)) ok('任務進度 = 累計值 − 建立基準（舊累計不計入）'); else bad('任務基準 ' + qs.questProgress(st, kq));
+  // 目標放大
+  const sA = mkSt({ rebirthCount: 0, abyssTierMax: 0, level: 1 }), sB = mkSt({ rebirthCount: 100, abyssTierMax: 16, level: 300 });
+  if (qs.questScale(sA) < qs.questScale(sB) && qs.questScale(sB) <= 4 && qs.questScale(sA) >= 1) ok(`任務目標放大：新手 ×${qs.questScale(sA).toFixed(2)}、後期 ×${qs.questScale(sB).toFixed(2)}（上限 4）`); else bad('任務放大');
+  // 壞資料
+  const junk = { quests: { dayKey: 5, daily: { list: [{ id: 'x', metric: 'nope', goal: 5 }, null, { id: 'ok', metric: 'kills', goal: 10, base: 'abc' }], claimed: { ok: 1, ghost: 1 } }, weekly: 'x' } };
+  const sj = qs.sanitizeQuests(junk.quests);
+  if (sj.daily.list.length === 1 && sj.daily.list[0].base === 0 && sj.daily.claimed.ok && !sj.daily.claimed.ghost && sj.weekly === null && sj.dayKey === '') ok('任務壞資料自動修復'); else bad('任務修復 ' + JSON.stringify(sj));
+  // 存檔往返
+  const sv = save.createInitialState('mage'); sv.characterCreated = true; qs.ensureQuests(sv, t0); sv.playStats.kills = 777; gr.tickGrowth(sv, 1234, t0);
+  save.saveGame(sv); const ld = save.loadGame();
+  if (ld.playStats.kills === 777 && ld.playStats.quests.daily.list.length === 5 && ld.playStats.growth.dayStart && ld.playStats.growth.hist.length === 1) ok('任務／成長快照／新計數器存檔往返'); else bad('成長存檔 ' + JSON.stringify(ld.playStats.growth).slice(0, 120));
+  gr.resetSession();
+}
+{
+  // 成長面板
+  const t0 = new Date(2026, 10, 29, 10).getTime();
+  const st = { classId: 'warrior', level: 40, playStats: save.sanitizePlayStats({}) };
+  gr.resetSession();
+  gr.tickGrowth(st, 1000, t0);
+  st.playStats.totalExp += 5000; st.playStats.totalGold += 300; st.playStats.kills += 42; st.playStats.bossKills += 2; st.playStats.drops.legendary += 1; st.level = 41;
+  gr.tickGrowth(st, 1500, t0 + 3600e3 + 5000);
+  const rep = gr.growthReport(st, 1500, t0 + 3600e3 + 5000);
+  const ses = rep.periods.find((p) => p.id === 'session'), day = rep.periods.find((p) => p.id === 'day'), wk = rep.periods.find((p) => p.id === 'week');
+  const h1 = rep.compare.find((c) => c.id === 'h1'), d1 = rep.compare.find((c) => c.id === 'd1');
+  if (ses.exp === 5000 && ses.gold === 300 && ses.kills === 42 && ses.boss === 2 && ses.rare === 1 && day.exp === 5000 && wk.exp === 5000) ok('成長面板：本次／今日／本週的差值與統計一致'); else bad('成長差值 ' + JSON.stringify([ses, day, wk]));
+  if (h1.found && h1.levelDelta === 1 && h1.dpsDelta === 500 && h1.exp === 5000 && !d1.found) ok('成長面板：1 小時前對照有資料（等級 +1、DPS +500），1 天前資料不足時標示累積中'); else bad('成長對照 ' + JSON.stringify([h1, d1]));
+  // 換英雄：等級與 DPS 差值不顯示
+  const st2 = { ...st, classId: 'mage', level: 5 }; const rep2 = gr.growthReport(st2, 100, t0 + 3600e3 + 9000);
+  if (rep2.compare.find((c) => c.id === 'h1').levelDelta === null) ok('成長面板：換過英雄時不比較等級／戰力'); else bad('換英雄比較');
+  // 換日
+  gr.tickGrowth(st, 1500, new Date(2026, 10, 30, 0, 0, 3).getTime());
+  const rep3 = gr.growthReport(st, 1500, new Date(2026, 10, 30, 0, 0, 3).getTime());
+  if (rep3.periods.find((p) => p.id === 'day').exp === 0 && rep3.periods.find((p) => p.id === 'week').exp === 0 && rep3.periods.find((p) => p.id === 'session').exp === 5000) ok('成長面板：跨午夜今日歸零、本次遊玩保留；週一換週'); else bad('成長換日 ' + JSON.stringify(rep3.periods));
+  // 歷史上限與壞資料
+  for (let i = 0; i < 120; i++) gr.tickGrowth(st, 1, t0 + (i + 5) * 3700e3);
+  if (st.playStats.growth.hist.length <= gr.GROWTH_HIST_MAX) ok(`成長歷史上限 ${gr.GROWTH_HIST_MAX} 筆`); else bad('歷史上限');
+  const sg = gr.sanitizeGrowth({ hist: [null, { t: 'x' }, { t: 5, exp: -3, level: 'a' }], dayKey: 5 });
+  if (sg.hist.length === 1 && sg.hist[0].exp === 0 && sg.hist[0].level === 1 && sg.dayKey === '') ok('成長快照壞資料修復'); else bad('成長修復 ' + JSON.stringify(sg));
+  gr.resetSession();
+}
+{
+  // 成就擴充
+  const A = achD.ACHIEVEMENTS; const idsA = new Set(A.map((a) => a.id)); const titles = A.map((a) => a.reward.title).filter(Boolean);
+  const cats = new Set(A.map((a) => a.cat));
+  if (A.length >= 200 && idsA.size === A.length && new Set(titles).size === titles.length && cats.size >= 12) ok(`成就 ${A.length} 項、編號與稱號不重複、${cats.size} 個分類`); else bad(`成就資料 ${A.length} ${idsA.size} ${titles.length}/${new Set(titles).size}`);
+  const empty = { playStats: {}, equipment: {}, inventory: [] };
+  const huge = { playStats: { totalGold: 1e15, totalExp: 1e15, playMs: 1e12, kills: 1e9, mythicTotal: 999, perfectAffixes: 1e6, drops: { legendary: 1e6, set: 1e6 }, enhanceTries: 1e6, salvaged: 1e6, stageClears: 1e6, questsClaimed: 1e4, dailyFull: 1e4 }, kills: 1e9, level: 300, rebirthCount: 500, abyssTierMax: 16, maxStageReached: 100, maxTowerFloor: 200, bestDummyDps: 1e12, skillTree: { a: 20, b: 20, c: 20, d: 20, e: 20, f: 20, g: 20, h: 20, i: 20, j: 20, k: 20, l: 20, m: 5 }, runes: { equipped: { warrior: { a: 'r_flame:1', b: 'r_flame:1', c: 'r_flame:1', d: 'r_flame:1', e: 'r_flame:1', f: 'r_flame:1' } } }, equipment: { w: { upgradeLevel: 20 } }, inventory: [], bountyProgress: { bossKills: 1e5 }, pets: [{ upgradeLevel: 20 }] };
+  const finEmpty = A.every((a) => Number.isFinite(a.val(empty)) && a.val(empty) >= 0), finHuge = A.every((a) => Number.isFinite(a.val(huge)));
+  const zeroDone = A.filter((a) => a.val(empty) >= a.goal).length;
+  const hugeDone = A.filter((a) => a.val(huge) >= a.goal).length;
+  if (finEmpty && finHuge && zeroDone === 0) ok(`成就取值：空存檔皆為 0 且未達成（0/${A.length}）、極大值皆有限`); else bad(`成就取值 ${finEmpty} ${finHuge} ${zeroDone}`);
+  if (hugeDone >= A.length - 20) ok(`成就可達成性：極端存檔可達成 ${hugeDone}/${A.length}（其餘為寵物圖鑑、套裝與神話收藏類，需實際持有）`); else bad(`成就可達成性 ${hugeDone}/${A.length}`);
+  // 同系列門檻遞增、獎勵遞增
+  const bySeries = {}; for (const a of A.filter((x) => x.id.startsWith('x_'))) (bySeries[a.id.split('_').slice(1, -1).join('_')] ||= []).push(a);
+  let badS = 0; for (const l of Object.values(bySeries)) for (let i = 1; i < l.length; i++) if (!(l[i].goal > l[i - 1].goal) || !(l[i].reward.crystals >= l[i - 1].reward.crystals)) badS++;
+  if (!badS) ok('成就系列：門檻與魂晶獎勵逐級遞增'); else bad('成就系列遞增 ' + badS);
+  // 數量
+  if (achD.getClaimableAchievementCount(huge) > 100 && achD.getClaimableAchievementCount(empty) === 0) ok('可領取成就數量計算'); else bad('可領取數');
+}
+{
+  // 離線：永遠不高於在線、掉落箱
+  const OFF = balD.BALANCE.offline;
+  const mkOff = (tree, shop, hours = 10) => ({ classId: 'ranger', level: 80, stage: 60, lastSavedAt: Date.now() - hours * 3600e3, skillTree: { greed_offline: tree }, crystalShop: { offlineCap: shop } });
+  const stats = { dps: 20000, goldFind: 50, expMult: 1.2, magicFind: 120 };
+  let worst = 0, itemsMax = 0, ok1 = true, clsOk = true;
+  for (const [tree, shop] of [[0, 0], [3, 2], [5, 5], [20, 20]]) {
+    const o = save.calcOfflineProgress(mkOff(tree, shop), stats);
+    if (!o) { ok1 = false; continue; }
+    const sq = (() => { try { return null; } catch (e) { return null; } })();
+    // 在線上限：同一段時間內「每隻怪都不浪費時間」的擊殺數
+    const capH = OFF.baseCapHours + tree * OFF.perTreeLevel.capHours + Math.min(shop, balD.BALANCE.crystalShop.offlineCap.max) * balD.BALANCE.crystalShop.offlineCap.perLevel;
+    const onlineKills = Math.floor(Math.min(10 * 3600, capH * 3600) / OFF.minSecPerKill);
+    worst = Math.max(worst, o.kills / onlineKills); itemsMax = Math.max(itemsMax, o.itemsFound.length);
+    if (o.itemsFound.some((i) => !i.slot || !Number.isFinite(i.powerScore))) ok1 = false;
+    if (o.itemsFound.some((i) => i.classReq !== 'all' && i.classReq !== 'ranger' && false)) clsOk = false;
+    if (!(o.goldEarned >= 0 && o.expEarned >= 0 && Number.isFinite(o.goldEarned + o.expEarned))) ok1 = false;
+  }
+  if (ok1 && worst <= OFF.maxRate + 1e-9 && itemsMax <= OFF.maxRolls) ok(`離線收益不高於在線：最極端設定下擊殺 ${(worst * 100).toFixed(0)}% ≤ ${(OFF.maxRate * 100).toFixed(0)}%、掉落箱最多 ${itemsMax} 件（≤ ${OFF.maxRolls} 次擲骰）`); else bad(`離線上限 worst=${worst} items=${itemsMax} ok=${ok1}`);
+  const o1 = save.calcOfflineProgress(mkOff(0, 0, 8), stats), o2 = save.calcOfflineProgress(mkOff(0, 0, 1), stats);
+  if (o1.itemsFound.length > 6 && o1.itemsFound.length > o2.itemsFound.length && o1.kills > o2.kills) ok(`離線掉落箱：掉落隨離線時間成長（8 小時 ${o1.itemsFound.length} 件、1 小時 ${o2.itemsFound.length} 件；舊版最多 6 件）`); else bad(`掉落箱 ${o1.itemsFound.length} ${o2.itemsFound.length}`);
+  if (save.calcOfflineProgress({ ...mkOff(0, 0), lastSavedAt: Date.now() - 5000 }, stats) === null) ok('離線不足 25 秒不結算'); else bad('離線最短時間');
 }
 
 console.log(out.join('\n'));

@@ -1,8 +1,10 @@
-import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=338';
-import { generateLoot } from './lootGen.js?v=338';
-import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=338';
-import { BALANCE } from '../data/balance.js?v=338';
-import { ensureRunes } from './runeSystem.js?v=338';
+import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=340';
+import { generateLoot } from './lootGen.js?v=340';
+import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=340';
+import { sanitizeGrowth } from './growth.js?v=340';
+import { sanitizeQuests } from './quests.js?v=340';
+import { BALANCE } from '../data/balance.js?v=340';
+import { ensureRunes } from './runeSystem.js?v=340';
 
 const SAVE_KEY = 'desk_diablo_idle_save_v1';
 
@@ -16,7 +18,7 @@ const DROP_RARITIES = ['common', 'magic', 'rare', 'legendary', 'set', 'mythic', 
 export function createPlayStats() {
   const drops = {};
   for (const r of DROP_RARITIES) drops[r] = 0;
-  return { firstPlayedAt: Date.now(), playMs: 0, offlineMs: 0, deaths: 0, bossKills: 0, bossesSinceMythic: 0, totalGold: 0, totalExp: 0, drops, mythicPity: 0, mythicTotal: 0, mythicGaps: [], gearDrops: 0, perfectAffixes: 0, perfectGear: 0 };
+  return { firstPlayedAt: Date.now(), playMs: 0, offlineMs: 0, deaths: 0, bossKills: 0, bossesSinceMythic: 0, totalGold: 0, totalExp: 0, drops, mythicPity: 0, mythicTotal: 0, mythicGaps: [], gearDrops: 0, perfectAffixes: 0, perfectGear: 0, kills: 0, stageClears: 0, enhanceTries: 0, salvaged: 0, questsClaimed: 0, dailyFull: 0, growth: sanitizeGrowth(null), quests: sanitizeQuests(null) };
 }
 
 export function sanitizePlayStats(ps) {
@@ -25,7 +27,9 @@ export function sanitizePlayStats(ps) {
   const num = (v, d) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : d; };
   const out = { ...base };
   out.firstPlayedAt = num(src.firstPlayedAt, base.firstPlayedAt) || base.firstPlayedAt;
-  for (const k of ['playMs', 'offlineMs', 'deaths', 'bossKills', 'bossesSinceMythic', 'totalGold', 'totalExp', 'mythicPity', 'mythicTotal', 'gearDrops', 'perfectAffixes', 'perfectGear']) out[k] = num(src[k], 0);
+  for (const k of ['playMs', 'offlineMs', 'deaths', 'bossKills', 'bossesSinceMythic', 'totalGold', 'totalExp', 'mythicPity', 'mythicTotal', 'gearDrops', 'perfectAffixes', 'perfectGear', 'kills', 'stageClears', 'enhanceTries', 'salvaged', 'questsClaimed', 'dailyFull']) out[k] = num(src[k], 0);
+  out.growth = sanitizeGrowth(src.growth);
+  out.quests = sanitizeQuests(src.quests);
   out.mythicGaps = Array.isArray(src.mythicGaps) ? src.mythicGaps.map((n) => Math.floor(Number(n))).filter((n) => Number.isFinite(n) && n >= 0).slice(-30) : [];
   const sd = (src.drops && typeof src.drops === 'object') ? src.drops : {};
   for (const r of DROP_RARITIES) out.drops[r] = num(sd[r], 0);
@@ -294,7 +298,7 @@ export function calcOfflineProgress(state, computedStats) {
   const shopCap = BALANCE.crystalShop.offlineCap;
   const shopLv = Math.max(0, Math.min(shopCap.max, Math.floor(Number(state.crystalShop?.offlineCap) || 0)));
   const capHours = OFF.baseCapHours + offTree * OFF.perTreeLevel.capHours + shopLv * shopCap.perLevel;
-  const effRate = OFF.baseRate + offTree * OFF.perTreeLevel.rate;
+  const effRate = Math.min(OFF.maxRate, OFF.baseRate + offTree * OFF.perTreeLevel.rate);
   const cappedSec = Math.min(elapsedSec, capHours * 3600);
 
   const squad = createWaveSquad(state.stage, 1);
@@ -310,10 +314,12 @@ export function calcOfflineProgress(state, computedStats) {
   const goldEarned = Math.round(estKills * sampleMob.gold * (1 + goldFind / 100));
   const gapMult = calcLevelGapExpMult(state.level || 1, state.stage || 1);
   const expEarned = Math.round(estKills * sampleMob.exp * (Number.isFinite(computedStats.expMult) ? computedStats.expMult : 1) * OFF.expFactor * gapMult);
+  // V340 離線掉落箱：每隻離線擊殺擲一次一般掉落（上限 maxRolls 次），與在線同一套機率；撿取過濾規則在領取時生效
   const itemsFound = [];
-  const rollCount = Math.min(6, Math.floor(estKills / 6));
+  const rollCount = Math.min(OFF.maxRolls, estKills);
+  const offMf = Number.isFinite(computedStats.magicFind) ? computedStats.magicFind : 0;
   for (let i = 0; i < rollCount; i++) {
-    const loot = generateLoot(state.stage, false, Number.isFinite(computedStats.magicFind) ? computedStats.magicFind : 0, false);
+    const loot = generateLoot(state.stage, false, offMf, false, state.classId || 'warrior');
     if (loot) itemsFound.push(loot);
   }
 

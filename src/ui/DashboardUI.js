@@ -1,32 +1,32 @@
-import { renderTownFacilityModal } from './NpcModalRenderer.js?v=338';
-import { TEMPERING_MANUALS } from '../data/items.js?v=338';
-import { temperItem } from '../logic/lootGen.js?v=338';
-import { SKILL_BUILD_SPECS, KEYSTONE_PASSIVES, getActiveKeystone } from '../logic/buildEngine.js?v=338';
-import { UniversalTooltip } from './UniversalTooltip.js?v=338';
-import { TOWN_SPLASHES } from '../data/towns/splashes.js?v=338';
-import { CLASSES } from '../data/classes.js?v=338';
-import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=338';
-import { RANGER_SKILLS } from '../data/rangerSkills.js?v=338';
-import { MAGE_SKILLS } from '../data/mageSkills.js?v=338';
-import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=338';
-import { NECRO_SKILLS } from '../data/necroSkills.js?v=338';
-import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=338';
-import { EQUIP_SLOTS, CLASS_REQ_LABELS, RARITIES, BASE_ITEMS, SET_DEFINITIONS, AFFIX_POOL } from '../data/items.js?v=338';
-import { ensureDropFilter, RULE_SLOTS } from '../logic/lootRules.js?v=338';
-import { PET_CATALOG, PET_SCHOOLS, getPetDef, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=338';
-import { getClaimableAchievementCount } from '../data/achievements.js?v=338';
-import { SECOND_MECHANIC, describeSecond } from '../data/secondMechanic.js?v=338';
-import { getSecondMechanic, setSecondMechanic } from '../logic/classMechanics.js?v=338';
-import { RUNES, RUNE_TIER_COLORS, RUNE_MAX_TIER } from '../data/runes.js?v=338';
-import { ensureRunes, parseRuneKey, runeFitsRole, runeEffect, runeLabel, equipRune, fuseRune, RUNE_FUSE_COST } from '../logic/runeSystem.js?v=338';
-import { AUTOCAST_CONDS, AUTOCAST_PRIOS, getAutoCastRules, setAutoCastRule } from '../logic/autoCast.js?v=338';
-import { SKILL_MAX_LEVEL, effSkillLevel } from '../logic/skillLevel.js?v=338';
-import { getEnhanceRate, getEffectiveEnhanceRate, equipEnhanceMult, petEnhanceMult, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=338';
-import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=338';
-import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=338';
-import { calcItemPower, getSalvageReward } from '../logic/lootGen.js?v=338';
-import { formatNum, getExpToNext, getUpgradeCost, calcRebirthCrystals, crystalPowerMult, crystalFindBonus, getCrystalShopLevel, getCrystalShopCost, getSpendableCrystals } from '../logic/statCalc.js?v=338';
-import { BALANCE } from '../data/balance.js?v=338';
+import { renderTownFacilityModal } from './NpcModalRenderer.js?v=340';
+import { TEMPERING_MANUALS } from '../data/items.js?v=340';
+import { temperItem } from '../logic/lootGen.js?v=340';
+import { SKILL_BUILD_SPECS, KEYSTONE_PASSIVES, getActiveKeystone } from '../logic/buildEngine.js?v=340';
+import { UniversalTooltip } from './UniversalTooltip.js?v=340';
+import { TOWN_SPLASHES } from '../data/towns/splashes.js?v=340';
+import { CLASSES } from '../data/classes.js?v=340';
+import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=340';
+import { RANGER_SKILLS } from '../data/rangerSkills.js?v=340';
+import { MAGE_SKILLS } from '../data/mageSkills.js?v=340';
+import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=340';
+import { NECRO_SKILLS } from '../data/necroSkills.js?v=340';
+import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=340';
+import { EQUIP_SLOTS, CLASS_REQ_LABELS, RARITIES, BASE_ITEMS, SET_DEFINITIONS, AFFIX_POOL } from '../data/items.js?v=340';
+import { ensureDropFilter, RULE_SLOTS } from '../logic/lootRules.js?v=340';
+import { PET_CATALOG, PET_SCHOOLS, getPetDef, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=340';
+import { getClaimableAchievementCount } from '../data/achievements.js?v=340';
+import { SECOND_MECHANIC, describeSecond } from '../data/secondMechanic.js?v=340';
+import { getSecondMechanic, setSecondMechanic } from '../logic/classMechanics.js?v=340';
+import { RUNES, RUNE_TIER_COLORS, RUNE_MAX_TIER } from '../data/runes.js?v=340';
+import { ensureRunes, parseRuneKey, runeFitsRole, runeEffect, runeLabel, equipRune, fuseRune, RUNE_FUSE_COST } from '../logic/runeSystem.js?v=340';
+import { AUTOCAST_CONDS, AUTOCAST_PRIOS, getAutoCastRules, setAutoCastRule } from '../logic/autoCast.js?v=340';
+import { SKILL_MAX_LEVEL, effSkillLevel } from '../logic/skillLevel.js?v=340';
+import { getEnhanceRate, getEffectiveEnhanceRate, equipEnhanceMult, petEnhanceMult, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=340';
+import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=340';
+import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=340';
+import { calcItemPower, getSalvageReward } from '../logic/lootGen.js?v=340';
+import { formatNum, getExpToNext, getUpgradeCost, calcRebirthCrystals, crystalPowerMult, crystalFindBonus, getCrystalShopLevel, getCrystalShopCost, getSpendableCrystals } from '../logic/statCalc.js?v=340';
+import { BALANCE } from '../data/balance.js?v=340';
 
 const STAT_LABELS = {
   atkFlat: '攻擊力',
@@ -396,7 +396,7 @@ export class DashboardUI {
         <li>擊殺怪物：<strong>${formatNum(report.kills)} 隻</strong></li>
         <li>獲得金幣：<strong style="color:#facc15">+${formatNum(report.goldEarned)}</strong></li>
         <li>獲得經驗：<strong style="color:#38bdf8">+${formatNum(report.expEarned)}</strong></li>
-        <li>拾取戰利品：<strong>${report.itemsFound.length} 件</strong></li>
+        <li>📦 離線掉落箱：<strong>${report.itemsFound.length} 件</strong>${(() => { const f = report.itemsFound; const rare = f.filter((i) => ['rare', 'legendary', 'set', 'mythic'].includes(i.rarity)).length; const leg = f.filter((i) => ['legendary', 'set', 'mythic'].includes(i.rarity)).length; return f.length ? `（稀有以上 ${rare} 件、傳奇／套裝 ${leg} 件；符合「撿取過濾」以外的會自動分解）` : ''; })()}</li>
       </ul>
     `;
     document.getElementById('btn-claim-offline').onclick = () => {

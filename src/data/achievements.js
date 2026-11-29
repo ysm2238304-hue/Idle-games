@@ -1,5 +1,6 @@
-// 24 項分階段成就里程碑與專屬稱號系統 (v97)
-import { getPetCodexInfo, codexIds } from './pets.js?v=338';
+// 成就里程碑與專屬稱號系統：v97 起 24 項、V330 起輪迴、V331 階級、V340 擴充至 200 項以上（見 achievementsExtra.js）
+import { getPetCodexInfo, codexIds } from './pets.js?v=340';
+import { buildExtraAchievements } from './achievementsExtra.js?v=340';
 
 export const ACHIEVEMENTS = [
   // === 狩獵征途 (6) ===
@@ -49,6 +50,9 @@ export const ACHIEVEMENTS = [
   { id: 'tw_5',       cat: '秘境遠征', name: '爬塔挑戰者',   desc: '無盡深淵塔突破第 5 層',       goal: 5,    val: (s) => s.maxTowerFloor || 0, reward: { crystals: 4, petEssence: 40, title: '深淵攀登者' } },
   { id: 'tw_15',      cat: '秘境遠征', name: '無盡霸主',     desc: '無盡深淵塔突破第 15 層',      goal: 15,   val: (s) => s.maxTowerFloor || 0, reward: { crystals: 15, protectStones: 5, title: '無盡塔霸主' } },
 ];
+
+// V340：階段 6.6 擴充成就（數列產生）
+ACHIEVEMENTS.push(...buildExtraAchievements());
 
 function maxEquipLv(s) {
   let mx = 0;

@@ -9,7 +9,7 @@ const seed = JSON.parse(require('fs').readFileSync(SEEDFILE, 'utf8'));
   // 條件全達成
   const prep = await p.evaluate(() => {
     const s = window.__IDLE_ARPG_BRIDGE__.getState();
-    s.kills = 99999; s.bountyProgress = { kills: 99999, bossKills: 99, claimed: {} }; s.maxStageReached = 100; s.maxTowerFloor = 20;
+    s.kills = 60000; s.bountyProgress = { kills: 60000, bossKills: 60, claimed: {} }; s.maxStageReached = 100; s.maxTowerFloor = 20;
     s.claimedAchievements = {};
     Object.values(s.equipment).forEach((it) => { if (it) { it.upgradeLevel = 10; } });
     for (const k of ['weapon', 'helmet', 'chest', 'boots']) if (s.equipment[k]) s.equipment[k].rarity = 'set';
@@ -33,8 +33,8 @@ const seed = JSON.parse(require('fs').readFileSync(SEEDFILE, 'utf8'));
   await p.keyboard.press('Escape'); await p.waitForTimeout(400); await p.keyboard.press('KeyJ'); await p.waitForTimeout(1200);
   const again = await p.evaluate(() => document.querySelectorAll('#modal-ach-tower [data-claim-ach]:not([disabled])').length);
   rec('已領成就不再出現領取鍵', again === 0, `剩 ${again}`);
-  // 總量檢查：連點兩次不應造成獎勵翻倍（以 24 項獎勵總和上限檢核）
-  const rewardSum = await p.evaluate(async () => { const m = await import(`/src/data/achievements.js?v=${(document.querySelector('script[src*="main.js"]').src.match(/v=(\d+)/)||[])[1]}`); const t = { dust: 0, soulCrystals: 0, crystals: 0, petEssence: 0, gold: 0 }; m.ACHIEVEMENTS.forEach((a) => Object.entries(a.reward || {}).forEach(([k, v]) => { t[k] = (t[k] || 0) + v; })); return t; });
+  // 總量檢查：連點兩次不應造成獎勵翻倍（以「已領取」成就的獎勵總和檢核（V340 起共 200+ 項，種子存檔只達成其中一部分））
+  const rewardSum = await p.evaluate(async () => { const m = await import(`/src/data/achievements.js?v=${(document.querySelector('script[src*="main.js"]').src.match(/v=(\d+)/)||[])[1]}`); const t = { dust: 0, soulCrystals: 0, crystals: 0, petEssence: 0, gold: 0 }; const cl = window.__IDLE_ARPG_BRIDGE__.getState().claimedAchievements || {}; m.ACHIEVEMENTS.filter((a) => cl[a.id]).forEach((a) => Object.entries(a.reward || {}).forEach(([k, v]) => { if (typeof v === 'number') t[k] = (t[k] || 0) + v; })); return t; });
   const dustGain = after.dust - prep.dust;
   rec('粉塵增加量等於所有成就獎勵總和（沒有重複發放）', dustGain === rewardSum.dust, `增加 ${dustGain}，獎勵總和 ${rewardSum.dust}`);
   // 稱號

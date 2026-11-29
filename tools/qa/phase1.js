@@ -65,7 +65,7 @@ const [,, S, BASE, F] = process.argv;
   rec('Lv.200 在第 100 關經驗不被懲罰', gap[0] === 1 && gap[1] === 1 && gap[2] === 0.1, JSON.stringify(gap));
   // ---- 輪迴成就 ----
   await p.evaluate(() => { const s = window.__IDLE_ARPG_BRIDGE__.getState(); s.rebirthCount = 6; window.__IDLE_ARPG_BRIDGE__.refreshUI(); });
-  const ach = await p.evaluate(async () => { const m = await import(`/src/data/achievements.js?v=${(document.querySelector('script[src*="main.js"]').src.match(/v=(\d+)/) || [])[1]}`); const s = window.__IDLE_ARPG_BRIDGE__.getState(); const list = m.ACHIEVEMENTS || m.default || Object.values(m).find(Array.isArray) || []; return list.filter((a) => a.cat === '深淵輪迴').map((a) => ({ id: a.id, done: a.val(s) >= a.goal })); });
+  const ach = await p.evaluate(async () => { const m = await import(`/src/data/achievements.js?v=${(document.querySelector('script[src*="main.js"]').src.match(/v=(\d+)/) || [])[1]}`); const s = window.__IDLE_ARPG_BRIDGE__.getState(); const list = m.ACHIEVEMENTS || m.default || Object.values(m).find(Array.isArray) || []; return list.filter((a) => a.cat === '深淵輪迴' && /^rb_/.test(a.id)).map((a) => ({ id: a.id, done: a.val(s) >= a.goal })); });
   rec('輪迴里程碑成就 6 項，輪迴 6 次時前 2 項達成', ach.length === 6 && ach.filter((a) => a.done).length === 2, JSON.stringify(ach.map((a) => a.id + ':' + a.done)));
   rec('全程無錯誤', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(`\n${bad ? bad + ' 項失敗' : '全部通過'}`);

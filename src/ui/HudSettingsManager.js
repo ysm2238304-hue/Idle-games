@@ -115,7 +115,7 @@ function createDefaultSettings() {
   return {
     ui: { globalScale: 1, editMode: false, panels },
     audio: { master: 0.85, bgm: 0.65, sfx: 0.85, muted: false },
-    graphics: { quality: 'high', particles: 'high', damageText: true, screenShake: true },
+    graphics: { quality: 'high', particles: 'high', damageText: true, screenShake: true, lootFx: true },
     gameplay: { showTargetFrame: true, showChatTimestamp: true, autoHuntDefault: true },
     keybinds: { ...DEFAULT_KEYBINDS },
   };
@@ -721,12 +721,17 @@ export class HudSettingsManager {
             <div><b>重擊螢幕震動</b><small>施放奧義或暴擊時的鏡頭震動回饋</small></div>
             <label class="set-chk"><input type="checkbox" id="set-gfx-shake" ${s.graphics.screenShake ? 'checked' : ''} /> <span>啟用鏡頭震動</span></label>
           </div>
+          <div class="set-row">
+            <div><b>掉落演出</b><small>傳奇／套裝的邊緣金光、神話暗金的全螢幕光幕與橫幅（光柱本身不受影響）</small></div>
+            <label class="set-chk"><input type="checkbox" id="set-gfx-lootfx" ${s.graphics.lootFx !== false ? 'checked' : ''} /> <span>啟用掉落演出</span></label>
+          </div>
         </div>
       `;
       body.querySelector('#set-gfx-quality')?.addEventListener('change', (e) => { s.graphics.quality = e.target.value; this.applyAll(); this.save(); });
       body.querySelector('#set-gfx-particles')?.addEventListener('change', (e) => { s.graphics.particles = e.target.value; this.applyAll(); this.save(); });
       body.querySelector('#set-gfx-dmg')?.addEventListener('change', (e) => { s.graphics.damageText = e.target.checked; this.applyAll(); this.save(); });
       body.querySelector('#set-gfx-shake')?.addEventListener('change', (e) => { s.graphics.screenShake = e.target.checked; this.applyAll(); this.save(); });
+      body.querySelector('#set-gfx-lootfx')?.addEventListener('change', (e) => { s.graphics.lootFx = e.target.checked; this.applyAll(); this.save(); });
     } else {
       body.innerHTML = `
         <div class="set-section">

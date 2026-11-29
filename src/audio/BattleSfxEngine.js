@@ -77,6 +77,12 @@ export class BattleSfxEngine {
       this._tone(1318.5, 1318.5, 'triangle', 0.32, 0.65, 0.09);
       return;
     }
+    if (rarity === 'mythic') {
+      // V340：神話降臨——低沉鐘聲加上行上升和弦
+      this._tone(130.81, 130.81, 'sawtooth', 0.9, 0.5);
+      [392.0, 523.25, 659.25, 783.99, 1046.5].forEach((n, i) => this._tone(n, n, 'triangle', 0.7, 0.7, 0.1 + i * 0.11));
+      return;
+    }
     if (rarity === 'legendary' || rarity === 'set') {
       // 經典暗黑傳奇／綠裝神聖鐘鳴
       this._tone(587.33, 587.33, 'triangle', 0.48, 0.85);

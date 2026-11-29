@@ -140,5 +140,8 @@ export const BALANCE = {
     minSecPerKill: 1.8,
     killOverheadSec: 0.9,
     expFactor: 0.45,
+    // V340：離線效率上限（永遠低於在線）；離線掉落箱每次最多擲 maxRolls 次掉落（超出的擊殺不再擲，只會更少）
+    maxRate: 0.95,
+    maxRolls: 2400,
   },
 };
