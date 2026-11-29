@@ -16,14 +16,14 @@
 
 【測試工具】倉庫 tools/qa/，請先讀 tools/qa/README.md。腳本：audit.js、logic.mjs、loot_nan.mjs、oldsave.mjs、oldsave_boot.js、sys.js、shop.js、login.js、layout.js、overlap.js、boss.js、probe.js、soak.js、mkseed.mjs、mkgear.mjs、mkloadout.mjs、dirtest.js、eslint 設定。直接使用，不要重寫。
 前置：專案根目錄 `python3 -m http.server 8080` 背景啟動；`npm pack phaser@3.70.0` 解開後取得 package/dist/phaser.min.js，放在某資料夾的 ph/package/dist/（腳本第一個參數 S 即該資料夾）；Playwright Chromium 已預裝（NODE_PATH=$(npm root -g)）。沙盒擋外網，Firebase／gstatic 一律 abort。長測試（audit.js 約 25 分鐘、boss.js、soak.js）必須背景執行並寫入檔案；測試時不要修改 src。
-模組一律用 `?v=<版本>`（目前 ?v=328；classHall.css 為 322）。若修改程式，把所有本地 import 統一遞增版本。
+模組一律用 `?v=<版本>`（目前 ?v=343；classHall.css 為 322）。若修改程式，把所有本地 import 統一遞增版本。
 
-【已完成、不要重做】V317–V328：NPC 步態與方向動畫系統（方向圖集尚未放入，缺圖會退回舊動畫）、離線收益、寵物／套裝／鐵匠／法師錯誤修正、保護石與技能點、登入雲端存檔、HUD 排版、讀檔防呆（核心數值、背包與裝備完整性、職業代號）、清除 3D 建築死分支、無盡塔修復、寵物圖鑑永久解鎖、1024 寬 HUD 重疊修正、彈窗按鈕全點、世界地圖傳送與設定視窗測試；三個舊模組已刪除；第 6–10 章首領六職業強裝驗證全過。使用者決定：不支援手機。NPC 圖由使用者用 Gemini 生成後一次處理，不要動 assets/towns 與 tools/npc。
+【已完成、不要重做】V317–V328：NPC 步態與方向動畫系統（方向圖集尚未放入，缺圖會退回舊動畫）、離線收益、寵物／套裝／鐵匠／法師錯誤修正、保護石與技能點、登入雲端存檔、HUD 排版、讀檔防呆（核心數值、背包與裝備完整性、職業代號）、清除 3D 建築死分支、無盡塔修復、寵物圖鑑永久解鎖、1024 寬 HUD 重疊修正、彈窗按鈕全點、世界地圖傳送與設定視窗測試；三個舊模組已刪除；第 6–10 章首領六職業強裝驗證全過。使用者決定：不支援手機。NPC 圖由使用者用 Gemini 生成後一次處理，不要動 assets/towns 與 tools/npc。　V329–V343（見 docs/roadmap-1000h.md）：階級、輪迴曲線、鍛造、技能等級 20／符文／關鍵被動／秘傳、神話完美度與保底、撿取過濾、成長面板／每日每週任務／218 項成就、離線掉落箱、圖鑑、週首領、限時挑戰、外觀。
 
 【排查項目】
 1. 靜態掃描（eslint no-undef 應為 0）。
-2. logic.mjs、loot_nan.mjs、oldsave.mjs 全過。
-3. sys.js、shop.js、login.js（26 項）、oldsave_boot.js（22 種存檔）全過。
+2. logic.mjs、loot_nan.mjs、oldsave.mjs、stack.mjs（戰力疊加）全過；`node tools/sim/run_all.mjs --root . --ver <版本>` 不得出現新的警示。
+3. sys.js、shop.js、login.js（26 項）、oldsave_boot.js（22 種存檔）全過。 另跑 loot5.js、growth6.js、inst7.js、forge.js、runes.js、second.js、autocast.js、achieve.js、tier.js、phase1.js、rebirth.js、playstats.js、gearsweep.js。
 4. 第 2–10 章城鎮與戰鬥各進一次，console 錯誤、404、NaN 皆為 0。
 5. 有餘力：audit.js 六職業；soak.js 15 分鐘（記憶體前後段差異、FPS 趨勢）。
 

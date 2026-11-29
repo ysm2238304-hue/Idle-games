@@ -111,7 +111,7 @@
 | 7.5 | 輪迴身份展示 | 名片顯示輪迴次數與階級，每 10 次輪迴給一個外框 | S | 與 7.4 整合 |
 | 7.6 | 榜單 | 依 Firestore：無盡塔最高層、最快通關。**前提：防作弊**（見決定表） | L | 規則檔更新、兩個真人帳號實測（我這邊無法代測） |
 
-## Phase 8　全面驗證（每階段 + 收尾）
+## Phase 8　全面驗證（每階段 + 收尾）　✅ 已完成（長時間浸泡縮短為 18 分鐘）
 
 - 每階段結束至少跑：`logic.mjs`、`oldsave.mjs`、`oldsave_boot.js`、eslint、六職業 `audit.js`、受影響功能的專屬腳本。
 - 新增腳本：`autocast.js`（4.4）、`tier.js`（2.x）、`rune.js`（4.2）、`daily.js`（6.2）、`sim` 的回歸（0.1）。
@@ -211,6 +211,14 @@
 - **順手調整**：`buildMythicItem` 從掉落函式中抽出（保底與週首領共用）；`ensureInstances` 沿用既有物件參照，避免持有舊參照的呼叫端寫入遺失（測試抓到）。
 - **測試**：`logic.mjs` 新增圖鑑／外觀／週首領／挑戰共 33 項；新增 `inst7.js`（圖鑑解鎖、外觀配戴與名片外框、光環物件、挑戰規則嘗試違規、週首領四種機制、通關獎勵、死亡／時限失敗、存檔）。
 
+## Phase 8 實際做法（V343）
+
+- **模擬校準**（詳見 `docs/sim-calibration-v343.md`）：階級經驗倍率 1.12 → 1.24、Lv.100 後經驗指數 1.5 → 1.2。模擬器新增 `--rebirthlv`／`--holdtier`／`--peakexp` 參數、Lv.150／250／300 里程碑、金幣去處統計（金幣永久訓練吃掉約 94～96% 收入）。**未達成目標**：模擬中沒有職業達到 Lv.300（戰士約 460～510 小時到 Lv.200）；模擬不含主動技能、符文、寵物，DPS 被低估且種子間差異很大，所以沒有再加大倍率，需要你實玩後回報再微調。
+- **戰力疊加上限**：新增 `tools/qa/stack.mjs`；發現神話＋關鍵被動＋秘傳疊滿時吸血、護甲轉攻擊、技能傷害沒有上限，新增 `balance.js` 的 `cap`（吸血 ≤ 60%、護甲轉攻擊 ≤ 300%、技能傷害加成超過 300% 的部分減半）。疊滿後各職業終局增幅約 ×2～×4。
+- **驗證結果（V343）**：`logic.mjs`、`oldsave.mjs`、`loot_nan.mjs`、`balance_equiv.mjs`（915 項相同）、`stack.mjs`、eslint（0）、六職業 `audit.js`（皆無錯誤）、`oldsave_boot.js`（22 種存檔）、`inst7.js`、`growth6.js`、`loot5.js`、`achieve.js`、`tier.js`、`phase1.js`、`rebirth.js`、`playstats.js`、`forge.js`、`pets.js`、`skilltree.js`、`autocast.js`、`runes.js`、`second.js`、`sys.js`、`settings.js`、`tower.js`、`gearsweep.js` 全過；`overlap.js` 1024～1920 寬度 HUD 無重疊；`compat.js` Chromium／Firefox／WebKit 皆 0 錯誤；`townclick.js`（第 1／5／10 章）0 錯誤；`drawerclick.js` 1127 次點擊、0 個視窗有問題；18 分鐘浸泡（戰鬥與主城來回切換）記憶體 24～53MB 無增長趨勢、物件與貼圖數穩定、0 錯誤。
+- **沒做到的**：2 小時浸泡（改成 18 分鐘）；手機尺寸（390／360 寬仍有 HUD 超出，依決定 D6 不支援手機）；六職業各一次完整成長只跑了戰士與法師各 6 分鐘的 `fresh.js`。
+- **順手完成**：第 1 章 38 張偏離中心的 NPC 走路幀已左右置中、portal 的一張腳底位置修正（`pack_npc_dir.py` 0 警告）。
+
 ## 需要你決定的事項
 
 | # | 問題 | 我的建議 |
@@ -227,3 +235,14 @@
 
 - NPC 美術整合：等你用 Gemini 生圖完成後一次處理。
 - 正式 Firebase 設定、Firestore 規則發布、兩個真人同時連線、真機 Safari：只有你能驗證。
+
+## 全部階段完成後，仍需要你的事項（V343）
+
+| 項目 | 為什麼需要你 |
+|---|---|
+| 7.6 榜單 | 要先決定防作弊方案（建議：先做自我紀錄與好友榜；全服榜需要伺服器端驗證），並用兩個真人帳號實測；規則檔也要由你發布 |
+| 等級／階級節奏校準 | 模擬無法代替實玩：請玩一段時間後回報「Lv.100 之後每級要多久」「哪個階級卡住」，再調 `tier.exp`、`exp.peak.exponent`（見 `docs/sim-calibration-v343.md`） |
+| 正式 Firebase 與雲端存檔 | 新增的存檔欄位（符文、撿取過濾、外觀、圖鑑、任務、成長快照…）已在本機模擬器通過，正式環境的 Firestore 規則、單文件大小（`savesize.mjs` 最壞情況瘦身後 660 KB，圖鑑全滿再加約 20 KB；軟上限 950 KB）只有你能驗證 |
+| 真機 Safari、兩人同時連線 | 我這邊只能用 Playwright 的 WebKit 代測 |
+| NPC 待機圖 | 目前沒有任何章節的待機圖，等你上傳；第 1 章的偏移幀已修 |
+| 神話專屬美術 | 新增的 18 件神話暫用既有裝備圖，之後可補專屬圖（`src/data/items.js` 的 `MYTHIC_UNIQUES.icon`） |

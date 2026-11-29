@@ -8,11 +8,15 @@
 //   --ttk        單隻小怪可接受的擊殺秒數上限（決定能推到幾關；預設 2.0）
 //   --expf/--goldf  經驗與金幣的校準倍率（連擊、藥水、滾動生怪等未模擬的加成；預設 2；與 eff 同一組網格校準）
 //   --tier k=v,…   覆寫階級參數（hp,atk,armor,exp,gold,loot,lootPct,rebirthCrystalPerTier），掃參數校準用
+//   --peakexp E   覆寫 Lv.100 之後的經驗曲線指數（balance.exp.peak.exponent），掃參數校準用
 //   --tierstage N  階級選擇：最高已解鎖階起算，第一個至少能推到第 N 關的階級（預設 10）
 //   --stall N    最高關卡連續 N 小時沒有推進、且可得魂晶 ≥ 1 時也輪迴（0＝只依 --rebirth 門檻；預設 20）
 //   --bossttk    首領可接受的擊殺秒數上限（預設 90）
 //   --surv       生命至少為怪物攻擊力的幾倍才敢推該關（預設 5）
 //   --cap        每秒最多擊殺數（生怪速度上限；預設依職業，見 CLASS_CAP）
+//   --rebirthlv L  輪迴策略「先衝等級」：等級達 L 之前不因解鎖階級而輪迴（停滯時仍會輪迴）；0＝依原策略（用來校準 Lv.100→300 的時數）
+//   --holdtier N  已解鎖階級 ≥ N 之後不再因解鎖階級而輪迴（模擬「到後期改衝等級」的玩法；停滯時仍會輪迴）；0＝不啟用
+//   --noreroll   不模擬鐵匠洗鍊金幣去處
 //   --nopush     一直留在第 1 關（對照 tools/qa/fresh.js 的實測，用來校準效率係數）
 //
 // 已模擬：基礎／裝備屬性、技能樹被動點數、金幣強化、裝備 +1～+10 強化、掉落與自動換裝、分解換金幣粉塵、輪迴與魂晶。
@@ -29,8 +33,10 @@ const EFF = Number(arg('eff', 1.5)), EFF_BOSS = Number(arg('effboss', 1.4)), TTK
 const EXPF = Number(arg('expf', 2.0)), GOLDF = Number(arg('goldf', 2.0));
 const TIER_MIN_STAGE = Number(arg('tierstage', 10));
 const STALL_H = Number(arg('stall', 20));
+const REBIRTH_LV = Number(arg('rebirthlv', 0));
+const HOLD_TIER = Number(arg('holdtier', 0));
 const BOSS_TTK = Number(arg('bossttk', 90));
-const QUIET = A.includes('--quiet'), NOPUSH = A.includes('--nopush');
+const QUIET = A.includes('--quiet'), NOPUSH = A.includes('--nopush'), REROLL_SINK = !A.includes('--noreroll');
 
 // 可重現的亂數
 let _s = SEED >>> 0;
@@ -43,6 +49,8 @@ const eg = await imp('logic/endgameSystems.js');
 const { BALANCE } = await imp('data/balance.js');
 // --tier hp=1.3,atk=1.2,loot=1.25 ：覆寫階級參數（用來掃參數校準，不改遊戲檔案）
 { const ov = arg('tier', ''); if (ov) for (const kv of ov.split(',')) { const [k, v] = kv.split('='); if (k in BALANCE.tier) BALANCE.tier[k] = Number(v); } }
+
+{ const pe = arg('peakexp', ''); if (pe) BALANCE.exp.peak.exponent = Number(pe); }
 
 // ---- 技能點分配：優先投「增傷／爆擊／生命」被動，再投其他通用被動 ----
 const PRIORITY = {
@@ -82,6 +90,8 @@ let cs = stat.recalcPlayerStats(st);
 const SLOTS = Object.keys(st.equipment);
 const dropTally = { common: 0, magic: 0, rare: 0, legendary: 0, set: 0, mythic: 0 };
 let dust = 0, kills = 0, rebirths = 0, firstRebirthH = null, totalGoldEarned = 0;
+// V343 資源去處統計（金幣）：金幣強化／裝備強化／鐵匠洗鍊
+const spent = { upgrade: 0, enhance: 0, reroll: 0, rerollN: 0 };
 const stageFrontierHist = [];
 const milestones = {};
 const mark = (name, h) => { if (milestones[name] === undefined) milestones[name] = h; };
@@ -104,7 +114,7 @@ function spendGold() {
     let best = null, bestCost = Infinity;
     for (const k of ['atk', 'hp', 'crit', 'speed']) { const c = stat.getUpgradeCost(k, st.upgrades[k] || 0); if (c < bestCost) { bestCost = c; best = k; } }
     if (st.gold < bestCost) break;
-    st.gold -= bestCost; st.upgrades[best] = (st.upgrades[best] || 0) + 1;
+    st.gold -= bestCost; spent.upgrade += bestCost; st.upgrades[best] = (st.upgrades[best] || 0) + 1;
   }
   // 2) 裝備強化：每回合對「強化等級最低且有錢」的裝備嘗試，上限 120 次
   for (let i = 0; i < 120; i++) {
@@ -113,8 +123,20 @@ function spendGold() {
     if (!tgt) break;
     const c = enh.getEquipEnhanceCost(tgt);
     if (st.gold < c.gold || dust < c.dust) break;
-    st.gold -= c.gold; dust -= c.dust;
+    st.gold -= c.gold; dust -= c.dust; spent.enhance += c.gold;
     enh.rollEnhance(tgt, false, st);
+  }
+  // 3) 鐵匠「洗鍊全部詞綴」：金幣有餘裕（保留 3 次洗鍊的備用金）時，對戰力最低的非神話裝備洗鍊，變差就還原（保留較好的）
+  if (REROLL_SINK) for (let i = 0; i < 40; i++) {
+    let tgt = null, tp = Infinity;
+    for (const slot of SLOTS) { const it = st.equipment[slot]; if (it && it.rarity !== 'mythic' && it.affixes?.length) { const p = loot.calcItemPower(it); if (p < tp) { tp = p; tgt = it; } } }
+    if (!tgt) break;
+    const c = enh.getRerollAllCost(tgt);
+    if (st.gold < c.gold * 4) break;
+    st.gold -= c.gold; spent.reroll += c.gold; spent.rerollN += 1;
+    const old = tgt.affixes.map((a) => ({ ...a })), oldP = loot.calcItemPower(tgt);
+    loot.rerollItemAffixes(tgt);
+    if (loot.calcItemPower(tgt) < oldP) { tgt.affixes = old; tgt.powerScore = oldP; }
   }
 }
 
@@ -248,14 +270,14 @@ while (t < total) {
   t += usedTime;
   const hh = t / 3600;
   peakLevel = Math.max(peakLevel, st.level);
-  if (st.level >= 20) mark('Lv.20', hh); if (st.level >= 50) mark('Lv.50', hh); if (st.level >= 100) mark('Lv.100', hh); if (st.level >= 200) mark('Lv.200', hh);
+  if (st.level >= 20) mark('Lv.20', hh); if (st.level >= 50) mark('Lv.50', hh); if (st.level >= 100) mark('Lv.100', hh); if (st.level >= 150) mark('Lv.150', hh); if (st.level >= 200) mark('Lv.200', hh); if (st.level >= 250) mark('Lv.250', hh); if (st.level >= 300) mark('Lv.300', hh);
   if (st.maxStageReached >= 10) mark('第10關', hh); if (st.maxStageReached >= 50) mark('第50關', hh); if (st.maxStageReached >= 100) mark('第100關', hh);
   if (st.maxStageReached > lastMaxStage) { lastMaxStage = st.maxStageReached; lastProgressT = t; }
   const stalled = STALL_H > 0 && (t - lastProgressT) / 3600 >= STALL_H && stat.calcRebirthCrystals(st.maxStageReached, st.abyssTier || 0) > 0;
   // 輪迴時機：剛解鎖新階級（通關第 100 關）、或最高階都解完且到第 100 關、或成長停滯；沒有階級系統的舊版（--ver 330 以前）仍依 --rebirth 門檻
   const hasTier = !!mon.setActiveTier;
   const wantRebirth = hasTier ? (justUnlocked || ((st.abyssTierMax || 0) >= BALANCE.tier.max && st.maxStageReached >= 100)) : (REBIRTH_AT > 0 && st.maxStageReached >= REBIRTH_AT);
-  if ((REBIRTH_AT > 0 && wantRebirth) || stalled) { doRebirth(hh); mark('首次輪迴', hh); lastMaxStage = 1; lastProgressT = t; justUnlocked = false; }
+  if ((REBIRTH_AT > 0 && wantRebirth && !(REBIRTH_LV > 0 && st.level < REBIRTH_LV) && !(HOLD_TIER > 0 && (st.abyssTierMax || 0) >= HOLD_TIER && st.level < 300)) || stalled) { doRebirth(hh); mark('首次輪迴', hh); lastMaxStage = 1; lastProgressT = t; justUnlocked = false; }
   if (t - lastSnapT >= EVERY * 3600) {
     lastSnapT = t;
     const eqPow = SLOTS.reduce((a, s) => a + (st.equipment[s] ? loot.calcItemPower(st.equipment[s]) : 0), 0);
@@ -277,6 +299,8 @@ if (!QUIET) {
   rows.forEach((r) => console.log(`${String(r.hour).padStart(6)} ${('T' + r.tier + '/' + r.tierMax).padStart(6)} ${String(r.level).padStart(5)} ${String(r.maxStage).padStart(5)} ${String(r.farm).padStart(4)} ${String(r.rebirths).padStart(4)} ${String(r.crystals).padStart(5)} ${String(r.crystalMult).padStart(7)}  ${fmt(r.dps).padEnd(9)} ${fmt(r.maxHp).padEnd(9)} ${fmt(r.eqPower).padEnd(9)} ${String(r.avgEnh).padStart(6)}   ${fmt(r.gold)}`));
 }
 console.log(`\n終點：Lv.${st.level}（歷史最高 Lv.${peakLevel}）、最高關 ${st.maxStageReached}、擊殺 ${Math.round(kills)}、累計金幣 ${fmt(Math.round(totalGoldEarned))}、強化 ${Object.values(st.upgrades).join('/')}、魂晶 ${st.soulCrystals}、最高DPS ${peakDps}、最高解鎖階級 T${st.abyssTierMax || 0}`);
+const fmtG = (n) => (n >= 1e9 ? (n / 1e9).toFixed(1) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : String(Math.round(n)));
+console.log(`金幣去處：累計收入 ${fmtG(totalGoldEarned)}，金幣強化 ${fmtG(spent.upgrade)}（${(spent.upgrade / Math.max(1, totalGoldEarned) * 100).toFixed(1)}%）、裝備強化 ${fmtG(spent.enhance)}（${(spent.enhance / Math.max(1, totalGoldEarned) * 100).toFixed(1)}%）、鐵匠洗鍊 ${fmtG(spent.reroll)}（${(spent.reroll / Math.max(1, totalGoldEarned) * 100).toFixed(1)}%，${spent.rerollN} 次）、期末存量 ${fmtG(st.gold)}`);
 console.log('里程碑（模擬小時）：' + (Object.entries(milestones).map(([k, v]) => `${k} ${v.toFixed(1)}h`).join('，') || '無'));
 const last = rows[rows.length - 1] || {};
 const findAt = (hh) => { let best = null; for (const [x, d] of lastDps) if (x <= hh) best = d; return best; };

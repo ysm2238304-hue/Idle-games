@@ -1,10 +1,10 @@
-import { calcEndgameBonuses } from './endgameSystems.js?v=342';
-import { getActiveKeystone } from './buildEngine.js?v=342';
-import { getClassMechanicStatBonuses } from './classMechanics.js?v=342';
-import { CLASSES } from '../data/classes.js?v=342';
-import { SET_DEFINITIONS } from '../data/items.js?v=342';
-import { BALANCE } from '../data/balance.js?v=342';
-import { equipEnhanceMult } from './enhanceSystem.js?v=342';
+import { calcEndgameBonuses } from './endgameSystems.js?v=343';
+import { getActiveKeystone } from './buildEngine.js?v=343';
+import { getClassMechanicStatBonuses } from './classMechanics.js?v=343';
+import { CLASSES } from '../data/classes.js?v=343';
+import { SET_DEFINITIONS } from '../data/items.js?v=343';
+import { BALANCE } from '../data/balance.js?v=343';
+import { equipEnhanceMult } from './enhanceSystem.js?v=343';
 
 export function formatNum(num) {
   const n = Math.floor(num);
@@ -466,9 +466,12 @@ export function recalcPlayerStats(state) {
   const finalArmor = Math.round(armor * (1 + (cm.armorPct || 0) / 100));
   const finalCritRate = Math.min(95, Number((critRate + (cm.critRate || 0)).toFixed(1)));
   const finalCritDmg = Math.round((critDmg + (cm.critDmg || 0)) * (eg.critDmgMult2x ? 2.0 : 1.0));
-  const finalLifesteal = Number((lifesteal + (cm.lifesteal || 0)).toFixed(1));
+  const finalLifesteal = Math.min(BALANCE.cap.lifesteal, Number((lifesteal + (cm.lifesteal || 0)).toFixed(1)));
   const finalAtkInterval = Math.max(160, Math.round(atkIntervalMs / (1 + (cm.atkSpeedPct || 0) / 100)));
-  const finalSkillDmgMult = Number((skillDmgMult * (1 + ((cm.skillDmgPct || 0) + buffSkillDmgPct) / 100)).toFixed(3));
+  // V343：技能傷害加成超過門檻後只算一半（神話＋關鍵被動＋秘傳疊太多時趨緩）
+  const _sdSum = (cm.skillDmgPct || 0) + buffSkillDmgPct;
+  const _sdEff = _sdSum > BALANCE.cap.skillDmgKnee ? BALANCE.cap.skillDmgKnee + (_sdSum - BALANCE.cap.skillDmgKnee) * BALANCE.cap.skillDmgRate : _sdSum;
+  const finalSkillDmgMult = Number((skillDmgMult * (1 + _sdEff / 100)).toFixed(3));
   const resourceCostMult = Math.max(0.65, Number((1 - ((buffs.sageUntil || 0) > nowTs ? 0.14 : 0) - Math.min(0.18, (1 - cdrMult) * 0.35)).toFixed(3)));
   const finalDps = Math.round((atk * (1 + (finalCritRate / 100) * ((finalCritDmg - 100) / 100))) / (finalAtkInterval / 1000));
 
@@ -478,7 +481,7 @@ export function recalcPlayerStats(state) {
     maxHp: finalMaxHp,
     maxMp: finalMaxMp,
     mpRegenPerSec: finalMpRegen,
-    atk: Math.round(((ks?.id === 'pk_martyr_crown') ? (atk + finalArmor * 1.8) : atk) * egAtkMult + finalArmor * ((eg.armorToAtkPct || 0) / 100)),
+    atk: Math.round(((ks?.id === 'pk_martyr_crown') ? (atk + finalArmor * 1.8) : atk) * egAtkMult + finalArmor * (Math.min(BALANCE.cap.armorToAtkPct, eg.armorToAtkPct || 0) / 100)),
     atkIntervalMs: finalAtkInterval,
     critRate: finalCritRate,
     critDmg: finalCritDmg,

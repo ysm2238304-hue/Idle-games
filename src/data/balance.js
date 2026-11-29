@@ -11,8 +11,9 @@ export const BALANCE = {
       { upTo: 100, growth: 1.105 },  // Lv.81～100
     ],
     // V330：Lv.100 之後改為多項式 need(lv) = need(100) × (lv/100)^exponent，取代原本每級 ×1.105 的指數牆
-    // （原曲線 Lv.200 需 8.3e11、Lv.300 需 1.8e16，實際上不可能到達）。階段 2 加入階級經驗倍率後再重新校準。
-    peak: { startLevel: 100, exponent: 1.5 },
+    // （原曲線 Lv.200 需 8.3e11、Lv.300 需 1.8e16，實際上不可能到達）。
+    // V343 校準：指數 1.5 → 1.2，配合階級經驗倍率 1.12 → 1.24（見 docs/sim-calibration-v343.md）。
+    peak: { startLevel: 100, exponent: 1.2 },
   },
   // 等級差經驗懲罰：高於「推薦等級 = 關卡 × 0.95」5 級以上，每多 1 級 -9%（最低 ×0.1）。
   // V330：計算時玩家等級最多算到 peakCap（巔峰等級不再被關卡 100 的推薦等級懲罰到幾乎無經驗）。
@@ -66,7 +67,7 @@ export const BALANCE = {
   // 倍率 = (T≥1 時再乘 xxxJump) × xxx^階級，所以 T1 就比 T0 難一大截（避免 T0 的 100 關內容遠弱於後期玩家，前幾階形同虛設）。
   // 怪物血量／攻擊／護甲 = hp／atk／armor；經驗 exp、金幣 gold 只小幅放大（等級靠這個爆炸會讓巔峰等級失去意義）；掉落裝備固定值 = loot；輪迴魂晶 +rebirthCrystalPerTier。
   // 在目前階級擊破第 100 關首領（第 10 章最終首領）即解鎖下一階。參數由 tools/sim 依實際成長曲線校準。
-  tier: { max: 16, hp: 2.0, atk: 1.74, armor: 1.41, exp: 1.12, gold: 1.3, loot: 1.25, lootPct: 0.12, hpJump: 2000, atkJump: 21, armorJump: 4.6, lootJump: 1400, rebirthCrystalPerTier: 0.25, unlockStage: 100 },
+  tier: { max: 16, hp: 2.0, atk: 1.74, armor: 1.41, exp: 1.24, gold: 1.3, loot: 1.25, lootPct: 0.12, hpJump: 2000, atkJump: 21, armorJump: 4.6, lootJump: 1400, rebirthCrystalPerTier: 0.25, unlockStage: 100 },
   // 裝備與寵物強化
   enhance: {
     // 索引 = 目前強化等級（0 → +1 的機率為第 0 格）；+10 之後為「突破」階段（V333）
@@ -131,6 +132,8 @@ export const BALANCE = {
     { prefix: '虛空・', minTier: 3, mult: 1.55 },
     { prefix: '終焉・', minTier: 6, mult: 1.9 },
   ], baseChance: 0.25, perTier: 0.1, maxChance: 0.7 },
+  // V343 戰力疊加上限（神話暗金、關鍵被動、秘傳全疊滿時避免單一路線爆表；見 tools/qa/stack.mjs）
+  cap: { lifesteal: 60, armorToAtkPct: 300, skillDmgKnee: 300, skillDmgRate: 0.5 },
   // 離線收益
   offline: {
     minElapsedSec: 25,
