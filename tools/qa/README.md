@@ -27,6 +27,9 @@
 | `mkloadout.mjs 專案根 版本號 職業` | 讀取 `seedgear_<職業>.json`，補上 6 招技能組合與技能等級，輸出 `seedskill_<職業>.json`（在工作目錄產生）。**首領測試務必用它**：只裝預設 1 招（死靈是召喚骷髏）時傷害極低，會誤判成首領打不死 |
 | `probe.js S BASE seed.json 章 秒數` | 每 3 秒取樣首領血量、詞綴、血圖騰與英雄屬性，用來判斷是真的卡關還是輸出不足 |
 | `boss.js S BASE seed.json 章節,… 秒數` | 進入指定章節戰鬥，取樣首領是否出現、能否擊殺、是否卡住或出現 NaN |
+| `pets.js S BASE seedskill.json` | 寵物完整流程：召喚（精華不足鎖定、稀有度分佈）、出戰／卸下、強化到 +10、單隻／一鍵分解、圖鑑（分解後仍保留）、帶寵物戰鬥 |
+| `skilltree.js S BASE seedgear資料夾 [職業,…]` | 技能樹：洗點、100 點逐次投點、等級上限 10、手動「裝」、關鍵被動切換、再洗點校準、配點後戰鬥 |
+| `achieve.js` / `bounty.js` / `rebirth.js` / `tower.js` / `allskills.js` / `fresh.js` | 成就領獎、討伐令 10 章、輪迴 3–4 輪、無盡塔、全技能施放次數統計、全新玩家流程（共用 `lib.js` 的 `boot`） |
 | `oldsave.mjs 專案根 版本號 [variants.json]` | 22 種舊檔／壞檔（缺欄位、錯型別、已移除技能、關卡 0／負數…）讀檔後算屬性，不得拋錯、不得非有限值；第三參數可輸出變形存檔給 `oldsave_boot.js` |
 | `oldsave_boot.js S BASE variants.json` | 把上述每種存檔實際載入遊戲，不得有 pageerror／console 錯誤，且能進入主城或戰鬥 |
 | `soak.js S BASE seed.json 章 分鐘` | 戰鬥與主城來回切換長時間掛機，每 15 秒取樣記憶體、FPS、場景物件數、補間數、貼圖數；結尾輸出記憶體前後段差異 |

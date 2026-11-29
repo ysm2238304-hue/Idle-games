@@ -1,24 +1,24 @@
-import { renderTownFacilityModal } from './NpcModalRenderer.js?v=327';
-import { TEMPERING_MANUALS } from '../data/items.js?v=327';
-import { temperItem } from '../logic/lootGen.js?v=327';
-import { SKILL_BUILD_SPECS, KEYSTONE_PASSIVES, getActiveKeystone } from '../logic/buildEngine.js?v=327';
-import { UniversalTooltip } from './UniversalTooltip.js?v=327';
-import { TOWN_SPLASHES } from '../data/towns/splashes.js?v=327';
-import { CLASSES } from '../data/classes.js?v=327';
-import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=327';
-import { RANGER_SKILLS } from '../data/rangerSkills.js?v=327';
-import { MAGE_SKILLS } from '../data/mageSkills.js?v=327';
-import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=327';
-import { NECRO_SKILLS } from '../data/necroSkills.js?v=327';
-import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=327';
-import { EQUIP_SLOTS, CLASS_REQ_LABELS, RARITIES, BASE_ITEMS, SET_DEFINITIONS } from '../data/items.js?v=327';
-import { PET_CATALOG, PET_SCHOOLS, getPetDef, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo } from '../data/pets.js?v=327';
-import { getClaimableAchievementCount } from '../data/achievements.js?v=327';
-import { getEnhanceRate, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=327';
-import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=327';
-import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=327';
-import { calcItemPower, getSalvageReward } from '../logic/lootGen.js?v=327';
-import { formatNum, getExpToNext, getUpgradeCost, calcRebirthCrystals } from '../logic/statCalc.js?v=327';
+import { renderTownFacilityModal } from './NpcModalRenderer.js?v=328';
+import { TEMPERING_MANUALS } from '../data/items.js?v=328';
+import { temperItem } from '../logic/lootGen.js?v=328';
+import { SKILL_BUILD_SPECS, KEYSTONE_PASSIVES, getActiveKeystone } from '../logic/buildEngine.js?v=328';
+import { UniversalTooltip } from './UniversalTooltip.js?v=328';
+import { TOWN_SPLASHES } from '../data/towns/splashes.js?v=328';
+import { CLASSES } from '../data/classes.js?v=328';
+import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=328';
+import { RANGER_SKILLS } from '../data/rangerSkills.js?v=328';
+import { MAGE_SKILLS } from '../data/mageSkills.js?v=328';
+import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=328';
+import { NECRO_SKILLS } from '../data/necroSkills.js?v=328';
+import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=328';
+import { EQUIP_SLOTS, CLASS_REQ_LABELS, RARITIES, BASE_ITEMS, SET_DEFINITIONS } from '../data/items.js?v=328';
+import { PET_CATALOG, PET_SCHOOLS, getPetDef, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=328';
+import { getClaimableAchievementCount } from '../data/achievements.js?v=328';
+import { getEnhanceRate, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=328';
+import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=328';
+import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=328';
+import { calcItemPower, getSalvageReward } from '../logic/lootGen.js?v=328';
+import { formatNum, getExpToNext, getUpgradeCost, calcRebirthCrystals } from '../logic/statCalc.js?v=328';
 
 const STAT_LABELS = {
   atkFlat: '攻擊力',
@@ -1220,7 +1220,7 @@ export class DashboardUI {
     const eqUpg = eqRec?.upgradeLevel || 0;
     const eqSch = eqPet ? PET_SCHOOLS[eqPet.school] : null;
     const eqRar = eqPet ? getPetRarityMeta(eqPet.rarity) : null;
-    const codex = getPetCodexInfo(pets, state.petCodex);
+    const codex = getPetCodexInfo(pets, codexIds(state));
     const pickR = getPetPickupRadius(eqPet, eqUpg);
     const activeSub = this._petPanelTab || 'owned';
     if (!box._v232PetTipBound) {

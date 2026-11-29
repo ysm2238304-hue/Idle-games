@@ -1,5 +1,5 @@
 // 24 項分階段成就里程碑與專屬稱號系統 (v97)
-import { getPetCodexInfo } from './pets.js?v=327';
+import { getPetCodexInfo, codexIds } from './pets.js?v=328';
 
 export const ACHIEVEMENTS = [
   // === 狩獵征途 (6) ===
@@ -19,10 +19,10 @@ export const ACHIEVEMENTS = [
   { id: 'set_4',      cat: '神裝鍛造', name: '完全體神裝',   desc: '同時穿戴 4 件綠色套裝裝備',   goal: 4,    val: (s) => countWornSet(s), reward: { crystals: 10, protectStones: 3, title: '翠綠神裝王' } },
 
   // === 靈獸收藏 (6) ===
-  { id: 'pet_3',      cat: '靈獸收藏', name: '靈獸契約師',   desc: '圖鑑解鎖 3 隻不同寵物',       goal: 3,    val: (s) => getPetCodexInfo(s.pets, s.petCodex).count, reward: { petEssence: 25, crystals: 2 } },
-  { id: 'pet_10',     cat: '靈獸收藏', name: '萬獸之友',     desc: '圖鑑解鎖 10 隻不同寵物',      goal: 10,   val: (s) => getPetCodexInfo(s.pets, s.petCodex).count, reward: { petEssence: 60, crystals: 5, title: '萬獸之友' } },
-  { id: 'pet_20',     cat: '靈獸收藏', name: '深淵馴獸王',   desc: '圖鑑解鎖 20 隻不同寵物',      goal: 20,   val: (s) => getPetCodexInfo(s.pets, s.petCodex).count, reward: { petEssence: 120, crystals: 10, title: '深淵馴獸王' } },
-  { id: 'pet_30',     cat: '靈獸收藏', name: '全靈獸制霸',   desc: '集齊全部 30 隻寵物圖鑑',      goal: 30,   val: (s) => getPetCodexInfo(s.pets, s.petCodex).count, reward: { crystals: 25, protectStones: 6, title: '創世靈獸皇' } },
+  { id: 'pet_3',      cat: '靈獸收藏', name: '靈獸契約師',   desc: '圖鑑解鎖 3 隻不同寵物',       goal: 3,    val: (s) => getPetCodexInfo(s.pets, codexIds(s)).count, reward: { petEssence: 25, crystals: 2 } },
+  { id: 'pet_10',     cat: '靈獸收藏', name: '萬獸之友',     desc: '圖鑑解鎖 10 隻不同寵物',      goal: 10,   val: (s) => getPetCodexInfo(s.pets, codexIds(s)).count, reward: { petEssence: 60, crystals: 5, title: '萬獸之友' } },
+  { id: 'pet_20',     cat: '靈獸收藏', name: '深淵馴獸王',   desc: '圖鑑解鎖 20 隻不同寵物',      goal: 20,   val: (s) => getPetCodexInfo(s.pets, codexIds(s)).count, reward: { petEssence: 120, crystals: 10, title: '深淵馴獸王' } },
+  { id: 'pet_30',     cat: '靈獸收藏', name: '全靈獸制霸',   desc: '集齊全部 30 隻寵物圖鑑',      goal: 30,   val: (s) => getPetCodexInfo(s.pets, codexIds(s)).count, reward: { crystals: 25, protectStones: 6, title: '創世靈獸皇' } },
   { id: 'pet_enh_6',  cat: '靈獸收藏', name: '覺醒靈獸',     desc: '任意寵物強化達 +6',           goal: 6,    val: (s) => maxPetLv(s), reward: { petEssence: 45, protectStones: 2 } },
   { id: 'pet_enh_10', cat: '靈獸收藏', name: '神話夥伴',     desc: '任意寵物強化達 +10 滿階',     goal: 10,   val: (s) => maxPetLv(s), reward: { petEssence: 150, crystals: 15, title: '神話馴獸師' } },
 

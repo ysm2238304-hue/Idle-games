@@ -1,5 +1,5 @@
 // 30 隻「技能特效&衍生型」寵物資料庫 (v214 - 掉率與裝備 10 章硬核曲線同步)
-import { RARITIES } from './items.js?v=327';
+import { RARITIES } from './items.js?v=328';
 
 export const PET_SCHOOLS = {
   fire:      { id: 'fire',      label: '熾炎衍生', color: '#f97316', fxKey: 'mfx_meteor_flame', derivative: 'fire_wave' },
@@ -128,6 +128,11 @@ export function getPetPickupRadius(petDef, upgLv = 0) {
   if (!petDef) return 58;
   const base = { common: 110, magic: 130, rare: 150, legendary: 175, set: 195 }[petDef.rarity] || 110;
   return Math.min(240, base + upgLv * 5);
+}
+
+// 圖鑑已解鎖 ID：petCodex（舊欄位）＋ unlockedPets（召喚時寫入、分解後不會消失）
+export function codexIds(state) {
+  return [...((state && state.petCodex) || []), ...((state && state.unlockedPets) || [])];
 }
 
 export function getPetCodexInfo(pets = [], unlockedIds = []) {

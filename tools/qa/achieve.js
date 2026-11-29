@@ -34,7 +34,7 @@ const seed = JSON.parse(require('fs').readFileSync(SEEDFILE, 'utf8'));
   const again = await p.evaluate(() => document.querySelectorAll('#modal-ach-tower [data-claim-ach]:not([disabled])').length);
   rec('已領成就不再出現領取鍵', again === 0, `剩 ${again}`);
   // 總量檢查：連點兩次不應造成獎勵翻倍（以 24 項獎勵總和上限檢核）
-  const rewardSum = await p.evaluate(async () => { const m = await import('/src/data/achievements.js?v=327'); const t = { dust: 0, soulCrystals: 0, crystals: 0, petEssence: 0, gold: 0 }; m.ACHIEVEMENTS.forEach((a) => Object.entries(a.reward || {}).forEach(([k, v]) => { t[k] = (t[k] || 0) + v; })); return t; });
+  const rewardSum = await p.evaluate(async () => { const m = await import('/src/data/achievements.js?v=328'); const t = { dust: 0, soulCrystals: 0, crystals: 0, petEssence: 0, gold: 0 }; m.ACHIEVEMENTS.forEach((a) => Object.entries(a.reward || {}).forEach(([k, v]) => { t[k] = (t[k] || 0) + v; })); return t; });
   const dustGain = after.dust - prep.dust;
   rec('粉塵增加量等於所有成就獎勵總和（沒有重複發放）', dustGain === rewardSum.dust, `增加 ${dustGain}，獎勵總和 ${rewardSum.dust}`);
   // 稱號
