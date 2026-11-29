@@ -49,11 +49,26 @@ def key_out(im, key, tol):
     lo, hi = tol * 0.55, tol * 1.15
     alpha = np.clip((dist - lo) / max(1.0, hi - lo), 0, 1)
     alpha = np.minimum(alpha, a[:, :, 3] / 255.0)
+    if key in ('green', 'magenta') or (key == 'auto' and (kc[1] > 200 and kc[0] < 80)):
+        # 邊緣帶（透明區往內 4px）：與背景色同色系的像素是背景混色殘留，依「偏色程度」降低不透明度
+        hole = Image.fromarray(((alpha < 0.5) * 255).astype(np.uint8))
+        band = np.array(hole.filter(ImageFilter.MaxFilter(9))) > 0
+        rr, gg, bb_ = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
+        if kc[1] > 200 and kc[0] < 80:
+            excess = gg - np.maximum(rr, bb_)
+        else:
+            excess = np.minimum(rr, bb_) - gg
+        cut = np.clip((excess - 30) / 110.0, 0, 1)
+        alpha = np.where(band, alpha * (1 - cut), alpha)
+        # 封閉的小洞（手臂與長矛之間、破披風縫隙）裡殘留的亮背景色：全圖範圍直接去掉（正常衣物不會這麼偏色）
+        alpha = np.where((excess > 100) & ((gg if kc[1] > 200 and kc[0] < 80 else rr) > 140), 0, alpha)
     A = Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3))   # 內縮 1px，去掉殘邊
     alpha = np.array(A).astype(float) / 255.0
     out = a.copy()
     # 去色溢：邊緣像素把背景色分量壓回
     edge = (alpha > 0) & (alpha < 0.98)
+    if key in ('green', 'magenta', 'auto'):
+        edge = edge | (np.array(Image.fromarray(((alpha < 0.5) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9))) > 0)
     r, g, b = out[:, :, 0].astype(float), out[:, :, 1].astype(float), out[:, :, 2].astype(float)
     if kc[1] > 200 and kc[0] < 80:          # 綠幕
         g = np.where(edge | (alpha < 1), np.minimum(g, np.maximum(r, b)), g)
