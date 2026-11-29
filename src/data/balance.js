@@ -87,6 +87,19 @@ export const BALANCE = {
     },
     equipPerLv: 0.12, petPerLv: 0.18,
   },
+  // 技能等級（V334）：上限 10 → 20；+10 之前的強度與舊版相同，之後每級只算 slope 級的基礎傷害，另有里程碑加成
+  skill: {
+    maxLevel: 20,
+    softLevel: 10,
+    slope: 0.5,
+    milestones: [
+      { lv: 12, dmgPct: 6 },
+      { lv: 14, cdPct: 4 },
+      { lv: 16, dmgPct: 8, overpowerPct: 2 },
+      { lv: 18, cdPct: 4 },
+      { lv: 20, dmgPct: 15, luckyPct: 4 },
+    ],
+  },
   // 鐵匠：詞綴重擲與重鑄（V333）
   forge: {
     // 洗鍊全部詞綴（可鎖定一條）：金幣 = 等級 × 120（傳奇／套裝 ×2），鎖定 ×1.5＋15 粉塵

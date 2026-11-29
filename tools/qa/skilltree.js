@@ -1,5 +1,5 @@
-// 技能樹配點：每個職業在 Lv.100 把技能點全部投入（+1 鈕），驗證每按一次扣 1 點、等級不超過上限（10）、
-// 所有技能預設 Lv.1（UI 以 Lv1 起算，投點不再自動裝備）、手動「裝」可裝上技能、關鍵被動可切換、洗點後點數與等級校準且技能欄清空、全程無 NaN
+// 技能樹配點：每個職業在 Lv.100 把技能點全部投入（+1 鈕），驗證每按一次扣 1 點、等級不超過上限（20，V334）、
+// 所有技能預設 Lv.1（UI 以 Lv1 起算；V334 起第一次學會的技能會自動裝進空格）、手動「裝」可裝上技能、關鍵被動可切換、洗點後點數與等級校準且技能欄清空、全程無 NaN
 // 用法：node tools/qa/skilltree.js <S> <BASE> <seedgear 資料夾> [職業,…]
 const { boot } = require('./lib.js');
 const fs = require('fs');
@@ -28,9 +28,10 @@ const [,, S, BASE, DIR, CL] = process.argv;
       if (after > before) wrongDelta++;
     }
     const r1 = await st();
-    const overMax = Object.entries(r1.tree).filter(([, v]) => v > 10).map(([k, v]) => `${k}=${v}`);
+    const overMax = Object.entries(r1.tree).filter(([, v]) => v > 20).map(([k, v]) => `${k}=${v}`);
     rec('逐次投點：點數不會增加、扣點量正確', wrongDelta === 0, `按了 ${presses} 次，剩 ${r1.sp} 點`);
-    rec('沒有技能等級超過上限 10', overMax.length === 0, overMax.join(','));
+    rec('沒有技能等級超過上限 20', overMax.length === 0, overMax.join(','));
+    rec('技能可升到 Lv.11 以上（突破舊上限 10）', Math.max(0, ...Object.values(r1.tree)) > 10, `最高 ${Math.max(0, ...Object.values(r1.tree))}`);
     rec('投點後點數非負、無 NaN', r1.sp >= 0 && !r1.nan);
     rec('投點後技能等級上升（>=2）', Object.values(r1.tree).some((v) => v >= 2), `最高 ${Math.max(0, ...Object.values(r1.tree))}`);
     // 手動裝備

@@ -8,6 +8,8 @@ import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=333';
 import { NECRO_SKILLS } from '../data/necroSkills.js?v=333';
 import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=333';
 import { RARITIES } from '../data/items.js?v=333';
+import { getAutoCastRules, applyAutoCastRules } from '../logic/autoCast.js?v=333';
+import { effSkillLevel } from '../logic/skillLevel.js?v=333';
 import { petEnhanceMult } from '../logic/enhanceSystem.js?v=333';
 import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=333';
 import { createStageEncounters, spawnSingleMonster, getChapterIdx, getStageLabel, ZONE_OBSTACLES } from '../data/monsters.js?v=333';
@@ -1034,7 +1036,7 @@ export class BattleScene extends Phaser.Scene {
       const stInfo = this.getStats();
       const cd = Math.round(sk.cooldownMs * (stInfo.cdrMult || 1));
       const plan = this.getSkillResourcePlan(sid, lvl, stInfo, slotIdx);
-      return { id: sid, name: sk.name, cooldownMs: cd, level: lvl, cid, mpCost: plan.mpCost, hpCostPct: plan.hpCostPct, tier: plan.tier };
+      return { id: sid, name: sk.name, cooldownMs: cd, level: lvl, effLevel: effSkillLevel(lvl), cid, mpCost: plan.mpCost, hpCostPct: plan.hpCostPct, tier: plan.tier };
     }
     if (slotIdx > 0) return null;
     const cls = CLASSES[cid] || CLASSES.mage;
@@ -1208,17 +1210,17 @@ export class BattleScene extends Phaser.Scene {
     }
 
     if (info.cid === 'warrior') {
-      this.castWarriorSkill(info.id, info.level, stNow, isManual);
+      this.castWarriorSkill(info.id, info.effLevel ?? info.level, stNow, isManual);
     } else if (info.cid === 'ranger') {
-      this.castRangerSkill(info.id, info.level, stNow, isManual);
+      this.castRangerSkill(info.id, info.effLevel ?? info.level, stNow, isManual);
     } else if (info.cid === 'mage') {
-      this.castMageSkill(info.id, info.level, stNow, isManual);
+      this.castMageSkill(info.id, info.effLevel ?? info.level, stNow, isManual);
     } else if (info.cid === 'paladin') {
-      this.castPaladinSkill(info.id, info.level, stNow, isManual);
+      this.castPaladinSkill(info.id, info.effLevel ?? info.level, stNow, isManual);
     } else if (info.cid === 'necro') {
-      this.castNecroSkill(info.id, info.level, stNow, isManual);
+      this.castNecroSkill(info.id, info.effLevel ?? info.level, stNow, isManual);
     } else if (info.cid === 'assassin') {
-      this.castAssassinSkill(info.id, info.level, stNow, isManual);
+      this.castAssassinSkill(info.id, info.effLevel ?? info.level, stNow, isManual);
     }
     this.lungeHeroJuice(1.09, 0.93);
     return true;
@@ -1579,7 +1581,16 @@ export class BattleScene extends Phaser.Scene {
       if (this.isAutoAttackEnabled() && dist <= autoCastRange && time >= (this._nextAutoCastAt || 0)) {
         const eqIds = this.getState()?.equippedSkillsByClass?.[cid] || [];
         const smartOrder = getSmartAutoSlotOrder(eqIds, this.monsters, time);
-        const orderToTry = smartOrder.length ? smartOrder : [0, 1, 2, 3, 4, 5];
+        // V334：依每個槽位的自動施放條件過濾與調整優先序（沒設定 = 隨時、智慧排序，與舊行為相同）
+        const acRules = getAutoCastRules(this.getState(), cid);
+        const aliveMobs = this.monsters.filter((m) => m && m.hp > 0);
+        const acCtx = {
+          hpPct: this.playerMaxHp > 0 ? (this.playerHp / this.playerMaxHp) * 100 : 100,
+          mpPct: this.playerMaxMp > 0 ? (this.playerMp / this.playerMaxMp) * 100 : 0,
+          hasBoss: aliveMobs.some((m) => m.isBoss || m.isMiniBoss || m.isElite),
+          packCount: aliveMobs.length,
+        };
+        const orderToTry = smartOrder.length ? applyAutoCastRules(smartOrder, acRules, acCtx) : [];
         for (const sIdx of orderToTry) {
           if (this.castSkillSlot(sIdx)) {
             this._nextAutoCastAt = time + 320;

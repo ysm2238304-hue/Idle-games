@@ -7,6 +7,9 @@ const save = await import(`${R}/logic/saveSystem.js${ver}`);
 const enh = await import(`${R}/logic/enhanceSystem.js${ver}`);
 const stat = await import(`${R}/logic/statCalc.js${ver}`);
 const loot = await import(`${R}/logic/lootGen.js${ver}`);
+const skl = await import(`${R}/logic/skillLevel.js${ver}`);
+const beng = await import(`${R}/logic/buildEngine.js${ver}`);
+const ac = await import(`${R}/logic/autoCast.js${ver}`);
 const out = [];
 const bad = (m) => out.push('FAIL ' + m);
 const ok = (m) => out.push('ok   ' + m);
@@ -367,6 +370,50 @@ const ok = (m) => out.push('ok   ' + m);
     const base = save.createInitialState('warrior'); base.level = 60; const a0 = stat.recalcPlayerStats ? stat.recalcPlayerStats(base).atk : 0; base.crystalShop = { blessing: 60 }; const a1 = stat.recalcPlayerStats ? stat.recalcPlayerStats(base).atk : 0;
     if (a1 > a0) ok(`深淵加護實際提升攻擊（${a0} → ${a1}）`); else bad(`深淵加護未生效 ${a0} → ${a1}`); }
   const rc = enh.getReforgeCost({ level: 80, rarity: 'legendary' }); if (rc.gold > 0 && rc.dust > 0 && Number.isFinite(rc.gold)) ok('重鑄成本為正且有限'); else bad('重鑄成本');
+}
+
+// ---- V334：技能等級 10 → 20 ----
+{
+  let same = true; let mono = true;
+  for (let l = 0; l <= 20; l++) { const e = skl.effSkillLevel(l); if (l <= 10 && e !== l) same = false; if (l > 0 && e <= skl.effSkillLevel(l - 1)) mono = false; }
+  if (same && mono && skl.SKILL_MAX_LEVEL === 20 && skl.effSkillLevel(99) === skl.effSkillLevel(20)) ok(`有效等級：Lv.10 以內不變、之後每級 +0.5（Lv.20 = ${skl.effSkillLevel(20)}）、超過上限夾住`); else bad('effSkillLevel');
+  const m10 = skl.skillMilestoneBonus(10), m12 = skl.skillMilestoneBonus(12), m20 = skl.skillMilestoneBonus(20);
+  if (Object.values(m10).every((v) => v === 0) && m12.dmgPct > 0 && m20.dmgPct > m12.dmgPct && m20.cdPct > 0) ok('里程碑：Lv.10 以內為 0，Lv.12／20 逐步累積'); else bad('里程碑加成');
+  let diff = 0; let skillN = 0; let bad2 = 0;
+  const specs = Object.keys(beng.SKILL_BUILD_SPECS);
+  const st = { classId: 'warrior', skillSpecs: {} };
+  for (const id of specs) {
+    skillN++;
+    const a = beng.computeSkillBuildMods(st, 'warrior', id, 10); const a2 = beng.computeSkillBuildMods(st, 'warrior', id, 9);
+    const b = beng.computeSkillBuildMods(st, 'warrior', id, 20);
+    if (!(b.dmgMult > a.dmgMult && b.cdMult < a.cdMult && b.luckyChance > a.luckyChance && b.overpowerChance > a.overpowerChance)) diff++;
+    if (![a.dmgMult, a.cdMult, b.dmgMult, b.cdMult, b.luckyChance].every(Number.isFinite) || a.dmgMult !== a2.dmgMult) bad2++;
+  }
+  if (!diff && !bad2) ok(`技能 build 修正：${skillN} 個技能 Lv.20 > Lv.10 且數值有限，Lv.9 與 Lv.10 相同（舊強度不變）`); else bad(`build 修正 diff=${diff} bad=${bad2}`);
+}
+
+// ---- V334：自動施放條件 ----
+{
+  const st = {};
+  const d = ac.getAutoCastRules(st, 'mage');
+  if (d.length === 6 && d.every((r) => r.cond === 'always' && r.prio === 'smart')) ok('自動施放：沒設定時預設為「隨時＋智慧排序」（與舊行為相同）'); else bad('自動施放預設值');
+  const bad1 = ac.getAutoCastRules({ autoCastByClass: { mage: [{ cond: 'zzz', prio: 5 }, null, 'x'] } }, 'mage');
+  if (bad1.every((r) => r.cond === 'always' && r.prio === 'smart')) ok('自動施放：壞資料（未知條件／錯型別）一律回復預設'); else bad('自動施放壞資料');
+  const changed = ac.setAutoCastRule(st, 'mage', 1, { cond: 'boss', prio: 'first' }); const again = ac.setAutoCastRule(st, 'mage', 1, { cond: 'boss' });
+  if (changed && !again && ac.getAutoCastRules(st, 'mage')[1].cond === 'boss' && !ac.setAutoCastRule(st, 'mage', 9, { cond: 'boss' })) ok('自動施放：設定／重複設定／越界槽位'); else bad('setAutoCastRule');
+  const ctxOf = (o) => ({ hpPct: 100, mpPct: 50, hasBoss: false, packCount: 1, ...o });
+  const t = [
+    ['always', ctxOf({}), true], ['boss', ctxOf({}), false], ['boss', ctxOf({ hasBoss: true }), true], ['pack', ctxOf({ packCount: 3 }), false], ['pack', ctxOf({ packCount: 4 }), true],
+    ['hpBelow50', ctxOf({ hpPct: 49 }), true], ['hpBelow50', ctxOf({ hpPct: 50 }), false], ['hpBelow30', ctxOf({ hpPct: 20 }), true], ['mpAbove60', ctxOf({ mpPct: 61 }), true], ['mpAbove60', ctxOf({ mpPct: 60 }), false],
+    ['mpAbove30', ctxOf({ mpPct: 31 }), true], ['manual', ctxOf({ hasBoss: true, packCount: 9 }), false], ['unknown', ctxOf({}), true],
+  ];
+  const fails = t.filter(([c, x, exp]) => ac.autoCastCondOk(c, x) !== exp);
+  if (!fails.length) ok(`自動施放：${t.length} 組條件判斷正確`); else bad('條件判斷 ' + JSON.stringify(fails.map((f) => f[0])));
+  const rules = [{ cond: 'always', prio: 'last' }, { cond: 'boss', prio: 'first' }, { cond: 'manual', prio: 'smart' }];
+  const o1 = ac.applyAutoCastRules([2, 0, 1], rules, ctxOf({}));
+  const o2 = ac.applyAutoCastRules([2, 0, 1], rules, ctxOf({ hasBoss: true }));
+  if (JSON.stringify(o1) === '[0]' && JSON.stringify(o2) === '[1,0]') ok('自動施放：條件過濾（手動槽永不入列、首領條件）與優先／墊底排序'); else bad(`排序 ${JSON.stringify(o1)} ${JSON.stringify(o2)}`);
+  if (JSON.stringify(ac.applyAutoCastRules([1, 0, 2], [], ctxOf({}))) === '[1,0,2]' && ac.applyAutoCastRules(null, null, ctxOf({})).length === 0) ok('自動施放：無規則時順序不變、空輸入安全'); else bad('無規則排序');
 }
 
 console.log(out.join('\n'));

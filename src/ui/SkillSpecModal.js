@@ -1,3 +1,4 @@
+import { effSkillLevel, skillMilestoneBonus, SKILL_MAX_LEVEL } from '../logic/skillLevel.js?v=333';
 /**
  * SkillSpecModal.js (v233)
  * 暗黑 4 風格「4 階技能專精樹（Lv.2 / Lv.4 三選一 / Lv.6 屬性轉化 / Lv.8 幸運一擊）」＋「5 格快捷列配置」視窗
@@ -151,7 +152,7 @@ export class SkillSpecModal {
               <div style="flex:1;">
                 <div style="font-size:16px;font-weight:900;color:#fde68a;">${activeSk.name} <span style="font-size:12px;color:#4ade80;">目前等級 Lv.${lvl}</span></div>
                 <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">${activeSk.desc || ''}</div>
-                <div style="font-size:11.5px;color:#93c5fd;margin-top:3px;">${activeSk.getDetail ? activeSk.getDetail(lvl) : ''}</div>
+                <div style="font-size:11.5px;color:#93c5fd;margin-top:3px;">${activeSk.getDetail ? activeSk.getDetail(effSkillLevel(lvl)) : ''}</div>
               </div>
             </div>
 

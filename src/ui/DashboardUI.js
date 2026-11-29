@@ -14,6 +14,8 @@ import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=333';
 import { EQUIP_SLOTS, CLASS_REQ_LABELS, RARITIES, BASE_ITEMS, SET_DEFINITIONS } from '../data/items.js?v=333';
 import { PET_CATALOG, PET_SCHOOLS, getPetDef, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=333';
 import { getClaimableAchievementCount } from '../data/achievements.js?v=333';
+import { AUTOCAST_CONDS, AUTOCAST_PRIOS, getAutoCastRules, setAutoCastRule } from '../logic/autoCast.js?v=333';
+import { SKILL_MAX_LEVEL, effSkillLevel } from '../logic/skillLevel.js?v=333';
 import { getEnhanceRate, getEffectiveEnhanceRate, equipEnhanceMult, petEnhanceMult, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=333';
 import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=333';
 import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=333';
@@ -1096,7 +1098,7 @@ export class DashboardUI {
                     <img src="${sk.icon}" alt="${sk.name}" />
                     <div class="v238-st-name">${sk.name}</div>
                     <div class="v238-st-acts">
-                      <button type="button" class="v238-st-mini-btn" data-st-up="${sk.treeNodeId}" ${sp > 0 && lv < 10 ? '' : 'disabled style="opacity:0.4;"'}>+1</button>
+                      <button type="button" class="v238-st-mini-btn" data-st-up="${sk.treeNodeId}" ${sp > 0 && lv < SKILL_MAX_LEVEL ? '' : 'disabled style="opacity:0.4;"'}>+1</button>
                       <button type="button" class="v238-st-mini-btn" data-st-eq="${sk.id}">裝</button>
                     </div>
                   </div>
@@ -1141,9 +1143,19 @@ export class DashboardUI {
         if ((state.skillPoints || 0) <= 0) return;
         if (!state.skillTree) state.skillTree = {};
         const cur = Math.max(1, Number(state.skillTree[nid] || 1));
-        if (cur >= 10) return;
+        if (cur >= SKILL_MAX_LEVEL) return;
+        const wasUnlearned = !(Number(state.skillTree[nid]) > 0);
         state.skillTree[nid] = cur + 1;
         state.skillPoints = Math.max(0, (state.skillPoints || 0) - 1);
+        // V334 (D5)：第一次學會的技能，若技能欄有空格就自動裝上（只補空格，不會頂掉已裝的技能）
+        if (wasUnlearned) {
+          const learned = Object.values(book).find((s) => s.treeNodeId === nid);
+          const cur5 = state.equippedSkillsByClass?.[cid];
+          if (learned && Array.isArray(cur5) && !cur5.includes(learned.id)) {
+            const empty = cur5.slice(0, 3).findIndex((x) => !x); // 介面只有 3 個技能槽
+            if (empty >= 0) { cur5[empty] = learned.id; window.__IDLE_ARPG_BRIDGE__?.addLog?.(`⚡ 新技能【${learned.name}】已自動裝上技能欄 ${empty + 1}`, 'system'); }
+          }
+        }
         this.renderSkillTree(state);
         this.renderDockSkillSlots(state);
         window.__IDLE_ARPG_BRIDGE__?.saveNow?.();
@@ -1357,6 +1369,7 @@ export class DashboardUI {
     }
 
     const eq = state.equippedSkillsByClass?.[cid] || [];
+    const acRules = getAutoCastRules(state, cid);
     const keys = ['Space', 'E', 'R'];
 
     let slotsHtml = '<div class="section-subtitle">目前已裝備主動技能（掛機自動輪替／可按快捷鍵施放）</div><div class="equipped-skills-row">';
@@ -1368,6 +1381,10 @@ export class DashboardUI {
           ${sk
             ? `<img src="${sk.icon}" alt="${sk.name}" /><strong>${sk.name}</strong>`
             : `<span style="color:#64748b;font-size:12px;">空欄位</span>`}
+          ${sk ? `<div class="ac-rule" style="margin-top:6px;display:flex;flex-direction:column;gap:3px;font-size:11px;">
+            <select class="ac-cond" data-ac-slot="${i}" title="自動施放條件（只影響掛機自動施放，手動按鍵不受限）" style="background:#111827;color:#e2e8f0;border:1px solid #475569;border-radius:4px;padding:2px;">${AUTOCAST_CONDS.map((c) => `<option value="${c.id}" ${acRules[i].cond === c.id ? 'selected' : ''}>${c.label}</option>`).join('')}</select>
+            <select class="ac-prio" data-ac-slot="${i}" title="自動施放優先序" style="background:#111827;color:#e2e8f0;border:1px solid #475569;border-radius:4px;padding:2px;">${AUTOCAST_PRIOS.map((p) => `<option value="${p.id}" ${acRules[i].prio === p.id ? 'selected' : ''}>${p.label}</option>`).join('')}</select>
+          </div>` : ''}
         </div>
       `;
     }
@@ -1388,7 +1405,7 @@ export class DashboardUI {
               </span>
             </div>
             <div class="sk-lib-desc">${sk.desc}</div>
-            <div class="sk-lib-detail">${sk.getDetail(Math.max(1, lvl))}</div>
+            <div class="sk-lib-detail">${sk.getDetail(effSkillLevel(Math.max(1, lvl)))}</div>
             <div class="sk-lib-actions">
               ${[0, 1, 2].map((sIdx) => `
                 <button class="btn-secondary btn-eq-sk" data-slot="${sIdx}" data-skill="${sk.id}" ${!unlocked ? 'disabled' : ''}>
@@ -1405,6 +1422,13 @@ export class DashboardUI {
     box.innerHTML = slotsHtml + listHtml;
     box.querySelectorAll('.btn-eq-sk').forEach((btn) => {
       btn.onclick = () => this.handlers.onEquipSkill(Number(btn.dataset.slot), btn.dataset.skill);
+    });
+    box.querySelectorAll('select.ac-cond, select.ac-prio').forEach((sel) => {
+      sel.onchange = () => {
+        const slot = Number(sel.dataset.acSlot);
+        const patch = sel.classList.contains('ac-cond') ? { cond: sel.value } : { prio: sel.value };
+        if (setAutoCastRule(state, cid, slot, patch)) window.__IDLE_ARPG_BRIDGE__?.saveNow?.();
+      };
     });
   }
 

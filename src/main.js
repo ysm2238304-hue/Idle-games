@@ -10,6 +10,7 @@ import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=333';
 import { RARITIES } from './data/items.js?v=333';
 import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=333';
 import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=333';
+import { SKILL_MAX_LEVEL } from './logic/skillLevel.js?v=333';
 import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, rerollSingleAffix, reforgeItem, generateBlackMarketItem, setLootTier } from './logic/lootGen.js?v=333';
 import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum, getCrystalShopLevel, getCrystalShopCost, getCrystalShopEffect, getSpendableCrystals } from './logic/statCalc.js?v=333';
 import { BALANCE } from './data/balance.js?v=333';
@@ -472,7 +473,8 @@ const ui = new DashboardUI({
     if (!node) return;
     const tree = gameState.skillTree || {};
     const cur = tree[nodeId] || 0;
-    if (cur >= node.maxLvl || !isNodeUnlocked(node, tree)) return;
+    const nodeCap = node.kind === 'active' ? Math.max(node.maxLvl, SKILL_MAX_LEVEL) : node.maxLvl;
+    if (cur >= nodeCap || !isNodeUnlocked(node, tree)) return;
 
     gameState.skillPoints -= 1;
     tree[nodeId] = cur + 1;

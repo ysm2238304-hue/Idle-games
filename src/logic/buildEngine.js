@@ -1,3 +1,4 @@
+import { SKILL_SOFT_LEVEL, skillMilestoneBonus } from './skillLevel.js?v=333';
 /**
  * buildEngine.js (v233 - 第 1 批：五層深度構築底層引擎)
  * - 涵蓋 6 職業 × 8 招（共 48 招舊技能）完整暗黑 4 標籤、狀態連攜與 4 階專精樹（Lv.2 / Lv.4 3選1 / Lv.6 2選1 / Lv.8 幸運一擊）
@@ -1827,6 +1828,14 @@ export function computeSkillBuildMods(state, classId, skillId, skillLevel = 1) {
   if (lv >= 8 && choice.t8 && spec.t8) {
     out.luckyChance += 0.10;
     out.luckyEffect = spec.t8;
+  }
+  // V334：Lv.11 以上的里程碑加成（Lv.10 以內不變）
+  if (lv > SKILL_SOFT_LEVEL) {
+    const ms = skillMilestoneBonus(lv);
+    out.dmgMult += ms.dmgPct / 100;
+    out.cdMult *= 1 - ms.cdPct / 100;
+    out.overpowerChance += ms.overpowerPct / 100;
+    out.luckyChance += ms.luckyPct / 100;
   }
   return out;
 }

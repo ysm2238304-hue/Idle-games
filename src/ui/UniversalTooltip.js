@@ -1,3 +1,4 @@
+import { effSkillLevel, skillMilestoneBonus, SKILL_MAX_LEVEL } from '../logic/skillLevel.js?v=333';
 /**
  * UniversalTooltip.js (v232)
  * 全域暗黑奇幻懸停詳情引擎：
@@ -348,9 +349,15 @@ class UniversalTooltipEngine {
       }),
     ].join('') : '';
 
-    const curDetail = typeof skill.getDetail === 'function' ? skill.getDetail(lv) : '';
-    const nextDetail = typeof skill.getDetail === 'function' ? skill.getDetail(lv + 1) : '';
+    const curDetail = typeof skill.getDetail === 'function' ? skill.getDetail(effSkillLevel(lv)) : '';
+    const nextDetail = typeof skill.getDetail === 'function' ? skill.getDetail(effSkillLevel(lv + 1)) : '';
     let specSummary = '';
+    let msNote = '';
+    if (lv >= 10) {
+      const ms = skillMilestoneBonus(lv);
+      const parts = [ms.dmgPct && `傷害 +${ms.dmgPct}%`, ms.cdPct && `冷卻 -${ms.cdPct}%`, ms.overpowerPct && `強力一擊 +${ms.overpowerPct}%`, ms.luckyPct && `幸運一擊 +${ms.luckyPct}%`].filter(Boolean);
+      msNote = `<div class="ut-legendary" style="color:#fbbf24;">🌟 突破 Lv.${Math.min(lv, SKILL_MAX_LEVEL)}/${SKILL_MAX_LEVEL}${parts.length ? '：' + parts.join('、') : '（Lv.12 起有里程碑加成）'}</div>`;
+    }
     if (spec && st) {
       const ch = getSkillSpecChoice(st, st.classId, skill.id);
       const t4Node = (spec.t4 || []).find((x) => x.id === ch.t4);
@@ -364,6 +371,7 @@ class UniversalTooltipEngine {
         specSummary = `<div class="ut-legendary">⚡ 已啟用專精：${lines.join(' ｜ ')}</div>`;
       }
     }
+    specSummary += msNote;
 
     el.innerHTML = `
       <div class="ut-pane" style="border-color:#c89b3c;width:310px;">

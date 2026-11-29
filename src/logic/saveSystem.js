@@ -70,6 +70,7 @@ export function createInitialState(classId = 'warrior') {
     exp: 0,
     skillPoints: 1,
     skillTree: { w_whirlwind: 1, r_volley: 1, m_meteor: 1, p_hammer: 1, n_skeleton: 1, a_blitz: 1 },
+    autoCastByClass: {},
     equippedSkillsByClass: {
       warrior: ['whirlwind', null, null],
       ranger: ['volley', null, null],
@@ -208,6 +209,7 @@ export function loadGame() {
         ...base.equippedSkillsByClass,
         ...(parsed.equippedSkillsByClass || {}),
       },
+      autoCastByClass: (parsed.autoCastByClass && typeof parsed.autoCastByClass === 'object' && !Array.isArray(parsed.autoCastByClass)) ? parsed.autoCastByClass : {},
       nickname: typeof parsed.nickname === 'string' ? parsed.nickname : '',
       characterCreated: !!parsed.characterCreated,
       classProgress: (parsed.classProgress && typeof parsed.classProgress === 'object') ? parsed.classProgress : null,
