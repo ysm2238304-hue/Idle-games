@@ -25,7 +25,7 @@ from PIL import Image
 
 NAME_RE = re.compile(r'^(?:(?P<full>ch(?P<ch>\d+)_npc_))?(?P<role>[a-z0-9]+)_(?P<kind>walk|idle)_(?P<dir>side|front|back)_(?P<idx>\d+)$', re.I)
 FEET_MIN, FEET_MAX = 0.91, 0.965   # 現有圖腳底落在 91%～96.4%（中位數 94%）
-MAX_ATLAS_W = 2048
+MAX_ATLAS_W = 4096  # 寬 4096 讓高度壓在 4096 以內（舊 GPU 的最大貼圖尺寸多為 4096）
 PAD = 4
 
 

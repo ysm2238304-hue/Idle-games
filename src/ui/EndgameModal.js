@@ -12,8 +12,15 @@ import {
   getUnlockedParagonNodes,
   canUnlockParagonNode,
   getGlyphUpgradeCost,
-} from '../logic/endgameSystems.js?v=329';
-import { formatNum } from '../logic/statCalc.js?v=329';
+  PEAK_STATS,
+  getTotalPeakPoints,
+  getPeakAlloc,
+  getPeakRemaining,
+  peakStatValue,
+  allocPeakPoint,
+  resetPeakPoints,
+} from '../logic/endgameSystems.js?v=330';
+import { formatNum } from '../logic/statCalc.js?v=330';
 
 export class EndgameModal {
   constructor({ getState, onChanged }) {
@@ -108,6 +115,33 @@ export class EndgameModal {
           }).join('')}
         </div>
       `;
+    } else if (this.activeTab === 'peak') {
+      const alloc = getPeakAlloc(st);
+      const have = getTotalPeakPoints(st.level || 1);
+      const rem = getPeakRemaining(st);
+      contentHtml = `
+        <div style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">
+          Lv.100 之後每升 1 級獲得 1 點巔峰點（目前 Lv.${st.level || 1}，累計 ${have} 點，剩餘 <b style="color:#fde68a;">${rem}</b> 點）。
+          每項屬性遞減成長、不封頂；可免費重置。輪迴後等級回到起始等級，巔峰點會一併重置。
+        </div>
+        <div style="display:grid;gap:8px;">
+          ${Object.entries(PEAK_STATS).map(([id, d]) => {
+            const pts = alloc[id];
+            const val = peakStatValue(id, pts);
+            const next = peakStatValue(id, pts + 1) - val;
+            return `<div style="display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 10px;border:1px solid rgba(180,140,60,0.35);border-radius:8px;background:rgba(0,0,0,0.25);">
+              <div><div style="font-weight:800;color:#e2e8f0;">${d.label} <span style="color:#4ade80;">+${val.toFixed(1)}%</span> <span style="color:#94a3b8;font-weight:500;">（${pts} 點；上限 +${d.cap}%）</span></div>
+              <div style="font-size:11px;color:#94a3b8;">下一點 +${next.toFixed(2)}%</div></div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn-gold-sm" data-peak-add="${id}:1" ${rem >= 1 ? '' : 'disabled'}>+1</button>
+                <button type="button" class="btn-gold-sm" data-peak-add="${id}:10" ${rem >= 1 ? '' : 'disabled'}>+10</button>
+                <button type="button" class="btn-gold-sm" data-peak-add="${id}:100" ${rem >= 1 ? '' : 'disabled'}>+100</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+        <div style="margin-top:10px;"><button type="button" class="btn-ghost-sm" id="btn-reset-peak">↺ 重置巔峰點</button></div>
+      `;
     } else {
       const glyphSlots = st.paragonGlyphs || {};
       const glyphLevels = st.glyphLevels || {};
@@ -186,6 +220,7 @@ export class EndgameModal {
         </div>
         <div class="v237-tabs">
           <button type="button" class="v237-tab ${this.activeTab === 'codex' ? 'is-active' : ''}" data-eg-tab="codex">📜 傳奇威能法典（3 槽刻印）</button>
+          <button type="button" class="v237-tab ${this.activeTab === 'peak' ? 'is-active' : ''}" data-eg-tab="peak">🏔️ 巔峰點（剩餘 ${getPeakRemaining(st)} 點）</button>
           <button type="button" class="v237-tab ${this.activeTab === 'paragon' ? 'is-active' : ''}" data-eg-tab="paragon">♟️ 深淵巔峰盤＆雕紋（剩餘 ${remPts} 點）</button>
         </div>
         <div class="v237-body">${contentHtml}</div>
@@ -232,6 +267,17 @@ export class EndgameModal {
         this.onChanged();
         this.render();
       });
+    });
+    el.querySelectorAll('[data-peak-add]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const [id, n] = b.dataset.peakAdd.split(':');
+        if (allocPeakPoint(st, id, Number(n)) > 0) { this.onChanged(); this.render(); }
+      });
+    });
+    el.querySelector('#btn-reset-peak')?.addEventListener('click', () => {
+      resetPeakPoints(st);
+      this.onChanged();
+      this.render();
     });
     el.querySelector('#btn-reset-paragon')?.addEventListener('click', () => {
       st.paragonNodes = [];

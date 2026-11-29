@@ -1,18 +1,19 @@
-import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=329';
-import { CLASSES } from './data/classes.js?v=329';
-import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult } from './data/monsters.js?v=329';
-import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=329';
-import { RANGER_SKILLS } from './data/rangerSkills.js?v=329';
-import { MAGE_SKILLS } from './data/mageSkills.js?v=329';
-import { PALADIN_SKILLS } from './data/paladinSkills.js?v=329';
-import { NECRO_SKILLS } from './data/necroSkills.js?v=329';
-import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=329';
-import { RARITIES } from './data/items.js?v=329';
-import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=329';
-import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=329';
-import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, generateBlackMarketItem } from './logic/lootGen.js?v=329';
-import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum } from './logic/statCalc.js?v=329';
-import { createInitialState, loadGame, saveGame, calcOfflineProgress, migrateSave, compactForCloud, expandFromCloud, estimateSaveBytes, CLOUD_DOC_SOFT_LIMIT_BYTES } from './logic/saveSystem.js?v=329';
+import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=330';
+import { CLASSES } from './data/classes.js?v=330';
+import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult } from './data/monsters.js?v=330';
+import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=330';
+import { RANGER_SKILLS } from './data/rangerSkills.js?v=330';
+import { MAGE_SKILLS } from './data/mageSkills.js?v=330';
+import { PALADIN_SKILLS } from './data/paladinSkills.js?v=330';
+import { NECRO_SKILLS } from './data/necroSkills.js?v=330';
+import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=330';
+import { RARITIES } from './data/items.js?v=330';
+import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=330';
+import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=330';
+import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, generateBlackMarketItem } from './logic/lootGen.js?v=330';
+import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum, getCrystalShopLevel, getCrystalShopCost, getCrystalShopEffect, getSpendableCrystals } from './logic/statCalc.js?v=330';
+import { BALANCE } from './data/balance.js?v=330';
+import { createInitialState, loadGame, saveGame, calcOfflineProgress, migrateSave, compactForCloud, expandFromCloud, estimateSaveBytes, CLOUD_DOC_SOFT_LIMIT_BYTES } from './logic/saveSystem.js?v=330';
 import {
   initCloudAuth,
   signInWithGoogle,
@@ -21,26 +22,26 @@ import {
   loadCloudSave,
   saveCloudData,
   deleteCloudSave,
-} from './auth/firebase.js?v=329';
-import { BattleScene } from './scenes/BattleScene.js?v=329';
-import { TownScene } from './scenes/TownScene.js?v=329';
-import { TOWN_SPLASHES } from './data/towns/splashes.js?v=329';
-import { DashboardUI } from './ui/DashboardUI.js?v=329';
-import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=329';
-import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=329';
-import { UniversalTooltip } from './ui/UniversalTooltip.js?v=329';
-import { SkillSpecModal } from './ui/SkillSpecModal.js?v=329';
-import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=329';
-import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=329';
-import { EndgameModal } from './ui/EndgameModal.js?v=329';
-import { TownBgmEngine } from './audio/TownBgmEngine.js?v=329';
-import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=329';
-import { HudSettingsManager } from './ui/HudSettingsManager.js?v=329';
-import { ShopModal } from './ui/ShopModal.js?v=329';
-import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=329';
-import { ACHIEVEMENTS } from './data/achievements.js?v=329';
-import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=329';
-import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=329';
+} from './auth/firebase.js?v=330';
+import { BattleScene } from './scenes/BattleScene.js?v=330';
+import { TownScene } from './scenes/TownScene.js?v=330';
+import { TOWN_SPLASHES } from './data/towns/splashes.js?v=330';
+import { DashboardUI } from './ui/DashboardUI.js?v=330';
+import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=330';
+import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=330';
+import { UniversalTooltip } from './ui/UniversalTooltip.js?v=330';
+import { SkillSpecModal } from './ui/SkillSpecModal.js?v=330';
+import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=330';
+import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=330';
+import { EndgameModal } from './ui/EndgameModal.js?v=330';
+import { TownBgmEngine } from './audio/TownBgmEngine.js?v=330';
+import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=330';
+import { HudSettingsManager } from './ui/HudSettingsManager.js?v=330';
+import { ShopModal } from './ui/ShopModal.js?v=330';
+import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=330';
+import { ACHIEVEMENTS } from './data/achievements.js?v=330';
+import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=330';
+import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=330';
 
 let gameState = loadGame() || createInitialState('warrior');
 let computedStats = recalcPlayerStats(gameState);
@@ -512,12 +513,15 @@ const ui = new DashboardUI({
     if (gain <= 0) return;
     gameState.soulCrystals = (gameState.soulCrystals || 0) + gain;
     gameState.rebirthCount = (gameState.rebirthCount || 0) + 1;
-    gameState.level = 1;
+    // v330：魂晶商店的「起始等級／起始金幣」；巔峰點隨等級重置
+    const startLv = 1 + getCrystalShopEffect(gameState, 'startLevel');
+    gameState.level = startLv;
     gameState.exp = 0;
-    gameState.skillPoints = 1;
+    gameState.skillPoints = startLv;
+    gameState.peakAlloc = {};
     gameState.skillTree = { w_whirlwind: 1, r_volley: 1, m_meteor: 1, p_hammer: 1, n_skeleton: 1, a_blitz: 1 };
     gameState.equippedSkillsByClass = { warrior: ['whirlwind', null, null], ranger: ['volley', null, null], mage: ['meteor', null, null], paladin: ['blessed_hammer', null, null], necro: ['raise_skeleton', null, null], assassin: ['shadow_blitz', null, null] };
-    gameState.gold = 0;
+    gameState.gold = getCrystalShopEffect(gameState, 'startGold');
     gameState.stage = 1;
     gameState.wave = 1;
     gameState.maxStageReached = 1;
@@ -532,6 +536,22 @@ const ui = new DashboardUI({
       }
     }
     persistAll(true);
+  },
+
+  // v330：魂晶商店購買（只增加 crystalSpent，不降低 soulCrystals，所以不影響永久加成）
+  onBuyCrystalShop: (id) => {
+    const def = BALANCE.crystalShop[id];
+    if (!def) return false;
+    const lv = getCrystalShopLevel(gameState, id);
+    if (lv >= def.max) return false;
+    const cost = getCrystalShopCost(id, lv);
+    if (getSpendableCrystals(gameState) < cost) return false;
+    gameState.crystalSpent = (gameState.crystalSpent || 0) + cost;
+    gameState.crystalShop = { ...(gameState.crystalShop || {}), [id]: lv + 1 };
+    ui.addLog(`🔮 魂晶商店：【${def.label}】升到 Lv.${lv + 1}（花費 ${cost} 魂晶）`, 'system');
+    refreshStatsAndUI();
+    persistAll(true);
+    return true;
   },
 
   onJumpStage: (targetStage) => {
@@ -705,7 +725,7 @@ function syncActiveClassProgress(st = gameState) {
 
 const HERO_ISOLATED_KEYS = [
   'nickname', 'level', 'exp', 'skillPoints', 'skillTree', 'skillSpecs', 'classMechanic', 'activeKeystone', 'imprintedAspects', 'paragonNodes', 'paragonGlyphs', 'glyphLevels', 'glyphXp', 'codexUnlocked',
-  'soulCrystals', 'rebirthCount', 'gold', 'dust',
+  'soulCrystals', 'crystalSpent', 'crystalShop', 'peakAlloc', 'rebirthCount', 'gold', 'dust',
   'stage', 'wave', 'maxStageReached', 'kills', 'upgrades',
   'equipment', 'inventory', 'vaultTabs', 'vaultItems', 'vaultRules', 'autoSalvage',
   'equippedPetId', 'pets', 'unlockedPets', 'petEssence', 'protectStones',

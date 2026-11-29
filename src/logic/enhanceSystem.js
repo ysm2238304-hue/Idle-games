@@ -1,4 +1,4 @@
-import { BALANCE } from '../data/balance.js?v=329';
+import { BALANCE } from '../data/balance.js?v=330';
 
 // 裝備與寵物統一 +10 強化系統 (v86)；v329 起係數集中在 data/balance.js
 // 成功率：+1~+5 (100%)、+6 (40%)、+7 (30%)、+8 (20%)、+9 (10%)、+10 (1%)

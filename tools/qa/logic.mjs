@@ -76,6 +76,61 @@ const ok = (m) => out.push('ok   ' + m);
   if ('vaultItems' in save.compactForCloud(st2)) ok('內容不同的 vaultItems 不會被省略'); else bad('內容不同的 vaultItems 被省略，會丟資料');
 }
 
+// ---- V330：魂晶曲線、巔峰等級、等級差懲罰、魂晶商店、巔峰點 ----
+{
+  const eg = await import(`${R}/logic/endgameSystems.js${ver}`);
+  const mon = await import(`${R}/data/monsters.js${ver}`);
+  const { BALANCE } = await import(`${R}/data/balance.js${ver}`);
+  // 魂晶乘數：31.25 顆內與舊版（線性、封頂 +250%）相同；之後遞減但單調遞增且不封頂
+  const old = (c) => 1 + Math.min(2.5, c * 0.08);
+  let same = true; for (let c = 0; c <= 31; c++) if (Math.abs(stat.crystalPowerMult(c) - old(c)) > 1e-9) same = false;
+  if (same) ok('魂晶 0～31 顆的加成與舊版相同'); else bad('魂晶 0～31 顆加成與舊版不同');
+  let mono = true, prev = 0; for (const c of [0, 1, 10, 31, 32, 40, 100, 454, 5000, 1e5, 1e6]) { const v = stat.crystalPowerMult(c); if (!(v > prev) || !Number.isFinite(v)) mono = false; prev = v; }
+  if (mono) ok('魂晶乘數單調遞增且為有限值（不封頂）'); else bad('魂晶乘數不單調或非有限值');
+  if (stat.crystalPowerMult(454) > stat.crystalPowerMult(31) * 2) ok(`454 顆比 31 顆多 ${(stat.crystalPowerMult(454) / stat.crystalPowerMult(31)).toFixed(1)} 倍（輪迴不再空轉）`); else bad('454 顆與 31 顆差距太小');
+  if (stat.crystalFindBonus(31) === 155 && stat.crystalFindBonus(454) > 155 && stat.crystalFindBonus(454) < 454 * 5) ok('金幣／尋寶魂晶加成：31 顆內線性、之後遞減'); else bad('魂晶金幣加成 ' + stat.crystalFindBonus(31) + ' / ' + stat.crystalFindBonus(454));
+  // 經驗曲線：Lv.100 前不變、Lv.100 銜接平順、之後單調遞增且不爆炸
+  let expOk = true, p2 = 0; for (let lv = 1; lv <= 600; lv++) { const e = stat.getExpToNext(lv); if (!Number.isFinite(e) || e <= p2) expOk = false; p2 = e; }
+  if (expOk) ok('經驗曲線 Lv.1～600 單調遞增且為有限值'); else bad('經驗曲線有非遞增或非有限值');
+  const r100 = stat.getExpToNext(101) / stat.getExpToNext(100);
+  if (r100 > 1 && r100 < 1.06) ok(`Lv.100→101 經驗銜接平順（×${r100.toFixed(3)}）`); else bad('Lv.100→101 經驗比 ' + r100);
+  if (stat.getExpToNext(300) < 1e12) ok(`Lv.300 所需經驗 ${stat.getExpToNext(300).toExponential(1)}（舊曲線 1.8e16）`); else bad('Lv.300 經驗仍過大 ' + stat.getExpToNext(300));
+  // 等級差懲罰：巔峰等級不再被懲罰；100 以下不變
+  if (mon.calcLevelGapExpMult(100, 100) === 1 && mon.calcLevelGapExpMult(300, 100) === 1 && mon.calcLevelGapExpMult(100, 1) === 0.1) ok('等級差懲罰：Lv.100 以上不再額外懲罰，低關高等仍為 ×0.1'); else bad('等級差懲罰 ' + [mon.calcLevelGapExpMult(100, 100), mon.calcLevelGapExpMult(300, 100), mon.calcLevelGapExpMult(100, 1)]);
+  // 魂晶商店
+  const s3 = save.createInitialState('warrior'); s3.soulCrystals = 100;
+  if (stat.getSpendableCrystals(s3) === 100) ok('可花費魂晶 = 持有 − 已花費'); else bad('可花費魂晶 ' + stat.getSpendableCrystals(s3));
+  const c0 = stat.getCrystalShopCost('startLevel', 0), c1 = stat.getCrystalShopCost('startLevel', 1);
+  if (c0 > 0 && c1 > c0 && stat.getCrystalShopCost('nope', 0) === Infinity) ok('魂晶商店費用遞增、未知商品為無限大'); else bad('魂晶商店費用 ' + [c0, c1]);
+  s3.crystalShop = { startLevel: 3, expPct: 99999 }; s3.crystalSpent = 40;
+  if (stat.getCrystalShopLevel(s3, 'expPct') === BALANCE.crystalShop.expPct.max && stat.getCrystalShopEffect(s3, 'startLevel') === 15 && stat.getSpendableCrystals(s3) === 60) ok('商店等級上限、起始等級效果、花費後可用數量正確'); else bad('商店狀態計算');
+  const base = stat.recalcPlayerStats(Object.assign(save.createInitialState('warrior'), { soulCrystals: 100 }));
+  const withExp = stat.recalcPlayerStats(Object.assign(save.createInitialState('warrior'), { soulCrystals: 100, crystalShop: { expPct: 10 }, crystalSpent: 0 }));
+  if (Math.abs(withExp.expMult - base.expMult - 0.3) < 1e-9) ok('永久經驗加成 Lv.10 = +30%'); else bad('經驗加成 ' + (withExp.expMult - base.expMult));
+  const sp = Object.assign(save.createInitialState('warrior'), { soulCrystals: 5000, crystalSpent: 4900 });
+  const bpow = stat.recalcPlayerStats(sp), bpow2 = stat.recalcPlayerStats(Object.assign(save.createInitialState('warrior'), { soulCrystals: 5000, crystalSpent: 0 }));
+  if (bpow.atk === bpow2.atk && bpow.maxHp === bpow2.maxHp) ok('花費魂晶不影響戰力加成'); else bad('花費魂晶改變了戰力');
+  // 離線上限：商店「離線收益上限」+1 小時／級
+  const mkOff = (lv) => { const s = save.createInitialState('warrior'); s.stage = 20; s.level = 40; s.maxStageReached = 20; s.lastSavedAt = Date.now() - 100 * 3600 * 1000; s.crystalShop = { offlineCap: lv }; return save.calcOfflineProgress(s, { dps: 5000, goldFind: 0, magicFind: 0, expMult: 1 }); };
+  if (Math.abs(mkOff(0).elapsedSec - 6 * 3600) < 2 && Math.abs(mkOff(5).elapsedSec - 11 * 3600) < 2) ok('離線上限：基礎 6 小時、商店 Lv.5 為 11 小時'); else bad('離線上限 ' + [mkOff(0).elapsedSec, mkOff(5).elapsedSec]);
+  // 巔峰點
+  const pk = save.createInitialState('warrior'); pk.level = 100;
+  if (eg.getTotalPeakPoints(100) === 0 && eg.getTotalPeakPoints(101) === 1 && eg.getTotalPeakPoints(250) === 150) ok('巔峰點：Lv.100 起每級 1 點'); else bad('巔峰點總數');
+  pk.level = 160;
+  if (eg.allocPeakPoint(pk, 'atk', 50) === 50 && eg.allocPeakPoint(pk, 'hp', 100) === 10 && eg.getPeakRemaining(pk) === 0 && eg.allocPeakPoint(pk, 'atk', 1) === 0) ok('巔峰點投點受剩餘點數限制'); else bad('巔峰點投點 ' + JSON.stringify(pk.peakAlloc));
+  if (eg.allocPeakPoint(pk, 'nope', 1) === 0) ok('未知巔峰屬性不可投'); else bad('未知屬性被投入');
+  let diminishing = true; let lastGain = Infinity; for (const n of [0, 10, 50, 100, 300, 1000]) { const g = eg.peakStatValue('atk', n + 1) - eg.peakStatValue('atk', n); if (g >= lastGain || g <= 0) diminishing = false; lastGain = g; }
+  if (diminishing && eg.peakStatValue('atk', 1e6) < BALANCE.peak.stats.atk.cap + 1e-6) ok('巔峰點遞減成長且永遠低於上限'); else bad('巔峰點曲線');
+  const pre = stat.recalcPlayerStats(Object.assign(save.createInitialState('warrior'), { level: 160 }));
+  const post = stat.recalcPlayerStats(Object.assign(save.createInitialState('warrior'), { level: 160, peakAlloc: { atk: 60 } }));
+  if (post.atk > pre.atk * 1.2) ok(`巔峰點攻擊 60 點使攻擊力 ×${(post.atk / pre.atk).toFixed(2)}`); else bad('巔峰點未加成 ' + post.atk + '/' + pre.atk);
+  eg.resetPeakPoints(pk);
+  if (eg.getPeakRemaining(pk) === 60) ok('重置巔峰點後點數全數歸還'); else bad('重置巔峰點 ' + eg.getPeakRemaining(pk));
+  // 等級下降（輪迴）後超額投點依比例縮減，不會保留高等級的加成
+  const lowered = stat.recalcPlayerStats(Object.assign(save.createInitialState('warrior'), { level: 100, peakAlloc: { atk: 60 } }));
+  if (lowered.atk === pre.atk || lowered.atk <= stat.recalcPlayerStats(Object.assign(save.createInitialState('warrior'), { level: 100 })).atk) ok('等級降回 100 後投入的巔峰點不再生效'); else bad('等級降低後巔峰點仍生效');
+}
+
 // ---- 離線收益 ----
 {
   const mk = (stage, level, ago) => {

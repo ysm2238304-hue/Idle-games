@@ -8,9 +8,15 @@ export const BALANCE = {
       { upTo: 20, growth: 1.23 },   // Lv.1～20（從 base 起算）
       { upTo: 50, growth: 1.108 },  // Lv.21～50
       { upTo: 80, growth: 1.076 },  // Lv.51～80
-      { upTo: Infinity, growth: 1.105 }, // Lv.81 起
+      { upTo: 100, growth: 1.105 },  // Lv.81～100
     ],
+    // V330：Lv.100 之後改為多項式 need(lv) = need(100) × (lv/100)^exponent，取代原本每級 ×1.105 的指數牆
+    // （原曲線 Lv.200 需 8.3e11、Lv.300 需 1.8e16，實際上不可能到達）。階段 2 加入階級經驗倍率後再重新校準。
+    peak: { startLevel: 100, exponent: 1.5 },
   },
+  // 等級差經驗懲罰：高於「推薦等級 = 關卡 × 0.95」5 級以上，每多 1 級 -9%（最低 ×0.1）。
+  // V330：計算時玩家等級最多算到 peakCap（巔峰等級不再被關卡 100 的推薦等級懲罰到幾乎無經驗）。
+  levelGap: { freeDiff: 5, perLevel: 0.09, floor: 0.10, peakCap: 100, underDiff: -3, underOffset: 2, underPerLevel: 0.05, underCap: 1.40, recPerStage: 0.95 },
   // 金幣強化（攻擊／生命／暴擊／攻速）
   upgrade: {
     baseCost: { atk: 24, hp: 20, crit: 40, speed: 45 },
@@ -25,10 +31,33 @@ export const BALANCE = {
     exponent: 1.35,     // 魂晶 = floor((最高關卡 - offset) ^ exponent)
   },
   // 魂晶對戰力的加成
+  // V330：魂晶 ≤ softCap（= atkHpCap ÷ atkHpPerCrystal ≈ 31 顆）時與舊版完全相同（線性）；
+  // 超過後改為遞減但不封頂：加成 = atkHpCap × (魂晶 ÷ softCap)^overcapExponent。
   crystal: {
-    atkHpPerCrystal: 0.08,   // 攻擊與生命：每顆 +8%
-    atkHpCap: 2.5,           // 上限 +250%（31 顆即封頂；階段 1 會改成不封頂的遞減曲線）
-    findPerCrystal: 5,       // 金幣與尋寶：每顆 +5%（目前無上限）
+    atkHpPerCrystal: 0.08,   // 攻擊與生命：每顆 +8%（軟上限內）
+    atkHpCap: 2.5,           // 軟上限處的加成 +250%
+    overcapExponent: 0.45,   // 超過軟上限後的遞減指數（0＝封頂，1＝維持線性）
+    findPerCrystal: 5,       // 金幣與尋寶：每顆 +5%（軟上限內）
+    findOvercapExponent: 0.5,
+  },
+  // 魂晶商店（V330）：魂晶「花掉」只增加 crystalSpent，不會降低 soulCrystals，所以不影響上面的永久加成
+  crystalShop: {
+    startLevel: { label: '輪迴起始等級', desc: '輪迴後從 Lv.1 + 5×等級 開始', max: 10, costBase: 6, costGrowth: 1.55, perLevel: 5 },
+    startGold:  { label: '輪迴起始金幣', desc: '輪迴後獲得 3000 × 等級 金幣', max: 10, costBase: 4, costGrowth: 1.45, perLevel: 3000 },
+    expPct:     { label: '永久經驗加成', desc: '經驗值 +3% × 等級', max: 20, costBase: 8, costGrowth: 1.35, perLevel: 3 },
+    offlineCap: { label: '離線收益上限', desc: '離線收益時數上限 +1 小時 × 等級', max: 12, costBase: 10, costGrowth: 1.4, perLevel: 1 },
+  },
+  // 巔峰點（V330）：Lv.100 之後每升 1 級得 1 點，投入 6 項通用屬性；每項「加成 = cap × (1 − e^(−點數/tau))」遞減但不封頂，可免費重置
+  peak: {
+    startLevel: 100,
+    stats: {
+      atk:   { key: 'atkPct',      label: '攻擊力',   cap: 200, tau: 150 },
+      hp:    { key: 'maxHpPct',    label: '最大生命', cap: 200, tau: 150 },
+      crit:  { key: 'critDmg',     label: '暴擊傷害', cap: 150, tau: 150 },
+      skill: { key: 'skillDmgPct', label: '技能傷害', cap: 100, tau: 200 },
+      speed: { key: 'atkSpeedPct', label: '攻擊速度', cap: 60,  tau: 200 },
+      armor: { key: 'armorPct',    label: '護甲',     cap: 150, tau: 150 },
+    },
   },
   // 裝備與寵物強化
   enhance: {

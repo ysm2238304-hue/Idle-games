@@ -1,3 +1,4 @@
+import { BALANCE } from './balance.js?v=330';
 export const MONSTER_TEMPLATES = {
   ch1_wolf:    { id: 'ch1_wolf',    name: '腐化野狼', scale: 0.44, speed: 126, hpMult: 0.85, atkMult: 0.88, goldMult: 1.0,  expMult: 1.0,  isBoss: false, isRanged: false, moveStyle: 'hop',     atkStyle: 'claw' },
   ch1_bandit:  { id: 'ch1_bandit',  name: '荒野強盜', scale: 0.46, speed: 108, hpMult: 0.95, atkMult: 0.95, goldMult: 1.15, expMult: 1.1,  isBoss: false, isRanged: false, moveStyle: 'march',   atkStyle: 'slash' },
@@ -462,18 +463,20 @@ export function createStageEncounters(stage) {
 
 // v232: 關卡建議等級與等級差經驗衰減／越級加成（防止低等圖無限刷等，鼓勵挑戰高難度）
 export function getStageRecommendedLevel(stage) {
-  return Math.max(1, Math.round((stage || 1) * 0.95));
+  return Math.max(1, Math.round((stage || 1) * BALANCE.levelGap.recPerStage));
 }
 
 export function calcLevelGapExpMult(playerLevel, stage) {
-  const lv = Math.max(1, Number(playerLevel) || 1);
+  const G = BALANCE.levelGap;
+  // v330：巔峰等級（> peakCap）不再被推薦等級懲罰，等級差一律以 peakCap 計
+  const lv = Math.min(G.peakCap, Math.max(1, Number(playerLevel) || 1));
   const rec = getStageRecommendedLevel(stage);
   const diff = lv - rec;
-  if (diff > 5) {
-    return Math.max(0.10, Number((1 - (diff - 5) * 0.09).toFixed(3)));
+  if (diff > G.freeDiff) {
+    return Math.max(G.floor, Number((1 - (diff - G.freeDiff) * G.perLevel).toFixed(3)));
   }
-  if (diff <= -3) {
-    return Math.min(1.40, Number((1 + Math.abs(diff + 2) * 0.05).toFixed(3)));
+  if (diff <= G.underDiff) {
+    return Math.min(G.underCap, Number((1 + Math.abs(diff + G.underOffset) * G.underPerLevel).toFixed(3)));
   }
   return 1.0;
 }

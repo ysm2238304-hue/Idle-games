@@ -1,24 +1,25 @@
-import { renderTownFacilityModal } from './NpcModalRenderer.js?v=329';
-import { TEMPERING_MANUALS } from '../data/items.js?v=329';
-import { temperItem } from '../logic/lootGen.js?v=329';
-import { SKILL_BUILD_SPECS, KEYSTONE_PASSIVES, getActiveKeystone } from '../logic/buildEngine.js?v=329';
-import { UniversalTooltip } from './UniversalTooltip.js?v=329';
-import { TOWN_SPLASHES } from '../data/towns/splashes.js?v=329';
-import { CLASSES } from '../data/classes.js?v=329';
-import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=329';
-import { RANGER_SKILLS } from '../data/rangerSkills.js?v=329';
-import { MAGE_SKILLS } from '../data/mageSkills.js?v=329';
-import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=329';
-import { NECRO_SKILLS } from '../data/necroSkills.js?v=329';
-import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=329';
-import { EQUIP_SLOTS, CLASS_REQ_LABELS, RARITIES, BASE_ITEMS, SET_DEFINITIONS } from '../data/items.js?v=329';
-import { PET_CATALOG, PET_SCHOOLS, getPetDef, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=329';
-import { getClaimableAchievementCount } from '../data/achievements.js?v=329';
-import { getEnhanceRate, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=329';
-import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=329';
-import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=329';
-import { calcItemPower, getSalvageReward } from '../logic/lootGen.js?v=329';
-import { formatNum, getExpToNext, getUpgradeCost, calcRebirthCrystals } from '../logic/statCalc.js?v=329';
+import { renderTownFacilityModal } from './NpcModalRenderer.js?v=330';
+import { TEMPERING_MANUALS } from '../data/items.js?v=330';
+import { temperItem } from '../logic/lootGen.js?v=330';
+import { SKILL_BUILD_SPECS, KEYSTONE_PASSIVES, getActiveKeystone } from '../logic/buildEngine.js?v=330';
+import { UniversalTooltip } from './UniversalTooltip.js?v=330';
+import { TOWN_SPLASHES } from '../data/towns/splashes.js?v=330';
+import { CLASSES } from '../data/classes.js?v=330';
+import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=330';
+import { RANGER_SKILLS } from '../data/rangerSkills.js?v=330';
+import { MAGE_SKILLS } from '../data/mageSkills.js?v=330';
+import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=330';
+import { NECRO_SKILLS } from '../data/necroSkills.js?v=330';
+import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=330';
+import { EQUIP_SLOTS, CLASS_REQ_LABELS, RARITIES, BASE_ITEMS, SET_DEFINITIONS } from '../data/items.js?v=330';
+import { PET_CATALOG, PET_SCHOOLS, getPetDef, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=330';
+import { getClaimableAchievementCount } from '../data/achievements.js?v=330';
+import { getEnhanceRate, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=330';
+import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=330';
+import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=330';
+import { calcItemPower, getSalvageReward } from '../logic/lootGen.js?v=330';
+import { formatNum, getExpToNext, getUpgradeCost, calcRebirthCrystals, crystalPowerMult, crystalFindBonus, getCrystalShopLevel, getCrystalShopCost, getSpendableCrystals } from '../logic/statCalc.js?v=330';
+import { BALANCE } from '../data/balance.js?v=330';
 
 const STAT_LABELS = {
   atkFlat: '攻擊力',
@@ -1417,17 +1418,34 @@ export class DashboardUI {
         <div class="rebirth-stats">
           <div>目前輪迴次數：<strong>${state.rebirthCount || 0} 次</strong></div>
           <div>持有深淵魂晶：<strong>🔮 ${formatNum(crystals)}</strong></div>
-          <div>當前永久加成：<strong style="color:#4ade80">攻擊與生命 +${Math.min(250, crystals * 8)}%${crystals * 8 >= 250 ? '（已達上限）' : '（每顆 +8%，上限 +250%）'} / 金幣與掉寶 +${crystals * 5}%</strong></div>
+          <div>當前永久加成：<strong style="color:#4ade80">攻擊與生命 +${Math.round((crystalPowerMult(crystals) - 1) * 100)}%${crystals * BALANCE.crystal.atkHpPerCrystal >= BALANCE.crystal.atkHpCap ? '（超過 31 顆後遞減成長，不封頂）' : '（每顆 +8%）'} / 金幣與掉寶 +${Math.round(crystalFindBonus(crystals))}%</strong></div>
+          <div>可花費魂晶：<strong>🔮 ${formatNum(getSpendableCrystals(state))}</strong>（花費不會降低永久加成）</div>
           <div>本次輪迴可獲得：<strong style="color:#fbbf24">+${formatNum(gain)} 🔮</strong></div>
         </div>
         <button id="btn-do-rebirth" class="btn-gold-lg" style="width:100%;" ${gain <= 0 ? 'disabled' : ''}>
           ${gain > 0 ? `🌀 立即輪迴（獲得 +${gain} 魂晶）` : '需抵達第 10 關才可輪迴'}
         </button>
+        <h4 style="margin:14px 0 6px;color:#fde68a;">🔮 魂晶商店（永久升級，輪迴後保留）</h4>
+        <div class="crystal-shop" style="display:grid;gap:6px;">
+          ${Object.entries(BALANCE.crystalShop).map(([id, d]) => {
+            const lv = getCrystalShopLevel(state, id);
+            const maxed = lv >= d.max;
+            const cost = getCrystalShopCost(id, lv);
+            const can = !maxed && getSpendableCrystals(state) >= cost;
+            return `<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;padding:6px 8px;border:1px solid rgba(180,140,60,0.35);border-radius:6px;background:rgba(0,0,0,0.25);">
+              <div style="min-width:0;"><div style="font-weight:700;color:#e2e8f0;">${d.label} <span style="color:#fbbf24;">Lv.${lv}/${d.max}</span></div><div style="font-size:11px;color:#94a3b8;">${d.desc}</div></div>
+              <button type="button" class="btn-gold-sm" data-cshop="${id}" ${can ? '' : 'disabled'} style="white-space:nowrap;">${maxed ? '已滿級' : `🔮 ${formatNum(cost)}`}</button>
+            </div>`;
+          }).join('')}
+        </div>
       </div>
     `;
 
     document.getElementById('btn-do-rebirth')?.addEventListener('click', () => {
       this.handlers.onRebirth();
+    });
+    box.querySelectorAll('[data-cshop]').forEach((b) => {
+      b.addEventListener('click', () => this.handlers.onBuyCrystalShop?.(b.dataset.cshop));
     });
   }
 
