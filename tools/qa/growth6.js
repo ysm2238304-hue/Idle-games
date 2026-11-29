@@ -37,7 +37,7 @@ const [,, S, BASE, SEED] = process.argv;
   const { b, p, errs } = await boot({ S, BASE, seed: { ...seed, stage: 20 }, startBattle: true });
   await p.keyboard.press('KeyJ'); await p.waitForTimeout(700);
   const tabs = await p.evaluate(() => [...document.querySelectorAll('.acht-tab-btn')].map((x) => x.dataset.achtab));
-  rec('成就視窗有 4 個分頁（成就／每日每週／成長／爬塔）', JSON.stringify(tabs) === '["ach","quest","growth","tower"]', JSON.stringify(tabs));
+  rec('成就視窗分頁含成就／每日每週／成長（V342 後另有圖鑑、外觀、副本、爬塔）', ['ach', 'quest', 'growth', 'tower'].every((t) => tabs.includes(t)), JSON.stringify(tabs));
   const ach = await p.evaluate(() => ({ cats: document.querySelectorAll('[data-ach-cat]').length, rows: document.querySelectorAll('[data-claim-ach]').length, all: !!document.getElementById('btn-ach-claim-all') }));
   rec('成就頁：分類篩選、200+ 項、一鍵領取鈕', ach.cats >= 12 && ach.rows >= 200 && ach.all, JSON.stringify(ach));
   // 分類切換

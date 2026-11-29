@@ -1,39 +1,40 @@
-import { getClassMechanicConfig, getSecondMechanic, secondMechanicProc } from '../logic/classMechanics.js?v=340';
-import { computeSkillBuildMods, checkCompoundReaction, getSmartAutoSlotOrder } from '../logic/buildEngine.js?v=340';
-import { CLASSES } from '../data/classes.js?v=340';
-import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=340';
-import { RANGER_SKILLS } from '../data/rangerSkills.js?v=340';
-import { MAGE_SKILLS } from '../data/mageSkills.js?v=340';
-import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=340';
-import { NECRO_SKILLS } from '../data/necroSkills.js?v=340';
-import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=340';
-import { RARITIES } from '../data/items.js?v=340';
-import { getAutoCastRules, applyAutoCastRules } from '../logic/autoCast.js?v=340';
-import { effSkillLevel } from '../logic/skillLevel.js?v=340';
-import { petEnhanceMult } from '../logic/enhanceSystem.js?v=340';
-import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=340';
-import { createStageEncounters, spawnSingleMonster, getChapterIdx, getStageLabel, ZONE_OBSTACLES } from '../data/monsters.js?v=340';
-import { formatNum } from '../logic/statCalc.js?v=340';
-import { MageVfxDirector } from '../vfx/MageVfxDirector.js?v=340';
-import { NecroVfxDirector } from '../vfx/NecroVfxDirector.js?v=340';
-import { WarriorVfxDirector } from '../vfx/WarriorVfxDirector.js?v=340';
-import { RangerVfxDirector } from '../vfx/RangerVfxDirector.js?v=340';
-import { AssassinVfxDirector } from '../vfx/AssassinVfxDirector.js?v=340';
-import { PaladinVfxDirector } from '../vfx/PaladinVfxDirector.js?v=340';
-import { FloatingTextPool } from '../vfx/FloatingTextPool.js?v=340';
-import { ParticlePool } from '../vfx/ParticlePool.js?v=340';
-import { TrainingArenaController } from '../combat/TrainingArenaController.js?v=340';
-import { HERO_V307_READY, getHeroAtlasInfo, getSkillAnimAction, getActionAnimDurationMs, resolveHeroAnimKey, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=340';
-import { BattleMiniDpsHud } from '../ui/BattleMiniDpsHud.js?v=340';
-import { CameraZoomHelper } from './CameraZoomHelper.js?v=340';
-import { MonsterVfxDirector } from '../vfx/MonsterVfxDirector.js?v=340';
-import { MonsterSkillEngine } from '../combat/MonsterSkillEngine.js?v=340';
-import { warriorCombatMethods } from '../combat/classes/warriorCombat.js?v=340';
-import { rangerCombatMethods } from '../combat/classes/rangerCombat.js?v=340';
-import { mageCombatMethods } from '../combat/classes/mageCombat.js?v=340';
-import { paladinCombatMethods } from '../combat/classes/paladinCombat.js?v=340';
-import { necroCombatMethods } from '../combat/classes/necroCombat.js?v=340';
-import { assassinCombatMethods } from '../combat/classes/assassinCombat.js?v=340';
+import { getClassMechanicConfig, getSecondMechanic, secondMechanicProc } from '../logic/classMechanics.js?v=342';
+import { computeSkillBuildMods, checkCompoundReaction, getSmartAutoSlotOrder } from '../logic/buildEngine.js?v=342';
+import { CLASSES } from '../data/classes.js?v=342';
+import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=342';
+import { RANGER_SKILLS } from '../data/rangerSkills.js?v=342';
+import { MAGE_SKILLS } from '../data/mageSkills.js?v=342';
+import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=342';
+import { NECRO_SKILLS } from '../data/necroSkills.js?v=342';
+import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=342';
+import { RARITIES } from '../data/items.js?v=342';
+import { getAutoCastRules, applyAutoCastRules } from '../logic/autoCast.js?v=342';
+import { effSkillLevel } from '../logic/skillLevel.js?v=342';
+import { petEnhanceMult } from '../logic/enhanceSystem.js?v=342';
+import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=342';
+import { createStageEncounters, spawnSingleMonster, getChapterIdx, getStageLabel, ZONE_OBSTACLES } from '../data/monsters.js?v=342';
+import { formatNum } from '../logic/statCalc.js?v=342';
+import { MageVfxDirector } from '../vfx/MageVfxDirector.js?v=342';
+import { NecroVfxDirector } from '../vfx/NecroVfxDirector.js?v=342';
+import { WarriorVfxDirector } from '../vfx/WarriorVfxDirector.js?v=342';
+import { RangerVfxDirector } from '../vfx/RangerVfxDirector.js?v=342';
+import { AssassinVfxDirector } from '../vfx/AssassinVfxDirector.js?v=342';
+import { PaladinVfxDirector } from '../vfx/PaladinVfxDirector.js?v=342';
+import { FloatingTextPool } from '../vfx/FloatingTextPool.js?v=342';
+import { ParticlePool } from '../vfx/ParticlePool.js?v=342';
+import { TrainingArenaController } from '../combat/TrainingArenaController.js?v=342';
+import { HERO_V307_READY, getHeroAtlasInfo, getSkillAnimAction, getActionAnimDurationMs, resolveHeroAnimKey, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=342';
+import { BattleMiniDpsHud } from '../ui/BattleMiniDpsHud.js?v=342';
+import { CameraZoomHelper } from './CameraZoomHelper.js?v=342';
+import { MonsterVfxDirector } from '../vfx/MonsterVfxDirector.js?v=342';
+import { MonsterSkillEngine } from '../combat/MonsterSkillEngine.js?v=342';
+import { warriorCombatMethods } from '../combat/classes/warriorCombat.js?v=342';
+import { rangerCombatMethods } from '../combat/classes/rangerCombat.js?v=342';
+import { mageCombatMethods } from '../combat/classes/mageCombat.js?v=342';
+import { paladinCombatMethods } from '../combat/classes/paladinCombat.js?v=342';
+import { necroCombatMethods } from '../combat/classes/necroCombat.js?v=342';
+import { assassinCombatMethods } from '../combat/classes/assassinCombat.js?v=342';
+import { COSMETIC_BY_ID } from '../data/cosmetics.js?v=342';
 
 
 const MAP_W = 4096;
@@ -79,6 +80,7 @@ export class BattleScene extends Phaser.Scene {
   constructor() {
     super({ key: 'BattleScene' });
     this.callbacks = null;
+    this.instance = null; // V342 副本狀態
     this.hero = null;
     this.heroCastShadow = null;
     this.heroGroundShadow = null;
@@ -1106,6 +1108,12 @@ export class BattleScene extends Phaser.Scene {
 
   castSkillSlot(slotIdx, isManual = false) {
     if (this.isPaused || this.isTransitioning || this.monsters.length === 0) return false;
+    // V342 限時挑戰規則：只允許指定技能格（空陣列＝禁用全部技能）
+    const _allow = this.instance?.def?.rule?.allowSlots;
+    if (_allow && !_allow.includes(slotIdx)) {
+      if (isManual && this.hero && (this.time.now - (this._ruleMsgAt || 0)) > 900) { this._ruleMsgAt = this.time.now; this.spawnFloatingText(this.hero.x, this.hero.y - 88, '🚫 挑戰規則：不可使用', '#fca5a5', 14); }
+      return false;
+    }
     const info = this.getSlotSkillInfo(slotIdx);
     if (!info) return false;
     if (this.slotCdTimers[slotIdx] < info.cooldownMs) return false;
@@ -1238,6 +1246,10 @@ export class BattleScene extends Phaser.Scene {
 
   usePotion(isManual = true) {
     if (this.isPaused || this.isTransitioning) return false;
+    if (this.instance?.def?.rule?.noHeal) {
+      if (isManual && this.hero) this.spawnFloatingText(this.hero.x, this.hero.y - 88, '🚫 挑戰規則：禁止回復', '#fca5a5', 14);
+      return false;
+    }
     if (this.potionCharges <= 0) {
       if (isManual && this.hero) this.spawnFloatingText(this.hero.x, this.hero.y - 88, '藥水冷卻中!', '#fca5a5', 14);
       return false;
@@ -1282,8 +1294,10 @@ export class BattleScene extends Phaser.Scene {
 
   syncMaxHp() {
     const stats = this.getStats();
-    const diff = stats.maxHp - this.playerMaxHp;
-    this.playerMaxHp = stats.maxHp;
+    const capMult = this.instance?.def?.rule?.hpCap || 1; // V342：玻璃大砲
+    const effMax = Math.max(1, Math.round(stats.maxHp * capMult));
+    const diff = effMax - this.playerMaxHp;
+    this.playerMaxHp = effMax;
     this.playerMaxMp = stats.maxMp || 100;
     this.playerMp = Math.min(this.playerMaxMp, this.playerMp);
     if (diff > 0) this.playerHp = Math.min(this.playerMaxHp, this.playerHp + diff);
@@ -1769,6 +1783,7 @@ export class BattleScene extends Phaser.Scene {
     this.hero.setDepth(this.hero.y);
 
     this.updateHeroVisualPose(this.smoothVx, this.smoothVy, time);
+    this.updateHeroAura(time);
 
     if (Math.hypot(vx, vy) > 25) {
       this.afterimageTimer += delta;
@@ -2846,6 +2861,11 @@ export class BattleScene extends Phaser.Scene {
 
   damageMonster(m, dmg, isCrit, isTap, customColor = null, prefix = '', _isProc = false) {
     if (!m || m.hp <= 0) return;
+    // V342 週首領：絕對護盾期間免疫所有傷害
+    if (m.invulnUntil && this.time.now < m.invulnUntil) {
+      if (m.sprite && this.time.now - (m._immuneTxtAt || 0) > 700) { m._immuneTxtAt = this.time.now; this.spawnFloatingText(m.sprite.x, m.sprite.y - 90, '🛡️ 免疫', '#93c5fd', 15); }
+      return;
+    }
     if (!m.isAggressive && !m.isProvoked) {
       m.isProvoked = true;
       if (m.nameText?.active) {
@@ -3327,6 +3347,7 @@ export class BattleScene extends Phaser.Scene {
 
   healHero(amount) {
     if (amount <= 0) return;
+    if (this.instance?.def?.rule?.noHeal) return; // V342：寂靜修行
     this.playerHp = Math.min(this.playerMaxHp, this.playerHp + amount);
     this.updateHeroHpBar();
   }
@@ -3362,6 +3383,124 @@ export class BattleScene extends Phaser.Scene {
       duration: Phaser.Math.Between(1200, 1900),
       onComplete: () => dot.destroy(),
     });
+  }
+
+  // ===== V342 副本（週首領／限時挑戰）：沿用無盡塔的獨立關卡機制（停止滾動刷怪、死亡不扣罰、結束回主城） =====
+  startInstanceRun(def, attempt = 0) {
+    if (!def) return false;
+    const now = this.time?.now || 0;
+    if (attempt === 0) {
+      this.towerMode = true; this.towerClearing = true; this.towerSpawned = 1;
+      this.instance = { def, startedAt: now, endAt: now + def.timeSec * 1000, cleared: false, enraged: false, spawned: 0,
+        nextSummon: now + 9000, nextShield: now + 12000, nextBarrage: now + 3000, nextRegen: now };
+      this.monsterSkills?.clearAll();
+      this.clearAllMonsters();
+      this.collectAllGroundLoot?.();
+      this.syncMaxHp();
+      this.playerHp = this.playerMaxHp;
+      this.hero?.setPosition(MAP_W / 2, MAP_H / 2);
+    }
+    const inst = this.instance;
+    if (!inst || inst.def !== def) return false;
+    const banner = document.getElementById('tower-hud-banner'); if (banner) banner.classList.remove('hidden');
+    const fl = document.getElementById('tower-floor-lbl'); if (fl) fl.textContent = `${def.kind === 'weekly' ? '👑 週首領' : '⚔️ 限時挑戰'}・${def.name}`;
+    // 先組好全部怪物資料；若任一怪物的圖集尚未載入就整批稍後重試（避免只生出一部分、被誤判為通關）
+    const mobs = [];
+    if (def.kind === 'weekly') {
+      const boss = spawnSingleMonster(def.stage, true);
+      boss.name = `【週首領】${def.name}`;
+      boss.maxHp = def.bossHp; boss.hp = def.bossHp; boss.atk = Math.round(boss.atk * def.atkMult);
+      boss.isWeeklyBoss = true; boss.isInstance = true;
+      mobs.push({ mob: boss, ang: 0, x: this.hero.x + 360, y: this.hero.y });
+    } else {
+      for (let i = 0; i < def.mobs; i++) {
+        const mob = spawnSingleMonster(def.stage, i === def.mobs - 1);
+        mob.isInstance = true;
+        const ang = (Math.PI * 2 * i) / def.mobs;
+        const dist = 260 + (i % 4) * 50;
+        mobs.push({ mob, ang, x: Phaser.Math.Clamp(this.hero.x + Math.cos(ang) * dist, 280, MAP_W - 280), y: Phaser.Math.Clamp(this.hero.y + Math.sin(ang) * dist, 280, MAP_H - 240) });
+      }
+    }
+    let missing = 0;
+    for (const e of mobs) {
+      const k = this.getMobAtlasKey(e.mob.id);
+      if (k && !this.textures.exists(k)) {
+        missing++;
+        const mm = String(k).match(/^atlas_ch(\d+)$/);
+        if (mm) this.ensureChapterLoaded(Math.max(0, Number(mm[1]) - 1));
+      }
+    }
+    if (missing > 0) {
+      if (attempt >= 10) { this.exitTowerMode('怪物資源載入失敗，已安全撤退回主城。'); return false; }
+      this.time.delayedCall(1500, () => { if (this.instance === inst) this.startInstanceRun(def, attempt + 1); });
+      return true;
+    }
+    let spawned = 0;
+    for (const e of mobs) if (this.spawnMonsterInstance(e.mob, e.ang, e.x, e.y) !== null) spawned++;
+    inst.expected = mobs.length;
+    inst.spawned = spawned;
+    this.showBossAlertBanner?.(def.name);
+    return true;
+  }
+
+  updateInstance(time) {
+    const inst = this.instance; if (!inst) return;
+    const def = inst.def;
+    const leftMs = Math.max(0, inst.endAt - time);
+    const alive = (this.monsters || []).filter((m) => m.hp > 0 && m.isInstance && !m.isMinion);
+    const tl = document.getElementById('tower-timer-lbl'); if (tl) tl.textContent = `⏱️ ${(leftMs / 1000).toFixed(1)}s`;
+    const ml = document.getElementById('tower-mobs-lbl'); if (ml) ml.textContent = def.kind === 'weekly' ? `首領 ${alive[0] ? Math.max(0, Math.round((alive[0].hp / alive[0].maxHp) * 100)) : 0}%` : `剩餘 ${alive.length} 隻`;
+    if (inst.cleared) return;
+    if (inst.spawned > 0 && inst.spawned === inst.expected && alive.length === 0) {
+      inst.cleared = true; inst.clearMs = Math.max(1, time - inst.startedAt);
+      this.callbacks?.onInstanceCleared?.(inst);
+      this.time.delayedCall(2600, () => { if (this.instance === inst) this.exitTowerMode('通關！返回主城。'); });
+      return;
+    }
+    if (leftMs <= 0) { this.exitTowerMode('時間耗盡，挑戰失敗！'); return; }
+    const boss = def.kind === 'weekly' ? alive.find((m) => m.isWeeklyBoss) : null;
+    if (!boss || !boss.sprite) return;
+    const mech = def.mechanic; const hpPct = boss.hp / Math.max(1, boss.maxHp);
+    if ((mech === 'enrage' || mech === 'chaos') && !inst.enraged && hpPct < 0.5) {
+      inst.enraged = true; boss.atk = Math.round(boss.atk * 1.6); boss.speed = Math.round((boss.speed || 100) * 1.25);
+      this.spawnFloatingText(boss.sprite.x, boss.sprite.y - 110, '💢 狂暴！', '#f87171', 20);
+      boss.sprite.setTint(0xff6b6b);
+    }
+    if ((mech === 'summon' || mech === 'chaos') && time >= inst.nextSummon) {
+      let made = 0;
+      for (let i = 0; i < 3; i++) {
+        const mob = spawnSingleMonster(def.stage, false);
+        mob.isInstance = true; mob.isMinion = true; mob.maxHp = Math.round(mob.maxHp * 0.6); mob.hp = mob.maxHp; mob.isAggressive = true;
+        const ang = (Math.PI * 2 * i) / 3 + Math.random();
+        if (this.spawnMonsterInstance(mob, ang, boss.sprite.x + Math.cos(ang) * 120, boss.sprite.y + Math.sin(ang) * 90) !== null) made++;
+      }
+      // 圖集尚未載入時 spawnMonsterInstance 會先觸發載入並回傳 null：稍後重試，不要白白等 14 秒
+      inst.nextSummon = time + (made > 0 ? 14000 : 1500);
+      if (made > 0) this.spawnFloatingText(boss.sprite.x, boss.sprite.y - 110, '👥 召喚爪牙！', '#fbbf24', 17);
+    }
+    if (mech === 'shield') {
+      if (time >= inst.nextShield) {
+        inst.nextShield = time + 18000; boss.invulnUntil = time + 4000; boss.sprite.setTint(0x93c5fd);
+        this.spawnFloatingText(boss.sprite.x, boss.sprite.y - 110, '🛡️ 絕對護盾！', '#93c5fd', 18);
+      } else if (boss.invulnUntil && time >= boss.invulnUntil) { boss.invulnUntil = 0; boss.sprite.clearTint(); }
+    }
+    if ((mech === 'barrage' || mech === 'chaos') && time >= inst.nextBarrage) { inst.nextBarrage = time + (mech === 'chaos' ? 5000 : 3000); this.castBossRedCircle(boss); }
+    if (mech === 'regen' && hpPct < 0.7 && time >= inst.nextRegen) {
+      inst.nextRegen = time + 1000; boss.hp = Math.min(boss.maxHp, boss.hp + Math.round(boss.maxHp * 0.015));
+      this.spawnFloatingText(boss.sprite.x, boss.sprite.y - 96, '+回復', '#4ade80', 13);
+    }
+  }
+
+  exitInstance(reason = '') {
+    const inst = this.instance; if (!inst) return;
+    this.instance = null;
+    this.towerMode = false; this.towerClearing = false;
+    document.getElementById('tower-hud-banner')?.classList.add('hidden');
+    this.collectAllGroundLoot?.();
+    this.clearAllMonsters();
+    this.syncMaxHp();
+    this.playerHp = this.playerMaxHp;
+    this.callbacks?.onInstanceExit?.(inst, reason, !!inst.cleared);
   }
 
   startTowerRun(floor = 1, attempt = 0) {
@@ -3408,6 +3547,7 @@ export class BattleScene extends Phaser.Scene {
 
   exitTowerMode(reason = '') {
     if (!this.towerMode) return;
+    if (this.instance) { this.exitInstance(reason); return; }
     this.towerMode = false;
     this.towerClearing = false;
     document.getElementById('tower-hud-banner')?.classList.add('hidden');
@@ -3468,6 +3608,25 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
+  // V342 外觀：角色腳下的光環（純視覺；省電模式或未配戴時不建立）
+  updateHeroAura(time) {
+    if (!this.hero) return;
+    const id = this.getState?.()?.cosmetic?.aura || '';
+    const def = id && !window.__powerSaveMode ? COSMETIC_BY_ID[id] : null;
+    if (!def) {
+      if (this.heroAura) { this.heroAura.destroy(); this.heroAura = null; this._auraId = null; }
+      return;
+    }
+    if (!this.heroAura || this._auraId !== id) {
+      this.heroAura?.destroy();
+      this.heroAura = this.add.ellipse(0, 0, 150, 56, def.color, 0.12).setStrokeStyle(3, def.color, 0.9).setBlendMode(Phaser.BlendModes.ADD);
+      this._auraId = id;
+    }
+    const pulse = Math.sin(time * 0.004);
+    this.heroAura.setPosition(this.hero.x, this.hero.y + (this.hero.displayHeight || 100) * 0.42)
+      .setDepth(this.hero.y - 1).setScale(1 + pulse * 0.06, 1 + pulse * 0.06).setAlpha(0.75 + pulse * 0.2);
+  }
+
   updateCombatFeel(time) {
     // 1. 低血量心跳紅幕 (<30% HP)
     const vig = document.getElementById('low-hp-vignette');
@@ -3478,8 +3637,11 @@ export class BattleScene extends Phaser.Scene {
 
     // v298: 已移除連斬浮動框（改以怪物頭頂戰鬥傷害數字呈現）
 
+    // V342：週首領／限時挑戰
+    if (this.instance) this.updateInstance(time);
+
     // 2.5 無盡深淵爬塔計時與通關判定
-    if (this.towerMode) {
+    if (this.towerMode && !this.instance) {
       const leftMs = Math.max(0, (this.towerEndAt || 0) - time);
       const aliveCnt = (this.monsters || []).filter((m) => m.hp > 0).length;
       const tl = document.getElementById('tower-timer-lbl');

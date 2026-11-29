@@ -1,0 +1,11 @@
+/* V342 外觀：名片外框與輪迴身份列（純外觀） */
+#hud-top-left .hero-avatar-ring[data-frame] { box-shadow: 0 0 0 3px var(--frame-c, #fcd34d), 0 0 0 5px rgba(0,0,0,0.55); border-color: var(--frame-c, #fcd34d) !important; }
+#hud-top-left .hero-avatar-ring[data-frame][data-glow="1"] { box-shadow: 0 0 0 3px var(--frame-c), 0 0 0 5px rgba(0,0,0,0.55), 0 0 14px 3px var(--frame-c); animation: cosFramePulse 2.6s ease-in-out infinite; }
+@keyframes cosFramePulse { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
+#hud-identity { font-size: 11px; line-height: 1.2; color: #fde68a; text-shadow: 0 1px 2px #000; margin: 1px 0 3px 2px; min-height: 0; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px; }
+#hud-identity:empty { display: none; }
+.cos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.cos-card { padding: 7px 9px; border-radius: 8px; background: rgba(16,13,18,0.9); border: 1px solid rgba(138,102,50,0.35); font-size: 12px; }
+.cos-card.on { border-color: #f59e0b; }
+.cos-card.locked { opacity: 0.55; }
+.cos-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 5px; }

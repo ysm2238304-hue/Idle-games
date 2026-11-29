@@ -1,4 +1,5 @@
-import { RUNES, RUNE_IDS, RUNE_TIER_MULT, RUNE_MAX_TIER, RUNE_TIER_NAMES, SUPPORT_ROLES } from '../data/runes.js?v=340';
+import { recordRune } from './codex.js?v=342';
+import { RUNES, RUNE_IDS, RUNE_TIER_MULT, RUNE_MAX_TIER, RUNE_TIER_NAMES, SUPPORT_ROLES } from '../data/runes.js?v=342';
 
 // V336 通用符文：背包（bag）與每職業每技能 1 個的裝備（equipped）。符文鍵 = `${符文id}:${階級}`。
 export const RUNE_FUSE_COST = 3;
@@ -37,6 +38,7 @@ export function addRune(state, id, tier, n = 1) {
   const k = runeKey(id, tier);
   if (!parseRuneKey(k) || !(n > 0)) return false;
   r.bag[k] = Math.min(99999, (r.bag[k] || 0) + Math.floor(n));
+  recordRune(state, k); // V342：圖鑑解鎖
   return true;
 }
 
@@ -97,6 +99,7 @@ export function fuseRune(state, key, rng = Math.random) {
   const nid = RUNE_IDS[Math.floor(rng() * RUNE_IDS.length) % RUNE_IDS.length];
   const nk = runeKey(nid, p.tier + 1);
   r.bag[nk] = (r.bag[nk] || 0) + 1;
+  recordRune(state, nk);
   return { ok: true, result: nk };
 }
 

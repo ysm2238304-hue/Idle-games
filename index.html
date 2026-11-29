@@ -12,7 +12,8 @@
   <link id="welcome-auth-v207-css" rel="stylesheet" href="./src/ui/welcomeAuth.css?v=215" />
   <link id="class-hall-v102-css" rel="stylesheet" href="./src/ui/classHall.css?v=322" />
   <link id="npc-modal-v100-css" rel="stylesheet" href="./src/ui/npcModal.css?v=231" />
-  <link id="hud-overhaul-v217-css" rel="stylesheet" href="./src/ui/hudOverhaul.css?v=340" />
+  <link id="hud-overhaul-v217-css" rel="stylesheet" href="./src/ui/hudOverhaul.css?v=342" />
+  <link id="cosmetics-v342-css" rel="stylesheet" href="./src/ui/cosmetics.css?v=342" />
   <link id="worldmap-25d-v222-css" rel="stylesheet" href="./src/ui/worldMap25d.css?v=222" />
 <link id="custom-cursor-v232-css" rel="stylesheet" href="./src/ui/customCursor.css?v=232" />
   <link id="skill-spec-v233-css" rel="stylesheet" href="./src/ui/skillSpec.css?v=258" />
@@ -293,6 +294,7 @@
             <img id="hud-hero-avatar" src="./assets/ui/avatar_class_warrior_v306.webp?v=306" alt="英雄頭像" />
           </div>
           <div class="hero-card-info">
+            <div id="hud-identity"></div>
             <div class="hero-card-row">
               <span id="hud-class-badge" class="badge">狂戰士 等級 1</span>
               <span id="hud-dps" class="badge dps">秒傷 0</span>
@@ -686,6 +688,9 @@
         <button type="button" class="acht-tab-btn settings-tab-btn active" data-achtab="ach">🏆 成就與稱號</button>
         <button type="button" class="acht-tab-btn settings-tab-btn" data-achtab="quest">📅 每日／每週</button>
         <button type="button" class="acht-tab-btn settings-tab-btn" data-achtab="growth">📈 成長紀錄</button>
+        <button type="button" class="acht-tab-btn settings-tab-btn" data-achtab="codex">📖 圖鑑</button>
+        <button type="button" class="acht-tab-btn settings-tab-btn" data-achtab="cosmetic">🎨 外觀</button>
+        <button type="button" class="acht-tab-btn settings-tab-btn" data-achtab="instance">👑 週首領・挑戰</button>
         <button type="button" class="acht-tab-btn settings-tab-btn" data-achtab="tower">🌀 無盡深淵塔</button>
       </div>
       <div id="ach-tower-body" class="settings-modal-body"></div>
@@ -807,6 +812,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=340"></script>
+  <script type="module" src="./src/main.js?v=342"></script>
 </body>
 </html>

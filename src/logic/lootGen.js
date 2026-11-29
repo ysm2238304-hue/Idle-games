@@ -1,6 +1,6 @@
-import { BALANCE } from '../data/balance.js?v=340';
-import { equipEnhanceMult } from './enhanceSystem.js?v=340';
-import { EQUIP_SLOTS, RARITIES, BASE_ITEMS, AFFIX_POOL, LEGENDARY_EFFECTS, SET_DEFINITIONS, CLASS_ARCHETYPE_SETS, TEMPERING_MANUALS, MYTHIC_UNIQUES } from '../data/items.js?v=340';
+import { BALANCE } from '../data/balance.js?v=342';
+import { equipEnhanceMult } from './enhanceSystem.js?v=342';
+import { EQUIP_SLOTS, RARITIES, BASE_ITEMS, AFFIX_POOL, LEGENDARY_EFFECTS, SET_DEFINITIONS, CLASS_ARCHETYPE_SETS, TEMPERING_MANUALS, MYTHIC_UNIQUES } from '../data/items.js?v=342';
 
 let itemUidCounter = Date.now();
 
@@ -182,6 +182,44 @@ function sortAffixesByClassAndZone(affixes, playerClassId, stage) {
   });
 }
 
+// V342：由神話樣板產生一件神話暗金（保底／週首領專屬掉落共用）
+export function buildMythicItem(mTpl, stage) {
+  const baseVal = tierScaleStat('atkFlat', Math.round((28 + stage * 4.5) * 3.1));
+  const baseKey = mTpl.slot === 'weapon' || mTpl.slot === 'gloves' || mTpl.slot === 'offhand' ? 'atk' : (mTpl.slot === 'armor' || mTpl.slot === 'helm' ? 'armor' : 'maxHp');
+  const _cr = Math.random();
+  const affixes = [
+    { key: 'critRate', label: '暴擊率', value: Number((6 + _cr * 6).toFixed(1)), unit: '%', isGreater: true, perfect: _cr >= BALANCE.perfectAffix.top },
+    { key: 'critDmg',  label: '暴擊傷害', value: Math.round(35 + stage * 0.6), unit: '%', isGreater: true },
+    { key: 'atk',      label: '攻擊力', value: Math.round(24 + stage * 3.2), unit: '', isGreater: Math.random() < 0.6 },
+    { key: 'maxHp',    label: '生命上限', value: Math.round(120 + stage * 18), unit: '', isGreater: false },
+  ];
+  // v322: 神話暗金原本沒有 powerScore（掉落訊息顯示「戰力 undefined」、金庫／比較面板顯示 0），這裡補算
+  const mythicItem = {
+    uid: `myth_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    mythicId: mTpl.id,
+    name: `${LOOT_TIER > 0 ? `T${LOOT_TIER}・` : ''}${mTpl.name}`,
+    tier: LOOT_TIER,
+    slot: mTpl.slot,
+    subType: `神話・${EQUIP_SLOTS[mTpl.slot]?.label || ''}`,
+    rarity: 'mythic',
+    level: stage,
+    classReq: mTpl.classReq,
+    icon: mTpl.icon,
+    baseStat: { key: baseKey, value: baseVal },
+    affixes,
+    greaterCount: affixes.filter((a) => a.isGreater).length,
+    perfectCount: affixes.filter((a) => a.perfect).length,
+    perfection: 1,
+    temperedAffixes: [],
+    temperCount: 0,
+    mythicEffect: mTpl.mythicEffect,
+    mythicStats: mTpl.stats,
+    upgradeLevel: 0,
+  };
+  mythicItem.powerScore = calcItemPower(mythicItem);
+  return mythicItem;
+}
+
 // V338 保底：目前連續未出神話的首領數（只計 stage ≥ minStage 的首領）
 export function getMythicChance(stage, isBoss, magicFindPct = 0, pity = 0) {
   const MY = BALANCE.mythic;
@@ -207,40 +245,7 @@ export function generateLoot(stage, isBoss = false, magicFindPct = 0, guaranteed
     if (Math.random() < mythicChance) {
       const pool = MYTHIC_UNIQUES.filter((m) => m.classReq === 'all' || m.classReq === playerClassId);
       const mTpl = pool[Math.floor(Math.random() * pool.length)] || MYTHIC_UNIQUES[0];
-      const baseVal = tierScaleStat('atkFlat', Math.round((28 + stage * 4.5) * 3.1));
-      const baseKey = mTpl.slot === 'weapon' || mTpl.slot === 'gloves' || mTpl.slot === 'offhand' ? 'atk' : (mTpl.slot === 'armor' || mTpl.slot === 'helm' ? 'armor' : 'maxHp');
-      const _cr = Math.random();
-      const affixes = [
-        { key: 'critRate', label: '暴擊率', value: Number((6 + _cr * 6).toFixed(1)), unit: '%', isGreater: true, perfect: _cr >= BALANCE.perfectAffix.top },
-        { key: 'critDmg',  label: '暴擊傷害', value: Math.round(35 + stage * 0.6), unit: '%', isGreater: true },
-        { key: 'atk',      label: '攻擊力', value: Math.round(24 + stage * 3.2), unit: '', isGreater: Math.random() < 0.6 },
-        { key: 'maxHp',    label: '生命上限', value: Math.round(120 + stage * 18), unit: '', isGreater: false },
-      ];
-      // v322: 神話暗金原本沒有 powerScore（掉落訊息顯示「戰力 undefined」、金庫／比較面板顯示 0），這裡補算
-      const mythicItem = {
-        uid: `myth_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        mythicId: mTpl.id,
-        name: `${LOOT_TIER > 0 ? `T${LOOT_TIER}・` : ''}${mTpl.name}`,
-        tier: LOOT_TIER,
-        slot: mTpl.slot,
-        subType: `神話・${EQUIP_SLOTS[mTpl.slot]?.label || ''}`,
-        rarity: 'mythic',
-        level: stage,
-        classReq: mTpl.classReq,
-        icon: mTpl.icon,
-        baseStat: { key: baseKey, value: baseVal },
-        affixes,
-        greaterCount: affixes.filter((a) => a.isGreater).length,
-        perfectCount: affixes.filter((a) => a.perfect).length,
-        perfection: 1,
-        temperedAffixes: [],
-        temperCount: 0,
-        mythicEffect: mTpl.mythicEffect,
-        mythicStats: mTpl.stats,
-        upgradeLevel: 0,
-      };
-      mythicItem.powerScore = calcItemPower(mythicItem);
-      return mythicItem;
+      return buildMythicItem(mTpl, stage);
     }
   }
   if (stage < MY.minStage) magicFindPct = effectiveMagicFind(magicFindPct);

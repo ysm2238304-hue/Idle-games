@@ -1,0 +1,30 @@
+// V342 階段 7.4／7.5：外觀（角色光環、名片外框）。純外觀，不影響任何戰鬥數值。
+// 解鎖條件 unlock：{ rebirth:N } 輪迴次數、{ tier:N } 已解鎖深淵階級、{ ach:'成就編號' } 已領取成就、{ flag:'旗標' } 帳號旗標（週首領／限時挑戰通關）
+export const AURAS = [
+  { id: 'aura_ember',  name: '餘燼之環',   color: 0xf97316, unlock: { rebirth: 1 },  hint: '完成 1 次輪迴' },
+  { id: 'aura_frost',  name: '霜華之環',   color: 0x7dd3fc, unlock: { rebirth: 5 },  hint: '完成 5 次輪迴' },
+  { id: 'aura_storm',  name: '雷鳴之環',   color: 0xfde047, unlock: { rebirth: 10 }, hint: '完成 10 次輪迴' },
+  { id: 'aura_void',   name: '虛空之環',   color: 0xa78bfa, unlock: { rebirth: 25 }, hint: '完成 25 次輪迴' },
+  { id: 'aura_abyss',  name: '深淵之環',   color: 0xf43f5e, unlock: { rebirth: 50 }, hint: '完成 50 次輪迴' },
+  { id: 'aura_dawn',   name: '黎明之環',   color: 0xfef3c7, unlock: { rebirth: 100 }, hint: '完成 100 次輪迴' },
+  { id: 'aura_t4',     name: '青輝階環',   color: 0x34d399, unlock: { tier: 4 },     hint: '解鎖深淵階級 T4' },
+  { id: 'aura_t8',     name: '赤焰階環',   color: 0xef4444, unlock: { tier: 8 },     hint: '解鎖深淵階級 T8' },
+  { id: 'aura_t16',    name: '至尊階環',   color: 0xfacc15, unlock: { tier: 16 },    hint: '解鎖深淵階級 T16' },
+  { id: 'aura_myth',   name: '神話收藏環', color: 0xfb7185, unlock: { ach: 'x_mythic_owned_3' }, hint: '收集 10 種神話暗金（成就）' },
+  { id: 'aura_weekly', name: '週王討伐環', color: 0x38bdf8, unlock: { flag: 'weekly_any' }, hint: '擊敗任一週首領' },
+  { id: 'aura_chal',   name: '試煉者之環', color: 0x4ade80, unlock: { flag: 'challenge_any' }, hint: '通關任一限時挑戰' },
+];
+
+// 名片外框：輪迴每 10 次一個（共 10 個，自動產生）＋ 特殊外框
+const RB_COLORS = ['#a8a29e', '#86efac', '#7dd3fc', '#c4b5fd', '#f9a8d4', '#fcd34d', '#fb923c', '#f87171', '#e879f9', '#fef08a'];
+export const FRAMES = [
+  ...RB_COLORS.map((c, i) => ({ id: `frame_rb${(i + 1) * 10}`, name: `輪迴 ${(i + 1) * 10} 外框`, css: c, unlock: { rebirth: (i + 1) * 10 }, hint: `完成 ${(i + 1) * 10} 次輪迴`, glow: i >= 4 })),
+  { id: 'frame_t8',     name: '深淵八階外框', css: '#ef4444', unlock: { tier: 8 },  hint: '解鎖深淵階級 T8', glow: true },
+  { id: 'frame_t16',    name: '深淵君王外框', css: '#facc15', unlock: { tier: 16 }, hint: '解鎖深淵階級 T16', glow: true },
+  { id: 'frame_mythic', name: '神話收藏外框', css: '#fb7185', unlock: { ach: 'x_mythic_owned_7' }, hint: '集齊 32 種神話暗金', glow: true },
+  { id: 'frame_codex',  name: '圖鑑達人外框', css: '#38bdf8', unlock: { ach: 'x_cdx_monster_3' }, hint: '怪物圖鑑 100%', glow: false },
+  { id: 'frame_weekly', name: '週王討伐外框', css: '#22d3ee', unlock: { flag: 'weekly_any' }, hint: '擊敗任一週首領', glow: true },
+  { id: 'frame_chal',   name: '試煉者外框',   css: '#4ade80', unlock: { flag: 'challenge_any' }, hint: '通關任一限時挑戰', glow: true },
+];
+
+export const COSMETIC_BY_ID = Object.fromEntries([...AURAS, ...FRAMES].map((c) => [c.id, c]));

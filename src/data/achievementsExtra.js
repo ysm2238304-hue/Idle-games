@@ -10,7 +10,7 @@ function distinctMythics(s) {
   Object.values(s.equipment || {}).forEach(add);
   (s.inventory || []).forEach(add);
   (s.vaultItems || []).forEach(add);
-  for (const id of Object.keys((s.codex && s.codex.mythic) || {})) ids.add(id);
+  for (const id of Object.keys((s.playStats && s.playStats.codex && s.playStats.codex.mythic) || {})) ids.add(id);
   return ids.size;
 }
 function perfectMythics(s) {
@@ -44,6 +44,8 @@ function reward(i, n, titleName) {
   if (titleName) r.title = titleName;
   return r;
 }
+
+import { codexPct } from '../logic/codex.js?v=342';
 
 // 每個數列：{ cat, key, goals, names, desc(goal), val, titles: {索引: 稱號} }
 const SERIES = [
@@ -98,6 +100,14 @@ const SERIES = [
     names: ['完成首項', '十項達人', '五十項', '百項勤勞', '二百五十項', '五百項'], desc: (g) => `累計領取 ${g} 項每日／每週任務`, val: (s) => ps(s).questsClaimed || 0, titles: { 3: '勤勞冒險者' } },
   { cat: '每日任務', key: 'full', goals: [1, 7, 30, 100],
     names: ['全勤一日', '全勤一週', '全勤一月', '全勤百日'], desc: (g) => `累計 ${g} 次領取每日全勤獎勵`, val: (s) => ps(s).dailyFull || 0, titles: { 2: '月月不缺', 3: '百日不輟' } },
+  // V342 圖鑑：每本 25／50／75／100%，滿冊有稱號（val = 完成百分比）
+  { cat: '圖鑑收藏', key: 'cdx_monster', goals: [25, 50, 75, 100], names: ['怪物初識', '怪物通曉', '怪物專家', '怪物博士'], desc: (g) => `怪物圖鑑完成 ${g}%`, val: (s) => codexPct(s, 'monster'), titles: { 3: '怪物博士' } },
+  { cat: '圖鑑收藏', key: 'cdx_gear', goals: [25, 50, 75, 100], names: ['裝備初識', '裝備通曉', '裝備專家', '鑑寶宗師'], desc: (g) => `裝備圖鑑完成 ${g}%`, val: (s) => codexPct(s, 'gear'), titles: { 3: '鑑寶宗師' } },
+  { cat: '圖鑑收藏', key: 'cdx_mythic', goals: [25, 50, 75, 100], names: ['神話初識', '神話通曉', '神話專家', '神話鑑賞家'], desc: (g) => `神話圖鑑完成 ${g}%`, val: (s) => codexPct(s, 'mythic'), titles: { 3: '神話鑑賞家' } },
+  { cat: '圖鑑收藏', key: 'cdx_pet', goals: [25, 50, 75, 100], names: ['靈獸初識', '靈獸通曉', '靈獸專家', '靈獸圖鑑王'], desc: (g) => `寵物圖鑑完成 ${g}%`, val: (s) => codexPct(s, 'pet'), titles: { 3: '靈獸圖鑑王' } },
+  { cat: '圖鑑收藏', key: 'cdx_rune', goals: [25, 50, 75, 100], names: ['符文初識', '符文通曉', '符文專家', '符文賢者'], desc: (g) => `符文圖鑑完成 ${g}%`, val: (s) => codexPct(s, 'rune'), titles: { 3: '符文賢者' } },
+  { cat: '極限挑戰', key: 'weekly', goals: [1, 5, 20, 50], names: ['週王初勝', '週王五勝', '週王二十勝', '週王五十勝'], desc: (g) => `累計擊敗週首領 ${g} 次`, val: (s) => ps(s).weeklyClears || 0, titles: { 1: '週王討伐者', 3: '週王剋星' } },
+  { cat: '極限挑戰', key: 'chal', goals: [1, 3, 5], names: ['試煉初通', '試煉三通', '試煉全通'], desc: (g) => `通關 ${g} 種限時挑戰`, val: (s) => Object.keys((ps(s).challenges && ps(s).challenges.cleared) || {}).length, titles: { 2: '試煉大師' } },
   { cat: '極限挑戰', key: 'dummy', goals: [1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10],
     names: ['木樁初擊', '十萬傷害', '百萬傷害', '千萬傷害', '億級傷害', '十億傷害', '百億傷害'], desc: (g) => `木樁測試最高每秒傷害達 ${fmt(g)}`, val: (s) => s.bestDummyDps || 0, titles: { 4: '億級輸出', 6: '百億輸出' } },
 ];

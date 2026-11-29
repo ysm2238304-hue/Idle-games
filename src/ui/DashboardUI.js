@@ -1,32 +1,34 @@
-import { renderTownFacilityModal } from './NpcModalRenderer.js?v=340';
-import { TEMPERING_MANUALS } from '../data/items.js?v=340';
-import { temperItem } from '../logic/lootGen.js?v=340';
-import { SKILL_BUILD_SPECS, KEYSTONE_PASSIVES, getActiveKeystone } from '../logic/buildEngine.js?v=340';
-import { UniversalTooltip } from './UniversalTooltip.js?v=340';
-import { TOWN_SPLASHES } from '../data/towns/splashes.js?v=340';
-import { CLASSES } from '../data/classes.js?v=340';
-import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=340';
-import { RANGER_SKILLS } from '../data/rangerSkills.js?v=340';
-import { MAGE_SKILLS } from '../data/mageSkills.js?v=340';
-import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=340';
-import { NECRO_SKILLS } from '../data/necroSkills.js?v=340';
-import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=340';
-import { EQUIP_SLOTS, CLASS_REQ_LABELS, RARITIES, BASE_ITEMS, SET_DEFINITIONS, AFFIX_POOL } from '../data/items.js?v=340';
-import { ensureDropFilter, RULE_SLOTS } from '../logic/lootRules.js?v=340';
-import { PET_CATALOG, PET_SCHOOLS, getPetDef, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=340';
-import { getClaimableAchievementCount } from '../data/achievements.js?v=340';
-import { SECOND_MECHANIC, describeSecond } from '../data/secondMechanic.js?v=340';
-import { getSecondMechanic, setSecondMechanic } from '../logic/classMechanics.js?v=340';
-import { RUNES, RUNE_TIER_COLORS, RUNE_MAX_TIER } from '../data/runes.js?v=340';
-import { ensureRunes, parseRuneKey, runeFitsRole, runeEffect, runeLabel, equipRune, fuseRune, RUNE_FUSE_COST } from '../logic/runeSystem.js?v=340';
-import { AUTOCAST_CONDS, AUTOCAST_PRIOS, getAutoCastRules, setAutoCastRule } from '../logic/autoCast.js?v=340';
-import { SKILL_MAX_LEVEL, effSkillLevel } from '../logic/skillLevel.js?v=340';
-import { getEnhanceRate, getEffectiveEnhanceRate, equipEnhanceMult, petEnhanceMult, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=340';
-import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=340';
-import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=340';
-import { calcItemPower, getSalvageReward } from '../logic/lootGen.js?v=340';
-import { formatNum, getExpToNext, getUpgradeCost, calcRebirthCrystals, crystalPowerMult, crystalFindBonus, getCrystalShopLevel, getCrystalShopCost, getSpendableCrystals } from '../logic/statCalc.js?v=340';
-import { BALANCE } from '../data/balance.js?v=340';
+import { renderTownFacilityModal } from './NpcModalRenderer.js?v=342';
+import { TEMPERING_MANUALS } from '../data/items.js?v=342';
+import { temperItem } from '../logic/lootGen.js?v=342';
+import { SKILL_BUILD_SPECS, KEYSTONE_PASSIVES, getActiveKeystone } from '../logic/buildEngine.js?v=342';
+import { UniversalTooltip } from './UniversalTooltip.js?v=342';
+import { TOWN_SPLASHES } from '../data/towns/splashes.js?v=342';
+import { CLASSES } from '../data/classes.js?v=342';
+import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=342';
+import { RANGER_SKILLS } from '../data/rangerSkills.js?v=342';
+import { MAGE_SKILLS } from '../data/mageSkills.js?v=342';
+import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=342';
+import { NECRO_SKILLS } from '../data/necroSkills.js?v=342';
+import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=342';
+import { EQUIP_SLOTS, CLASS_REQ_LABELS, RARITIES, BASE_ITEMS, SET_DEFINITIONS, AFFIX_POOL } from '../data/items.js?v=342';
+import { ensureDropFilter, RULE_SLOTS } from '../logic/lootRules.js?v=342';
+import { identityText, sanitizeEquipped } from '../logic/cosmetics.js?v=342';
+import { COSMETIC_BY_ID } from '../data/cosmetics.js?v=342';
+import { PET_CATALOG, PET_SCHOOLS, getPetDef, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=342';
+import { getClaimableAchievementCount } from '../data/achievements.js?v=342';
+import { SECOND_MECHANIC, describeSecond } from '../data/secondMechanic.js?v=342';
+import { getSecondMechanic, setSecondMechanic } from '../logic/classMechanics.js?v=342';
+import { RUNES, RUNE_TIER_COLORS, RUNE_MAX_TIER } from '../data/runes.js?v=342';
+import { ensureRunes, parseRuneKey, runeFitsRole, runeEffect, runeLabel, equipRune, fuseRune, RUNE_FUSE_COST } from '../logic/runeSystem.js?v=342';
+import { AUTOCAST_CONDS, AUTOCAST_PRIOS, getAutoCastRules, setAutoCastRule } from '../logic/autoCast.js?v=342';
+import { SKILL_MAX_LEVEL, effSkillLevel } from '../logic/skillLevel.js?v=342';
+import { getEnhanceRate, getEffectiveEnhanceRate, equipEnhanceMult, petEnhanceMult, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=342';
+import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=342';
+import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=342';
+import { calcItemPower, getSalvageReward } from '../logic/lootGen.js?v=342';
+import { formatNum, getExpToNext, getUpgradeCost, calcRebirthCrystals, crystalPowerMult, crystalFindBonus, getCrystalShopLevel, getCrystalShopCost, getSpendableCrystals } from '../logic/statCalc.js?v=342';
+import { BALANCE } from '../data/balance.js?v=342';
 
 const STAT_LABELS = {
   atkFlat: '攻擊力',
@@ -422,6 +424,15 @@ export class DashboardUI {
     if (zoneEl) zoneEl.textContent = `${getZoneName(state.stage)}${(state.abyssTier || 0) > 0 ? ` ・ 深淵 T${state.abyssTier}` : ''}`;
     document.getElementById('hud-class-badge').textContent = `${cls.name} 等級 ${state.level}`;
     document.getElementById('hud-class-badge').style.borderColor = cls.color;
+    // V342：輪迴身份列（稱號・輪迴次數・階級）與名片外框
+    const idEl = document.getElementById('hud-identity');
+    if (idEl) idEl.textContent = identityText(state);
+    const ring = document.querySelector('#hud-top-left .hero-avatar-ring');
+    if (ring) {
+      const fr = COSMETIC_BY_ID[sanitizeEquipped(state).frame];
+      if (fr) { ring.dataset.frame = fr.id; ring.dataset.glow = fr.glow ? '1' : '0'; ring.style.setProperty('--frame-c', fr.css); }
+      else { delete ring.dataset.frame; delete ring.dataset.glow; ring.style.removeProperty('--frame-c'); }
+    }
     document.getElementById('hud-dps').textContent = `秒傷 ${formatNum(stats.dps)}`;
     document.getElementById('hud-gold').textContent = formatNum(state.gold);
     document.getElementById('hud-dust').textContent = formatNum(state.dust);

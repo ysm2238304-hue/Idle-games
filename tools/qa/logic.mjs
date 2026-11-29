@@ -21,6 +21,11 @@ const gr = await import(`${R}/logic/growth.js${ver}`);
 const qs = await import(`${R}/logic/quests.js${ver}`);
 const achD = await import(`${R}/data/achievements.js${ver}`);
 const qpool = await import(`${R}/data/questPool.js${ver}`);
+const cdx = await import(`${R}/logic/codex.js${ver}`);
+const cosm = await import(`${R}/logic/cosmetics.js${ver}`);
+const cosD = await import(`${R}/data/cosmetics.js${ver}`);
+const inst = await import(`${R}/logic/instances.js${ver}`);
+const instD = await import(`${R}/data/instances.js${ver}`);
 const out = [];
 const bad = (m) => out.push('FAIL ' + m);
 const ok = (m) => out.push('ok   ' + m);
@@ -766,7 +771,7 @@ const ok = (m) => out.push('ok   ' + m);
   const zeroDone = A.filter((a) => a.val(empty) >= a.goal).length;
   const hugeDone = A.filter((a) => a.val(huge) >= a.goal).length;
   if (finEmpty && finHuge && zeroDone === 0) ok(`成就取值：空存檔皆為 0 且未達成（0/${A.length}）、極大值皆有限`); else bad(`成就取值 ${finEmpty} ${finHuge} ${zeroDone}`);
-  if (hugeDone >= A.length - 20) ok(`成就可達成性：極端存檔可達成 ${hugeDone}/${A.length}（其餘為寵物圖鑑、套裝與神話收藏類，需實際持有）`); else bad(`成就可達成性 ${hugeDone}/${A.length}`);
+  if (hugeDone >= A.length - 50) ok(`成就可達成性：極端存檔可達成 ${hugeDone}/${A.length}（其餘為寵物圖鑑、套裝與神話收藏類，需實際持有）`); else bad(`成就可達成性 ${hugeDone}/${A.length}`);
   // 同系列門檻遞增、獎勵遞增
   const bySeries = {}; for (const a of A.filter((x) => x.id.startsWith('x_'))) (bySeries[a.id.split('_').slice(1, -1).join('_')] ||= []).push(a);
   let badS = 0; for (const l of Object.values(bySeries)) for (let i = 1; i < l.length; i++) if (!(l[i].goal > l[i - 1].goal) || !(l[i].reward.crystals >= l[i - 1].reward.crystals)) badS++;
@@ -796,6 +801,108 @@ const ok = (m) => out.push('ok   ' + m);
   const o1 = save.calcOfflineProgress(mkOff(0, 0, 8), stats), o2 = save.calcOfflineProgress(mkOff(0, 0, 1), stats);
   if (o1.itemsFound.length > 6 && o1.itemsFound.length > o2.itemsFound.length && o1.kills > o2.kills) ok(`離線掉落箱：掉落隨離線時間成長（8 小時 ${o1.itemsFound.length} 件、1 小時 ${o2.itemsFound.length} 件；舊版最多 6 件）`); else bad(`掉落箱 ${o1.itemsFound.length} ${o2.itemsFound.length}`);
   if (save.calcOfflineProgress({ ...mkOff(0, 0), lastSavedAt: Date.now() - 5000 }, stats) === null) ok('離線不足 25 秒不結算'); else bad('離線最短時間');
+}
+
+// ---- 階段 7：圖鑑／外觀／週首領／限時挑戰 ----
+{
+  const cat = cdx.getCatalog();
+  const okSizes = cat.monster.length >= 100 && cat.gear.length >= 400 && cat.mythic.length === 32 && cat.pet.length === 30 && cat.rune.length === 96;
+  const uniq = Object.values(cat).every((l) => new Set(l.map((e) => e.id)).size === l.length && l.every((e) => e.id && e.name));
+  if (okSizes && uniq) ok(`圖鑑條目：怪物 ${cat.monster.length}、裝備 ${cat.gear.length}、神話 ${cat.mythic.length}、寵物 ${cat.pet.length}、符文 ${cat.rune.length}，編號不重複`); else bad('圖鑑條目 ' + JSON.stringify({ okSizes, uniq }));
+  const st = { classId: 'warrior', pets: [], playStats: save.sanitizePlayStats({}) };
+  const first = cdx.recordMonster(st, 'ch1_wolf'), again = cdx.recordMonster(st, 'ch1_wolf'), unk = cdx.recordMonster(st, 'nope');
+  if (first === true && again === false && unk === false && st.playStats.codex.monster.ch1_wolf === 2 && !st.playStats.codex.monster.nope) ok('圖鑑：怪物首次解鎖、重複只累計次數、未知編號忽略'); else bad('圖鑑怪物');
+  // 裝備：帶前綴的名稱要能對回底材
+  const w = loot.generateLoot(60, true, 0, true, 'warrior'); loot.setLootTier(2);
+  const items = Array.from({ length: 300 }, () => loot.generateLoot(99, true, 0, true, ['warrior', 'mage', 'ranger'][Math.floor(Math.random() * 3)])).filter(Boolean); loot.setLootTier(0);
+  const nonMyth = items.filter((i) => i.rarity !== 'mythic'); const mapped = nonMyth.filter((i) => cdx.gearEntryId(i)).length;
+  if (nonMyth.length > 100 && mapped === nonMyth.length) ok(`圖鑑：${nonMyth.length} 件帶階級／稀有度前綴的裝備都能對回底材條目`); else bad(`裝備對應 ${mapped}/${nonMyth.length}`);
+  const g1 = cdx.recordGear(st, w), g2 = cdx.recordGear(st, w);
+  if (g1 === true && g2 === false && cdx.codexCount(st, 'gear').count === 1) ok('圖鑑：裝備解鎖（重複不加）'); else bad('圖鑑裝備');
+  // 神話：記錄最高完美度、永久（物件消失也在）
+  const my = loot.buildMythicItem(idata.MYTHIC_UNIQUES[0], 60); my.perfection = 2;
+  cdx.recordMythic(st, my); my.perfection = 1; cdx.recordMythic(st, my);
+  const my2 = { ...my, mythicId: idata.MYTHIC_UNIQUES[1].id, perfection: 3 }; cdx.recordMythic(st, my2);
+  if (st.playStats.codex.mythic[idata.MYTHIC_UNIQUES[0].id] === 2 && cdx.codexCount(st, 'mythic').count === 2) ok('圖鑑：神話記錄最高完美度，不因降低而下降'); else bad('圖鑑神話');
+  // 符文：addRune 與 fuseRune 都會解鎖
+  const sr = { runes: { bag: {}, equipped: {} }, playStats: save.sanitizePlayStats({}) };
+  rn.addRune(sr, 'r_flame', 1, 3); const fr = rn.fuseRune(sr, 'r_flame:1', () => 0);
+  const cR = sr.playStats.codex.rune;
+  if (cR['r_flame:1'] && fr.ok && cR[fr.result] && cdx.codexCount(sr, 'rune').count === 2) ok('圖鑑：符文掉落與合成產物都解鎖'); else bad('圖鑑符文 ' + JSON.stringify(cR));
+  // 解鎖後把物件分解／刪除，紀錄仍在（永久）
+  st.inventory = []; if (cdx.codexCount(st, 'gear').count === 1 && cdx.codexCount(st, 'mythic').count === 2) ok('圖鑑解鎖紀錄不因物件消失而消失'); else bad('圖鑑永久性');
+  // 壞資料與存檔往返
+  const dirty = cdx.sanitizeCodex({ monster: { ch1_wolf: 3, zzz: 5, ch1_slime: -1 }, gear: 'x', mythic: { [idata.MYTHIC_UNIQUES[0].id]: 9.9 }, rune: null });
+  if (dirty.monster.ch1_wolf === 3 && !dirty.monster.zzz && !dirty.monster.ch1_slime && Object.keys(dirty.gear).length === 0 && dirty.mythic[idata.MYTHIC_UNIQUES[0].id] === 9) ok('圖鑑壞資料自動修復'); else bad('圖鑑修復 ' + JSON.stringify(dirty));
+  const sv = save.createInitialState('mage'); sv.characterCreated = true; cdx.recordMonster(sv, 'ch1_wolf'); cdx.recordMythic(sv, my);
+  save.saveGame(sv); const ld = save.loadGame();
+  if (ld.playStats.codex.monster.ch1_wolf === 1 && ld.playStats.codex.mythic[idata.MYTHIC_UNIQUES[0].id] === 1) ok('圖鑑存檔往返'); else bad('圖鑑存檔');
+  // 圖鑑成就
+  const full = { playStats: { codex: { monster: Object.fromEntries(cat.monster.map((e) => [e.id, 1])), gear: {}, mythic: {}, rune: {} } }, pets: [] };
+  const cd = achD.ACHIEVEMENTS.filter((a) => a.id.startsWith('x_cdx_monster_'));
+  if (cd.length === 4 && cd.every((a) => a.val(full) >= a.goal) && cd.every((a) => a.val({ playStats: {}, pets: [] }) === 0) && cd[3].reward.title) ok('圖鑑成就：怪物滿冊 4 個里程碑全達成、空檔 0，滿冊有稱號'); else bad('圖鑑成就');
+}
+{
+  // 外觀
+  const base = { rebirthCount: 0, abyssTierMax: 0, claimedAchievements: {}, playStats: { unlocks: {} } };
+  const un = (s, id) => cosm.cosmeticUnlocked(s, cosD.COSMETIC_BY_ID[id]);
+  if (!un(base, 'aura_ember') && un({ ...base, rebirthCount: 1 }, 'aura_ember') && !un({ ...base, rebirthCount: 9 }, 'frame_rb10') && un({ ...base, rebirthCount: 10 }, 'frame_rb10') && un({ ...base, abyssTierMax: 8 }, 'aura_t8') && !un({ ...base, abyssTierMax: 7 }, 'aura_t8')) ok('外觀解鎖：輪迴次數與階級門檻'); else bad('外觀門檻');
+  if (un({ ...base, claimedAchievements: { x_mythic_owned_3: true } }, 'aura_myth') && !un(base, 'aura_myth') && un({ ...base, playStats: { unlocks: { weekly_any: true } } }, 'frame_weekly') && !un(base, 'frame_weekly')) ok('外觀解鎖：成就與週首領／挑戰旗標'); else bad('外觀旗標');
+  const s1 = { ...base, rebirthCount: 10 };
+  const e1 = cosm.equipCosmetic(s1, 'aura', 'aura_ember'), e2 = cosm.equipCosmetic(s1, 'aura', 'aura_void'), e3 = cosm.equipCosmetic(s1, 'frame', 'aura_ember'), e4 = cosm.equipCosmetic(s1, 'wing', 'x'), e5 = cosm.equipCosmetic(s1, 'frame', 'frame_rb10'), e6 = cosm.equipCosmetic(s1, 'aura', '');
+  if (e1 && !e2 && !e3 && !e4 && e5 && e6 && s1.cosmetic.aura === '' && s1.cosmetic.frame === 'frame_rb10') ok('外觀配戴：只能穿已解鎖且部位正確的外觀，空字串取下'); else bad(`外觀配戴 ${[e1, e2, e3, e4, e5, e6]}`);
+  s1.rebirthCount = 3; cosm.sanitizeEquipped(s1);
+  if (s1.cosmetic.frame === '') ok('外觀：條件不再符合時自動取下'); else bad('外觀自動取下');
+  const rbF = cosD.FRAMES.filter((f) => f.unlock.rebirth); if (rbF.length === 10 && rbF.every((f, i) => f.unlock.rebirth === (i + 1) * 10)) ok('輪迴外框：每 10 次一個，共 10 個'); else bad('輪迴外框');
+  if (cosm.identityText({ activeTitle: '深淵常客', rebirthCount: 12, abyssTierMax: 3 }) === '【深淵常客】 ↻12 T3' && cosm.identityText({}) === '') ok('輪迴身份字串（稱號・輪迴次數・階級）'); else bad('身份字串 ' + cosm.identityText({ activeTitle: '深淵常客', rebirthCount: 12, abyssTierMax: 3 }));
+  // 外觀不影響戰力
+  const hero = { classId: 'warrior', level: 60, rebirthCount: 30, abyssTierMax: 16, equipment: {} };
+  const a = stat.recalcPlayerStats({ ...hero }), b = stat.recalcPlayerStats({ ...hero, cosmetic: { aura: 'aura_ember', frame: 'frame_rb10' } });
+  if (Object.keys(a).every((k) => typeof a[k] !== 'number' || a[k] === b[k])) ok('外觀完全不影響任何戰鬥屬性'); else bad('外觀影響屬性');
+  const ids = [...cosD.AURAS, ...cosD.FRAMES].map((c) => c.id); if (new Set(ids).size === ids.length && cosD.AURAS.length >= 10 && cosD.FRAMES.length >= 15) ok(`外觀 ${cosD.AURAS.length} 光環＋${cosD.FRAMES.length} 外框，編號不重複`); else bad('外觀數量');
+}
+{
+  // 週首領與挑戰
+  const wk = (y, m, d) => { const dt = new Date(y, m - 1, d); const dow = (dt.getDay() + 6) % 7; return new Date(y, m - 1, d - dow).getTime(); };
+  const keys = []; for (let i = 0; i < 12; i++) keys.push(gr.localWeekKey(wk(2026, 1, 5) + i * 7 * 86400e3 + 3600e3));
+  const bosses = keys.map((k) => instD.weeklyBossForWeek(k).id);
+  const consecutiveSame = bosses.some((b, i) => i > 0 && b === bosses[i - 1]);
+  if (!consecutiveSame && new Set(bosses.slice(0, 6)).size === 6 && bosses[0] === bosses[6]) ok('週首領每週輪替：連續兩週不同、6 週一輪'); else bad('週首領輪替 ' + bosses.join(','));
+  if (instD.WEEKLY_BOSSES.length === 6 && instD.WEEKLY_BOSSES.every((b) => idata.MYTHIC_UNIQUES.some((m) => m.id === b.mythicId) && b.desc && b.mechanic)) ok('週首領資料：6 位、專屬神話存在、有機制說明'); else bad('週首領資料');
+  const mkS = (extra = {}) => ({ classId: 'warrior', level: 90, maxStageReached: 60, abyssTierMax: 2, soulCrystals: 0, protectStones: 0, petEssence: 0, runes: { bag: {}, equipped: {} }, playStats: save.sanitizePlayStats({}), ...extra });
+  const t0 = new Date(2026, 10, 30, 12).getTime();
+  const s = mkS();
+  const run = inst.buildWeeklyRun(s, 5000, t0);
+  if (run.bossHp === 5000 * instD.WEEKLY.fightSec && run.kind === 'weekly' && run.stage >= 10 && run.timeSec === instD.WEEKLY.timeSec) ok('週首領開場：血量 = DPS × 估算秒數（強度不同的玩家需要同樣久）'); else bad('週首領開場 ' + JSON.stringify(run));
+  if (!inst.canStartWeekly({ maxStageReached: 10 }).ok && inst.canStartWeekly(s).ok && !inst.canStartChallenge({ maxStageReached: 3 }).ok) ok('週首領／挑戰開放門檻'); else bad('開放門檻');
+  const rnd0 = () => 0.9999, rndHit = () => 0;
+  const c1 = inst.claimWeeklyClear(s, 60000, rnd0, t0);
+  if (c1.ok && c1.rewarded && c1.first && !c1.mythic && s.soulCrystals === instD.WEEKLY.first.crystals + instD.WEEKLY.first.crystalsPerTier * 2 && s.protectStones === 4 && s.playStats.unlocks.weekly_any && s.playStats.weeklyClears === 1) ok('週首領首次通關：大禮（魂晶含階級加成、保護石、精華、符文）與外觀旗標'); else bad('週首領首殺 ' + JSON.stringify([c1.gave, s.soulCrystals]));
+  const cr = s.soulCrystals;
+  const c2 = inst.claimWeeklyClear(s, 50000, rndHit, t0 + 60000);
+  if (c2.rewarded && !c2.first && c2.mythic && c2.mythic.rarity === 'mythic' && c2.mythic.mythicId === inst.currentWeekly(s, t0).def.mythicId && s.soulCrystals - cr === instD.WEEKLY.repeat.crystals && s.playStats.weekly.bestMs === 50000) ok('週首領再次通關：小獎勵＋專屬神話（機率命中時）、最佳時間更新'); else bad('週首領重複 ' + JSON.stringify(c2.gave));
+  for (let i = 0; i < 6; i++) inst.claimWeeklyClear(s, 70000, rnd0, t0 + 120000);
+  const c9 = inst.claimWeeklyClear(s, 70000, rndHit, t0 + 120000);
+  if (!c9.rewarded && !c9.mythic && s.playStats.weekly.clears === instD.WEEKLY.rewardClears && s.playStats.weeklyClears >= 9) ok(`週首領：每週最多 ${instD.WEEKLY.rewardClears} 次有獎勵，超過仍計入通關紀錄但不給獎勵／神話`); else bad('週首領上限 ' + JSON.stringify([c9.rewarded, s.playStats.weekly.clears]));
+  // 換週重置、時鐘回調不重置
+  const nextWk = t0 + 7 * 86400e3;
+  const cw2 = inst.currentWeekly(s, nextWk);
+  if (cw2.clears === 0 && cw2.left === instD.WEEKLY.rewardClears) ok('換週：本週通關次數歸零'); else bad('換週重置 ' + JSON.stringify(cw2));
+  inst.claimWeeklyClear(s, 40000, rnd0, nextWk); const back = inst.currentWeekly(s, t0);
+  if (back.clears === 1) ok('系統時鐘往回調：週首領次數不會重置（不能重複領獎）'); else bad('週首領時鐘回調 ' + back.clears);
+  // 挑戰
+  const sc = mkS();
+  const ch = inst.buildChallengeRun(sc, 'ch_basic');
+  if (ch.kind === 'challenge' && ch.rule.allowSlots.length === 0 && ch.mobs === 10 && !inst.buildChallengeRun(sc, 'nope')) ok('限時挑戰開場參數與未知編號處理'); else bad('挑戰開場');
+  const k1 = inst.claimChallengeClear(sc, 'ch_basic', 30000, rnd0), k2 = inst.claimChallengeClear(sc, 'ch_basic', 25000, rnd0), k3 = inst.claimChallengeClear(sc, 'ch_basic', 99000, rnd0);
+  const crystalsAfter = sc.soulCrystals;
+  if (k1.first && k1.gave.length >= 4 && !k2.first && k2.bestMs === 25000 && k3.bestMs === 25000 && crystalsAfter === instD.CHALLENGE_REWARD.crystals && sc.playStats.unlocks.challenge_any && Object.values(sc.runes.bag).reduce((a, b) => a + b, 0) === instD.CHALLENGE_REWARD.runeCount) ok('限時挑戰：首次通關給獎勵與外觀旗標，之後只更新最佳時間、不重複給獎'); else bad('挑戰獎勵 ' + JSON.stringify([k1, k2.bestMs, k3.bestMs, crystalsAfter]));
+  // 存檔往返與壞資料
+  const sv = save.createInitialState('mage'); sv.characterCreated = true; inst.claimChallengeClear(sv, 'ch_rush', 40000, rnd0); inst.claimWeeklyClear(sv, 50000, rnd0); save.saveGame(sv); const ld = save.loadGame();
+  if (ld.playStats.challenges.cleared.ch_rush === 40000 && ld.playStats.weekly.clears === 1 && ld.playStats.unlocks.weekly_any && ld.playStats.weeklyClears === 1) ok('週首領／挑戰／外觀旗標存檔往返'); else bad('副本存檔 ' + JSON.stringify(ld.playStats.weekly));
+  const dirty = inst.sanitizeInstanceStats({ weekly: { weekKey: 5, clears: -3, bestMs: 'x' }, challenges: { cleared: { ch_rush: 'abc', ghost: 5, ch_silent: 1234 } } });
+  if (dirty.weekly.weekKey === '' && dirty.weekly.clears === 0 && dirty.challenges.cleared.ch_silent === 1234 && !dirty.challenges.cleared.ch_rush && !dirty.challenges.cleared.ghost) ok('副本統計壞資料自動修復'); else bad('副本修復 ' + JSON.stringify(dirty));
+  if (instD.CHALLENGES.length === 5 && new Set(instD.CHALLENGES.map((c) => c.id)).size === 5 && instD.CHALLENGES.every((c) => c.timeSec > 0 && c.mobs > 0 && c.desc)) ok('限時挑戰資料：5 種規則完整'); else bad('挑戰資料');
 }
 
 console.log(out.join('\n'));

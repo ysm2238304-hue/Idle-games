@@ -1,10 +1,12 @@
-import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=340';
-import { generateLoot } from './lootGen.js?v=340';
-import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=340';
-import { sanitizeGrowth } from './growth.js?v=340';
-import { sanitizeQuests } from './quests.js?v=340';
-import { BALANCE } from '../data/balance.js?v=340';
-import { ensureRunes } from './runeSystem.js?v=340';
+import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=342';
+import { generateLoot } from './lootGen.js?v=342';
+import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=342';
+import { sanitizeGrowth } from './growth.js?v=342';
+import { sanitizeQuests } from './quests.js?v=342';
+import { sanitizeCodex } from './codex.js?v=342';
+import { sanitizeInstanceStats } from './instances.js?v=342';
+import { BALANCE } from '../data/balance.js?v=342';
+import { ensureRunes } from './runeSystem.js?v=342';
 
 const SAVE_KEY = 'desk_diablo_idle_save_v1';
 
@@ -18,7 +20,7 @@ const DROP_RARITIES = ['common', 'magic', 'rare', 'legendary', 'set', 'mythic', 
 export function createPlayStats() {
   const drops = {};
   for (const r of DROP_RARITIES) drops[r] = 0;
-  return { firstPlayedAt: Date.now(), playMs: 0, offlineMs: 0, deaths: 0, bossKills: 0, bossesSinceMythic: 0, totalGold: 0, totalExp: 0, drops, mythicPity: 0, mythicTotal: 0, mythicGaps: [], gearDrops: 0, perfectAffixes: 0, perfectGear: 0, kills: 0, stageClears: 0, enhanceTries: 0, salvaged: 0, questsClaimed: 0, dailyFull: 0, growth: sanitizeGrowth(null), quests: sanitizeQuests(null) };
+  return { firstPlayedAt: Date.now(), playMs: 0, offlineMs: 0, deaths: 0, bossKills: 0, bossesSinceMythic: 0, totalGold: 0, totalExp: 0, drops, mythicPity: 0, mythicTotal: 0, mythicGaps: [], gearDrops: 0, perfectAffixes: 0, perfectGear: 0, kills: 0, stageClears: 0, enhanceTries: 0, salvaged: 0, questsClaimed: 0, dailyFull: 0, growth: sanitizeGrowth(null), quests: sanitizeQuests(null), codex: sanitizeCodex(null), unlocks: {}, weeklyClears: 0, challengeClears: 0, ...sanitizeInstanceStats(null) };
 }
 
 export function sanitizePlayStats(ps) {
@@ -27,9 +29,13 @@ export function sanitizePlayStats(ps) {
   const num = (v, d) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : d; };
   const out = { ...base };
   out.firstPlayedAt = num(src.firstPlayedAt, base.firstPlayedAt) || base.firstPlayedAt;
-  for (const k of ['playMs', 'offlineMs', 'deaths', 'bossKills', 'bossesSinceMythic', 'totalGold', 'totalExp', 'mythicPity', 'mythicTotal', 'gearDrops', 'perfectAffixes', 'perfectGear', 'kills', 'stageClears', 'enhanceTries', 'salvaged', 'questsClaimed', 'dailyFull']) out[k] = num(src[k], 0);
+  for (const k of ['playMs', 'offlineMs', 'deaths', 'bossKills', 'bossesSinceMythic', 'totalGold', 'totalExp', 'mythicPity', 'mythicTotal', 'gearDrops', 'perfectAffixes', 'perfectGear', 'kills', 'stageClears', 'enhanceTries', 'salvaged', 'questsClaimed', 'dailyFull', 'weeklyClears', 'challengeClears']) out[k] = num(src[k], 0);
   out.growth = sanitizeGrowth(src.growth);
   out.quests = sanitizeQuests(src.quests);
+  out.codex = sanitizeCodex(src.codex);
+  Object.assign(out, sanitizeInstanceStats(src));
+  out.unlocks = {};
+  if (src.unlocks && typeof src.unlocks === 'object') for (const [k, v] of Object.entries(src.unlocks)) if (v && /^[a-z0-9_]{1,40}$/.test(k) && Object.keys(out.unlocks).length < 100) out.unlocks[k] = true;
   out.mythicGaps = Array.isArray(src.mythicGaps) ? src.mythicGaps.map((n) => Math.floor(Number(n))).filter((n) => Number.isFinite(n) && n >= 0).slice(-30) : [];
   const sd = (src.drops && typeof src.drops === 'object') ? src.drops : {};
   for (const r of DROP_RARITIES) out.drops[r] = num(sd[r], 0);
@@ -79,6 +85,7 @@ export function createInitialState(classId = 'warrior') {
     skillTree: { w_whirlwind: 1, r_volley: 1, m_meteor: 1, p_hammer: 1, n_skeleton: 1, a_blitz: 1 },
     autoCastByClass: {},
     dropFilter: defaultDropFilter(),
+    cosmetic: { aura: '', frame: '' },
     runes: { bag: {}, equipped: {} },
     equippedSkillsByClass: {
       warrior: ['whirlwind', null, null],
