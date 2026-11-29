@@ -13,6 +13,8 @@
 --key green|magenta|auto|none   背景色（auto：取四角顏色；none：圖本身已透明）
 --pick N     原始資料夾放的是「剛好一個循環」的所有畫面時，從中等距挑 N 張（走路建議 6、待機 4）
 --start/--end  只取資料夾排序後的某一段（0 起算，含 start 不含 end）
+--split N    --src 是「一張」橫排圖時，先等分成 N 格再處理
+--grid CxR   --src 是「一張」格狀圖（例如 Gemini 生的 3×2 走路圖，依左到右、上到下排序）時，先切成 C 欄 R 列再處理
 --mirror     原圖角色朝左時水平翻轉成朝右（側面圖一律要朝右）
 --tol        去背容差（預設 70，背景有雜訊或漸層時調高）
 """
@@ -100,6 +102,8 @@ def main():
     ap.add_argument('--pick', type=int, default=0)
     ap.add_argument('--start', type=int, default=0)
     ap.add_argument('--end', type=int, default=0)
+    ap.add_argument('--split', type=int, default=0)
+    ap.add_argument('--grid', default='')
     ap.add_argument('--mirror', action='store_true')
     args = ap.parse_args()
 
@@ -109,7 +113,32 @@ def main():
         print(f'找不到 第 {args.chapter} 章 角色 {args.role}', file=sys.stderr)
         return 2
     W, H, content_h = met
-    files = sorted(p for p in Path(args.src).iterdir() if p.suffix.lower() in ('.png', '.jpg', '.jpeg', '.webp'))
+    srcp = Path(args.src)
+    split_tmp = None
+    if srcp.is_file():
+        cols, rows = 0, 1
+        if args.grid:
+            m = re.match(r'^(\d+)[xX](\d+)$', args.grid)
+            if not m:
+                print('--grid 格式要像 3x2', file=sys.stderr)
+                return 2
+            cols, rows = int(m.group(1)), int(m.group(2))
+        elif args.split:
+            cols = args.split
+        else:
+            print('--src 是單一檔案時需要 --split N（橫排）或 --grid CxR（格狀）', file=sys.stderr)
+            return 2
+        sheet = Image.open(srcp).convert('RGBA')
+        cw, ch_ = sheet.width // cols, sheet.height // rows
+        import tempfile
+        split_tmp = Path(tempfile.mkdtemp(prefix='npc_split_'))
+        k = 0
+        for r in range(rows):
+            for c in range(cols):
+                sheet.crop((c * cw, r * ch_, (c + 1) * cw, (r + 1) * ch_)).save(split_tmp / f'{k:03d}.png')
+                k += 1
+        srcp = split_tmp
+    files = sorted(p for p in srcp.iterdir() if p.suffix.lower() in ('.png', '.jpg', '.jpeg', '.webp'))
     if args.end:
         files = files[args.start:args.end]
     elif args.start:
