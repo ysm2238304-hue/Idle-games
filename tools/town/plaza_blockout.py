@@ -2,7 +2,7 @@
 """把 tools/town/plaza_plan.json 畫成王都廣場的灰階佈局圖（給出圖 AI 當構圖參考）。
 輸出到 docs/town-ref/：
   plaza_overview_labeled.png   整體（給人看，有文字，縮小）
-  plaza_center_clean.png       中央蓋圖（裂隙＋9 座設施；沒有隆起石台，裂隙周圍是開闊廣場）  2048x1280
+  plaza_center_clean.png       中央蓋圖（只有環繞的 9 座設施；中央什麼都沒有，整片開闊廣場）  2048x1280
   plaza_nw_clean.png / plaza_ne_clean.png / plaza_sw_clean.png / plaza_se_clean.png   四象限（外環：10 座章節門＋涼亭＋景觀）  2048x1280
 座標：廣場主圖像素（4000x2500）×1.024 → 出圖像素；建築尺寸沿用 render_blockout.py 的檔次表（世界 px ×0.5）。
 用法：python3 tools/town/plaza_blockout.py"""
@@ -34,15 +34,12 @@ def ell(d, cx, cy, rx, ry, **kw):
 
 
 def draw(labeled, part):
-    """part：'all'＝全部；'center'＝只畫中央（裂隙、設施）；'outer'＝只畫外環（章節門、涼亭）"""
+    """part：'all'＝全部；'center'＝只畫中央（9 座設施）；'outer'＝只畫外環（章節門、涼亭）"""
     img = Image.new('RGB', (CW, CH), (88, 80, 72))
     d = ImageDraw.Draw(img, 'RGBA')
     f = lambda n: ImageFont.truetype(FONT, n)
     we = P['walkEllipse']
     ell(d, CX, CY, we['rx'], we['ry'], fill=(188, 184, 176))
-    if part in ('all', 'center'):
-        rf = P['rift']
-        ell(d, CX, CY, rf['rx'], rf['ry'], fill=(40, 40, 44), outline=(20, 20, 22), width=4)
     if labeled:
         a = P['arrival']
         ell(d, a['x'], a['y'], a['rx'], a['ry'], fill=(170, 182, 196, 150), outline=(60, 90, 140, 220), width=3)
@@ -71,12 +68,12 @@ def draw(labeled, part):
         d.rectangle([x0, y0, x1, y1], outline=(220, 60, 60, 230), width=5)
         d.line([(CW / 2, 0), (CW / 2, CH)], fill=(60, 60, 220, 200), width=4)
         d.line([(0, CH / 2), (CW, CH / 2)], fill=(60, 60, 220, 200), width=4)
-        d.rectangle([20, CH - 262, 1900, CH - 12], fill=(255, 255, 255, 230))
-        d.text((40, CH - 254), '王都廣場「深淵裂隙環形廣場」・佈局計畫（廣場主圖 4000×2500，世界 ×2.048＝8192×5120）', font=f(34), fill=(10, 10, 10))
-        for i, t in enumerate(['淺灰＝可走廣場　深褐＝景觀（外牆、峭壁、深淵…，要畫滿，不是黑色虛空）　中央深色＝深淵裂隙（不可走）',
+        d.rectangle([20, CH - 262, 1360, CH - 12], fill=(255, 255, 255, 230))
+        d.text((40, CH - 254), '王都廣場「深淵環形大廣場」・佈局計畫（廣場主圖 4000×2500，世界 ×2.048＝8192×5120）', font=f(30), fill=(10, 10, 10))
+        for i, t in enumerate(['淺灰＝可走廣場　深褐＝景觀（外牆、峭壁、深淵…，要畫滿，不是黑色虛空）　中央留白＝開闊大廣場（什麼都沒有）',
                                '藍線＝四象限縫線（沿著寬闊素面大道，縫線上不放任何物件）　紅框＝中央蓋圖範圍（2000×1250）',
-                               '青灰方塊＝章節門（10 座，沿外環）　灰色方塊＝設施（9 座，環繞裂隙）　棕色＝涼亭／攤位　藍菱形＝門前空地']):
-            d.text((40, CH - 202 + i * 38), t, font=f(24), fill=(30, 30, 30))
+                               '青灰方塊＝章節門（10 座，沿外環）　灰色方塊＝設施（9 座，環繞中央廣場）　棕色＝涼亭／攤位　藍菱形＝門前空地']):
+            d.text((40, CH - 206 + i * 42), t, font=f(20), fill=(30, 30, 30))
     return img
 
 

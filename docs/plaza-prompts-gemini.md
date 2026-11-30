@@ -1,9 +1,9 @@
-# 王都廣場「深淵裂隙環形廣場」：可直接貼給 Gemini 的指令（v2，5 張）
+# 王都廣場「深淵環形大廣場」：可直接貼給 Gemini 的指令（v2，5 張）
 
 > 原則和章節主城一樣：**Gemini 只要「附圖＋下面這段英文指令」**。廣場由 **5 張 2000×1250** 拼成（中央蓋圖＋四象限），先出中央、再出四象限。構圖、座標與拼法見 `docs/plaza-art-plan.md`。尺寸要 **8:5（16:10）**。
 
 ## v2 修訂（P0 第一次出圖後）
-第一版中央圖構圖很好（裂隙、9 座設施位置都對；環形石台已在 V3 取消），但**畫風不像遊戲**。與第 3、4 章主圖並排比較，差異是：
+第一版中央圖構圖很好（9 座設施位置都對；環形石台與中央裂隙已在 V3～V5 取消，中央改成純開闊廣場），但**畫風不像遊戲**。與第 3、4 章主圖並排比較，差異是：
 
 | 問題 | 第一版廣場 | 遊戲現有（第 3、4 章） | v2 怎麼修 |
 |---|---|---|---|
@@ -49,12 +49,12 @@ EOF
 Photographic-quality dark fantasy environment concept art, painted like a screenshot of a dark realistic action RPG (Diablo IV, Path of Exile). It must NOT look like a cartoon, a vector illustration, a mobile-game asset or an isometric asset sheet: NO black ink outlines, NO cel shading, NO smooth clean gradients, NO flat color areas; show visible brush grain, noise, dirt and subtle color variation everywhere.
 Camera: about 50 degree top-down view with real perspective (vertical lines converge slightly), NOT strict isometric, NOT orthographic. Single image, 16:10 aspect ratio, wide shot.
 FULL-BLEED: the ground fills the entire frame, no floating platform, no diorama or miniature look, no black void borders.
-Overall darkness: low-key, average brightness about 12 to 15 percent, deep shadows; only the rift, braziers and portal glow are bright.
+Overall darkness: low-key, average brightness about 12 to 15 percent, deep shadows; only the braziers, forge and cauldron fire, lanterns and portal glow are bright.
 ```
 
 **FLOOR（地板，五張必須一模一樣）**
 ```
-FLOOR (very important): the whole floor is covered with dense, small, irregular cobblestones and cracked flagstones in dark slate-blue-grey, each stone only about one third to one half of a standing character's height wide, every stone with its own tone, chips and wear; ash dust and soot in the seams; cracks; shallow puddles of black water reflecting the ember glow; scattered rubble, drifts of bone-ash, scorch marks and worn footpaths. The texture is rich and varied EVERYWHERE: no large smooth slab and no clean flat area anywhere. The floor is never white, never gold, never bright. Palette: obsidian black-blue #12141C, slate #2A2F3B, cold steel grey #4A5262; ember orange #FF7A2F appears ONLY at the rift, braziers and gate lights.
+FLOOR (very important): the whole floor is covered with dense, small, irregular cobblestones and cracked flagstones in dark slate-blue-grey, each stone only about one third to one half of a standing character's height wide, every stone with its own tone, chips and wear; ash dust and soot in the seams; cracks; shallow puddles of black water reflecting the brazier glow; scattered rubble, drifts of bone-ash, scorch marks and worn footpaths. The texture is rich and varied EVERYWHERE: no large smooth slab and no clean flat area anywhere. The floor is never white, never gold, never bright. Palette: obsidian black-blue #12141C, slate #2A2F3B, cold steel grey #4A5262; ember orange #FF7A2F appears ONLY at braziers, forge and cauldron fire, lanterns and gate lights.
 ```
 
 **GROUNDING（接地）**
@@ -86,21 +86,21 @@ Use the attached images as references. Image 1 is a GREY BLOCKOUT used ONLY for 
 Photographic-quality dark fantasy environment concept art, painted like a screenshot of a dark realistic action RPG (Diablo IV, Path of Exile). It must NOT look like a cartoon, a vector illustration, a mobile-game asset or an isometric asset sheet: NO black ink outlines, NO cel shading, NO smooth clean gradients, NO flat color areas; show visible brush grain, noise, dirt and subtle color variation everywhere.
 Camera: about 50 degree top-down view with real perspective (vertical lines converge slightly), NOT strict isometric, NOT orthographic. Single image, 16:10 aspect ratio, wide shot.
 FULL-BLEED: the ground fills the entire frame, no floating platform, no diorama or miniature look, no black void borders.
-Overall darkness: low-key, average brightness about 12 to 15 percent, deep shadows; only the rift, braziers and portal glow are bright.
+Overall darkness: low-key, average brightness about 12 to 15 percent, deep shadows; only the braziers, forge and cauldron fire, lanterns and portal glow are bright.
 
-Setting: the heart of a vast abyssal capital plaza. In the exact center is a huge jagged fissure in the floor, "the Abyss Rift": ragged scorched edges of broken obsidian with cooled crust, molten ember-orange light welling up from far below, glowing embers and ash drifting upward, heat haze. The rift opens directly in the flat plaza floor: NO raised platform, NO circular dais, NO balustrade, NO railing and NO stairs around it. The rift is a hole lying FLAT in the ground: no tall rocks, spikes, pillars or any structure rising from its edge (only low rubble), because characters walk around it and never behind it. Its ragged scorched edge simply breaks the cobbled floor, with chunks of cracked stone and scattered rubble fading out into the ordinary floor within about 80 px. Everything around the rift is one huge, flat, open plaza floor, so that a large crowd can stand and walk all around it. Nine structures are arranged in a wide ring around the rift, as in the blockout, with a large empty open floor between the rift and the structures. Structures are dark obsidian, blackened iron and old stone with faded ash-grey banners and small ember-lit braziers, each with ONE unmistakable function marker:
+Setting: the heart of a vast abyssal capital plaza. The center of the image is one huge, completely empty, flat and open plaza floor: NO fissure, NO fountain, NO statue, NO platform, NO dais, NO stairs, NO railing, NO marking or object of any kind in the middle, so that a very large crowd can stand and walk there. Nine structures are arranged in a wide ring around this empty center, as in the blockout, with a large empty open floor between them. Structures are dark obsidian, blackened iron and old stone with faded ash-grey banners and small ember-lit braziers, each with ONE unmistakable function marker:
 - top center (yellow box, medium): "Abyss Council Hall", a compact brutalist-gothic hall with a wide front stair, big notice boards and hanging banners at its foot. Its highest point must stay at least 100 px below the top edge of the image.
 - upper right, large: "Hall of Arts", an open pavilion with weapon racks, six carved pillars each with a different weapon emblem, banners, straw training dummies in front.
-- right, medium: "Rift Forge", a forge with a big anvil, a chimney and a channel of ember light fed from the ground.
+- right, medium: "Obsidian Forge", a forge with a big anvil, a chimney and a glowing furnace mouth.
 - lower right, medium: "Ember Alchemist", a large cauldron, shelves of glass vials and rising steam.
 - bottom right, medium: "Market of Worlds", a stall with a dark canvas canopy, scales, shelves of goods and hanging lanterns.
 - bottom left, small: a bounty stele covered with pinned paper scraps (no legible text).
 - left lower, large: "Abyss Vault", a heavy iron-banded door, chained crates stacked beside it, a banner.
 - left, medium: "Reincarnation Altar", a circular stone altar with an upright obsidian ring and an hourglass-shaped glowing core (a real physical object, not a floating icon).
 - upper left, small (purple box): "Star Gate", a freestanding stone arch holding a swirling violet-white energy vortex.
-Lighting: the rift is the main light source (orange upward glow, hard dark shadows falling away from it, orange rim light on the faces toward the rift); cold violet-grey ambient; ground fog and embers in the air.
+Lighting: there is no single central light source. The light comes from many small warm points: a brazier beside every structure, the forge furnace, the cauldron fire, hanging lanterns and the portal glow, each casting a soft pool of warm light with a dark falloff between them; cold violet-grey ambient light from a stormy sky; ground fog and drifting embers in the air.
 
-FLOOR (very important): the whole floor is covered with dense, small, irregular cobblestones and cracked flagstones in dark slate-blue-grey, each stone only about one third to one half of a standing character's height wide, every stone with its own tone, chips and wear; ash dust and soot in the seams; cracks; shallow puddles of black water reflecting the ember glow; scattered rubble, drifts of bone-ash, scorch marks and worn footpaths. The texture is rich and varied EVERYWHERE: no large smooth slab and no clean flat area anywhere. The floor is never white, never gold, never bright. Palette: obsidian black-blue #12141C, slate #2A2F3B, cold steel grey #4A5262; ember orange #FF7A2F appears ONLY at the rift, braziers and gate lights.
+FLOOR (very important): the whole floor is covered with dense, small, irregular cobblestones and cracked flagstones in dark slate-blue-grey, each stone only about one third to one half of a standing character's height wide, every stone with its own tone, chips and wear; ash dust and soot in the seams; cracks; shallow puddles of black water reflecting the brazier glow; scattered rubble, drifts of bone-ash, scorch marks and worn footpaths. The texture is rich and varied EVERYWHERE: no large smooth slab and no clean flat area anywhere. The floor is never white, never gold, never bright. Palette: obsidian black-blue #12141C, slate #2A2F3B, cold steel grey #4A5262; ember orange #FF7A2F appears ONLY at braziers, forge and cauldron fire, lanterns and gate lights.
 GROUNDING: every structure is dirty and weathered and sits IN the ground: soot, dirt, rubble, spilled ash, broken stones, chains, crates and barrels at its base, and a dark contact shadow (ambient occlusion). Nothing looks clean, new, or placed on top of a clean surface. Buildings and floor share one lighting and one level of grime.
 SCALE: a human character would be about 60 px tall in this image; a medium building is about 140 px wide.
 IMPORTANT, this image will be blended over a larger plaza: every structure, prop and light must stay at least 150 px inside the frame on every side. The outer 150 px on every side is plain open floor with the same dense cobblestone texture, no objects, no walls, no strong glow.
@@ -111,7 +111,7 @@ No characters, no text, no letters, no UI, no icons, no glowing round markers on
 
 **如果還是偏卡通（備案：修圖指令）**：上傳第一版成果＋第 4 章主圖，貼：
 ```
-Repaint this image in the exact rendering style of the second image (a dark realistic action RPG environment, painterly matte painting). Keep the composition, the rift and every structure in the same place, EXCEPT: remove the raised circular platform, its balustrade and its stairs around the rift, and replace them with the same flat cobbled plaza floor, so the rift opens directly in a huge open floor. Change the rendering: remove all black outlines and cartoon shading; replace the large smooth floor slabs with dense small irregular cobblestones, cracks, ash dust, puddles and rubble; add soot, rubble, crates and chains at the base of every structure; darken the overall image to a low-key look (average brightness about 13 percent) with the rift as the main light. Keep at least 150 px of plain textured floor along every edge, and keep the roof of the council hall at least 100 px below the top edge.
+Repaint this image in the exact rendering style of the second image (a dark realistic action RPG environment, painterly matte painting). Keep the composition and every structure in the same place, EXCEPT: remove the central fissure, the raised circular platform, its balustrade and its stairs, and replace them with the same flat cobbled plaza floor, so the center is one huge, completely empty open floor. Change the rendering: remove all black outlines and cartoon shading; replace the large smooth floor slabs with dense small irregular cobblestones, cracks, ash dust, puddles and rubble; add soot, rubble, crates and chains at the base of every structure; darken the overall image to a low-key look (average brightness about 13 percent), lit by many small braziers, fires and lanterns instead of one central light. Keep at least 150 px of plain textured floor along every edge, and keep the roof of the council hall at least 100 px below the top edge.
 ```
 
 ---
