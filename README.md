@@ -1,14 +1,53 @@
-# 暗黑桌面掛機：深淵刷寶 ARPG（MVP 第一版）
+# 無限深淵：暗黑風掛機 ARPG
+
+網頁遊戲（Phaser 3.70、純 ES Modules，不需要打包），部署在 GitHub Pages。六職業（狂戰士、聖騎士、秘法師、死靈法師、影刃刺客、暗影遊俠）、十個章節、輪迴與深淵階級、掉寶與裝備深度、每日任務、週首領、主城（NPC 與設施）。
+
+目前版本：**V350**（版號統一寫在 `index.html` 與各檔案的 `?v=` 後面，用來讓瀏覽器重抓檔案）。
+
+## 目前進度
+
+| 項目 | 狀態 |
+|---|---|
+| 長線更新清單階段 0～8（模擬器、輪迴、深淵階級、金幣去處、技能深度、掉寶、成長回饋、後期內容、收尾驗證） | 完成；7.6 榜單依決定表延後。詳見 `docs/roadmap-1000h.md` |
+| 主城重做（V344～V350） | **十章全部換成新版暗黑寫實主城**：每章一張 4096×2560 融合主圖＋每棟建築獨立模組（遮擋用）＋多邊形碰撞＋A* 導航。格式與工具見 `docs/town-layout-spec.md` |
+| 英雄美術 | 六職業皆為暗黑寫實的 v307 圖集（待機、走路、攻擊、技能） |
+| NPC 美術 | 十章每章 10 位 NPC，暗黑寫實，有側面／正面／背面走路圖 |
+| 戰鬥地圖、怪物 | 十章、約 100 種怪物圖集 |
+
+### 還沒做、等你決定的事
+- **建築換膚**：暫不做，需要時再請 Gemini 出「只有地面、沒有建築」的圖。
+- **動態陰影**：暫不排；英雄與 NPC 目前沒有跟著場景光線的接地影，會跟這一項一起做。
+- **7.6 榜單**：要先決定防作弊方案，並用兩個真人帳號實測。
+- **正式環境驗證**（只有你能做）：Firebase 設定與 Firestore 規則發布、兩個真人同時連線、真機 Safari、等級／階級節奏的實玩校準（見 `docs/sim-calibration-v343.md`）。
+- **多人同步的英雄圖**：主城裡其他玩家的英雄目前還是用舊圖集 `atlas_<職業>.png`（`src/net/TownMultiplayerSync.js`），尚未換成 v307；因此舊圖集暫時不能刪。
 
 ## 專案結構
-- `index.html` / `style.css`：電腦版雙欄介面（左側 Phaser 3 戰鬥舞台、右側裝備/背包/強化/日誌面板）
-- `assets/heroes/`：狂戰士（`warrior.png`）、暗影遊俠（`ranger.png`）、秘法師（`mage.png`）透明去背精靈圖
-- `assets/monsters/`：哥布林（`goblin.png`）、骸骨騎士（`skeleton.png`）、深淵魔王 BOSS（`boss_demon.png`）透明去背圖
-- `src/data/`：職業、裝備詞條池、怪物與關卡波次資料
-- `src/logic/`：裝備生成、屬性重算與本地存檔/離線收益
-- `src/scenes/`：Phaser 3 戰鬥場景與掉寶光柱特效
-- `src/ui/`：RPG 管理面板與職業選擇彈窗
+- `index.html`、`style.css`：電腦版雙欄介面（左側 Phaser 戰鬥舞台、右側裝備／背包／強化／日誌面板）
+- `src/data/`：職業、技能、裝備詞條、怪物與關卡波次、任務、成就；`src/data/towns/` 是十章主城的設施、NPC、啟用清單（`layoutIndex.js` 由工具產生，請勿手改）
+- `src/logic/`：裝備生成、屬性重算、存檔與離線收益、主城版面／碰撞／導航（`townLayout.js`、`townNav.js`）
+- `src/scenes/`：戰鬥場景 `BattleScene.js`、主城場景 `TownScene.js`
+- `src/combat/`、`src/ui/`、`src/town/`、`src/net/`、`src/auth/`、`src/audio/`、`src/vfx/`：戰鬥引擎、介面、主城動畫、多人同步、登入、音效、特效
+- `assets/`：`heroes/`（英雄圖集）、`monsters/`（怪物圖集）、`towns/`（`new/chN/` 是新版主城主圖與建築模組、`layouts/chN.json` 是版面資料、其餘是 NPC 圖集）、`bg/`、`ui/`、`skills/`、`fx/` 等
+- `art/npc_raw/`：NPC 的原始生成圖（只是素材來源，遊戲不會載入）
+- `tools/town/`：主城製作工具（對齊、切模組、疊圖檢查、一鍵上線）；`tools/npc/`：NPC 圖處理；`tools/qa/`：自動化測試；`tools/sim/`：戰力模擬器；`tools/town-editor/`：版面編輯器
+- `docs/`：路線圖、主城版面規格與風格設定書、NPC 規格與 Gemini 提示詞、數值校準報告
 
-## 部署與測試方式
-1. 將資料夾內所有檔案覆蓋至 GitHub 儲存庫根目錄並推送，透過 GitHub Pages 網址即可直接遊玩。
-2. 若在本地電腦測試，因使用了 ES Modules（`type="module"`），請在資料夾內執行 `python -m http.server 8080` 後以 `http://localhost:8080` 開啟（勿直接雙擊 `index.html`）。
+## 部署與測試
+1. 推到 GitHub 儲存庫的 `main`，GitHub Pages 會自動發布。
+2. 本機執行需要簡單的網頁伺服器（因為用了 ES Modules，不能直接雙擊 `index.html`）：
+   ```bash
+   python3 -m http.server 8080
+   ```
+   然後開 `http://localhost:8080`。
+3. 自動化測試放在 `tools/qa/`，用法見 `tools/qa/README.md`。主城相關最常用的是：
+   - `node tools/qa/townlayout.mjs`：十章版面資料檢查（門站得住、全點對走得到、走廊寬度）。
+   - `node tools/qa/townnav_live.js <暫存資料夾> http://localhost:8080 <存檔.json> [章,…]`：真實場景裡所有互動點兩兩點擊移動。
+   - `node tools/qa/townlayout_click.js <暫存資料夾> http://localhost:8080 <存檔.json> [章,…]`：真實滑鼠點每棟建築。
+   - `node tools/qa/logic.mjs <專案根> <版號>`：遊戲邏輯。
+
+## 新增一章主城（工作流程）
+1. 把融合主圖（2000×1250）放進 `assets/towns/_incoming/`（這個資料夾不進版控）。
+2. 用 `python3 tools/town/overlay_grid.py 主圖 out.png --world 2000x1250 --step 50 [--crop …]` 讀座標，寫進 `tools/town/align_data/chN.mjs`。
+3. `node tools/town/align_v2.mjs N --next` → `python3 tools/town/overlay_layout.py` 疊圖檢查 → `node tools/qa/townlayout.mjs --dir next N`。
+4. `tools/town/promote.sh N 主圖` 一鍵上線（寫版面、縮放主圖、切建築模組、更新啟用清單）。
+5. 跑上面的導航與點擊測試，升版號後推上去。

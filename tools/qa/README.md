@@ -61,7 +61,6 @@
 | `townnav_stuck.js S BASE seedgear.json` | V344 卡住保險：路徑規劃後憑空放一堵牆，英雄須在合理時間內放棄 |
 | `town_editor.js BASE [截圖資料夾]` | V344 版面編輯器真實瀏覽器操作：載入、拖曳、即時檢查、復原、測試路徑、切章、畫牆切斷後報錯 |
 | `townlayout_click.js S BASE seedgear.json [章,…]` | V345 新版主城（版面模式）真實滑鼠：點每棟建築本體→走到門口並觸發對應互動、點禁區→走到最近可站處（預設第 1、4 章） |
-| `townlayout_modes.js S BASE seedgear.json` | V345 新版／舊版切換與退路：版面模式→強制舊版重啟→再回版面模式；互動點、點擊移動、城內瞬移落點、無錯誤 |
 
 靜態掃描：`npm i eslint@9 globals@15`（裝在暫存資料夾），把 `src/` 複製到 `eslint.config.mjs` 所在資料夾底下後執行 `eslint -c eslint.config.mjs src_copy`；任何 `no-undef` 都是真實的執行期 ReferenceError。
 

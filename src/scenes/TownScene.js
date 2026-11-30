@@ -1,27 +1,27 @@
-import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=349';
-import { CameraZoomHelper } from './CameraZoomHelper.js?v=349';
-import { TOWN_CH1 } from '../data/towns/ch1.js?v=349';
-import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=349';
-import { npcGaitStep } from '../town/npcGait.js?v=349';
-import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=349';
-import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=349';
-import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=349';
-import { TOWN_CH2 } from '../data/towns/ch2.js?v=349';
-import { TOWN_CH3 } from '../data/towns/ch3.js?v=349';
-import { TOWN_CH4 } from '../data/towns/ch4.js?v=349';
-import { TOWN_CH5 } from '../data/towns/ch5.js?v=349';
-import { TOWN_CH6 } from '../data/towns/ch6.js?v=349';
-import { TOWN_CH7 } from '../data/towns/ch7.js?v=349';
-import { TOWN_CH8 } from '../data/towns/ch8.js?v=349';
-import { TOWN_CH9 } from '../data/towns/ch9.js?v=349';
-import { TOWN_CH10 } from '../data/towns/ch10.js?v=349';
-import { formatNum } from '../logic/statCalc.js?v=349';
-import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=349';
-import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=349';
-import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=349';
-import { buildCollision, validateLayout } from '../logic/townLayout.js?v=349';
-import { TownDebug } from '../town/TownDebug.js?v=349';
-import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta } from '../data/pets.js?v=349';
+import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=350';
+import { CameraZoomHelper } from './CameraZoomHelper.js?v=350';
+import { TOWN_CH1 } from '../data/towns/ch1.js?v=350';
+import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=350';
+import { npcGaitStep } from '../town/npcGait.js?v=350';
+import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=350';
+import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=350';
+import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=350';
+import { TOWN_CH2 } from '../data/towns/ch2.js?v=350';
+import { TOWN_CH3 } from '../data/towns/ch3.js?v=350';
+import { TOWN_CH4 } from '../data/towns/ch4.js?v=350';
+import { TOWN_CH5 } from '../data/towns/ch5.js?v=350';
+import { TOWN_CH6 } from '../data/towns/ch6.js?v=350';
+import { TOWN_CH7 } from '../data/towns/ch7.js?v=350';
+import { TOWN_CH8 } from '../data/towns/ch8.js?v=350';
+import { TOWN_CH9 } from '../data/towns/ch9.js?v=350';
+import { TOWN_CH10 } from '../data/towns/ch10.js?v=350';
+import { formatNum } from '../logic/statCalc.js?v=350';
+import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=350';
+import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=350';
+import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=350';
+import { buildCollision, validateLayout } from '../logic/townLayout.js?v=350';
+import { TownDebug } from '../town/TownDebug.js?v=350';
+import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta } from '../data/pets.js?v=350';
 
 const TOWN_REGISTRY = {
   0: TOWN_CH1,
@@ -71,9 +71,8 @@ export class TownScene extends Phaser.Scene {
     const chIdx = data?.chapterIdx ?? 0;
     this.townData = TOWN_REGISTRY[chIdx] || TOWN_CH1;
     this._baseTownData = this.townData;
-    // V344：有版面資料的章節走「融合主圖＋建築模組」新版主城；?town=legacy 或載入失敗時退回舊版
-    let forceLegacy = !!data?.forceLegacy;
-    try { if (new URLSearchParams(window.location.search).get('town') === 'legacy' || window.localStorage.getItem('townLegacy') === '1') forceLegacy = true; } catch (e) { /* 無法讀取就用預設 */ }
+    // V344：有版面資料的章節走「融合主圖＋建築模組」新版主城。V350：舊版主城美術已刪除，網址／localStorage 的 legacy 開關一併移除
+    const forceLegacy = !!data?.forceLegacy;
     this._layoutInfo = !forceLegacy ? (TOWN_LAYOUTS[chIdx] || null) : null;
     this._layoutMode = false;
     this.layout = null; this.layoutCol = null; this.layoutDepth = null; this.layoutBuildings = [];

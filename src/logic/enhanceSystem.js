@@ -1,4 +1,4 @@
-import { BALANCE } from '../data/balance.js?v=349';
+import { BALANCE } from '../data/balance.js?v=350';
 
 // 裝備與寵物統一強化系統 (v86)；v329 起係數集中在 data/balance.js；V333 加入 +11～+20「突破」與鐵匠費用函式
 // 成功率：+1~+5 (100%)、+6 (40%)、+7 (30%)、+8 (20%)、+9 (10%)、+10 (1%)；突破 +11～+20 見 balance.enhance.rates
