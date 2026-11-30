@@ -211,5 +211,5 @@ if __name__ == '__main__':
     if not (a.layout and a.master):
         ap.error('需要 --layout 與 --master（或用 --selftest）')
     n = json.load(open(a.layout))['chapter']
-    out = a.out or os.path.join(ROOT, 'assets', 'towns', 'new', f'ch{n}')
+    out = a.out or os.path.join(ROOT, 'assets', 'towns', 'new', 'plaza' if n == 'plaza' else f'ch{n}')
     print(json.dumps(decompose(a.layout, a.master, a.ground, out, a.synthetic), ensure_ascii=False, indent=1))

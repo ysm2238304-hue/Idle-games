@@ -7,8 +7,10 @@ import path from 'path';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const ch = process.argv[2];
+const isPlaza = ch === 'plaza';           // 廣場：世界 8192×5120、檔名 plaza.json、主圖 assets/towns/new/plaza/master.webp
+const fname = isPlaza ? 'plaza' : `ch${ch}`;
 const toNext = process.argv.includes('--next');
-const D = (await import(`./align_data/ch${ch}.mjs`)).default;
+const D = (await import(`./align_data/${fname}.mjs`)).default;
 const K = D.K || 4096 / 2000;
 const r = (v) => Math.round(v * K);
 const P = (p) => [r(p[0]), r(p[1])];
@@ -17,9 +19,9 @@ const polyOf = (a) => a.map(P);
 const dir = ROOT + 'assets/towns/layouts/';
 const outDir = toNext ? dir + 'next/' : dir;
 fs.mkdirSync(outDir, { recursive: true });
-const basePath = [dir + `ch${ch}.json`, dir + `next/ch${ch}.json`].find((f) => fs.existsSync(f));
-const base = JSON.parse(fs.readFileSync(basePath, 'utf8'));
-if (!toNext && fs.existsSync(dir + `ch${ch}.json`)) { fs.mkdirSync(dir + 'prev', { recursive: true }); fs.copyFileSync(dir + `ch${ch}.json`, dir + `prev/ch${ch}.json`); }
+const basePath = [dir + `${fname}.json`, dir + `next/${fname}.json`].find((f) => fs.existsSync(f));
+const base = basePath ? JSON.parse(fs.readFileSync(basePath, 'utf8')) : { name: D.name, atmosphere: D.atmosphere };
+if (!toNext && fs.existsSync(dir + `${fname}.json`)) { fs.mkdirSync(dir + 'prev', { recursive: true }); fs.copyFileSync(dir + `${fname}.json`, dir + `prev/${fname}.json`); }
 
 const buildings = D.buildings.map((b) => {
   const fp = polyOf(b.fp);
@@ -34,13 +36,14 @@ const buildings = D.buildings.map((b) => {
   if (b.role !== 'decor') { o.door = { ...(() => { const q = P(b.door); return { x: q[0], y: q[1] }; })(), facing: 'S' }; o.interact = { radius: b.radius || 140 }; }
   if (b.collide === false) o.collide = false;
   if (b.pad) o.pad = true;
+  if (b.gateChapter) o.chapter = b.gateChapter;       // 廣場章節門：通往哪一章
   return o;
 });
 
 const L = {
-  version: 1, chapter: Number(ch), name: D.name || base.name, status: 'aligned',
-  world: { w: 4096, h: 2560 },
-  art: { master: `assets/towns/new/ch${ch}/master.webp`, ground: null },
+  version: 1, chapter: isPlaza ? 'plaza' : Number(ch), name: D.name || base.name, status: 'aligned',
+  world: D.world || { w: 4096, h: 2560 },
+  art: { master: `assets/towns/new/${isPlaza ? 'plaza' : 'ch' + ch}/master.webp`, ground: null },
   atmosphere: {
     ambient: D.atmosphere?.ambient || base.atmosphere.ambient, particle: D.atmosphere?.particle || base.atmosphere.particle,
     light: D.atmosphere?.light || base.atmosphere.light, fog: D.atmosphere?.fog || base.atmosphere.fog,
@@ -60,5 +63,5 @@ const L = {
   npcSpots: [],
   exits: (D.exits || []).map((e) => { const q = P(e.foot); return { id: e.id, x: q[0], y: q[1], to: e.to || 'battle' }; }),
 };
-fs.writeFileSync(outDir + `ch${ch}.json`, JSON.stringify(L, null, 1));
-console.log('wrote', path.relative(ROOT, outDir + `ch${ch}.json`), 'buildings', buildings.length, 'basePath', path.relative(ROOT, basePath));
+fs.writeFileSync(outDir + `${fname}.json`, JSON.stringify(L, null, 1));
+console.log('wrote', path.relative(ROOT, outDir + `${fname}.json`), 'buildings', buildings.length, 'basePath', basePath ? path.relative(ROOT, basePath) : '(new)');

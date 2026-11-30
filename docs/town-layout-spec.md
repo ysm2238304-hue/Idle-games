@@ -113,3 +113,13 @@
 
 - 畫作裡部分走道比規格窄：第 1 章右下演武場與城牆之間、第 4 章上層平台前緣與中層平台攤位前，約 64–96 px（規格建議 ≥ 160）。腳底半徑 16、導航格 16px 下全部通得過，但視覺上會貼著建築走。若想更寬，下次出圖請在這些位置多留空地。
 - 第 4 章上層與中層平台被噴泉、攤位橫向擋住，同層左右互走要繞階梯（最大繞路比約 3.2），這是畫作的地形決定的。
+
+## 王都廣場（plaza，2026-11-30 起；規劃見 `docs/plaza-art-plan.md`）
+
+- 檔案：`assets/towns/layouts/next/plaza.json`（**尚未接上引擎**，所以放在 `next/`；`chapter` 欄位為字串 `"plaza"`）。世界 **8192×5120**，主圖 `assets/towns/new/plaza/master.webp`（由 `art/plaza/stitched_master.png`＝`tools/town/plaza_stitch.py` 拼出的 4000×2500 放大 ×2.048），27 個模組 `mod_*.webp`。
+- 新角色 `role: "gate"`（章節門）：`function: "enter_chapter"`、`chapter: N`（通往哪一章）。中央設施 `hall` 為 `landmark`（`function: "town_board"`，尚未實作）。涼亭／攤位 `pav_*` 為 `decor`（有輪廓與地基，擋路）。
+- 可走區 = 橢圓（沿城牆內緣）＋ `gate1_front`／`gate10_front`／`gate2_foot` 三塊小凹地（門前地板落在橢圓外）。沒有南邊出口：登入落點在 (4096, 4482)，離開靠 `G` 鍵、星門傳送陣與十道章節門。
+- 資料來源：`tools/town/align_data/plaza.mjs`（座標 = 主圖像素 4000×2500）。重新產生：`node tools/town/align_v2.mjs plaza --next`；切模組：`python3 tools/town/decompose.py --layout assets/towns/layouts/next/plaza.json --master assets/towns/new/plaza/master.webp`；檢查：`node tools/qa/townlayout.mjs --dir next plaza`。
+- 讀座標：`python3 tools/town/crop_grid.py 主圖 out.png --step 50 --cellw 1000 --box x1,y1,x2,y2`（可並排多個 `--box`，格線直接標座標；`--poly "x,y;x,y;…"` 疊畫多邊形驗證）。
+- 目前檢查結果：錯誤 0、警告 0、可走 54.8%、最窄走廊 192px、全點對 380/380 找得到路、最大繞路比 1.64。
+- 修掉的 bug：`analyzeLayout` 用 `Math.max(...陣列)` 算最大淨空，世界 8192×5120（16 萬格）會爆呼叫堆疊；改成迴圈。

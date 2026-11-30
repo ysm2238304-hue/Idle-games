@@ -7,9 +7,10 @@ import { findPath, nearestWalkable } from '../../src/logic/townNav.js';
 const argv = process.argv.slice(2);
 const sub = argv.includes('--dir') ? argv[argv.indexOf('--dir') + 1] : '';
 const DIR = new URL('../../assets/towns/layouts/', import.meta.url).pathname + (sub ? sub + '/' : '');
-const want = argv.filter((a, i) => !a.startsWith('--') && argv[i - 1] !== '--dir').map(Number);
-const files = fs.readdirSync(DIR).filter((f) => /^ch\d+\.json$/.test(f)).sort((a, b) => parseInt(a.slice(2)) - parseInt(b.slice(2)))
-  .filter((f) => !want.length || want.includes(parseInt(f.slice(2))));
+const want = argv.filter((a, i) => !a.startsWith('--') && argv[i - 1] !== '--dir').map((a) => (a === 'plaza' ? 99 : Number(a)));   // plaza＝廣場（檔名 plaza.json，排在第 10 章之後）
+const chNo = (f) => (f === 'plaza.json' ? 99 : parseInt(f.slice(2)));
+const files = fs.readdirSync(DIR).filter((f) => /^(ch\d+|plaza)\.json$/.test(f)).sort((a, b) => chNo(a) - chNo(b))
+  .filter((f) => !want.length || want.includes(chNo(f)));
 let bad = false; const out = [];
 {
   // 引擎資源清單必須與版面檔同步

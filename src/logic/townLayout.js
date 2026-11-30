@@ -14,7 +14,7 @@ export const TIERS = {
   XL: { art: [420, 720], foot: [260, 160] },
 };
 export const BLOCK_KINDS = ['wall', 'water', 'lava', 'abyss', 'cliff', 'decor'];
-export const ROLES = ['facility', 'landmark', 'arena', 'waypoint', 'decor'];
+export const ROLES = ['facility', 'landmark', 'arena', 'waypoint', 'decor', 'gate'];
 /** 建築功能（與舊資料 action 一致）。decor 沒有功能 */
 export const FUNCTIONS = ['drawer_upgrade', 'drawer_bag', 'drawer_skills', 'drawer_rebirth', 'modal_alchemy', 'modal_market', 'modal_bounty', 'modal_portal', 'open_waypoint', 'hit_dummy', 'gimmick'];
 
@@ -170,7 +170,7 @@ export function analyzeLayout(L, opts = {}) {
   }
   // 3. 走廊寬度（最寬路徑的瓶頸）：對每個錨點，找到能從出生點走到它、且全程淨空 ≥ t 的最大 t
   const clr = clearanceMap(grid);
-  const maxD = Math.max(...clr.filter((v) => v < 1e8));
+  let maxD = 0; for (let i = 0; i < clr.length; i++) if (clr[i] < 1e8 && clr[i] > maxD) maxD = clr[i];   // 不用展開運算子：8192×5120 的廣場有 16 萬格，展開會爆呼叫堆疊
   const bottleneck = (a) => {
     const o = cellOf(grid, a.x, a.y);
     let lo = 0, hi = Math.ceil(maxD);
