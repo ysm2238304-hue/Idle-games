@@ -60,13 +60,16 @@ def main():
     skel = next(b for b in bl if '【QUADRANT】' in b)
     repaint = next(b for b in bl if b.startswith('Repaint this image'))
     seam = next(b for b in bl if b.startswith('Continue and complete this painting'))
+    p0b = next(b for b in bl if b.startswith('Zoom out and extend this image'))
     out = ['# 王都廣場：已填好、可直接整段複製的提示詞（自動產生，請勿手改）\n',
            '> 由 `python3 tools/town/plaza_prompts_gen.py` 從 `docs/plaza-prompts-gemini.md` 產生。**依序出：P0 → P1 → P2 → P3 → P4**；P0 通過檢查後，P1～P4 都要附上 P0 的成果。',
            '> 風格參考圖轉檔指令見 `docs/plaza-prompts-gemini.md` 第 0 節（`refs/plaza/style_ch4.png`、`style_ch3.png`）。\n',
            '## P0　中央蓋圖\n附圖：`docs/town-ref/plaza_center_clean.png`、`refs/plaza/style_ch4.png`、`refs/plaza/style_ch3.png`\n',
            '```\n' + p0 + '```\n',
            '### P0 備案（還是偏卡通時：上傳第一版成果＋第 4 章主圖）\n',
-           '```\n' + repaint + '```\n']
+           '```\n' + repaint + '```\n',
+           '## P0b　外擴（P0 建築被畫面邊切掉時用：上傳 P0 成果，不用其他附圖）\n縮小到約 70% 放中央、外圍延伸、補完被切的屋頂與牆。**這張的成果才是 P1～P4 要附的「P0 成果」。**\n',
+           '```\n' + p0b + '```\n']
     for tag, qk, qdesc, gates, pav, seams, blk in QUADS:
         g_lines = []
         for ch, where, x, y in gates:

@@ -114,6 +114,16 @@ No characters, no text, no letters, no UI, no icons, no glowing round markers on
 Repaint this image in the exact rendering style of the second image (a dark realistic action RPG environment, painterly matte painting). Keep the composition and every structure in the same place, EXCEPT: remove the central fissure, the raised circular platform, its balustrade and its stairs, and replace them with the same flat cobbled plaza floor, so the center is one huge, completely empty open floor. Change the rendering: remove all black outlines and cartoon shading; replace the large smooth floor slabs with dense small irregular cobblestones, cracks, ash dust, puddles and rubble; add soot, rubble, crates and chains at the base of every structure; darken the overall image to a low-key look (average brightness about 13 percent), lit by many small braziers, fires and lanterns instead of one central light. Keep at least 150 px of plain textured floor along every edge, and keep the roof of the council hall at least 100 px below the top edge.
 ```
 
+### P0b　外擴（P0 的建築碰到畫面邊或太大時：上傳 P0 成果，縮小並向外延伸）
+> 2026-11-30 實測：P0 v2 畫風已過（亮度 0.17、平坦 15%），但建築比藍圖大很多（AI 不照像素尺寸），
+> 議事廳與技能神殿屋頂、金庫左側、鍛造所右側、市集下緣都被畫面邊切掉，無法與四象限接縫。
+> 解法：不重出，直接把 P0 縮到約 70% 放在新畫布中央，外圍延伸，並補完被切掉的部分。
+```
+Zoom out and extend this image. Keep the existing painting exactly as it is (same buildings, same objects, same lighting, same rendering, same colors), but shrink it to about 70 percent of its size and place it in the exact center of a new canvas with the same 16:10 aspect ratio. Fill the new border around it (about 15 percent of the width on the left and right, and 15 percent of the height at the top and bottom) by continuing the scene naturally outward: the same dense small cobblestones, cracks, soot, puddles and drifting ground fog, fading to deep dark only at the far corners.
+Finish the parts of structures that were cut off by the original frame: the roofs of the council hall and the pillared hall at the top, the left part of the iron vault and its stacked crates, the right part of the forge and its pipes, the bottom of the market stall and its barrels, and the crates in the bottom-left corner.
+Do NOT add any new building, structure, tower, statue, fountain, gate or character. The new border area is plain open cobbled floor only, with no objects, no walls and no strong glow. Do NOT change the position, size or look of anything already painted. No text, no UI, no outlines, no cartoon look, no bright glow.
+```
+
 ---
 
 ## P1～P4　四象限（共用骨架；每張替換【】）
@@ -128,15 +138,15 @@ Camera: about 50 degree top-down view with real perspective (vertical lines conv
 FULL-BLEED: the ground fills the entire frame, no floating platform, no diorama or miniature look, no black void borders.
 Overall darkness: low-key, average brightness about 12 to 15 percent, deep shadows.
 
-Setting: the outer ring of a vast abyssal capital plaza, 【QUADRANT】. A huge oval of dark cobbled floor; at its edge a colossal curved black-iron and obsidian retaining wall with buttresses, arcades and braziers, beyond it abyssal cliffs and distant dark spires fading into mist (fills the frame, NOT void). Chapter gates stand along the rim of the plaza, each a freestanding gate about 270 px tall with a swirling vertical portal surface, each casting a soft pool of its own colored light about 150 px radius on the floor:
+Setting: the outer ring of a vast abyssal capital plaza, 【QUADRANT】. A huge oval of dark cobbled floor; at its edge a colossal curved black-iron and obsidian retaining wall with buttresses, arcades and braziers, beyond it abyssal cliffs and distant dark spires fading into mist (fills the frame, NOT void). Chapter gates stand along the rim of the plaza, each a freestanding gate about as tall as the Abyss Council Hall in image 2 (a little taller) with a swirling vertical portal surface, each casting a soft pool of its own colored light about 150 px radius on the floor:
 【GATES】
-Small open-air pavilions (about 90 px wide, dark canvas canopy, hanging lanterns, benches or stall counters) stand where the blockout shows brown boxes:【PAVILIONS】
+Small open-air pavilions (each about half as wide as the Market of Worlds stall in image 2, dark canvas canopy, hanging lanterns, benches or stall counters) stand where the blockout shows brown boxes:【PAVILIONS】
 The part of the image toward the center of the whole plaza (the area marked by the plain floor in the blockout) must be PLAIN open floor with the same dense cobblestone texture, no objects, no strong light, no walls, because another image will be blended over it.
 IMPORTANT: along the image edges that touch another quadrant (【SEAMS】), the outer 250 px must be a wide, plain, open avenue of the same cobbled floor: no structures, no walls, no light pools, no strong glow.
 
 FLOOR (very important): the whole floor is covered with dense, small, irregular cobblestones and cracked flagstones in dark slate-blue-grey, each stone only about one third to one half of a standing character's height wide, every stone with its own tone, chips and wear; ash dust and soot in the seams; cracks; shallow puddles of black water; scattered rubble, drifts of bone-ash, scorch marks and worn footpaths. The texture is rich and varied EVERYWHERE: no large smooth slab and no clean flat area anywhere. The floor is never white, never gold, never bright. Palette: obsidian black-blue #12141C, slate #2A2F3B, cold steel grey #4A5262; ember orange only at braziers and gate lights.
 GROUNDING: every gate and pavilion is dirty and weathered and sits IN the ground: soot, dirt, rubble, spilled ash, broken stones, chains, crates and barrels at its base, and a dark contact shadow (ambient occlusion). Nothing looks clean, new, or placed on top of a clean surface.
-SCALE: a human character would be about 60 px tall in this image; a gate about 270 px tall.
+SCALE: exactly the same scale as image 2. A brazier, a door, a crate, a cobblestone and a human character must be the same size as in image 2. A gate is about as tall as the Abyss Council Hall in image 2.
 
 Leave wide open walkways: at least three character-widths of clear floor between any two structures. Each structure has a clear stone foundation and an open area in front of its door; doors face the bottom of the image.
 No characters, no text, no letters, no UI, no icons, no glowing round markers on the floor, no watermark, no long cast shadows (only soft contact shadow at the base of structures).
