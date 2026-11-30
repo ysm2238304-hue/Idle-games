@@ -2,10 +2,10 @@
 // 移除所有假 AI 冒險者，純粹同步 Firebase 真實線上玩家，附可折疊主城表情喊話條
 // V354（人多時找得到自己）：只畫「離我最近」的 40 位、只有最近 12 位顯示名牌（其餘滑鼠移上去才顯示）、近身玩家半透明且不吃點擊、
 //   站著不動每 20 秒送一次心跳（不然別人 65 秒後就看不到你）、其他玩家與自己同樣 0.56 倍並依版面遮擋排序、可一鍵隱藏其他玩家、小地圖顯示其他玩家的點
-import { publishTownPresence, subscribeTownPresence, getCurrentUser } from '../auth/firebase.js?v=357';
-import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=357';
-import { selfMarkerEnabled } from '../town/SelfMarker.js?v=357';
-import { MP_MAX_VISIBLE, MP_KEEP_EXTRA, MP_LABEL_NEAR, MP_NEAR_FADE, MP_HEARTBEAT_MS, MP_REMOTE_SCALE, pickNearest, needsPublish, labelUids } from './crowdRules.js?v=357';
+import { publishTownPresence, subscribeTownPresence, getCurrentUser } from '../auth/firebase.js?v=358';
+import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=358';
+import { selfMarkerEnabled } from '../town/SelfMarker.js?v=358';
+import { MP_MAX_VISIBLE, MP_KEEP_EXTRA, MP_LABEL_NEAR, MP_NEAR_FADE, MP_HEARTBEAT_MS, MP_REMOTE_SCALE, pickNearest, needsPublish, labelUids } from './crowdRules.js?v=358';
 
 const CLASS_META = {
   warrior:  { badge: '⚔️', label: '狂戰士', color: '#f97316' },
@@ -297,7 +297,7 @@ export class TownMultiplayerSync {
       const dist = Math.hypot(dx, dy);
       const pfx = this._getClassPrefix(actor.info.classId);
       if (dist > 6) {
-        const step = Math.min(dist, 260 * dt);
+        const step = Math.min(dist, Math.max(260, dist * 2.5) * dt);   // 差很遠（傳送、卡頓）時加速追上，不要慢慢漂過去
         b.x += (dx / dist) * step;
         b.y += (dy / dist) * step;
         if (b.setFlipX && Math.abs(dx) > 4) b.setFlipX(dx < 0);

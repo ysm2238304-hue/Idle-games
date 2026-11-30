@@ -493,8 +493,9 @@ export async function subscribePartyBoard(onList, onError) {
       onList?.(list);
     }, (err) => {
       const msg = String(err?.message || '');
-      if (err?.code === 'permission-denied' || msg.includes('permissions')) partyBoardDisabled = true;
-      onError?.(msg || 'error');
+      const denied = err?.code === 'permission-denied' || msg.includes('permissions');
+      if (denied) partyBoardDisabled = true;
+      onError?.(denied ? 'permission-denied' : (msg || 'error'));   // 議事廳要顯示「雲端規則尚未開通」，所以規則拒絕統一回報成 permission-denied
     });
   } catch (e) {
     onError?.(String(e?.message || 'error'));

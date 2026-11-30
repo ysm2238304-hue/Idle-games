@@ -18,3 +18,12 @@ node tools/qa/login_real.js <S> http://localhost:8080 /tmp/fbemu
 測試結果：正式規則下，雲端存檔、世界頻道（含 1～200 字限制）都正常；但 `town_presence_ch0～9` 沒有對應規則，
 主城多人即時同步會被 `permission-denied` 並在該次連線中停用。加上 proposed 的規則後，寫入與訂閱都通過。
 換規則測試：把要測的規則檔複製成模擬器使用的 `firestore.rules`（模擬器會自動重新載入）。
+
+## 兩位真人同時在廣場（V358）：`tools/qa/mp_real.js`
+```bash
+node tools/qa/mp_real.js <S> http://localhost:8080 /tmp/fbemu      # 約 3 分鐘（含 75 秒「站著不動」心跳測試）
+```
+- 階段 A（用 `firestore.rules`＝正式規則）：`town_presence_ch10` 與 `party_board` 都被擋 → 雲端沒有任何在線文件、組隊頁顯示「雲端規則尚未開通」、遊戲不報錯。**這就是目前線上的狀態：正式規則沒有這兩段，廣場的多人同步與組隊布告欄要等 Firebase 後台套用 `firestore.rules.proposed` 才會連線。**
+- 階段 B（換成 `firestore.rules.proposed`）：兩人互相看得到、移動同步、隱藏他人、站著不動 75 秒靠心跳不消失、組隊布告欄發布／即時瀏覽／回應（世界頻道）／撤下，以及 9 項安全規則（不能寫別人的文件、欄位超長、有效期過長、未登入都被擋）。
+- 腳本會自己切換模擬器的 `firestore.rules`（結束時還原成正式規則）。
+
