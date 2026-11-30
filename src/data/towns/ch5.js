@@ -7,8 +7,6 @@ export const TOWN_CH5 = {
   "styleTag": "v304開闊雙排王道・緋紅黑曜魔獄廣場",
   "mapWidth": 4096,
   "mapHeight": 2560,
-  "bgKey": "town_bg_ch5_v304",
-  "bgUrl": "./assets/bg/town_ch5.webp?v=304",
   "atlasKey": "town_atlas_ch5",
   "atlasPng": "./assets/towns/atlas_town_ch5.png",
   "atlasJson": "./assets/towns/atlas_town_ch5.json",
@@ -18,28 +16,6 @@ export const TOWN_CH5 = {
     "x": 2048,
     "y": 1280
   },
-  "walkableZones": [
-    {
-      "poly": [
-        [
-          520,
-          380
-        ],
-        [
-          3576,
-          380
-        ],
-        [
-          3576,
-          2180
-        ],
-        [
-          520,
-          2180
-        ]
-      ]
-    }
-  ],
   "landmark": {
     "id": "abyss_sigil",
     "name": "深淵召喚巨陣",
@@ -47,8 +23,6 @@ export const TOWN_CH5 = {
     "x": 2048,
     "y": 940,
     "scale": 0.84,
-    "imgKey": "ch5_b_beacon_v296",
-    "imgUrl": "./assets/towns/ch5_b_beacon.webp?v=296",
     "radius": 65,
     "action": "gimmick_abyss_sigil",
     "tip": "啟動深淵召喚巨陣（5 分鐘 攻擊+30% / 爆傷+20% / 掉寶+25%）"
@@ -61,8 +35,6 @@ export const TOWN_CH5 = {
       "x": 960,
       "y": 720,
       "scale": 1.08,
-      "imgKey": "ch5_b_smith_v296",
-      "imgUrl": "./assets/towns/ch5_b_smith.webp?v=296",
       "workStyle": "forge",
       "radius": 102,
       "npc": {
@@ -89,8 +61,6 @@ export const TOWN_CH5 = {
       "x": 1560,
       "y": 680,
       "scale": 1.03,
-      "imgKey": "ch5_b_alchemy_v296",
-      "imgUrl": "./assets/towns/ch5_b_alchemy.webp?v=296",
       "workStyle": "alchemy",
       "radius": 102,
       "npc": {
@@ -117,8 +87,6 @@ export const TOWN_CH5 = {
       "x": 3140,
       "y": 720,
       "scale": 1.08,
-      "imgKey": "ch5_b_guild_v296",
-      "imgUrl": "./assets/towns/ch5_b_guild.webp?v=296",
       "workStyle": "guild",
       "radius": 102,
       "npc": {
@@ -145,8 +113,6 @@ export const TOWN_CH5 = {
       "x": 2540,
       "y": 680,
       "scale": 1.08,
-      "imgKey": "ch5_b_temple_v296",
-      "imgUrl": "./assets/towns/ch5_b_temple.webp?v=296",
       "workStyle": "prayer",
       "radius": 102,
       "npc": {
@@ -173,8 +139,6 @@ export const TOWN_CH5 = {
       "x": 1560,
       "y": 1880,
       "scale": 0.82,
-      "imgKey": "ch5_b_bounty_v296",
-      "imgUrl": "./assets/towns/ch5_b_bounty.webp?v=296",
       "workStyle": "bounty",
       "radius": 65,
       "npc": {
@@ -201,8 +165,6 @@ export const TOWN_CH5 = {
       "x": 3040,
       "y": 1880,
       "scale": 1.08,
-      "imgKey": "ch5_b_market_v296",
-      "imgUrl": "./assets/towns/ch5_b_market.webp?v=296",
       "workStyle": "market",
       "radius": 102,
       "npc": {
@@ -229,8 +191,6 @@ export const TOWN_CH5 = {
       "x": 2320,
       "y": 1880,
       "scale": 0.95,
-      "imgKey": "ch5_b_temple_v296",
-      "imgUrl": "./assets/towns/ch5_b_temple.webp?v=296",
       "workStyle": "prayer",
       "radius": 102,
       "npc": {
@@ -269,8 +229,6 @@ export const TOWN_CH5 = {
       },
       "action": "modal_portal",
       "actionLabel": "傳送出征聖殿",
-      "imgKey": "ch5_b_portal_v296",
-      "imgUrl": "./assets/towns/ch5_b_portal.webp?v=296",
       "doorOffset": {
         "x": 0,
         "y": 82
@@ -310,9 +268,7 @@ export const TOWN_CH5 = {
     "x": 3100,
     "y": 1280,
     "scale": 0.76,
-    "radius": 84,
-    "imgKey": "ch5_arena_v312",
-    "imgUrl": "./assets/towns/ch5_arena.webp?v=312"
+    "radius": 84
   },
   "neighborhood": [],
   "props": [],
@@ -382,13 +338,9 @@ export const TOWN_CH5 = {
       ]
     }
   ],
-  "integratedBuildings": false,
-  "modularBuildings": true,
   "portal": {
     "x": 960,
     "y": 1880,
-    "imgKey": "ch5_b_portal_v296",
-    "imgUrl": "./assets/towns/ch5_b_portal.webp?v=296",
     "scale": 0.82,
     "name": "出城戰鬥傳送門",
     "action": "exit_battle"

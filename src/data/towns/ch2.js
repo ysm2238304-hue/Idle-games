@@ -7,8 +7,6 @@ export const TOWN_CH2 = {
   "styleTag": "三層建築重構・S型地下螢光河雙拱橋",
   "mapWidth": 4096,
   "mapHeight": 2560,
-  "bgKey": "town_bg_ch2_v304",
-  "bgUrl": "./assets/bg/town_ch2.webp?v=304",
   "atlasKey": "town_atlas_ch2",
   "atlasPng": "./assets/towns/atlas_town_ch2.png",
   "atlasJson": "./assets/towns/atlas_town_ch2.json",
@@ -18,44 +16,6 @@ export const TOWN_CH2 = {
     "x": 2048,
     "y": 1440
   },
-  "walkableZones": [
-    {
-      "poly": [
-        [
-          540,
-          620
-        ],
-        [
-          1160,
-          320
-        ],
-        [
-          2940,
-          320
-        ],
-        [
-          3560,
-          620
-        ],
-        [
-          3620,
-          1920
-        ],
-        [
-          2960,
-          2240
-        ],
-        [
-          1140,
-          2240
-        ],
-        [
-          480,
-          1920
-        ]
-      ]
-    }
-  ],
   "landmark": {
     "id": "spore_fountain",
     "name": "螢光孢子噴泉",
@@ -63,8 +23,6 @@ export const TOWN_CH2 = {
     "x": 2048,
     "y": 1060,
     "scale": 0.82,
-    "imgKey": "ch2_b_beacon_v295",
-    "imgUrl": "./assets/towns/ch2_b_beacon.webp?v=295",
     "radius": 65,
     "action": "gimmick_spore_fountain",
     "tip": "觸發螢光孢子噴泉（5 分鐘 攻速+20% / 爆擊+15% / 金幣+20%）"
@@ -77,8 +35,6 @@ export const TOWN_CH2 = {
       "x": 1120,
       "y": 720,
       "scale": 1.08,
-      "imgKey": "ch2_b_smith_v295",
-      "imgUrl": "./assets/towns/ch2_b_smith.webp?v=295",
       "workStyle": "forge",
       "radius": 102,
       "npc": {
@@ -105,8 +61,6 @@ export const TOWN_CH2 = {
       "x": 2048,
       "y": 560,
       "scale": 1.11,
-      "imgKey": "ch2_b_guild_v295",
-      "imgUrl": "./assets/towns/ch2_b_guild.webp?v=295",
       "workStyle": "guild",
       "radius": 102,
       "npc": {
@@ -133,8 +87,6 @@ export const TOWN_CH2 = {
       "x": 880,
       "y": 1320,
       "scale": 0.84,
-      "imgKey": "ch2_b_bounty_v295",
-      "imgUrl": "./assets/towns/ch2_b_bounty.webp?v=295",
       "workStyle": "bounty",
       "radius": 65,
       "npc": {
@@ -161,8 +113,6 @@ export const TOWN_CH2 = {
       "x": 2520,
       "y": 1940,
       "scale": 1.08,
-      "imgKey": "ch2_b_market_v295",
-      "imgUrl": "./assets/towns/ch2_b_market.webp?v=295",
       "workStyle": "market",
       "radius": 102,
       "npc": {
@@ -189,8 +139,6 @@ export const TOWN_CH2 = {
       "x": 1740,
       "y": 1960,
       "scale": 0.98,
-      "imgKey": "ch2_b_temple_v295",
-      "imgUrl": "./assets/towns/ch2_b_temple.webp?v=295",
       "workStyle": "prayer",
       "radius": 102,
       "npc": {
@@ -217,8 +165,6 @@ export const TOWN_CH2 = {
       "x": 2980,
       "y": 720,
       "scale": 1.08,
-      "imgKey": "ch2_b_alchemy_v295",
-      "imgUrl": "./assets/towns/ch2_b_alchemy.webp?v=295",
       "workStyle": "alchemy",
       "radius": 102,
       "npc": {
@@ -245,8 +191,6 @@ export const TOWN_CH2 = {
       "x": 3240,
       "y": 1320,
       "scale": 1.08,
-      "imgKey": "ch2_b_temple_v295",
-      "imgUrl": "./assets/towns/ch2_b_temple.webp?v=295",
       "workStyle": "prayer",
       "radius": 102,
       "npc": {
@@ -285,8 +229,6 @@ export const TOWN_CH2 = {
       },
       "action": "modal_portal",
       "actionLabel": "搭乘礦車出征",
-      "imgKey": "ch2_b_portal_v295",
-      "imgUrl": "./assets/towns/ch2_b_portal.webp?v=295",
       "doorOffset": {
         "x": 0,
         "y": 82
@@ -326,9 +268,7 @@ export const TOWN_CH2 = {
     "x": 2780,
     "y": 1280,
     "scale": 0.76,
-    "radius": 84,
-    "imgKey": "ch2_arena_v312",
-    "imgUrl": "./assets/towns/ch2_arena.webp?v=312"
+    "radius": 84
   },
   "neighborhood": [],
   "props": [],
@@ -406,17 +346,11 @@ export const TOWN_CH2 = {
       ]
     }
   ],
-  "integratedBuildings": false,
-  "modularBuildings": true,
   "portal": {
     "x": 1040,
     "y": 1920,
-    "imgKey": "ch2_b_portal_v295",
-    "imgUrl": "./assets/towns/ch2_b_portal.webp?v=295",
     "scale": 0.82,
     "name": "出城戰鬥傳送門",
     "action": "exit_battle"
-  },
-  "blockedZones": [],
-  "bridgeZones": []
+  }
 };

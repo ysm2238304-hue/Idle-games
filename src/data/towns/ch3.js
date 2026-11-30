@@ -7,8 +7,6 @@ export const TOWN_CH3 = {
   "styleTag": "三層建築重構・南北哥德教堂中殿雙翼",
   "mapWidth": 4096,
   "mapHeight": 2560,
-  "bgKey": "town_bg_ch3_v304",
-  "bgUrl": "./assets/bg/town_ch3.webp?v=304",
   "atlasKey": "town_atlas_ch3",
   "atlasPng": "./assets/towns/atlas_town_ch3.png",
   "atlasJson": "./assets/towns/atlas_town_ch3.json",
@@ -18,14 +16,6 @@ export const TOWN_CH3 = {
     "x": 2048,
     "y": 1480
   },
-  "walkableZones": [
-    {
-      "x1": 460,
-      "y1": 380,
-      "x2": 3640,
-      "y2": 2200
-    }
-  ],
   "landmark": {
     "id": "soul_brazier",
     "name": "靈魂永恆火盆",
@@ -33,8 +23,6 @@ export const TOWN_CH3 = {
     "x": 2048,
     "y": 1140,
     "scale": 0.84,
-    "imgKey": "ch3_b_beacon_v295",
-    "imgUrl": "./assets/towns/ch3_b_beacon.webp?v=295",
     "radius": 65,
     "action": "gimmick_soul_brazier",
     "tip": "點燃靈魂永恆火盆（5 分鐘 攻擊+18% / 爆傷+25% / 掉寶+15%）"
@@ -47,8 +35,6 @@ export const TOWN_CH3 = {
       "x": 960,
       "y": 660,
       "scale": 1.08,
-      "imgKey": "ch3_b_smith_v295",
-      "imgUrl": "./assets/towns/ch3_b_smith.webp?v=295",
       "workStyle": "forge",
       "radius": 102,
       "npc": {
@@ -75,8 +61,6 @@ export const TOWN_CH3 = {
       "x": 960,
       "y": 1940,
       "scale": 1.08,
-      "imgKey": "ch3_b_alchemy_v295",
-      "imgUrl": "./assets/towns/ch3_b_alchemy.webp?v=295",
       "workStyle": "alchemy",
       "radius": 102,
       "npc": {
@@ -103,8 +87,6 @@ export const TOWN_CH3 = {
       "x": 3180,
       "y": 660,
       "scale": 1.11,
-      "imgKey": "ch3_b_guild_v295",
-      "imgUrl": "./assets/towns/ch3_b_guild.webp?v=295",
       "workStyle": "guild",
       "radius": 102,
       "npc": {
@@ -131,8 +113,6 @@ export const TOWN_CH3 = {
       "x": 2600,
       "y": 660,
       "scale": 1.11,
-      "imgKey": "ch3_b_temple_v295",
-      "imgUrl": "./assets/towns/ch3_b_temple.webp?v=295",
       "workStyle": "prayer",
       "radius": 102,
       "npc": {
@@ -159,8 +139,6 @@ export const TOWN_CH3 = {
       "x": 940,
       "y": 1340,
       "scale": 0.82,
-      "imgKey": "ch3_b_bounty_v295",
-      "imgUrl": "./assets/towns/ch3_b_bounty.webp?v=295",
       "workStyle": "bounty",
       "radius": 65,
       "npc": {
@@ -187,8 +165,6 @@ export const TOWN_CH3 = {
       "x": 3160,
       "y": 1340,
       "scale": 1.08,
-      "imgKey": "ch3_b_market_v295",
-      "imgUrl": "./assets/towns/ch3_b_market.webp?v=295",
       "workStyle": "market",
       "radius": 102,
       "npc": {
@@ -215,8 +191,6 @@ export const TOWN_CH3 = {
       "x": 1520,
       "y": 660,
       "scale": 0.98,
-      "imgKey": "ch3_b_temple_v295",
-      "imgUrl": "./assets/towns/ch3_b_temple.webp?v=295",
       "workStyle": "prayer",
       "radius": 102,
       "npc": {
@@ -255,8 +229,6 @@ export const TOWN_CH3 = {
       },
       "action": "modal_portal",
       "actionLabel": "傳送出征前線",
-      "imgKey": "ch3_b_portal_v295",
-      "imgUrl": "./assets/towns/ch3_b_portal.webp?v=295",
       "doorOffset": {
         "x": 0,
         "y": 82
@@ -296,9 +268,7 @@ export const TOWN_CH3 = {
     "x": 2740,
     "y": 1280,
     "scale": 0.76,
-    "radius": 84,
-    "imgKey": "ch3_arena_v312",
-    "imgUrl": "./assets/towns/ch3_arena.webp?v=312"
+    "radius": 84
   },
   "neighborhood": [],
   "props": [],
@@ -368,17 +338,11 @@ export const TOWN_CH3 = {
       ]
     }
   ],
-  "integratedBuildings": false,
-  "modularBuildings": true,
   "portal": {
     "x": 2048,
     "y": 2080,
-    "imgKey": "ch3_b_portal_v295",
-    "imgUrl": "./assets/towns/ch3_b_portal.webp?v=295",
     "scale": 0.84,
     "name": "出城戰鬥傳送門",
     "action": "exit_battle"
-  },
-  "blockedZones": [],
-  "bridgeZones": []
+  }
 };

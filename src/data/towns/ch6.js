@@ -7,8 +7,6 @@ export const TOWN_CH6 = {
   "styleTag": "v304開闊環形廣場・極光冰晶北歐港灣",
   "mapWidth": 4096,
   "mapHeight": 2560,
-  "bgKey": "town_bg_ch6_v304",
-  "bgUrl": "./assets/bg/town_ch6.webp?v=304",
   "atlasKey": "town_atlas_ch6",
   "atlasPng": "./assets/towns/atlas_town_ch6.png",
   "atlasJson": "./assets/towns/atlas_town_ch6.json",
@@ -18,28 +16,6 @@ export const TOWN_CH6 = {
     "x": 2048,
     "y": 1440
   },
-  "walkableZones": [
-    {
-      "poly": [
-        [
-          2048,
-          320
-        ],
-        [
-          3540,
-          1300
-        ],
-        [
-          2120,
-          2220
-        ],
-        [
-          560,
-          1240
-        ]
-      ]
-    }
-  ],
   "landmark": {
     "id": "aurora_spire",
     "name": "永凍極光水晶塔",
@@ -47,8 +23,6 @@ export const TOWN_CH6 = {
     "x": 2048,
     "y": 1100,
     "scale": 0.84,
-    "imgKey": "ch6_b_beacon_v296",
-    "imgUrl": "./assets/towns/ch6_b_beacon.webp?v=296",
     "radius": 65,
     "action": "gimmick_aurora_spire",
     "tip": "共鳴永凍極光水晶塔（5 分鐘 防禦+25% / 攻速+25% / 減傷+10%）"
@@ -61,8 +35,6 @@ export const TOWN_CH6 = {
       "x": 1460,
       "y": 920,
       "scale": 1.08,
-      "imgKey": "ch6_b_smith_v296",
-      "imgUrl": "./assets/towns/ch6_b_smith.webp?v=296",
       "workStyle": "forge",
       "radius": 102,
       "npc": {
@@ -89,8 +61,6 @@ export const TOWN_CH6 = {
       "x": 2640,
       "y": 920,
       "scale": 1.03,
-      "imgKey": "ch6_b_alchemy_v296",
-      "imgUrl": "./assets/towns/ch6_b_alchemy.webp?v=296",
       "workStyle": "alchemy",
       "radius": 102,
       "npc": {
@@ -117,8 +87,6 @@ export const TOWN_CH6 = {
       "x": 2048,
       "y": 620,
       "scale": 1.08,
-      "imgKey": "ch6_b_guild_v296",
-      "imgUrl": "./assets/towns/ch6_b_guild.webp?v=296",
       "workStyle": "guild",
       "radius": 102,
       "npc": {
@@ -145,8 +113,6 @@ export const TOWN_CH6 = {
       "x": 3060,
       "y": 1280,
       "scale": 1.06,
-      "imgKey": "ch6_b_temple_v296",
-      "imgUrl": "./assets/towns/ch6_b_temple.webp?v=296",
       "workStyle": "prayer",
       "radius": 102,
       "npc": {
@@ -173,8 +139,6 @@ export const TOWN_CH6 = {
       "x": 1060,
       "y": 1260,
       "scale": 0.82,
-      "imgKey": "ch6_b_bounty_v296",
-      "imgUrl": "./assets/towns/ch6_b_bounty.webp?v=296",
       "workStyle": "bounty",
       "radius": 65,
       "npc": {
@@ -201,8 +165,6 @@ export const TOWN_CH6 = {
       "x": 2660,
       "y": 1660,
       "scale": 1.08,
-      "imgKey": "ch6_b_market_v296",
-      "imgUrl": "./assets/towns/ch6_b_market.webp?v=296",
       "workStyle": "market",
       "radius": 102,
       "npc": {
@@ -229,8 +191,6 @@ export const TOWN_CH6 = {
       "x": 2060,
       "y": 1900,
       "scale": 0.95,
-      "imgKey": "ch6_b_temple_v296",
-      "imgUrl": "./assets/towns/ch6_b_temple.webp?v=296",
       "workStyle": "prayer",
       "radius": 102,
       "npc": {
@@ -269,8 +229,6 @@ export const TOWN_CH6 = {
       },
       "action": "modal_portal",
       "actionLabel": "傳送出征凍原",
-      "imgKey": "ch6_b_portal_v296",
-      "imgUrl": "./assets/towns/ch6_b_portal.webp?v=296",
       "doorOffset": {
         "x": 0,
         "y": 82
@@ -310,9 +268,7 @@ export const TOWN_CH6 = {
     "x": 2580,
     "y": 1300,
     "scale": 0.76,
-    "radius": 84,
-    "imgKey": "ch6_arena_v312",
-    "imgUrl": "./assets/towns/ch6_arena.webp?v=312"
+    "radius": 84
   },
   "neighborhood": [],
   "props": [],
@@ -390,13 +346,9 @@ export const TOWN_CH6 = {
       ]
     }
   ],
-  "integratedBuildings": false,
-  "modularBuildings": true,
   "portal": {
     "x": 1480,
     "y": 1660,
-    "imgKey": "ch6_b_portal_v296",
-    "imgUrl": "./assets/towns/ch6_b_portal.webp?v=296",
     "scale": 0.82,
     "name": "出城戰鬥傳送門",
     "action": "exit_battle"

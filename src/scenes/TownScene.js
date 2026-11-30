@@ -1,27 +1,27 @@
-import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=351';
-import { CameraZoomHelper } from './CameraZoomHelper.js?v=351';
-import { TOWN_CH1 } from '../data/towns/ch1.js?v=351';
-import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=351';
-import { npcGaitStep } from '../town/npcGait.js?v=351';
-import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=351';
-import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=351';
-import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=351';
-import { TOWN_CH2 } from '../data/towns/ch2.js?v=351';
-import { TOWN_CH3 } from '../data/towns/ch3.js?v=351';
-import { TOWN_CH4 } from '../data/towns/ch4.js?v=351';
-import { TOWN_CH5 } from '../data/towns/ch5.js?v=351';
-import { TOWN_CH6 } from '../data/towns/ch6.js?v=351';
-import { TOWN_CH7 } from '../data/towns/ch7.js?v=351';
-import { TOWN_CH8 } from '../data/towns/ch8.js?v=351';
-import { TOWN_CH9 } from '../data/towns/ch9.js?v=351';
-import { TOWN_CH10 } from '../data/towns/ch10.js?v=351';
-import { formatNum } from '../logic/statCalc.js?v=351';
-import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=351';
-import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=351';
-import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=351';
-import { buildCollision, validateLayout } from '../logic/townLayout.js?v=351';
-import { TownDebug } from '../town/TownDebug.js?v=351';
-import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta } from '../data/pets.js?v=351';
+import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=352';
+import { CameraZoomHelper } from './CameraZoomHelper.js?v=352';
+import { TOWN_CH1 } from '../data/towns/ch1.js?v=352';
+import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=352';
+import { npcGaitStep } from '../town/npcGait.js?v=352';
+import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=352';
+import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=352';
+import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=352';
+import { TOWN_CH2 } from '../data/towns/ch2.js?v=352';
+import { TOWN_CH3 } from '../data/towns/ch3.js?v=352';
+import { TOWN_CH4 } from '../data/towns/ch4.js?v=352';
+import { TOWN_CH5 } from '../data/towns/ch5.js?v=352';
+import { TOWN_CH6 } from '../data/towns/ch6.js?v=352';
+import { TOWN_CH7 } from '../data/towns/ch7.js?v=352';
+import { TOWN_CH8 } from '../data/towns/ch8.js?v=352';
+import { TOWN_CH9 } from '../data/towns/ch9.js?v=352';
+import { TOWN_CH10 } from '../data/towns/ch10.js?v=352';
+import { formatNum } from '../logic/statCalc.js?v=352';
+import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=352';
+import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=352';
+import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=352';
+import { buildCollision, validateLayout } from '../logic/townLayout.js?v=352';
+import { TownDebug } from '../town/TownDebug.js?v=352';
+import { PET_CATALOG, getPetDef, getPetRarityMeta } from '../data/pets.js?v=352';
 
 const TOWN_REGISTRY = {
   0: TOWN_CH1,
@@ -198,163 +198,7 @@ export class TownScene extends Phaser.Scene {
       .setDisplaySize(td.mapWidth, td.mapHeight)
       .setDepth(0);
 
-    if (this._layoutMode) {
-      buildLayoutWorld(this, td);
-    } else {
-    // 2. 主城章節地標（v283 三層分離架構：獨立 2.5D 地標建築＋Y-Sort＋懸停微光）
-    if (td.landmark) {
-      const lm = td.landmark;
-      if (td.integratedBuildings) {
-        const ring = this.add.circle(lm.x, lm.y + 10, 68, td.ambientColor, 0.14)
-          .setStrokeStyle(2.5, td.ambientColor, 0.78).setScale(1, 0.54).setDepth(4);
-        this.tweens.add({ targets: ring, scaleX: 1.09, scaleY: 0.59, alpha: 0.95, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-        this.beaconGlow = this.add.image(lm.x, lm.y - 8, 'fx_glow')
-          .setTint(td.ambientColor).setScale(2.1, 1.15).setAlpha(0.28).setBlendMode(Phaser.BlendModes.ADD).setDepth(5);
-        this.tweens.add({ targets: this.beaconGlow, scaleX: 2.45, scaleY: 1.32, alpha: 0.44, duration: 1350, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-        this.addNameplate(lm.x, lm.y - 68, `🔥 ${lm.name}`, '#fde68a', true);
-        const lmZone = this.add.zone(lm.x, lm.y, 170, 120).setInteractive({ useHandCursor: true }).setDepth(lm.y + 5);
-        lmZone.on('pointerover', () => ring.setStrokeStyle(3.5, 0xfef08a, 1));
-        lmZone.on('pointerout', () => ring.setStrokeStyle(2.5, td.ambientColor, 0.78));
-      } else {
-        // v298: 移除地標下方浮空黑橢圓陰影，讓建築底座自然貼合地面
-        const lmSpr = (lm.imgKey && this.textures.exists(lm.imgKey))
-          ? this.add.image(lm.x, lm.y, lm.imgKey).setOrigin(0.5, 0.72)
-          : this.add.image(lm.x, lm.y, td.atlasKey, lm.frame);
-        lmSpr.setScale(lm.scale).setDepth(lm.y);
-        if (td.modularBuildings) {
-          lmSpr.setOrigin(0.5, 0.92).setInteractive({ useHandCursor: true });
-          lmSpr.on('pointerover', () => lmSpr.setTint(0xfff3c4));
-          lmSpr.on('pointerout', () => lmSpr.clearTint());
-          this.addNameplate(lm.x, lm.y - Math.round(240 * (lm.scale || 0.78)), `🔥 ${lm.name}`, '#fde68a', true);
-        }
-        this.beaconGlow = this.add.image(lm.x, lm.y - 42, 'fx_glow')
-          .setTint(td.ambientColor).setScale(1.8).setAlpha(0.24).setBlendMode(Phaser.BlendModes.ADD).setDepth(lm.y + 2);
-        this.tweens.add({ targets: this.beaconGlow, scale: 2.2, alpha: 0.38, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-        const lmHw = Math.max(Math.round((lm.radius || 64) * 1.05), Math.round((lmSpr.displayWidth || 320) * 0.30));
-        const lmHt = Math.max(Math.round((lm.radius || 64) * 1.15), Math.round((lmSpr.displayHeight || 320) * 0.36));
-        let lmX1 = lm.x - lmHw;
-        let lmX2 = lm.x + lmHw;
-        let lmY2 = lm.y - 6;
-        if (td.modularBuildings && lm.imgKey && this.textures.exists(lm.imgKey)) {
-          // v317: 地標也依貼圖真實地基校準碰撞、陰影與 Y 排序
-          const fp = this._buildingFootprint(lmSpr, lm.imgKey, 0.92);
-          lmX1 = Math.min(lmX1, fp.x1);
-          lmX2 = Math.max(lmX2, fp.x2);
-          lmY2 = Math.max(lmY2, fp.y2);
-          lmSpr.setDepth(fp.bottomY - 2);
-          this._addBuildingShadow(fp);
-        }
-        this.rectObstacles.push({ x1: lmX1, y1: lm.y - lmHt, x2: lmX2, y2: lmY2 });
-      }
-      this.interactables.push({
-        id: lm.id,
-        x: lm.x,
-        y: lm.y + 14,
-        radius: 175,
-        title: `🔥 ${lm.name}`,
-        sub: lm.tip,
-        action: lm.action,
-        data: lm,
-      });
-    }
-
-    // 3. 街區民宅、哨塔與城門
-    for (const b of td.neighborhood || []) {
-      this.placeBuilding(td.atlasKey, b);
-    }
-
-    // 4. 8 大核心設施建築與對應 NPC
-    for (const f of td.facilities || []) {
-      this.placeBuilding(td.atlasKey, f);
-      if (f.npc) {
-        this.placeNpc(td.atlasKey, f.npc, f.name, f.action, f.actionLabel, f);
-      }
-    }
-
-    // 5. 章節限定 NPC
-    for (const npc of td.extraNpcs || []) {
-      this.placeNpc(td.atlasKey, npc, npc.title, npc.action, npc.actionLabel, npc);
-    }
-
-    // 6. 全 10 章專屬風格 2.5D 演武場建築（v312 重構皮靶人為主題演武場）
-    if (td.trainingDummy) {
-      const dm = td.trainingDummy;
-      const chNum = (td.chapterIdx ?? 0) + 1;
-      const arenaKey = dm.imgKey || `ch${chNum}_arena_v312`;
-      const hasArenaBld = this.textures.exists(arenaKey);
-      const arenaScale = hasArenaBld ? (dm.scale || 0.76) : (dm.scale || 0.62);
-      this.dummySprite = (hasArenaBld
-        ? this.add.image(dm.x, dm.y, arenaKey).setOrigin(0.5, 0.94).setScale(arenaScale).setDepth(dm.y - 18)
-        : (this.textures.exists('town_dummy_v287')
-          ? this.add.image(dm.x, dm.y, 'town_dummy_v287').setOrigin(0.5, 0.92).setScale(arenaScale).setDepth(dm.y)
-          : this.add.image(dm.x, dm.y, td.atlasKey, dm.frame).setScale(arenaScale).setDepth(dm.y)));
-      if (hasArenaBld) {
-        const dispW = Math.round(this.dummySprite.displayWidth || (420 * arenaScale));
-        const dispH = Math.round(this.dummySprite.displayHeight || (420 * arenaScale));
-        const hw = Math.max(75, Math.round(dispW * 0.25));
-        const hTop = Math.max(70, Math.round(dispH * 0.34));
-        // v317: 演武場依貼圖真實地基校準碰撞、陰影與 Y 排序
-        const dfp = this._buildingFootprint(this.dummySprite, arenaKey, 0.94);
-        this.rectObstacles.push({
-          x1: Math.min(dm.x - hw, dfp.x1),
-          y1: dm.y - hTop,
-          x2: Math.max(dm.x + hw, dfp.x2),
-          y2: Math.max(dm.y - 6, dfp.y2),
-        });
-        this.dummySprite.setDepth(dfp.bottomY - 2);
-        this._addBuildingShadow(dfp);
-        this.dummySprite.setInteractive({ useHandCursor: true });
-        this.dummySprite.on('pointerover', () => this.dummySprite.setTint(0xfff1c9));
-        this.dummySprite.on('pointerout', () => this.dummySprite.clearTint());
-        this.dummySprite.on('pointerdown', (pointer) => {
-          if (pointer?.leftButtonDown?.()) {
-            const safePos = this._pushOutOfObstacles(dm.x, dm.y + 72, 22);
-            this.moveTarget = { x: safePos.x, y: safePos.y, triggerAction: 'hit_dummy', triggerData: dm };
-          }
-        });
-        this.addNameplate(dm.x, dm.y - Math.round(270 * arenaScale), `⚔️ ${dm.name}`, '#facc15', true);
-      } else {
-        this.obstacles.push({ x: dm.x, y: dm.y + 16, radius: dm.radius || 46 });
-        this.addNameplate(dm.x, dm.y - 96, `⚔️ ${dm.name}`, '#facc15', true);
-      }
-      this.interactables.push({
-        id: 'dummy',
-        x: dm.x,
-        y: dm.y + (hasArenaBld ? 48 : 0),
-        radius: 155,
-        title: `⚔️ ${dm.name}`,
-        sub: '點擊或按 [F] 進入「2.5D 實戰演武場」（多木人＋自動攻擊＋DPS）',
-        action: 'hit_dummy',
-        data: dm,
-      });
-    }
-
-    // 7. 城牆柵欄、路燈、戰旗、貨車與烏鴉微細節
-    for (const p of td.props || []) {
-      if (p.radius > 0) {
-        this.add.image(p.x, p.y + 24, 'fx_glow')
-          .setTint(0x000000).setScale(1.0, 0.38).setAlpha(0.38).setDepth(2);
-        this.obstacles.push({ x: p.x, y: p.y + 24, radius: Math.max(12, Math.round(p.radius * 0.65)) });
-      }
-      const spr = this.add.image(p.x, p.y, td.atlasKey, p.frame)
-        .setScale(p.scale)
-        .setDepth(p.depthOverride ?? p.y);
-      if (p.flipX) spr.setFlipX(true);
-      if (p.glow) {
-        const g = this.add.image(p.x, p.y - 24, 'fx_glow')
-          .setTint(p.glowColor || 0xfbbf24).setScale(1.2).setAlpha(0.28).setDepth(p.y + 1);
-        this.tweens.add({
-          targets: g,
-          alpha: 0.42,
-          scale: 1.4,
-          duration: 1100 + Math.random() * 500,
-          yoyo: true,
-          repeat: -1,
-        });
-      }
-    }
-
-    }
+    buildLayoutWorld(this, td);
 
     // 8. 巡邏衛兵與商販平民（支援靠近停步轉向與點擊/F 互動）
     for (const pt of td.patrols || []) {
@@ -453,105 +297,6 @@ export class TownScene extends Phaser.Scene {
     // v278: 全場景通用滑鼠滾輪縮放引擎（0.55x 全景俯瞰 ↔ 1.45x 近距細看，按 [0] 重置）
     this.cameraZoom = new CameraZoomHelper(this, { minZoom: 0.55, maxZoom: 1.45, defaultZoom: 0.88, step: 0.09, mapWidth: td.mapWidth, mapHeight: td.mapHeight });
 
-    if (!this._layoutMode) {
-    // 9.2 全 10 座主城 2.5D「建築式主城傳送陣」（v312 專屬石柱/拱門建築＋地面微光魔法陣）
-    const wpX = td.waypoint?.x ?? (td.spawn.x + 225);
-    const wpY = td.waypoint?.y ?? (td.spawn.y - 38);
-    const CH_WP_TINTS = [0xfbbf24, 0xa855f7, 0x38bdf8, 0xf97316, 0xe879f9, 0x22d3ee, 0x4ade80, 0xfacc15, 0xf43f5e, 0xc084fc];
-    const chIdxNow = Math.max(0, Math.min(9, td.chapterIdx ?? 0));
-    const wpTint = CH_WP_TINTS[chIdxNow] || 0x38bdf8;
-    const wpTintHex = '#' + wpTint.toString(16).padStart(6, '0');
-    const wpBldKey = `ch${chIdxNow + 1}_waypoint_v312`;
-    const hasWpBld = this.textures.exists(wpBldKey);
-
-    const wpAura = this.add.image(wpX, wpY - (hasWpBld ? 12 : 0), 'fx_glow')
-      .setTint(wpTint).setScale(hasWpBld ? 2.4 : 2.8, hasWpBld ? 1.1 : 1.35).setAlpha(0.28).setBlendMode(Phaser.BlendModes.ADD).setDepth(3);
-    this.tweens.add({ targets: wpAura, scaleX: 2.9, scaleY: 1.35, alpha: 0.46, duration: 1500, yoyo: true, repeat: -1 });
-
-    // 2.5D 壓扁容器，讓法陣貼合傳送陣底座透視並平滑旋轉
-    const wpPad = this.add.container(wpX, wpY + (hasWpBld ? 8 : 0)).setScale(1, 0.54).setDepth(4);
-    const hasCircleTex = this.textures.exists('town_waypoint_circle');
-    const wpOuter = this.add.image(0, 0, hasCircleTex ? 'town_waypoint_circle' : 'fx_glow')
-      .setTint(wpTint).setScale(hasCircleTex ? 0.38 : 1.55).setAlpha(0.82).setBlendMode(Phaser.BlendModes.ADD);
-    const wpInner = this.add.image(0, 0, hasCircleTex ? 'town_waypoint_circle' : 'fx_glow')
-      .setTint(0xf8fafc).setScale(hasCircleTex ? 0.24 : 0.85).setAlpha(0.68).setBlendMode(Phaser.BlendModes.ADD);
-    wpPad.add([wpOuter, wpInner]);
-    this.tweens.add({ targets: wpOuter, angle: 360, duration: 15000, repeat: -1 });
-    this.tweens.add({ targets: wpInner, angle: -360, duration: 9500, repeat: -1 });
-
-    if (hasWpBld) {
-      const wpScale = 0.72;
-      const wpSpr = this.add.image(wpX, wpY, wpBldKey).setOrigin(0.5, 0.94).setScale(wpScale).setDepth(wpY - 18);
-      const dispW = Math.round(wpSpr.displayWidth || 280);
-      const dispH = Math.round(wpSpr.displayHeight || 280);
-      const hw = Math.max(58, Math.round(dispW * 0.23));
-      const hTop = Math.max(56, Math.round(dispH * 0.30));
-      // v317: 傳送點建築依貼圖真實地基校準碰撞、陰影與 Y 排序
-      const wfp = this._buildingFootprint(wpSpr, wpBldKey, 0.94);
-      this.rectObstacles.push({
-        x1: Math.min(wpX - hw, wfp.x1),
-        y1: wpY - hTop,
-        x2: Math.max(wpX + hw, wfp.x2),
-        y2: Math.max(wpY - 6, wfp.y2),
-      });
-      wpSpr.setDepth(wfp.bottomY - 2);
-      this._addBuildingShadow(wfp);
-      wpSpr.setInteractive({ useHandCursor: true });
-      wpSpr.on('pointerover', () => wpSpr.setTint(0xfff3c4));
-      wpSpr.on('pointerout', () => wpSpr.clearTint());
-      wpSpr.on('pointerdown', (pointer) => {
-        if (pointer?.leftButtonDown?.()) {
-          const safePos = this._pushOutOfObstacles(wpX, wpY + 56, 22);
-          this.moveTarget = { x: safePos.x, y: safePos.y, triggerAction: 'open_waypoint', triggerData: { chapterIdx: td.chapterIdx } };
-        }
-      });
-    }
-
-    this.time.addEvent({
-      delay: 340,
-      loop: true,
-      callback: () => {
-        if (!this.scene.isActive('TownScene')) return;
-        const p = this.add.image(wpX + Phaser.Math.Between(-42, 42), wpY + Phaser.Math.Between(-16, 16), 'fx_glow')
-          .setTint(wpTint).setScale(0.16).setAlpha(0.85).setBlendMode(Phaser.BlendModes.ADD).setDepth(wpY + 2);
-        this.tweens.add({ targets: p, y: p.y - 54, alpha: 0, scale: 0.04, duration: 950, onComplete: () => p.destroy() });
-      },
-    });
-    this.addNameplate(wpX, wpY - (hasWpBld ? 205 : 64), '🧭 主城傳送陣', wpTintHex, true);
-    this.interactables.push({
-      id: 'town_waypoint_pad',
-      x: wpX,
-      y: wpY + (hasWpBld ? 34 : 0),
-      radius: 135,
-      title: '🧭 主城星門傳送陣',
-      sub: '點擊或按 [F] 開啟城內瞬移／跨章傳送',
-      action: 'open_waypoint',
-      data: { chapterIdx: td.chapterIdx },
-    });
-
-    // 9.3 主城出口「紫藍螺旋戰鬥傳送陣 ＋ 實體指示路牌」（對標參考圖右下角）
-    const exX = td.spawn.x - 190;
-    const exY = td.spawn.y + 115;
-    const exOuter = this.add.image(exX, exY, 'fx_glow')
-      .setTint(0x7c3aed).setScale(2.1, 0.85).setAlpha(0.55).setDepth(4);
-    const exInner = this.add.image(exX, exY, 'fx_glow')
-      .setTint(0x38bdf8).setScale(1.15, 0.48).setAlpha(0.75).setDepth(4);
-    this.tweens.add({ targets: exOuter, scaleX: 2.35, scaleY: 0.96, alpha: 0.82, duration: 1100, yoyo: true, repeat: -1 });
-    this.tweens.add({ targets: exInner, angle: -360, duration: 3600, repeat: -1 });
-    this.addNameplate(exX + 54, exY - 46, `🪧 通往 第 ${(td.chapterIdx ?? 0) + 1} 章前線 →`, '#c4b5fd');
-    this.interactables.push({
-      id: 'town_exit_battle_pad',
-      x: exX,
-      y: exY,
-      radius: 120,
-      title: `🌀 出城戰鬥傳送陣（第 ${(td.chapterIdx ?? 0) + 1} 章前線）`,
-      sub: '點擊或按 [F] 立即傳送出城開打',
-      action: 'exit_battle',
-      data: {},
-    });
-
-    }
-
     // 9.5 地面選取光環與 NPC 隨機閒聊氣泡
     this.hoverRing = this.add.image(0, 0, 'fx_glow')
       .setTint(td.ambientColor || 0xfbbf24).setScale(1.15, 0.45).setAlpha(0.55).setDepth(3).setVisible(false);
@@ -640,31 +385,6 @@ export class TownScene extends Phaser.Scene {
       });
     });
 
-    // 12. 環境粒子（烽火餘燼＋秋風落葉）
-    this.time.addEvent({
-      delay: 260,
-      loop: true,
-      callback: () => {
-        if (!this.scene.isActive('TownScene')) return;
-        const lm = this._layoutMode ? null : td.landmark;
-        if (lm) {
-          const ex = lm.x + Phaser.Math.Between(-34, 34);
-          const ey = lm.y + Phaser.Math.Between(-18, 12);
-          const sp = this.add.image(ex, ey, 'fx_glow')
-            .setTint(td.particleColor).setScale(0.14).setAlpha(0.8).setDepth(4200);
-          this.tweens.add({
-            targets: sp,
-            x: ex + Phaser.Math.Between(-28, 28),
-            y: ey - Phaser.Math.Between(65, 130),
-            scale: 0.03,
-            alpha: 0,
-            duration: 1100,
-            onComplete: () => sp.destroy(),
-          });
-        }
-      },
-    });
-
     // V344：所有物件就位後建立導航格（A* 尋路，取代直線硬走）
     this._buildNav();
     this._townDebug?.destroy();
@@ -696,226 +416,6 @@ export class TownScene extends Phaser.Scene {
     });
   }
 
-  // v317: 依貼圖「實際不透明像素」量出建築地基（左右邊界取下半部、底邊取最低像素），
-  // 讓碰撞盒、接地陰影與 Y 排序都對齊真實地基，而不是用固定比例猜測。
-  _artBounds(key) {
-    if (!this._boundsCache) this._boundsCache = {};
-    if (this._boundsCache[key]) return this._boundsCache[key];
-    let res = { fl: 0.2, fr: 0.8, b: 0.98 };
-    try {
-      const src = this.textures.get(key).getSourceImage();
-      const w = src.width;
-      const h = src.height;
-      const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
-      const g = c.getContext('2d', { willReadFrequently: true });
-      g.drawImage(src, 0, 0);
-      const data = g.getImageData(0, 0, w, h).data;
-      // 忽略貼圖底部孤立的殘點像素：一整排要有足夠多不透明像素才算建築本體
-      const rowMin = Math.max(8, Math.round(w * 0.04));
-      const solid = (x, y) => data[(y * w + x) * 4 + 3] > 64;
-      let maxY = -1;
-      for (let y = h - 1; y >= 0 && maxY < 0; y--) {
-        let cnt = 0;
-        for (let x = 0; x < w; x++) if (solid(x, y)) cnt++;
-        if (cnt >= rowMin) maxY = y;
-      }
-      if (maxY > 0) {
-        const footTop = Math.floor(maxY * 0.62);
-        const colCnt = new Array(w).fill(0);
-        for (let y = footTop; y <= maxY; y++) {
-          for (let x = 0; x < w; x++) if (solid(x, y)) colCnt[x]++;
-        }
-        let minX = 0;
-        while (minX < w && colCnt[minX] < 3) minX++;
-        let maxX = w - 1;
-        while (maxX > minX && colCnt[maxX] < 3) maxX--;
-        if (maxX > minX) res = { fl: minX / w, fr: (maxX + 1) / w, b: (maxY + 1) / h };
-      }
-    } catch (e) { /* 取像素失敗時沿用保守預設值 */ }
-    this._boundsCache[key] = res;
-    return res;
-  }
-
-  // 回傳 { x1, x2, y2, cx, bottomY, footW }：地基左右界、碰撞盒底邊、地基中心與底邊世界座標
-  _buildingFootprint(spr, key, originY) {
-    const bd = this._artBounds(key);
-    const W = spr.displayWidth;
-    const H = spr.displayHeight;
-    const fl = spr.flipX ? 1 - bd.fr : bd.fl;
-    const fr = spr.flipX ? 1 - bd.fl : bd.fr;
-    const left = spr.x + (fl - 0.5) * W;
-    const right = spr.x + (fr - 0.5) * W;
-    const bottomY = spr.y + (bd.b - originY) * H;
-    const inset = W * 0.03;
-    return { x1: left + inset, x2: right - inset, y2: bottomY - 6, cx: (left + right) / 2, bottomY, footW: right - left };
-  }
-
-  // 接地陰影：貼在建築地基底邊，深度低於建築，只在地基邊緣露出柔邊，避免像貼紙浮在地上
-  _addBuildingShadow(fp) {
-    if (!this.textures.exists('fx_glow')) return null;
-    // fx_glow 為中心最濃、向外淡出的放射漸層：中心放在地基底邊上方，外圈柔邊才會從建築下緣露出來
-    return this.add.image(fp.cx, fp.bottomY - 12, 'fx_glow')
-      .setTint(0x000000)
-      .setScale((fp.footW * 1.15) / 64, (fp.footW * 0.30) / 64)
-      .setAlpha(0.7)
-      .setDepth(3);
-  }
-
-  placeBuilding(atlasKey, b) {
-    // v283: 正統 2.5D 三層分離式主城建築（純淨地基底圖 ＋ 獨立風格化 2.5D 建築本體 ＋ doorOffset 門口綁定 NPC，完全廢除粗糙發光圓陣）
-    if (this.townData?.modularBuildings) {
-      const useStandalone = b.imgKey && this.textures.exists(b.imgKey);
-      const sc = b.scale || 0.78;
-      // v298: 移除建築下方浮空黑橢圓陰影，讓寫實建築本體穩妥貼合地面
-      const spr = useStandalone
-        ? this.add.image(b.x, b.y, b.imgKey).setOrigin(0.5, 0.96).setScale(sc).setDepth(b.y - 20)
-        : this.add.image(b.x, b.y, atlasKey, b.frame).setOrigin(0.5, 0.92).setScale(sc).setDepth(b.y - 20);
-      if (b.flipX) spr.setFlipX(true);
-      // v298: 依實際放大後建築貼圖寬高建立嚴格實體矩形碰撞盒，杜絕穿模與穿牆
-      const dispW = Math.round(spr.displayWidth || (512 * sc));
-      const dispH = Math.round(spr.displayHeight || (512 * sc));
-      const baseR = b.radius > 0 ? b.radius : Math.round(72 * sc);
-      const hw = Math.max(Math.round(baseR * 0.92), Math.round(dispW * 0.26));
-      const hTop = Math.max(Math.round(baseR * 1.10), Math.round(dispH * 0.36));
-      let obX1 = b.x - hw;
-      let obX2 = b.x + hw;
-      let obY2 = b.y - 6;
-      if (useStandalone) {
-        // v317: 碰撞盒與 Y 排序改依貼圖真實地基；陰影貼合地基底邊
-        const fp = this._buildingFootprint(spr, b.imgKey, 0.96);
-        obX1 = Math.min(obX1, fp.x1);
-        obX2 = Math.max(obX2, fp.x2);
-        obY2 = Math.max(obY2, fp.y2);
-        spr.setDepth(fp.bottomY - 2);
-        this._addBuildingShadow(fp);
-      }
-      this.rectObstacles.push({
-        x1: obX1,
-        y1: b.y - hTop,
-        x2: obX2,
-        y2: obY2,
-      });
-      if (b.name && b.action) {
-        const icon = this.getActionIcon(b.action);
-        this.addNameplate(b.x, b.y - Math.round(285 * sc), `${icon} ${b.name}`, '#fde68a', true);
-      }
-      if (b.action) {
-        spr.setInteractive({ useHandCursor: true });
-        spr.on('pointerover', () => spr.setTint(0xfff1c9));
-        spr.on('pointerout', () => spr.clearTint());
-        spr.on('pointerdown', (pointer) => {
-          if (pointer?.leftButtonDown?.()) {
-            const dx = b.doorOffset?.x ?? 0;
-            const dy = b.doorOffset?.y ?? 88;
-            const safeDoor = this._pushOutOfObstacles(b.x + dx, b.y + dy, 22);
-            this.moveTarget = { x: safeDoor.x, y: safeDoor.y, triggerAction: b.action, triggerData: b };
-          }
-        });
-      }
-      return;
-    }
-
-    if (this.townData?.integratedBuildings && b.action) {
-      const tintMap = {
-        drawer_upgrade: 0xf97316,
-        modal_alchemy:  0x34d399,
-        modal_market:   0xc084fc,
-        drawer_skills:  0xfbbf24,
-        drawer_bag:     0x38bdf8,
-        drawer_rebirth: 0x67e8f9,
-        modal_bounty:   0xf59e0b,
-        modal_portal:   0xa855f7,
-      };
-      const accent = tintMap[b.action] || this.townData?.ambientColor || 0xfbbf24;
-      const icon = this.getActionIcon(b.action);
-
-      // 地面 2.5D 透視發光互動符文陣
-      const pad = this.add.circle(b.x, b.y + 18, 62, accent, 0.12)
-        .setStrokeStyle(2, accent, 0.72).setScale(1, 0.52).setDepth(4);
-      const inner = this.add.circle(b.x, b.y + 18, 36, accent, 0.08)
-        .setStrokeStyle(1.5, 0xfef3c7, 0.45).setScale(1, 0.52).setDepth(4);
-      this.tweens.add({
-        targets: pad,
-        scaleX: 1.08,
-        scaleY: 0.56,
-        alpha: 0.88,
-        duration: 1650 + Math.random() * 450,
-        yoyo: true,
-        repeat: -1,
-        ease: 'Sine.easeInOut',
-      });
-
-      // 柔和環境光點（讓厚塗建築本體呈現鍛爐火星／煉金蒸氣／聖殿微光）
-      const glow = this.add.image(b.x, b.y - 6, 'fx_glow')
-        .setTint(accent).setScale(1.45, 0.78).setAlpha(0.22).setBlendMode(Phaser.BlendModes.ADD).setDepth(5);
-      this.tweens.add({
-        targets: glow,
-        alpha: 0.36,
-        scaleX: 1.65,
-        duration: 1400 + Math.random() * 500,
-        yoyo: true,
-        repeat: -1,
-        ease: 'Sine.easeInOut',
-      });
-
-      // 懸浮暗黑 4 風格設施掛牌
-      if (b.name) {
-        this.addNameplate(b.x, b.y - 68, `${icon} ${b.name}`, '#fde68a', true);
-      }
-
-      // 大範圍可點擊建築互動熱區（滑鼠移過高亮外框）
-      const hitZone = this.add.zone(b.x, b.y, 175, 130).setInteractive({ useHandCursor: true }).setDepth(b.y + 4);
-      hitZone.on('pointerover', () => {
-        pad.setStrokeStyle(3.2, 0xfef08a, 1);
-        inner.setStrokeStyle(2, 0xffffff, 0.85);
-      });
-      hitZone.on('pointerout', () => {
-        pad.setStrokeStyle(2, accent, 0.72);
-        inner.setStrokeStyle(1.5, 0xfef3c7, 0.45);
-      });
-      return;
-    }
-
-    // v298: 移除備援建築黑橢圓陰影
-    const useStandalone = b.imgKey && this.textures.exists(b.imgKey);
-    const spr = useStandalone
-      ? this.add.image(b.x, b.y, b.imgKey).setOrigin(0.5, 0.72).setScale(b.scale || 0.95).setDepth(b.y)
-      : this.add.image(b.x, b.y, atlasKey, b.frame).setScale(b.scale || 0.92).setDepth(b.y);
-    if (b.flipX) spr.setFlipX(true);
-    if (b.radius > 0) {
-      this.obstacles.push({ x: b.x, y: b.y + 24, radius: b.radius });
-    }
-    if (b.name && b.action) {
-      this.addNameplate(b.x, b.y - 128, b.name, '#fde68a', true);
-    } else if (b.name && b.frame && b.frame.includes('tavern')) {
-      this.addNameplate(b.x, b.y - 128, `🍺 ${b.name}`, '#fcd34d', true);
-      this.interactables.push({
-        id: `tavern_${b.name}`,
-        x: b.x,
-        y: b.y + 40,
-        radius: 155,
-        title: `🍺 ${b.name}`,
-        sub: '[F] 免費休憩回滿・點購冒險者大餐',
-        action: 'modal_tavern',
-        data: { atlasKey, frame: b.frame, name: b.name, title: '冒險者酒館', greeting: '歡迎光臨！進來喝杯麥酒歇息一下，恢復全部體力再戰吧！' },
-      });
-    } else if (b.name && b.frame && /(tower|belltower|windmill|spire|prism|watchhut|bellows)/.test(b.frame)) {
-      this.addNameplate(b.x, b.y - 138, `🔭 ${b.name}`, '#a5f3fc', true);
-      this.interactables.push({
-        id: `tower_${b.name}`,
-        x: b.x,
-        y: b.y + 40,
-        radius: 155,
-        title: `🔭 ${b.name}`,
-        sub: '[F] 登高望遠・查看本章怪物掉落圖鑑',
-        action: 'modal_tower',
-        data: { atlasKey, frame: b.frame, name: b.name, title: '城防瞭望哨塔', greeting: '從哨塔頂端可一覽本章節所有出沒魔物與掉寶情報！' },
-      });
-    }
-  }
-
   getActionIcon(action) {
     if (action === 'drawer_upgrade') return '🔨';
     if (action === 'modal_alchemy') return '⚗️';
@@ -930,46 +430,10 @@ export class TownScene extends Phaser.Scene {
   }
 
   resolveSafeNpcPos(nx, ny) {
-    let x = Number.isFinite(nx) ? nx : (this.townData?.spawn?.x || 2048);
-    let y = Number.isFinite(ny) ? ny : (this.townData?.spawn?.y || 1440);
-    if (this._layoutMode) {
-      // 版面模式：NPC 站位由版面資料決定，不再用貼圖碰撞盒推開
-      if (!this._placedNpcPos) this._placedNpcPos = [];
-      this._placedNpcPos.push({ x, y });
-      return { x, y };
-    }
-    // v312: 避開新版 2.5D 建築矩形碰撞盒，優先將 NPC 推往建築前方門口安全處
-    for (const r of this.rectObstacles || []) {
-      const pad = 26;
-      if (x >= r.x1 - pad && x <= r.x2 + pad && y >= r.y1 - 12 && y <= r.y2 + pad) {
-        y = r.y2 + pad + 6;
-      }
-    }
-    for (const ob of this.obstacles) {
-      const dx = x - ob.x;
-      const dy = y - ob.y;
-      const d = Math.hypot(dx, dy);
-      const minD = ob.radius + 26;
-      if (d < minD) {
-        const ang = d > 1 ? Math.atan2(dy, dx) : Math.PI / 2;
-        x = ob.x + Math.cos(ang) * minD;
-        y = ob.y + Math.sin(ang) * minD;
-      }
-    }
-    // v273: 強制 NPC 間保持 150px 最小安全間距，防止任何重疊
+    const x = Number.isFinite(nx) ? nx : (this.townData?.spawn?.x || 2048);
+    const y = Number.isFinite(ny) ? ny : (this.townData?.spawn?.y || 1440);
+    // NPC 站位由版面資料決定，不再用貼圖碰撞盒推開
     if (!this._placedNpcPos) this._placedNpcPos = [];
-    for (let pass = 0; pass < 3; pass++) {
-      for (const prev of this._placedNpcPos) {
-        const dx = x - prev.x;
-        const dy = y - prev.y;
-        const d = Math.hypot(dx, dy);
-        if (d < 150) {
-          const ang = d > 1 ? Math.atan2(dy, dx) : (pass * 2.1 + 0.5);
-          x = prev.x + Math.cos(ang) * 155;
-          y = prev.y + Math.sin(ang) * 155;
-        }
-      }
-    }
     this._placedNpcPos.push({ x, y });
     return { x, y };
   }
@@ -1222,186 +686,18 @@ export class TownScene extends Phaser.Scene {
       .setScale(0.45).setAlpha(0.85).setDepth(4200);
     this.tweens.add({ targets: ring, scale: 0.95, alpha: 0, duration: 400, onComplete: () => ring.destroy() });
   }
-
-  _pointInZone(px, py, z) {
-    if (!z) return false;
-    if (!z.type || z.type === 'rect') {
-      return px >= z.x1 && px <= z.x2 && py >= z.y1 && py <= z.y2;
-    }
-    if (z.type === 'ellipse') {
-      const dx = (px - z.cx) / (z.rx || 1);
-      const dy = (py - z.cy) / (z.ry || 1);
-      return dx * dx + dy * dy <= 1;
-    }
-    if (z.type === 'capsule') {
-      const vx = z.x2 - z.x1;
-      const vy = z.y2 - z.y1;
-      const len2 = vx * vx + vy * vy || 1;
-      const t = Phaser.Math.Clamp(((px - z.x1) * vx + (py - z.y1) * vy) / len2, 0, 1);
-      const cx = z.x1 + t * vx;
-      const cy = z.y1 + t * vy;
-      return Math.hypot(px - cx, py - cy) <= (z.r || 100);
-    }
-    if (z.type === 'donut') {
-      const dOut = Math.pow((px - z.cx) / (z.rxOut || 1), 2) + Math.pow((py - z.cy) / (z.ryOut || 1), 2);
-      const dIn = Math.pow((px - z.cx) / (z.rxIn || 1), 2) + Math.pow((py - z.cy) / (z.ryIn || 1), 2);
-      return dOut <= 1 && dIn >= 1;
-    }
-    if (z.type === 'poly' && Array.isArray(z.pts)) {
-      let inside = false;
-      const pts = z.pts;
-      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-        const xi = pts[i][0], yi = pts[i][1];
-        const xj = pts[j][0], yj = pts[j][1];
-        const intersect = ((yi > py) !== (yj > py)) && (px < ((xj - xi) * (py - yi)) / ((yj - yi) || 1e-6) + xi);
-        if (intersect) inside = !inside;
-      }
-      return inside;
-    }
-    return false;
-  }
-
-  _closestInZone(px, py, z) {
-    if (!z.type || z.type === 'rect') {
-      return { x: Phaser.Math.Clamp(px, z.x1, z.x2), y: Phaser.Math.Clamp(py, z.y1, z.y2) };
-    }
-    if (z.type === 'ellipse') {
-      const dx = (px - z.cx) / (z.rx || 1);
-      const dy = (py - z.cy) / (z.ry || 1);
-      const d = Math.hypot(dx, dy);
-      if (d <= 1) return { x: px, y: py };
-      return { x: z.cx + (dx / d) * z.rx, y: z.cy + (dy / d) * z.ry };
-    }
-    if (z.type === 'capsule') {
-      const vx = z.x2 - z.x1;
-      const vy = z.y2 - z.y1;
-      const len2 = vx * vx + vy * vy || 1;
-      const t = Phaser.Math.Clamp(((px - z.x1) * vx + (py - z.y1) * vy) / len2, 0, 1);
-      const cx = z.x1 + t * vx;
-      const cy = z.y1 + t * vy;
-      const dist = Math.hypot(px - cx, py - cy);
-      const r = z.r || 100;
-      if (dist <= r || dist === 0) return { x: px, y: py };
-      return { x: cx + ((px - cx) / dist) * r, y: cy + ((py - cy) / dist) * r };
-    }
-    if (z.type === 'donut') {
-      const dxOut = (px - z.cx) / (z.rxOut || 1);
-      const dyOut = (py - z.cy) / (z.ryOut || 1);
-      const dOut = Math.hypot(dxOut, dyOut);
-      if (dOut > 1) return { x: z.cx + (dxOut / dOut) * z.rxOut, y: z.cy + (dyOut / dOut) * z.ryOut };
-      const dxIn = (px - z.cx) / (z.rxIn || 1);
-      const dyIn = (py - z.cy) / (z.ryIn || 1);
-      const dIn = Math.hypot(dxIn, dyIn) || 0.001;
-      if (dIn < 1) return { x: z.cx + (dxIn / dIn) * z.rxIn, y: z.cy + (dyIn / dIn) * z.ryIn };
-      return { x: px, y: py };
-    }
-    if (z.type === 'poly' && Array.isArray(z.pts)) {
-      if (this._pointInZone(px, py, z)) return { x: px, y: py };
-      let bx = px, by = py, bd = Infinity;
-      const pts = z.pts;
-      for (let i = 0; i < pts.length; i++) {
-        const a = pts[i], b = pts[(i + 1) % pts.length];
-        const vx = b[0] - a[0], vy = b[1] - a[1];
-        const len2 = vx * vx + vy * vy || 1;
-        const t = Phaser.Math.Clamp(((px - a[0]) * vx + (py - a[1]) * vy) / len2, 0, 1);
-        const cx = a[0] + t * vx, cy = a[1] + t * vy;
-        const d = Math.hypot(px - cx, py - cy);
-        if (d < bd) { bd = d; bx = cx; by = cy; }
-      }
-      return { x: bx, y: by };
-    }
-    return { x: px, y: py };
-  }
-
-  _pointInPoly(x, y, poly) {
-    let inside = false;
-    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-      const xi = poly[i][0], yi = poly[i][1];
-      const xj = poly[j][0], yj = poly[j][1];
-      const intersect = ((yi > y) !== (yj > y)) && (x < ((xj - xi) * (y - yi)) / ((yj - yi) || 1e-9) + xi);
-      if (intersect) inside = !inside;
-    }
-    return inside;
-  }
-
-  _inAnyTerrainZone(x, y, list) {
-    if (!list || list.length === 0) return false;
-    return list.some((z) => (z.poly ? this._pointInPoly(x, y, z.poly) : this._pointInZone(x, y, z)));
-  }
-
   _isWalkable(x, y, footOff = 20) {
-    if (this._layoutMode) return this.layoutCol.terrainOk(x, y + (footOff === 0 ? 0 : this.layoutCol.hero.footOff));
-    const td = this.townData;
-    const fy = y + footOff;
-    const zones = td?.walkableZones;
-    if (zones && zones.length > 0 && !this._inAnyTerrainZone(x, fy, zones)) {
-      return false;
-    }
-    // v303: 河流／岩漿／深淵／城牆等地形禁區阻擋（橋樑白名單 bridgeZones 放行）
-    const blocked = td?.blockedZones;
-    if (blocked && blocked.length > 0 && this._inAnyTerrainZone(x, fy, blocked)) {
-      const bridges = td?.bridgeZones;
-      if (!this._inAnyTerrainZone(x, fy, bridges)) return false;
-    }
-    return true;
+    return this.layoutCol.terrainOk(x, y + (footOff === 0 ? 0 : this.layoutCol.hero.footOff));
   }
 
   _isBlockedByObstacle(x, y, pad = 22) {
-    if (this._layoutMode) return this.layoutCol.obstacleHit(x, y + this.layoutCol.hero.footOff);
-    for (const rb of this.rectObstacles || []) {
-      if (x > rb.x1 - pad && x < rb.x2 + pad && y > rb.y1 - pad && y < rb.y2 + pad) {
-        return true;
-      }
-    }
-    for (const ob of this.obstacles || []) {
-      const d = Math.hypot(x - ob.x, y - ob.y);
-      if (d < (ob.radius || 24) + pad) return true;
-    }
-    return false;
+    return this.layoutCol.obstacleHit(x, y + this.layoutCol.hero.footOff);
   }
 
   _pushOutOfObstacles(x, y, pad = 22) {
-    if (this._layoutMode) {
-      const col = this.layoutCol;
-      const q = col.pushOut(x, y + col.hero.footOff, Math.min(pad, col.hero.radius));
-      return { x: q.x, y: q.y - col.hero.footOff, pushed: q.pushed };
-    }
-    let cx = x, cy = y, pushed = false;
-    for (let pass = 0; pass < 3; pass++) {
-      let moved = false;
-      for (const rb of this.rectObstacles || []) {
-        const rx1 = rb.x1 - pad, ry1 = rb.y1 - pad, rx2 = rb.x2 + pad, ry2 = rb.y2 + pad;
-        if (cx > rx1 && cx < rx2 && cy > ry1 && cy < ry2) {
-          const dl = cx - rx1, dr = rx2 - cx;
-          const dt = cy - ry1, db = ry2 - cy;
-          const m = Math.min(dl, dr, dt, db);
-          if (m === db) cy = ry2;
-          else if (m === dt) cy = ry1;
-          else if (m === dl) cx = rx1;
-          else cx = rx2;
-          moved = true;
-          pushed = true;
-        }
-      }
-      for (const ob of this.obstacles || []) {
-        const dx = cx - ob.x;
-        const dy = cy - ob.y;
-        const d = Math.hypot(dx, dy);
-        const minD = (ob.radius || 24) + pad;
-        if (d < minD) {
-          if (d > 0.001) {
-            cx = ob.x + (dx / d) * minD;
-            cy = ob.y + (dy / d) * minD;
-          } else {
-            cy = ob.y + minD;
-          }
-          moved = true;
-          pushed = true;
-        }
-      }
-      if (!moved) break;
-    }
-    return { x: cx, y: cy, pushed };
+    const col = this.layoutCol;
+    const q = col.pushOut(x, y + col.hero.footOff, Math.min(pad, col.hero.radius));
+    return { x: q.x, y: q.y - col.hero.footOff, pushed: q.pushed };
   }
 
   // V344：英雄站位是否合法（移動、導航格、尋路共用同一個判斷，避免「路線說可以、移動卻卡住」）
@@ -1415,7 +711,7 @@ export class TownScene extends Phaser.Scene {
   _buildNav() {
     const td = this.townData;
     try {
-      this.nav = buildNavGrid(td.mapWidth, td.mapHeight, this._layoutMode ? 16 : 24, (x, y) => this._heroCanStand(x, y), { conservative: !!this._layoutMode });
+      this.nav = buildNavGrid(td.mapWidth, td.mapHeight, 16, (x, y) => this._heroCanStand(x, y), { conservative: true });
     } catch (e) {
       this.nav = null; // 失敗時退回舊的直線移動，不影響進城
     }
@@ -1571,7 +867,7 @@ export class TownScene extends Phaser.Scene {
       } else mt.stuckT = 0;
     }
 
-    this.hero.setDepth(this._layoutMode ? this.layoutDepth.depthFor(this.hero.x, this.hero.y + this.layoutCol.hero.footOff) : this.hero.y);
+    this.hero.setDepth(this.layoutDepth.depthFor(this.hero.x, this.hero.y + this.layoutCol.hero.footOff));
     if (this.heroShadow) {
       this.heroShadow.setPosition(this.hero.x, this.hero.y + 30);
     }
@@ -1602,7 +898,7 @@ export class TownScene extends Phaser.Scene {
         const ty = this.hero.y - 16;
         const nx = Phaser.Math.Linear(this.petBuddy.x, tx, 0.11);
         const ny = Phaser.Math.Linear(this.petBuddy.y, ty, 0.11);
-        const pdy = this._layoutMode ? this.layoutDepth.depthFor(nx, ny + this.layoutCol.hero.footOff) : ny;
+        const pdy = this.layoutDepth.depthFor(nx, ny + this.layoutCol.hero.footOff);
         const stepX = nx - this.petBuddy.x;
         const moveSpd = Math.hypot(stepX, ny - this.petBuddy.y);
         const moving = moveSpd > 0.45;
@@ -1844,49 +1140,16 @@ export class TownScene extends Phaser.Scene {
   }
 
   clampNpcToTerrain(nx, ny) {
-    if (this._layoutMode) {
-      // 版面模式：NPC 座標視為腳底（地面）座標
-      const col = this.layoutCol, fo = col.hero.footOff, w = this.townData.mapWidth, h = this.townData.mapHeight;
-      let x = Phaser.Math.Clamp(nx, 180, w - 180), y = Phaser.Math.Clamp(ny, 220, h - 160), hitWall = false;
-      if (!col.terrainOk(x, y)) {
-        hitWall = true;
-        const nw = this.nav ? nearestWalkable(this.nav, x, y - fo, 20) : null;
-        if (nw) { x = nw.x; y = nw.y + fo; }
-      }
-      const q = col.pushOut(x, y, 14);
-      if (q.pushed) { x = q.x; y = q.y; hitWall = true; }
-      return { x, y, hitWall };
-    }
-    const td = this.townData;
-    let x = Phaser.Math.Clamp(nx, 180, td.mapWidth - 180);
-    let y = Phaser.Math.Clamp(ny, 220, td.mapHeight - 160);
-    let hitWall = false;
-    if (td.walkableZones && td.walkableZones.length > 0 && !this._isWalkable(x, y, 20)) {
+    // NPC 座標視為腳底（地面）座標
+    const col = this.layoutCol, fo = col.hero.footOff, w = this.townData.mapWidth, h = this.townData.mapHeight;
+    let x = Phaser.Math.Clamp(nx, 180, w - 180), y = Phaser.Math.Clamp(ny, 220, h - 160), hitWall = false;
+    if (!col.terrainOk(x, y)) {
       hitWall = true;
-      const res = this._clampToWalkable(x, y, 20);
-      x = res.x;
-      y = res.y;
+      const nw = this.nav ? nearestWalkable(this.nav, x, y - fo, 20) : null;
+      if (nw) { x = nw.x; y = nw.y + fo; }
     }
-    for (const ob of this.obstacles) {
-      const dx = x - ob.x;
-      const dy = y - ob.y;
-      const d = Math.hypot(dx, dy);
-      const minD = ob.radius + 20;
-      if (d > 0 && d < minD) {
-        const push = minD - d;
-        x += (dx / d) * push;
-        y += (dy / d) * push;
-      }
-    }
-    // v317: 巡邏／踱步 NPC 也要避開建築矩形碰撞盒，不再走進建築圖裡
-    if (this.rectObstacles?.length) {
-      const pushed = this._pushOutOfObstacles(x, y, 14);
-      if (pushed.pushed) {
-        x = pushed.x;
-        y = pushed.y;
-        hitWall = true;
-      }
-    }
+    const q = col.pushOut(x, y, 14);
+    if (q.pushed) { x = q.x; y = q.y; hitWall = true; }
     return { x, y, hitWall };
   }
 
@@ -1950,7 +1213,7 @@ export class TownScene extends Phaser.Scene {
         p.spr.setRotation(0);
         p.shadow.setScale(isMoving ? 0.95 + Math.sin(time * 0.014) * 0.08 : 0.95, 0.34);
       }
-      p.spr.setDepth(this._layoutMode ? this.layoutDepth.depthFor(p.spr.x, p.spr.y) : p.spr.y);
+      p.spr.setDepth(this.layoutDepth.depthFor(p.spr.x, p.spr.y));
       if (p.plate) p.plate.setPosition(p.spr.x, p.spr.y - 108);
       if (p.interactObj) {
         p.interactObj.x = p.spr.x;
@@ -2016,7 +1279,7 @@ export class TownScene extends Phaser.Scene {
       } else {
         r.spr.setRotation(0);
       }
-      r.spr.setDepth(this._layoutMode ? this.layoutDepth.depthFor(r.spr.x, r.spr.y) : r.spr.y);
+      r.spr.setDepth(this.layoutDepth.depthFor(r.spr.x, r.spr.y));
       if (r.plate) r.plate.setPosition(r.spr.x, r.spr.y - 112);
       if (r.icon) r.icon.x = r.spr.x;
       if (r.interactObj) {

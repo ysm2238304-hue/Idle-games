@@ -7,8 +7,6 @@ export const TOWN_CH8 = {
   "styleTag": "v304開闊四象限十字・蒼穹電弧白金大理石廣場",
   "mapWidth": 4096,
   "mapHeight": 2560,
-  "bgKey": "town_bg_ch8_v304",
-  "bgUrl": "./assets/bg/town_ch8.webp?v=304",
   "atlasKey": "town_atlas_ch8",
   "atlasPng": "./assets/towns/atlas_town_ch8.png",
   "atlasJson": "./assets/towns/atlas_town_ch8.json",
@@ -18,28 +16,6 @@ export const TOWN_CH8 = {
     "x": 2048,
     "y": 1220
   },
-  "walkableZones": [
-    {
-      "poly": [
-        [
-          2048,
-          240
-        ],
-        [
-          3560,
-          990
-        ],
-        [
-          2048,
-          2100
-        ],
-        [
-          536,
-          990
-        ]
-      ]
-    }
-  ],
   "landmark": {
     "id": "storm_core",
     "name": "聚雷磁能核心球",
@@ -47,8 +23,6 @@ export const TOWN_CH8 = {
     "x": 2048,
     "y": 920,
     "scale": 0.84,
-    "imgKey": "ch8_b_beacon_v297",
-    "imgUrl": "./assets/towns/ch8_b_beacon.webp?v=297",
     "radius": 65,
     "action": "gimmick_storm_core",
     "tip": "共鳴聚雷磁能核心（5 分鐘 攻速+30% / 技能傷+25% / 爆擊+20%）"
@@ -61,8 +35,6 @@ export const TOWN_CH8 = {
       "x": 1540,
       "y": 740,
       "scale": 1.08,
-      "imgKey": "ch8_b_smith_v297",
-      "imgUrl": "./assets/towns/ch8_b_smith.webp?v=297",
       "workStyle": "forge",
       "radius": 102,
       "npc": {
@@ -89,8 +61,6 @@ export const TOWN_CH8 = {
       "x": 3020,
       "y": 1020,
       "scale": 1.08,
-      "imgKey": "ch8_b_guild_v297",
-      "imgUrl": "./assets/towns/ch8_b_guild.webp?v=297",
       "workStyle": "guild",
       "radius": 102,
       "npc": {
@@ -117,8 +87,6 @@ export const TOWN_CH8 = {
       "x": 2560,
       "y": 740,
       "scale": 1.08,
-      "imgKey": "ch8_b_alchemy_v297",
-      "imgUrl": "./assets/towns/ch8_b_alchemy.webp?v=297",
       "workStyle": "alchemy",
       "radius": 102,
       "npc": {
@@ -145,8 +113,6 @@ export const TOWN_CH8 = {
       "x": 2048,
       "y": 520,
       "scale": 1.06,
-      "imgKey": "ch8_b_temple_v297",
-      "imgUrl": "./assets/towns/ch8_b_temple.webp?v=297",
       "workStyle": "prayer",
       "radius": 102,
       "npc": {
@@ -173,8 +139,6 @@ export const TOWN_CH8 = {
       "x": 1080,
       "y": 1020,
       "scale": 0.82,
-      "imgKey": "ch8_b_bounty_v297",
-      "imgUrl": "./assets/towns/ch8_b_bounty.webp?v=297",
       "workStyle": "bounty",
       "radius": 65,
       "npc": {
@@ -201,8 +165,6 @@ export const TOWN_CH8 = {
       "x": 2620,
       "y": 1460,
       "scale": 1.06,
-      "imgKey": "ch8_b_market_v297",
-      "imgUrl": "./assets/towns/ch8_b_market.webp?v=297",
       "workStyle": "market",
       "radius": 102,
       "npc": {
@@ -229,8 +191,6 @@ export const TOWN_CH8 = {
       "x": 2048,
       "y": 1780,
       "scale": 0.95,
-      "imgKey": "ch8_b_temple_v297",
-      "imgUrl": "./assets/towns/ch8_b_temple.webp?v=297",
       "workStyle": "prayer",
       "radius": 102,
       "npc": {
@@ -269,8 +229,6 @@ export const TOWN_CH8 = {
       },
       "action": "modal_portal",
       "actionLabel": "電弧彈射出征",
-      "imgKey": "ch8_b_portal_v297",
-      "imgUrl": "./assets/towns/ch8_b_portal.webp?v=297",
       "doorOffset": {
         "x": 0,
         "y": 82
@@ -310,9 +268,7 @@ export const TOWN_CH8 = {
     "x": 2620,
     "y": 1080,
     "scale": 0.76,
-    "radius": 84,
-    "imgKey": "ch8_arena_v312",
-    "imgUrl": "./assets/towns/ch8_arena.webp?v=312"
+    "radius": 84
   },
   "neighborhood": [],
   "props": [],
@@ -382,13 +338,9 @@ export const TOWN_CH8 = {
       ]
     }
   ],
-  "integratedBuildings": false,
-  "modularBuildings": true,
   "portal": {
     "x": 1460,
     "y": 1460,
-    "imgKey": "ch8_b_portal_v297",
-    "imgUrl": "./assets/towns/ch8_b_portal.webp?v=297",
     "scale": 0.82,
     "name": "出城戰鬥傳送門",
     "action": "exit_battle"

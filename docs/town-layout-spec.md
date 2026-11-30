@@ -97,6 +97,7 @@
   - 點建築本體（外觀輪廓內）→ 走到門口 → 觸發互動；NPC 站在門前；巡邏、環境特效（餘燼、炊煙、光暈）讀版面資料。
   - 退路（已移除）：舊版主城美術、`?town=legacy` 開關、「版面載入失敗就退回舊版」都已刪除（V350～V351）。版面載入失敗時會先重試一次，再失敗就顯示「主城載入失敗，請重新整理頁面」。
 - 2026-11-30：第 1、3、6、10 章已換成新版暗黑主圖（4096×2560，V346–V348）。
+- 2026-11-30（V352）：`TownScene.js` 舊版繪製與碰撞分支、舊版專用方法（`placeBuilding`、貼圖地基量測、舊地形區判斷等）全部移除（2142 → 1405 行）；`src/data/towns/chN.js` 去掉舊版專用欄位（`bgKey/bgUrl`、`imgKey/imgUrl`、`walkableZones/blockedZones/bridgeZones`、`modularBuildings/integratedBuildings`）。
 - 2026-11-30（V351）：拔掉 `TownScene` 的舊版退路與舊版專用的資源載入；版面載入失敗改成重試一次＋顯示錯誤，並修掉重啟後 `update` 碰到已銷毀英雄的錯誤。
 - 2026-11-30（V350）：清掉舊版主城美術（`chN_bld_*`、`chN_b_*`、`chN_lm_*`、`chN_arena/waypoint`、`bg/town_chN.webp`、`town_dummy`）、舊的英雄／怪物逐幀資料夾與零散英雄圖共 1290 個檔案（約 80MB，仍在 git 歷史裡）；`?town=legacy` 開關與 `townlayout_modes.js` 測試一併移除。
 - 2026-11-30（V349）：第 2、4、5、7、8、9 章也換成新版暗黑主圖，**十章全部是新版面**（融合主圖＋建築模組）。第 4 章取代舊的 3072×1920 版本。

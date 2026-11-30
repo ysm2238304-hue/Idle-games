@@ -7,8 +7,6 @@ export const TOWN_CH9 = {
   "styleTag": "v304開闊環形廣場・聖血薔薇哥德石砌中庭",
   "mapWidth": 4096,
   "mapHeight": 2560,
-  "bgKey": "town_bg_ch9_v304",
-  "bgUrl": "./assets/bg/town_ch9.webp?v=304",
   "atlasKey": "town_atlas_ch9",
   "atlasPng": "./assets/towns/atlas_town_ch9.png",
   "atlasJson": "./assets/towns/atlas_town_ch9.json",
@@ -18,28 +16,6 @@ export const TOWN_CH9 = {
     "x": 2048,
     "y": 1440
   },
-  "walkableZones": [
-    {
-      "poly": [
-        [
-          2048,
-          280
-        ],
-        [
-          3620,
-          1200
-        ],
-        [
-          2048,
-          2240
-        ],
-        [
-          480,
-          1200
-        ]
-      ]
-    }
-  ],
   "landmark": {
     "id": "blood_fountain",
     "name": "垂淚聖母血泉",
@@ -47,8 +23,6 @@ export const TOWN_CH9 = {
     "x": 2048,
     "y": 1080,
     "scale": 0.84,
-    "imgKey": "ch9_b_beacon_v297",
-    "imgUrl": "./assets/towns/ch9_b_beacon.webp?v=297",
     "radius": 65,
     "action": "gimmick_blood_fountain",
     "tip": "沐浴垂淚聖母血泉（5 分鐘 攻擊+35% / 爆傷+25% / 吸血+5%）"
@@ -61,8 +35,6 @@ export const TOWN_CH9 = {
       "x": 1460,
       "y": 880,
       "scale": 1.08,
-      "imgKey": "ch9_b_smith_v297",
-      "imgUrl": "./assets/towns/ch9_b_smith.webp?v=297",
       "workStyle": "forge",
       "radius": 102,
       "npc": {
@@ -89,8 +61,6 @@ export const TOWN_CH9 = {
       "x": 2640,
       "y": 880,
       "scale": 1.08,
-      "imgKey": "ch9_b_alchemy_v297",
-      "imgUrl": "./assets/towns/ch9_b_alchemy.webp?v=297",
       "workStyle": "alchemy",
       "radius": 102,
       "npc": {
@@ -117,8 +87,6 @@ export const TOWN_CH9 = {
       "x": 2048,
       "y": 580,
       "scale": 1.08,
-      "imgKey": "ch9_b_guild_v297",
-      "imgUrl": "./assets/towns/ch9_b_guild.webp?v=297",
       "workStyle": "guild",
       "radius": 102,
       "npc": {
@@ -145,8 +113,6 @@ export const TOWN_CH9 = {
       "x": 3080,
       "y": 1220,
       "scale": 1.06,
-      "imgKey": "ch9_b_temple_v297",
-      "imgUrl": "./assets/towns/ch9_b_temple.webp?v=297",
       "workStyle": "prayer",
       "radius": 102,
       "npc": {
@@ -173,8 +139,6 @@ export const TOWN_CH9 = {
       "x": 1020,
       "y": 1220,
       "scale": 0.82,
-      "imgKey": "ch9_b_bounty_v297",
-      "imgUrl": "./assets/towns/ch9_b_bounty.webp?v=297",
       "workStyle": "bounty",
       "radius": 65,
       "npc": {
@@ -201,8 +165,6 @@ export const TOWN_CH9 = {
       "x": 2640,
       "y": 1620,
       "scale": 1.06,
-      "imgKey": "ch9_b_market_v297",
-      "imgUrl": "./assets/towns/ch9_b_market.webp?v=297",
       "workStyle": "market",
       "radius": 102,
       "npc": {
@@ -229,8 +191,6 @@ export const TOWN_CH9 = {
       "x": 2048,
       "y": 1920,
       "scale": 0.95,
-      "imgKey": "ch9_b_temple_v297",
-      "imgUrl": "./assets/towns/ch9_b_temple.webp?v=297",
       "workStyle": "prayer",
       "radius": 102,
       "npc": {
@@ -269,8 +229,6 @@ export const TOWN_CH9 = {
       },
       "action": "modal_portal",
       "actionLabel": "傳送出征廢墟",
-      "imgKey": "ch9_b_portal_v297",
-      "imgUrl": "./assets/towns/ch9_b_portal.webp?v=297",
       "doorOffset": {
         "x": 0,
         "y": 82
@@ -310,9 +268,7 @@ export const TOWN_CH9 = {
     "x": 2620,
     "y": 1240,
     "scale": 0.76,
-    "radius": 84,
-    "imgKey": "ch9_arena_v312",
-    "imgUrl": "./assets/towns/ch9_arena.webp?v=312"
+    "radius": 84
   },
   "neighborhood": [],
   "props": [],
@@ -390,13 +346,9 @@ export const TOWN_CH9 = {
       ]
     }
   ],
-  "integratedBuildings": false,
-  "modularBuildings": true,
   "portal": {
     "x": 1460,
     "y": 1620,
-    "imgKey": "ch9_b_portal_v297",
-    "imgUrl": "./assets/towns/ch9_b_portal.webp?v=297",
     "scale": 0.82,
     "name": "出城戰鬥傳送門",
     "action": "exit_battle"

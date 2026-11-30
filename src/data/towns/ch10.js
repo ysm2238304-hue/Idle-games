@@ -7,8 +7,6 @@ export const TOWN_CH10 = {
   "styleTag": "v304開闊雙排王道・永恆星辰紫金星盤聖域",
   "mapWidth": 4096,
   "mapHeight": 2560,
-  "bgKey": "town_bg_ch10_v304",
-  "bgUrl": "./assets/bg/town_ch10.webp?v=304",
   "atlasKey": "town_atlas_ch10",
   "atlasPng": "./assets/towns/atlas_town_ch10.png",
   "atlasJson": "./assets/towns/atlas_town_ch10.json",
@@ -18,28 +16,6 @@ export const TOWN_CH10 = {
     "x": 2048,
     "y": 1280
   },
-  "walkableZones": [
-    {
-      "poly": [
-        [
-          540,
-          440
-        ],
-        [
-          3556,
-          440
-        ],
-        [
-          3556,
-          2080
-        ],
-        [
-          540,
-          2080
-        ]
-      ]
-    }
-  ],
   "landmark": {
     "id": "astral_orrery",
     "name": "旋轉黑洞星象儀",
@@ -47,8 +23,6 @@ export const TOWN_CH10 = {
     "x": 2048,
     "y": 940,
     "scale": 0.87,
-    "imgKey": "ch10_b_beacon_v297",
-    "imgUrl": "./assets/towns/ch10_b_beacon.webp?v=297",
     "radius": 65,
     "action": "gimmick_astral_orrery",
     "tip": "校準黑洞星象儀（5 分鐘 攻擊+45% / 爆傷+35% / 攻速+30% / 掉寶+40%）"
@@ -61,8 +35,6 @@ export const TOWN_CH10 = {
       "x": 960,
       "y": 720,
       "scale": 1.06,
-      "imgKey": "ch10_b_smith_v297",
-      "imgUrl": "./assets/towns/ch10_b_smith.webp?v=297",
       "workStyle": "forge",
       "radius": 102,
       "npc": {
@@ -89,8 +61,6 @@ export const TOWN_CH10 = {
       "x": 3140,
       "y": 720,
       "scale": 1.06,
-      "imgKey": "ch10_b_guild_v297",
-      "imgUrl": "./assets/towns/ch10_b_guild.webp?v=297",
       "workStyle": "guild",
       "radius": 102,
       "npc": {
@@ -117,8 +87,6 @@ export const TOWN_CH10 = {
       "x": 1560,
       "y": 680,
       "scale": 1.03,
-      "imgKey": "ch10_b_alchemy_v297",
-      "imgUrl": "./assets/towns/ch10_b_alchemy.webp?v=297",
       "workStyle": "alchemy",
       "radius": 102,
       "npc": {
@@ -145,8 +113,6 @@ export const TOWN_CH10 = {
       "x": 2540,
       "y": 680,
       "scale": 1.06,
-      "imgKey": "ch10_b_temple_v297",
-      "imgUrl": "./assets/towns/ch10_b_temple.webp?v=297",
       "workStyle": "prayer",
       "radius": 102,
       "npc": {
@@ -173,8 +139,6 @@ export const TOWN_CH10 = {
       "x": 1560,
       "y": 1800,
       "scale": 0.79,
-      "imgKey": "ch10_b_bounty_v297",
-      "imgUrl": "./assets/towns/ch10_b_bounty.webp?v=297",
       "workStyle": "bounty",
       "radius": 65,
       "npc": {
@@ -201,8 +165,6 @@ export const TOWN_CH10 = {
       "x": 3040,
       "y": 1800,
       "scale": 1.06,
-      "imgKey": "ch10_b_market_v297",
-      "imgUrl": "./assets/towns/ch10_b_market.webp?v=297",
       "workStyle": "market",
       "radius": 102,
       "npc": {
@@ -229,8 +191,6 @@ export const TOWN_CH10 = {
       "x": 2340,
       "y": 1800,
       "scale": 0.95,
-      "imgKey": "ch10_b_temple_v297",
-      "imgUrl": "./assets/towns/ch10_b_temple.webp?v=297",
       "workStyle": "prayer",
       "radius": 102,
       "npc": {
@@ -269,8 +229,6 @@ export const TOWN_CH10 = {
       },
       "action": "modal_portal",
       "actionLabel": "穿越蟲洞出征",
-      "imgKey": "ch10_b_portal_v297",
-      "imgUrl": "./assets/towns/ch10_b_portal.webp?v=297",
       "doorOffset": {
         "x": 0,
         "y": 82
@@ -310,9 +268,7 @@ export const TOWN_CH10 = {
     "x": 3100,
     "y": 1280,
     "scale": 0.76,
-    "radius": 84,
-    "imgKey": "ch10_arena_v312",
-    "imgUrl": "./assets/towns/ch10_arena.webp?v=312"
+    "radius": 84
   },
   "neighborhood": [],
   "props": [],
@@ -382,13 +338,9 @@ export const TOWN_CH10 = {
       ]
     }
   ],
-  "integratedBuildings": false,
-  "modularBuildings": true,
   "portal": {
     "x": 960,
     "y": 1800,
-    "imgKey": "ch10_b_portal_v297",
-    "imgUrl": "./assets/towns/ch10_b_portal.webp?v=297",
     "scale": 0.84,
     "name": "出城戰鬥傳送門",
     "action": "exit_battle"

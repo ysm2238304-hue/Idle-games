@@ -7,8 +7,6 @@ export const TOWN_CH4 = {
   "styleTag": "三層建築重構・三層火山階梯鍛造平台",
   "mapWidth": 4096,
   "mapHeight": 2560,
-  "bgKey": "town_bg_ch4_v304",
-  "bgUrl": "./assets/bg/town_ch4.webp?v=304",
   "atlasKey": "town_atlas_ch4",
   "atlasPng": "./assets/towns/atlas_town_ch4.png",
   "atlasJson": "./assets/towns/atlas_town_ch4.json",
@@ -18,44 +16,6 @@ export const TOWN_CH4 = {
     "x": 2048,
     "y": 1320
   },
-  "walkableZones": [
-    {
-      "poly": [
-        [
-          440,
-          620
-        ],
-        [
-          1100,
-          380
-        ],
-        [
-          2980,
-          380
-        ],
-        [
-          3640,
-          620
-        ],
-        [
-          3640,
-          1960
-        ],
-        [
-          2980,
-          2180
-        ],
-        [
-          1100,
-          2180
-        ],
-        [
-          440,
-          1960
-        ]
-      ]
-    }
-  ],
   "landmark": {
     "id": "lava_fountain",
     "name": "雙頭巨龍熔岩噴泉",
@@ -63,8 +23,6 @@ export const TOWN_CH4 = {
     "x": 2048,
     "y": 1020,
     "scale": 0.82,
-    "imgKey": "ch4_b_beacon_v295",
-    "imgUrl": "./assets/towns/ch4_b_beacon.webp?v=295",
     "radius": 65,
     "action": "gimmick_lava_fountain",
     "tip": "觸發巨龍熔岩噴泉（5 分鐘 攻擊+25% / 爆傷+20% / 技能傷+20%）"
@@ -77,8 +35,6 @@ export const TOWN_CH4 = {
       "x": 980,
       "y": 720,
       "scale": 1.11,
-      "imgKey": "ch4_b_smith_v295",
-      "imgUrl": "./assets/towns/ch4_b_smith.webp?v=295",
       "workStyle": "forge",
       "radius": 102,
       "npc": {
@@ -105,8 +61,6 @@ export const TOWN_CH4 = {
       "x": 3140,
       "y": 720,
       "scale": 1.11,
-      "imgKey": "ch4_b_guild_v295",
-      "imgUrl": "./assets/towns/ch4_b_guild.webp?v=295",
       "workStyle": "guild",
       "radius": 102,
       "npc": {
@@ -133,8 +87,6 @@ export const TOWN_CH4 = {
       "x": 1560,
       "y": 1920,
       "scale": 0.82,
-      "imgKey": "ch4_b_bounty_v295",
-      "imgUrl": "./assets/towns/ch4_b_bounty.webp?v=295",
       "workStyle": "bounty",
       "radius": 65,
       "npc": {
@@ -161,8 +113,6 @@ export const TOWN_CH4 = {
       "x": 2160,
       "y": 1920,
       "scale": 0.95,
-      "imgKey": "ch4_b_temple_v295",
-      "imgUrl": "./assets/towns/ch4_b_temple.webp?v=295",
       "workStyle": "prayer",
       "radius": 102,
       "npc": {
@@ -189,8 +139,6 @@ export const TOWN_CH4 = {
       "x": 1620,
       "y": 680,
       "scale": 1.06,
-      "imgKey": "ch4_b_alchemy_v295",
-      "imgUrl": "./assets/towns/ch4_b_alchemy.webp?v=295",
       "workStyle": "alchemy",
       "radius": 102,
       "npc": {
@@ -217,8 +165,6 @@ export const TOWN_CH4 = {
       "x": 2480,
       "y": 680,
       "scale": 1.06,
-      "imgKey": "ch4_b_temple_v295",
-      "imgUrl": "./assets/towns/ch4_b_temple.webp?v=295",
       "workStyle": "prayer",
       "radius": 102,
       "npc": {
@@ -245,8 +191,6 @@ export const TOWN_CH4 = {
       "x": 2760,
       "y": 1920,
       "scale": 1.08,
-      "imgKey": "ch4_b_market_v295",
-      "imgUrl": "./assets/towns/ch4_b_market.webp?v=295",
       "workStyle": "market",
       "radius": 102,
       "npc": {
@@ -285,8 +229,6 @@ export const TOWN_CH4 = {
       },
       "action": "modal_portal",
       "actionLabel": "傳送出征裂谷",
-      "imgKey": "ch4_b_portal_v295",
-      "imgUrl": "./assets/towns/ch4_b_portal.webp?v=295",
       "doorOffset": {
         "x": 0,
         "y": 82
@@ -326,9 +268,7 @@ export const TOWN_CH4 = {
     "x": 2920,
     "y": 1320,
     "scale": 0.76,
-    "radius": 84,
-    "imgKey": "ch4_arena_v312",
-    "imgUrl": "./assets/towns/ch4_arena.webp?v=312"
+    "radius": 84
   },
   "neighborhood": [],
   "props": [],
@@ -398,17 +338,11 @@ export const TOWN_CH4 = {
       ]
     }
   ],
-  "integratedBuildings": false,
-  "modularBuildings": true,
   "portal": {
     "x": 920,
     "y": 1920,
-    "imgKey": "ch4_b_portal_v295",
-    "imgUrl": "./assets/towns/ch4_b_portal.webp?v=295",
     "scale": 0.82,
     "name": "出城戰鬥傳送門",
     "action": "exit_battle"
-  },
-  "blockedZones": [],
-  "bridgeZones": []
+  }
 };

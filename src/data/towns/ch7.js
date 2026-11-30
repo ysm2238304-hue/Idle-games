@@ -7,8 +7,6 @@ export const TOWN_CH7 = {
   "styleTag": "v304開闊四象限十字・翠玉巨木樹冠廣場",
   "mapWidth": 4096,
   "mapHeight": 2560,
-  "bgKey": "town_bg_ch7_v304",
-  "bgUrl": "./assets/bg/town_ch7.webp?v=304",
   "atlasKey": "town_atlas_ch7",
   "atlasPng": "./assets/towns/atlas_town_ch7.png",
   "atlasJson": "./assets/towns/atlas_town_ch7.json",
@@ -18,36 +16,6 @@ export const TOWN_CH7 = {
     "x": 2048,
     "y": 1460
   },
-  "walkableZones": [
-    {
-      "poly": [
-        [
-          1280,
-          580
-        ],
-        [
-          2820,
-          580
-        ],
-        [
-          3520,
-          1240
-        ],
-        [
-          3000,
-          2200
-        ],
-        [
-          1100,
-          2200
-        ],
-        [
-          580,
-          1240
-        ]
-      ]
-    }
-  ],
   "landmark": {
     "id": "emerald_waterfall",
     "name": "翡翠毒液瀑布池",
@@ -55,8 +23,6 @@ export const TOWN_CH7 = {
     "x": 2048,
     "y": 1080,
     "scale": 0.84,
-    "imgKey": "ch7_b_beacon_v296",
-    "imgUrl": "./assets/towns/ch7_b_beacon.webp?v=296",
     "radius": 65,
     "action": "gimmick_emerald_waterfall",
     "tip": "共鳴翡翠毒液瀑布（5 分鐘 攻擊+25% / 攻速+25% / 掉寶+30%）"
@@ -69,8 +35,6 @@ export const TOWN_CH7 = {
       "x": 1380,
       "y": 880,
       "scale": 1.08,
-      "imgKey": "ch7_b_smith_v296",
-      "imgUrl": "./assets/towns/ch7_b_smith.webp?v=296",
       "workStyle": "forge",
       "radius": 102,
       "npc": {
@@ -97,8 +61,6 @@ export const TOWN_CH7 = {
       "x": 2680,
       "y": 880,
       "scale": 1.06,
-      "imgKey": "ch7_b_alchemy_v296",
-      "imgUrl": "./assets/towns/ch7_b_alchemy.webp?v=296",
       "workStyle": "alchemy",
       "radius": 102,
       "npc": {
@@ -125,8 +87,6 @@ export const TOWN_CH7 = {
       "x": 3060,
       "y": 1220,
       "scale": 1.08,
-      "imgKey": "ch7_b_guild_v296",
-      "imgUrl": "./assets/towns/ch7_b_guild.webp?v=296",
       "workStyle": "guild",
       "radius": 102,
       "npc": {
@@ -153,8 +113,6 @@ export const TOWN_CH7 = {
       "x": 2940,
       "y": 1600,
       "scale": 1.06,
-      "imgKey": "ch7_b_temple_v296",
-      "imgUrl": "./assets/towns/ch7_b_temple.webp?v=296",
       "workStyle": "prayer",
       "radius": 102,
       "npc": {
@@ -181,8 +139,6 @@ export const TOWN_CH7 = {
       "x": 980,
       "y": 1300,
       "scale": 0.82,
-      "imgKey": "ch7_b_bounty_v296",
-      "imgUrl": "./assets/towns/ch7_b_bounty.webp?v=296",
       "workStyle": "bounty",
       "radius": 65,
       "npc": {
@@ -209,8 +165,6 @@ export const TOWN_CH7 = {
       "x": 2680,
       "y": 1880,
       "scale": 1.06,
-      "imgKey": "ch7_b_market_v296",
-      "imgUrl": "./assets/towns/ch7_b_market.webp?v=296",
       "workStyle": "market",
       "radius": 102,
       "npc": {
@@ -237,8 +191,6 @@ export const TOWN_CH7 = {
       "x": 1980,
       "y": 1940,
       "scale": 0.95,
-      "imgKey": "ch7_b_temple_v296",
-      "imgUrl": "./assets/towns/ch7_b_temple.webp?v=296",
       "workStyle": "prayer",
       "radius": 102,
       "npc": {
@@ -277,8 +229,6 @@ export const TOWN_CH7 = {
       },
       "action": "modal_portal",
       "actionLabel": "乘筏出征沼澤",
-      "imgKey": "ch7_b_portal_v296",
-      "imgUrl": "./assets/towns/ch7_b_portal.webp?v=296",
       "doorOffset": {
         "x": 0,
         "y": 82
@@ -318,9 +268,7 @@ export const TOWN_CH7 = {
     "x": 2640,
     "y": 1300,
     "scale": 0.76,
-    "radius": 84,
-    "imgKey": "ch7_arena_v312",
-    "imgUrl": "./assets/towns/ch7_arena.webp?v=312"
+    "radius": 84
   },
   "neighborhood": [],
   "props": [],
@@ -390,13 +338,9 @@ export const TOWN_CH7 = {
       ]
     }
   ],
-  "integratedBuildings": false,
-  "modularBuildings": true,
   "portal": {
     "x": 1320,
     "y": 1880,
-    "imgKey": "ch7_b_portal_v296",
-    "imgUrl": "./assets/towns/ch7_b_portal.webp?v=296",
     "scale": 0.82,
     "name": "出城戰鬥傳送門",
     "action": "exit_battle"
