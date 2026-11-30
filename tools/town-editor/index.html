@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>主城版面編輯器</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg:#14161a; --panel:#1c2026; --line:#2c323b; --txt:#e6e8eb; --dim:#8b93a0; --acc:#f59e0b; --ok:#22c55e; --bad:#ef4444; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--txt); font:13px/1.45 system-ui, "Noto Sans TC", sans-serif; }
+  #app { display:grid; grid-template-columns: 1fr 340px; height:100%; }
+  #stage { position:relative; overflow:hidden; }
+  canvas { display:block; width:100%; height:100%; cursor:crosshair; }
+  #hud { position:absolute; left:8px; bottom:8px; background:#000b; padding:4px 8px; border-radius:6px; font-family:monospace; pointer-events:none; }
+  #side { background:var(--panel); border-left:1px solid var(--line); overflow:auto; padding:10px; }
+  h3 { margin:14px 0 6px; font-size:12px; color:var(--dim); letter-spacing:.06em; text-transform:uppercase; }
+  h3:first-child { margin-top:0; }
+  button, select, input { background:#252a32; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:4px 8px; font:inherit; }
+  button { cursor:pointer; } button:hover { border-color:var(--acc); }
+  button.on { background:var(--acc); color:#000; border-color:var(--acc); }
+  .row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:4px 0; }
+  .row label { display:flex; gap:4px; align-items:center; color:var(--dim); }
+  .kv { display:grid; grid-template-columns: 78px 1fr; gap:4px 8px; align-items:center; }
+  .kv input, .kv select { width:100%; }
+  .list { max-height:160px; overflow:auto; border:1px solid var(--line); border-radius:6px; }
+  .list div { padding:3px 8px; cursor:pointer; border-bottom:1px solid var(--line); }
+  .list div:hover { background:#252a32; } .list div.sel { background:#3a2f12; color:var(--acc); }
+  #report div { padding:2px 0; } .e { color:var(--bad); } .w { color:#fbbf24; } .g { color:var(--ok); }
+  small { color:var(--dim); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"><canvas id="cv"></canvas><div id="hud"></div></div>
+  <div id="side">
+    <h3>檔案</h3>
+    <div class="row">
+      <select id="chSel"></select>
+      <button id="btnLoad">載入</button>
+      <button id="btnSave" title="Ctrl+S">下載 JSON</button>
+      <button id="btnPick">另存到專案…</button>
+    </div>
+    <div class="row"><button id="btnUndo">復原</button><button id="btnRedo">重做</button><small id="dirty"></small></div>
+
+    <h3>顯示</h3>
+    <div class="row" id="layers"></div>
+
+    <h3>工具</h3>
+    <div class="row">
+      <button data-tool="select" class="on">選取/拖曳</button>
+      <button data-tool="path">測試路徑</button>
+      <button data-tool="newpoly">畫新多邊形</button>
+      <button data-tool="newpatrol">畫巡邏線</button>
+    </div>
+    <div class="row"><small>滾輪縮放、空白鍵或中鍵拖曳平移、雙擊多邊形邊＝加點、右鍵頂點＝刪點、Delete 刪除選取物</small></div>
+
+    <h3>選取</h3>
+    <div id="inspector"><small>點選畫面上的建築、多邊形或路點</small></div>
+
+    <h3>建築</h3>
+    <div class="row"><button id="btnAddB">新增建築</button></div>
+    <div class="list" id="listB"></div>
+    <h3>地形多邊形</h3>
+    <div class="list" id="listP"></div>
+    <h3>巡邏</h3>
+    <div class="list" id="listR"></div>
+
+    <h3>檢查結果 <small id="stat"></small></h3>
+    <div id="report"></div>
+  </div>
+</div>
+<script type="module" src="editor.js"></script>
+</body>
+</html>

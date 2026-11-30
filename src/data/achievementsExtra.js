@@ -45,7 +45,7 @@ function reward(i, n, titleName) {
   return r;
 }
 
-import { codexPct } from '../logic/codex.js?v=343';
+import { codexPct } from '../logic/codex.js?v=344';
 
 // 每個數列：{ cat, key, goals, names, desc(goal), val, titles: {索引: 稱號} }
 const SERIES = [

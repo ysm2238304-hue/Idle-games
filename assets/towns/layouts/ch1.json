@@ -1,0 +1,372 @@
+{
+ "version": 1,
+ "chapter": 1,
+ "name": "曙光哨站堡壘",
+ "status": "blockout",
+ "world": {
+  "w": 3072,
+  "h": 1920
+ },
+ "art": {
+  "master": null,
+  "ground": null
+ },
+ "atmosphere": {
+  "ambient": "#f59e0b",
+  "particle": "#fb923c",
+  "light": {
+   "angle": 315,
+   "shadowLen": 0.22,
+   "shadowAlpha": 0.38
+  },
+  "fog": {
+   "color": "#fff1d6",
+   "alpha": 0.05
+  },
+  "fx": [
+   {
+    "type": "embers",
+    "x": 1300,
+    "y": 960,
+    "w": 120,
+    "h": 40
+   },
+   {
+    "type": "smoke",
+    "x": 560,
+    "y": 600,
+    "w": 40,
+    "h": 20
+   }
+  ]
+ },
+ "hero": {
+  "radius": 20,
+  "footOff": 24
+ },
+ "spawn": {
+  "x": 2000,
+  "y": 1640
+ },
+ "terrain": {
+  "walkable": [
+   {
+    "id": "courtyard",
+    "poly": [
+     [
+      300,
+      640
+     ],
+     [
+      760,
+      470
+     ],
+     [
+      2300,
+      470
+     ],
+     [
+      2780,
+      640
+     ],
+     [
+      2780,
+      1640
+     ],
+     [
+      2500,
+      1780
+     ],
+     [
+      1800,
+      1780
+     ],
+     [
+      1800,
+      1260
+     ],
+     [
+      300,
+      1260
+     ]
+    ]
+   }
+  ],
+  "blocked": [],
+  "bridges": []
+ },
+ "buildings": [
+  {
+   "id": "smith",
+   "role": "facility",
+   "function": "drawer_upgrade",
+   "tier": "M",
+   "module": "ch1_smith",
+   "x": 560,
+   "y": 780,
+   "skin": "default",
+   "door": {
+    "x": 560,
+    "y": 846,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 560,
+    "y": 360,
+    "text": "熾焰鐵匠鋪"
+   }
+  },
+  {
+   "id": "alchemy",
+   "role": "facility",
+   "function": "modal_alchemy",
+   "tier": "M",
+   "module": "ch1_alchemy",
+   "x": 1020,
+   "y": 780,
+   "skin": "default",
+   "door": {
+    "x": 1020,
+    "y": 846,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1020,
+    "y": 360,
+    "text": "祕法煉金工坊"
+   }
+  },
+  {
+   "id": "guild",
+   "role": "facility",
+   "function": "drawer_skills",
+   "tier": "L",
+   "module": "ch1_guild",
+   "x": 1550,
+   "y": 780,
+   "skin": "default",
+   "door": {
+    "x": 1550,
+    "y": 846,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1550,
+    "y": 280,
+    "text": "冒險者公會兵營"
+   }
+  },
+  {
+   "id": "temple",
+   "role": "facility",
+   "function": "drawer_rebirth",
+   "tier": "L",
+   "module": "ch1_temple",
+   "x": 2130,
+   "y": 780,
+   "skin": "default",
+   "door": {
+    "x": 2130,
+    "y": 846,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2130,
+    "y": 280,
+    "text": "聖光禮拜堂"
+   }
+  },
+  {
+   "id": "market",
+   "role": "facility",
+   "function": "modal_market",
+   "tier": "M",
+   "module": "ch1_market",
+   "x": 2540,
+   "y": 1020,
+   "skin": "default",
+   "door": {
+    "x": 2540,
+    "y": 1086,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2540,
+    "y": 600,
+    "text": "邊境黑市商篷"
+   }
+  },
+  {
+   "id": "bounty",
+   "role": "facility",
+   "function": "modal_bounty",
+   "tier": "S",
+   "module": "ch1_bounty",
+   "x": 700,
+   "y": 1150,
+   "skin": "default",
+   "door": {
+    "x": 700,
+    "y": 1216,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 700,
+    "y": 830,
+    "text": "懸賞告示欄"
+   }
+  },
+  {
+   "id": "beacon",
+   "role": "landmark",
+   "function": "gimmick",
+   "tier": "XL",
+   "module": "ch1_beacon",
+   "x": 1300,
+   "y": 1080,
+   "skin": "default",
+   "door": {
+    "x": 1300,
+    "y": 1146,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 175
+   },
+   "label": {
+    "x": 1300,
+    "y": 380,
+    "text": "曙光烽火台"
+   }
+  },
+  {
+   "id": "arena",
+   "role": "arena",
+   "function": "hit_dummy",
+   "tier": "L",
+   "module": "ch1_arena",
+   "x": 2300,
+   "y": 1600,
+   "skin": "default",
+   "door": {
+    "x": 2300,
+    "y": 1666,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 155
+   },
+   "label": {
+    "x": 2300,
+    "y": 1100,
+    "text": "邊境演武校場"
+   }
+  },
+  {
+   "id": "waypoint",
+   "role": "waypoint",
+   "function": "open_waypoint",
+   "tier": "S",
+   "module": "ch1_waypoint",
+   "x": 2650,
+   "y": 1420,
+   "skin": "default",
+   "door": {
+    "x": 2650,
+    "y": 1486,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2650,
+    "y": 1100,
+    "text": "主城傳送陣"
+   }
+  }
+ ],
+ "covers": [],
+ "props": [],
+ "patrols": [
+  {
+   "id": "guard",
+   "npc": "town_guard",
+   "path": [
+    [
+     2000,
+     1400
+    ],
+    [
+     2000,
+     1200
+    ],
+    [
+     1500,
+     1180
+    ],
+    [
+     900,
+     1180
+    ],
+    [
+     1500,
+     1180
+    ],
+    [
+     2000,
+     1200
+    ]
+   ]
+  },
+  {
+   "id": "scout",
+   "npc": "border_scout",
+   "path": [
+    [
+     2600,
+     1200
+    ],
+    [
+     2600,
+     1560
+    ],
+    [
+     2100,
+     1700
+    ],
+    [
+     2600,
+     1560
+    ]
+   ]
+  }
+ ],
+ "npcSpots": [],
+ "exits": [
+  {
+   "id": "gate",
+   "x": 2000,
+   "y": 1770,
+   "to": "battle"
+  }
+ ]
+}

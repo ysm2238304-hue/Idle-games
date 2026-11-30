@@ -1,0 +1,55 @@
+// V344：主城版面資料檢查（純邏輯，不需瀏覽器）。檢查格式、錨點、全點對可達、走廊寬度、門前空地、地基重疊。
+// 用法：node tools/qa/townlayout.mjs [章號…]（不給就檢查 assets/towns/layouts 底下全部）
+import fs from 'fs';
+import { analyzeLayout } from '../../src/logic/townLayout.js';
+import { findPath, nearestWalkable } from '../../src/logic/townNav.js';
+
+const DIR = new URL('../../assets/towns/layouts/', import.meta.url).pathname;
+const want = process.argv.slice(2).map(Number);
+const files = fs.readdirSync(DIR).filter((f) => /^ch\d+\.json$/.test(f)).sort((a, b) => parseInt(a.slice(2)) - parseInt(b.slice(2)))
+  .filter((f) => !want.length || want.includes(parseInt(f.slice(2))));
+let bad = false; const out = [];
+
+// ── 自我檢驗：故意弄壞版面，確認檢查器真的抓得到問題（避免「全部通過」其實是檢查器壞了）──
+{
+  const base = JSON.parse(fs.readFileSync(DIR + 'ch1.json', 'utf8'));
+  const clone = () => JSON.parse(JSON.stringify(base));
+  const expectErr = (name, mut, re) => {
+    const L = clone(); mut(L); const r = analyzeLayout(L);
+    const hit = r.errors.concat(r.warnings).some((m) => re.test(m));
+    if (!hit) { bad = true; out.push(`FAIL 自我檢驗「${name}」沒被抓到`); } else out.push(`ok   自我檢驗「${name}」`);
+  };
+  expectErr('門被蓋在建築地基裡', (L) => { const b = L.buildings[0]; b.door = { x: b.x, y: b.y - 60, facing: 'S' }; }, /站不住/);
+  expectErr('兩棟建築地基重疊', (L) => { L.buildings[1].x = L.buildings[0].x + 60; }, /重疊/);
+  expectErr('一道牆把庭院切成兩半', (L) => { L.terrain.blocked.push({ id: 'cut', kind: 'wall', poly: [[1700, 400], [1900, 400], [1900, 1800], [1700, 1800]] }); }, /走不到/);
+  expectErr('走廊被擠到 < 160px', (L) => { L.buildings.find((b) => b.id === 'guild').x = 1300; L.buildings.find((b) => b.id === 'beacon').x = 1300; L.buildings.find((b) => b.id === 'beacon').y = 1000; }, /最窄處|重疊|站不住/);
+  expectErr('缺少必要欄位', (L) => { delete L.buildings[2].door; }, /door/);
+}
+for (const f of files) {
+  const L = JSON.parse(fs.readFileSync(DIR + f, 'utf8'));
+  const t0 = Date.now();
+  const r = analyzeLayout(L);
+  const head = `第 ${L.chapter} 章 ${L.name}（${L.status || 'final'}）`;
+  if (r.errors.length) { bad = true; out.push(`FAIL ${head}`); r.errors.forEach((e) => out.push(`     ✗ ${e}`)); }
+  else out.push(`ok   ${head}：錨點 ${r.stats.anchors}、可走 ${r.stats.walkablePct}%、最窄走廊 ${r.stats.minCorridorPx}px（${r.stats.minCorridorAt}）、${Date.now() - t0}ms`);
+  r.warnings.forEach((w) => out.push(`     ⚠ ${w}`));
+  if (r.grid && !r.errors.length) {
+    // 全點對：每兩個錨點之間必須找得到路，且繞路比合理
+    let n = 0, fail = 0, worst = 0, worstPair = '';
+    const pts = r.anchors.filter((a) => a.kind !== 'patrol');
+    for (const a of pts) for (const b of pts) {
+      if (a === b) continue; n++;
+      const p = findPath(r.grid, a.x, a.y, b.x, b.y);
+      if (!p.ok) { fail++; out.push(`     ✗ ${a.id} → ${b.id} 找不到路`); continue; }
+      let len = 0, px = a.x, py = a.y; for (const q of p.points) { len += Math.hypot(q.x - px, q.y - py); px = q.x; py = q.y; }
+      const ratio = len / (Math.hypot(b.x - a.x, b.y - a.y) || 1);
+      if (ratio > worst) { worst = ratio; worstPair = `${a.id} → ${b.id}`; }
+    }
+    if (fail) bad = true;
+    out.push(`     全點對 ${n - fail}/${n} 找得到路；最大繞路比 ${worst.toFixed(2)}（${worstPair}）`);
+    if (worst > 3.2) out.push(`     ⚠ 繞路比偏高：${worstPair}，檢查是否被障礙擋成大迴圈`);
+  }
+}
+console.log(out.join('\n'));
+console.log(bad ? '有失敗項目' : '全部通過');
+process.exit(bad ? 1 : 0);

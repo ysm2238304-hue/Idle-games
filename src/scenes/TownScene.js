@@ -1,22 +1,24 @@
-import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=343';
-import { CameraZoomHelper } from './CameraZoomHelper.js?v=343';
-import { TOWN_CH1 } from '../data/towns/ch1.js?v=343';
-import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=343';
-import { npcGaitStep } from '../town/npcGait.js?v=343';
-import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=343';
-import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=343';
-import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=343';
-import { TOWN_CH2 } from '../data/towns/ch2.js?v=343';
-import { TOWN_CH3 } from '../data/towns/ch3.js?v=343';
-import { TOWN_CH4 } from '../data/towns/ch4.js?v=343';
-import { TOWN_CH5 } from '../data/towns/ch5.js?v=343';
-import { TOWN_CH6 } from '../data/towns/ch6.js?v=343';
-import { TOWN_CH7 } from '../data/towns/ch7.js?v=343';
-import { TOWN_CH8 } from '../data/towns/ch8.js?v=343';
-import { TOWN_CH9 } from '../data/towns/ch9.js?v=343';
-import { TOWN_CH10 } from '../data/towns/ch10.js?v=343';
-import { formatNum } from '../logic/statCalc.js?v=343';
-import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta } from '../data/pets.js?v=343';
+import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=344';
+import { CameraZoomHelper } from './CameraZoomHelper.js?v=344';
+import { TOWN_CH1 } from '../data/towns/ch1.js?v=344';
+import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=344';
+import { npcGaitStep } from '../town/npcGait.js?v=344';
+import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=344';
+import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=344';
+import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=344';
+import { TOWN_CH2 } from '../data/towns/ch2.js?v=344';
+import { TOWN_CH3 } from '../data/towns/ch3.js?v=344';
+import { TOWN_CH4 } from '../data/towns/ch4.js?v=344';
+import { TOWN_CH5 } from '../data/towns/ch5.js?v=344';
+import { TOWN_CH6 } from '../data/towns/ch6.js?v=344';
+import { TOWN_CH7 } from '../data/towns/ch7.js?v=344';
+import { TOWN_CH8 } from '../data/towns/ch8.js?v=344';
+import { TOWN_CH9 } from '../data/towns/ch9.js?v=344';
+import { TOWN_CH10 } from '../data/towns/ch10.js?v=344';
+import { formatNum } from '../logic/statCalc.js?v=344';
+import { buildNavGrid, findPath, nearestReachable, segmentClear } from '../logic/townNav.js?v=344';
+import { TownDebug } from '../town/TownDebug.js?v=344';
+import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta } from '../data/pets.js?v=344';
 
 const TOWN_REGISTRY = {
   0: TOWN_CH1,
@@ -590,10 +592,9 @@ export class TownScene extends Phaser.Scene {
           clickedObj = obj;
         }
       }
-      const dest = clickedObj ? { x: clickedObj.x, y: clickedObj.y + 38, clamped: false } : this._clampToWalkable(wx, wy, 20);
-      this.moveTarget = clickedObj
-        ? { x: dest.x, y: dest.y, triggerObj: clickedObj }
-        : { x: dest.x, y: dest.y, triggerObj: null };
+      const dest = clickedObj
+        ? this._setMoveTarget(clickedObj.x, clickedObj.y + 38, clickedObj)
+        : this._setMoveTarget(wx, wy, null);
 
       const ring = this.add.image(dest.x, dest.y, 'fx_glow')
         .setTint(clickedObj ? 0xfacc15 : (dest.clamped ? 0xf97316 : 0x38bdf8))
@@ -631,6 +632,11 @@ export class TownScene extends Phaser.Scene {
         }
       },
     });
+
+    // V344：所有物件就位後建立導航格（A* 尋路，取代直線硬走）
+    this._buildNav();
+    this._townDebug?.destroy();
+    this._townDebug = new TownDebug(this);
 
     // 進城傳送光環與鏡頭柔順淡入
     this.cameras.main.fadeIn(420, 0, 0, 0);
@@ -1171,9 +1177,8 @@ export class TownScene extends Phaser.Scene {
       if (d < bestDist) { bestDist = d; clickedObj = obj; }
     }
     const dest = clickedObj
-      ? { x: clickedObj.x, y: clickedObj.y + 38 }
-      : this._clampToWalkable(wx, wy, 20);
-    this.moveTarget = { x: dest.x, y: dest.y, triggerObj: clickedObj };
+      ? this._setMoveTarget(clickedObj.x, clickedObj.y + 38, clickedObj)
+      : this._setMoveTarget(wx, wy, null);
     const ring = this.add.image(dest.x, dest.y, 'fx_glow')
       .setTint(clickedObj ? 0xfacc15 : 0x38bdf8)
       .setScale(0.45).setAlpha(0.85).setDepth(4200);
@@ -1354,6 +1359,49 @@ export class TownScene extends Phaser.Scene {
     return { x: cx, y: cy, pushed };
   }
 
+  // V344：英雄站位是否合法（移動、導航格、尋路共用同一個判斷，避免「路線說可以、移動卻卡住」）
+  _heroCanStand(x, y) {
+    const td = this.townData;
+    if (x < 140 || x > td.mapWidth - 140 || y < 180 || y > td.mapHeight - 140) return false;
+    const walkOk = !(td.walkableZones && td.walkableZones.length > 0) || this._isWalkable(x, y, 20);
+    return walkOk && !this._isBlockedByObstacle(x, y, 22);
+  }
+
+  _buildNav() {
+    const td = this.townData;
+    try {
+      this.nav = buildNavGrid(td.mapWidth, td.mapHeight, 24, (x, y) => this._heroCanStand(x, y));
+    } catch (e) {
+      this.nav = null; // 失敗時退回舊的直線移動，不影響進城
+    }
+  }
+
+  /**
+   * 設定移動目標並規劃路徑。回傳實際終點 { x, y, clamped }。
+   * 終點站不住會吸附到最近可站處；走不到（不同連通區）會改走到離目標最近、可到達的點。
+   */
+  _setMoveTarget(x, y, triggerObj = null, extra = {}) {
+    let dest = { x, y, clamped: false };
+    let path = null;
+    if (this.nav && this.hero) {
+      let res = findPath(this.nav, this.hero.x, this.hero.y, x, y);
+      if (!res.ok) {
+        const alt = nearestReachable(this.nav, this.hero.x, this.hero.y, x, y);
+        if (alt) res = findPath(this.nav, this.hero.x, this.hero.y, alt.x, alt.y);
+      }
+      if (res.ok) {
+        path = res.points;
+        dest = { x: res.dest.x, y: res.dest.y, clamped: Math.hypot(res.dest.x - x, res.dest.y - y) > 8 };
+      }
+    }
+    if (!path) {
+      const c = this._clampToWalkable(x, y, 20);
+      dest = { x: c.x, y: c.y, clamped: c.clamped };
+    }
+    this.moveTarget = { x: dest.x, y: dest.y, triggerObj, path, replans: 0, ...extra };
+    return dest;
+  }
+
   _clampToWalkable(x, y, footOff = 20) {
     let rx = x, ry = y, clamped = false;
     if (!this._isWalkable(rx, ry, footOff)) {
@@ -1400,14 +1448,30 @@ export class TownScene extends Phaser.Scene {
       vx = (kx / len) * moveSpeed;
       vy = (ky / len) * moveSpeed;
     } else if (this.moveTarget) {
-      const dx = this.moveTarget.x - this.hero.x;
-      const dy = this.moveTarget.y - this.hero.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist <= 22) {
-        const trig = this.moveTarget.triggerObj;
+      const mt = this.moveTarget;
+      const fdx = mt.x - this.hero.x;
+      const fdy = mt.y - this.hero.y;
+      const finalDist = Math.hypot(fdx, fdy);
+      if (finalDist <= 22) {
+        const trig = mt.triggerObj;
         this.moveTarget = null;
         if (trig) this.executeInteraction(trig);
       } else {
+        // V344：沿 A* 路點前進；到了路點就換下一個
+        let tx = mt.x, ty = mt.y;
+        if (mt.path && mt.path.length) {
+          // 靠近路點就換下一個；但提前轉向前要確認「從目前位置直線走向下一個路點」不會被擋，
+          // 否則會在牆角被卡住（離路點 16px 內但下一段起點在碰撞範圍旁邊）。真的走到 4px 內才無條件換。
+          while (mt.path.length > 1) {
+            const d0 = Math.hypot(mt.path[0].x - this.hero.x, mt.path[0].y - this.hero.y);
+            if (d0 < 4 || (d0 < 16 && (!this.nav || segmentClear(this.nav, this.hero.x, this.hero.y, mt.path[1].x, mt.path[1].y)))) mt.path.shift();
+            else break;
+          }
+          tx = mt.path[0].x; ty = mt.path[0].y;
+        }
+        const dx = tx - this.hero.x;
+        const dy = ty - this.hero.y;
+        const dist = Math.hypot(dx, dy) || 1;
         vx = (dx / dist) * moveSpeed;
         vy = (dy / dist) * moveSpeed;
       }
@@ -1421,6 +1485,7 @@ export class TownScene extends Phaser.Scene {
       const walkOk = !(td.walkableZones && td.walkableZones.length > 0) || this._isWalkable(tx, ty, 20);
       return walkOk && !this._isBlockedByObstacle(tx, ty, 22);
     };
+    // 注意：_heroCanStand 多了地圖邊界檢查，這裡維持原本判斷（邊界由後面的 Clamp 處理）
     if (!canStand(nx, ny)) {
       if (canStand(nx, prevY)) {
         ny = prevY;
@@ -1430,13 +1495,34 @@ export class TownScene extends Phaser.Scene {
         nx = prevX;
         ny = prevY;
         if (this.moveTarget && Math.hypot(vx, vy) > 10) {
-          this.moveTarget = null;
+          const mt = this.moveTarget;
+          if (this.nav && (mt.replans || 0) < 2) {
+            // V344：被擋住就重新規劃一次路徑（最多 2 次），仍不行才放棄
+            const triggerObj = mt.triggerObj, fx = mt.x, fy = mt.y, rp = (mt.replans || 0) + 1;
+            this._setMoveTarget(fx, fy, triggerObj);
+            if (this.moveTarget) this.moveTarget.replans = rp;
+          } else {
+            this.moveTarget = null;
+          }
         }
       }
     }
     const safePos = this._pushOutOfObstacles(nx, ny, 22);
     this.hero.x = Phaser.Math.Clamp(safePos.x, 140, td.mapWidth - 140);
     this.hero.y = Phaser.Math.Clamp(safePos.y, 180, td.mapHeight - 140);
+
+    // V344 保險：有在走（有速度）卻幾乎沒位移＝卡住。累積超過 0.5 秒就重新規劃，連續 3 次仍無效才放棄。
+    if (this.moveTarget && Math.hypot(vx, vy) > 10) {
+      const moved = Math.hypot(this.hero.x - prevX, this.hero.y - prevY);
+      const mt = this.moveTarget;
+      if (moved < Math.hypot(vx, vy) * dt * 0.2) {
+        mt.stuckT = (mt.stuckT || 0) + dt;
+        if (mt.stuckT > 0.5) {
+          const triggerObj = mt.triggerObj, fx = mt.x, fy = mt.y, rp = (mt.replans || 0) + 1;
+          if (rp > 3 || !this.nav) { this.moveTarget = null; } else { this._setMoveTarget(fx, fy, triggerObj); if (this.moveTarget) this.moveTarget.replans = rp; }
+        }
+      } else mt.stuckT = 0;
+    }
 
     this.hero.setDepth(this.hero.y);
     if (this.heroShadow) {
@@ -1497,6 +1583,7 @@ export class TownScene extends Phaser.Scene {
       }
     }
     this.updatePatrols(dt, time);
+    this._townDebug?.update();
     this.livingNpcs?.update(time, delta);
     this.mpSync?.update(time, delta);
     this.updateNearestPrompt();

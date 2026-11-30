@@ -683,6 +683,8 @@ const ok = (m) => out.push('ok   ' + m);
   const mkSt = (extra = {}) => ({ classId: 'warrior', level: 50, rebirthCount: 0, abyssTierMax: 0, soulCrystals: 0, protectStones: 0, dust: 0, petEssence: 0, runes: { bag: {}, equipped: {} }, playStats: save.sanitizePlayStats({}), ...extra });
   const st = mkSt();
   const t0 = at(2026, 11, 29, 10);
+  // 領取函式沒帶時間參數、用 Date.now()；固定時鐘，避免真實日期超過測試用的日期時「隔天」被提前觸發
+  const _realNow = Date.now; let mockNow = t0; Date.now = () => mockNow;
   const r0 = qs.ensureQuests(st, t0);
   const q0 = st.playStats.quests;
   const ids = (q) => q.daily.list.map((x) => x.id).join(',');
@@ -709,7 +711,8 @@ const ok = (m) => out.push('ok   ' + m);
   if (bn1.ok && !bn2.ok && st.soulCrystals - cr0 === qpool.DAILY_BONUS.crystals && st.playStats.dailyFull === 1) ok('全勤獎勵：全領完後可領一次、不可重複、計入全勤次數'); else bad('全勤領取 ' + JSON.stringify([bn1.ok, bn2, st.soulCrystals - cr0]));
   // 換日：重抽、基準更新、已領取旗標清空
   const killsBefore = st.playStats.kills;
-  const nx = qs.ensureQuests(st, at(2026, 11, 30, 0, 0, 5));
+  mockNow = at(2026, 11, 30, 0, 0, 5);
+  const nx = qs.ensureQuests(st, mockNow);
   const d2 = st.playStats.quests.daily;
   if (nx.rolledDaily && nx.rolledWeekly && Object.keys(d2.claimed).length === 0 && !d2.bonusClaimed && d2.list.every((x) => qs.questProgress(st, x) === 0)) ok('換日（含換週）：任務重抽、已領取旗標清空、進度歸零'); else bad('換日任務 ' + JSON.stringify(nx));
   // 時鐘往回調：不重置、不可重複領獎
@@ -717,7 +720,8 @@ const ok = (m) => out.push('ok   ' + m);
   const back = qs.ensureQuests(st, t0);
   if (!back.rolledDaily && !back.rolledWeekly && JSON.stringify(st.playStats.quests) === claimedBefore) ok('系統時鐘往回調：任務不重置（防止重複領獎）'); else bad('時鐘回調');
   // 進度基準：換日當下的累計值不算進新任務
-  const sameDay = qs.ensureQuests(st, at(2026, 11, 30, 12)); st.playStats.kills += 50;
+  mockNow = at(2026, 11, 30, 12);
+  const sameDay = qs.ensureQuests(st, mockNow); st.playStats.kills += 50;
   const kq = st.playStats.quests.daily.list.find((x) => x.metric === 'kills');
   if (!kq || qs.questProgress(st, kq) === Math.min(kq.goal, 50)) ok('任務進度 = 累計值 − 建立基準（舊累計不計入）'); else bad('任務基準 ' + qs.questProgress(st, kq));
   // 目標放大
@@ -732,6 +736,7 @@ const ok = (m) => out.push('ok   ' + m);
   save.saveGame(sv); const ld = save.loadGame();
   if (ld.playStats.kills === 777 && ld.playStats.quests.daily.list.length === 5 && ld.playStats.growth.dayStart && ld.playStats.growth.hist.length === 1) ok('任務／成長快照／新計數器存檔往返'); else bad('成長存檔 ' + JSON.stringify(ld.playStats.growth).slice(0, 120));
   gr.resetSession();
+  Date.now = _realNow;
 }
 {
   // 成長面板

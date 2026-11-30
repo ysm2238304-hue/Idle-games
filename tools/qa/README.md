@@ -55,6 +55,11 @@
 | `townclick.js S BASE seed.json [章,…]` | 每個設施彈窗內逐一點擊前幾顆按鈕（每窗最多 30 顆，跳過傳送／出城／關閉），自動接受確認（10 章約 700 次） |
 | `travel.js S BASE seed.json` | 跨章傳送（第 1 章→10 章主城）、傳送陣出城打關、G 鍵來回切換、進出實戰演武場 |
 | `drawerclick.js S BASE seed.json` | 背包／裝備／強化／技能樹／技能／轉生／寵物／成就塔／商店／設定／世界地圖 11 個視窗內按鈕全點，並檢查狀態無 NaN |
+| `townnav.mjs` | V344 導航核心單元測試（純邏輯）：A*、路徑平滑、泛洪、淨空、幾何、3072×1920 大地圖效能 |
+| `townlayout.mjs [章號]` | V344 主城版面資料檢查（純邏輯）：格式、錨點、全點對可達、走廊寬度、門前空地、地基重疊；內含 5 個故意弄壞的自我檢驗 |
+| `townnav_live.js S BASE seedgear.json [章,…] [--legacy]` | V344 十章主城真實場景全點對點擊移動（逐幀驅動，不用等即時）；`--legacy` 關閉 A* 對照舊版直線硬走（舊版 73.5%，新版 100%） |
+| `townnav_stuck.js S BASE seedgear.json` | V344 卡住保險：路徑規劃後憑空放一堵牆，英雄須在合理時間內放棄 |
+| `town_editor.js BASE [截圖資料夾]` | V344 版面編輯器真實瀏覽器操作：載入、拖曳、即時檢查、復原、測試路徑、切章、畫牆切斷後報錯 |
 
 靜態掃描：`npm i eslint@9 globals@15`（裝在暫存資料夾），把 `src/` 複製到 `eslint.config.mjs` 所在資料夾底下後執行 `eslint -c eslint.config.mjs src_copy`；任何 `no-undef` 都是真實的執行期 ReferenceError。
 

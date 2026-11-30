@@ -1,0 +1,88 @@
+# 主城版面資料格式與工具（V344）
+
+主城重製的「資料層」。每章一個檔：`assets/towns/layouts/chN.json`。編輯器、引擎、測試都讀同一份。
+目前只有試點章（第 1、4 章，狀態 `blockout`＝佈局草稿，等出圖後再對齊）。
+
+## 座標與單位
+
+- 世界尺寸預設 3072 × 1920（`world.w/h`）。所有座標是世界像素。
+- 英雄位置＝精靈中心；腳底＝`(x, y + hero.footOff)`，預設 `footOff = 24`、`radius = 20`。
+- 地形、地基、門、NPC 站位、巡邏路點都寫在**地面座標**上（腳底碰到的那個平面）。
+- 建築的錨點 `(x, y)`＝地基**最前面（畫面下方）的角**。
+
+## 檔案結構
+
+```jsonc
+{
+  "version": 1, "chapter": 4, "name": "黑曜石熔爐要塞", "status": "blockout",   // blockout＝草稿，final＝已對齊主圖
+  "world": { "w": 3072, "h": 1920 },
+  "art": { "master": null, "ground": null },            // 融合主圖、乾淨地面圖（出圖後填）
+  "atmosphere": {                                         // 每章獨立的氣氛
+    "ambient": "#f97316", "particle": "#fb923c",
+    "light": { "angle": 90, "shadowLen": 0.15, "shadowAlpha": 0.55 },
+    "fog": { "color": "#7c2d12", "alpha": 0.08 },
+    "fx": [ { "type": "embers", "x": 1536, "y": 1270, "w": 2000, "h": 120 } ]
+  },
+  "hero": { "radius": 20, "footOff": 24 },
+  "spawn": { "x": 1700, "y": 1720 },
+  "terrain": {
+    "walkable": [ { "id": "fortress", "poly": [[x,y],...] } ],            // 整座城的外框
+    "blocked":  [ { "id": "lava_river", "kind": "lava", "poly": [...] } ],// 禁區：wall/water/lava/abyss/cliff/decor
+    "bridges":  [ { "id": "iron_bridge_W", "kind": "bridge", "poly": [...] } ] // 橋、階梯：蓋過禁區、可通行
+  },
+  "buildings": [ {
+    "id": "smith", "role": "facility",       // facility / landmark / arena / waypoint / decor
+    "function": "drawer_upgrade",             // 對應現有 action
+    "tier": "M",                              // S / M / L / XL（地基與外觀大小見風格設定書）
+    "module": "ch4_smith", "skin": "default", // 外觀模組與目前外觀（之後可單獨換）
+    "x": 760, "y": 640,                       // 地基最前面的角
+    "footprint": [[...]],                     // 選填：自訂地基多邊形；沒填就依檔次畫等角菱形
+    "outline": [[...]],                       // 選填：建築外觀輪廓（含屋頂，拆解主圖用；編輯器「建立外觀輪廓」）
+    "sprite": { "file": "...", "ox": 0, "oy": 0, "w": 0, "h": 0 }, // 拆解後的模組圖與錨點（拆解工具寫入）
+    "door": { "x": 760, "y": 706, "facing": "S" },   // 英雄站在這裡互動
+    "interact": { "radius": 140 },
+    "label": { "x": 760, "y": 320, "text": "巨龍吐息岩漿鍛造巨砧" },
+    "collide": true                           // 選填，false＝不擋路
+  } ],
+  "covers": [],                               // 只擋視線、不擋路的物件（樹冠、拱門、柱廊）
+  "props": [],                                // 小型圓形障礙 { id, x, y, radius }
+  "patrols": [ { "id": "guard", "npc": "dwarf_guard", "path": [[x,y],...] } ],
+  "npcSpots": [ { "id": "hephaestus", "x": 1100, "y": 700 } ],
+  "exits": [ { "id": "gate", "x": 1700, "y": 1780, "to": "battle" } ]
+}
+```
+
+**可站規則**：腳底在 `walkable` 內，且不在 `blocked` 內（`bridges` 內除外），且離所有建築地基與 `props` 至少 `radius`。
+
+## 工具
+
+| 工具 | 用途 | 指令 |
+|---|---|---|
+| 版面檢查 | 格式、錨點站得住、全點對可達、走廊寬度、門前空地、地基重疊；內含 5 個「故意弄壞」的自我檢驗 | `node tools/qa/townlayout.mjs [章號]` |
+| 導航核心測試 | A*、路徑平滑、泛洪、淨空、幾何 | `node tools/qa/townnav.mjs` |
+| 十章實測 | 真實 TownScene、逐幀驅動，全部互動點兩兩點擊移動 | `node tools/qa/townnav_live.js <S> <BASE> <seed> [章…] [--legacy]` |
+| 版面編輯器 | 瀏覽器內拖曳建築／頂點、畫禁區／橋／巡邏、即時檢查、測試路徑、復原、下載 JSON | 開 `http://localhost:8080/tools/town-editor/index.html?ch=1` |
+| 編輯器實測 | 真實瀏覽器操作編輯器 | `node tools/qa/town_editor.js <BASE>` |
+| 主圖拆解 | 融合主圖 → 乾淨地面圖＋每棟建築獨立 RGBA 模組，並做合成還原檢查；`--selftest` 用灰階佈局圖當假主圖驗證整條流程 | `python3 tools/town/decompose.py --selftest`；正式：`--layout ... --master ... [--ground ...]` |
+| 灰階佈局圖 | 由版面 JSON 畫出構圖參考（給出圖 AI） | `python3 tools/town/render_blockout.py 1 4` |
+| 試點版面產生器 | 重新產生第 1、4 章草稿（會覆蓋手改！編輯器改完後別再跑） | `node tools/town/gen_pilot_layouts.mjs` |
+| 遊戲內除錯疊圖 | 按 **F9**（或主控台 `__townDebug(true)`）：導航格不可站區、碰撞、可走／禁區、互動範圍、目前路徑 | — |
+
+## 編輯器操作
+
+滾輪縮放、空白鍵或滑鼠中鍵拖曳平移。選取工具：點建築或多邊形選取、拖曳移動（門與標籤跟著動）、拖頂點改形狀、雙擊邊加頂點、右鍵頂點刪頂點、Delete 刪除選取物、Ctrl+Z／Ctrl+Y 復原重做、Ctrl+S 下載 JSON。「畫新多邊形」點出頂點後雙擊或按 Enter 完成並選類型。「測試路徑」點兩點，畫出引擎會走的路。右側檢查結果會即時更新（紅＝錯誤、黃＝警告）。
+
+## 出圖與拆解流程（每章）
+
+1. 你用該章風格設定書＋佈局圖（`docs/town-ref/layout_chN_clean.png`）請出圖 AI 畫**融合主圖**（2048×1280，放大 ×1.5 → 3072×1920）。
+2. **另外請 AI 畫第二張「移除所有建築與道具、只留地面與地基台座」的地面圖**（同構圖）。內建補洞只能做到模糊填色（已實測），正式請用這張。
+3. 我在編輯器把建築、路、地形、輪廓對齊你的主圖（`status` 從 `blockout` 改成 `final`）。
+4. 跑 `decompose.py`：切出每棟建築模組、合成還原檢查（建築內部差異平均應 < 2）。
+5. 之後單獨換某棟建築外觀：只要換該棟的模組圖與 `skin`，不影響碰撞與其他建築（碰撞由 `footprint`、不由圖決定）。
+
+限制：建築互相遮擋的部分（後面那棟被前面那棟蓋住的區域）主圖裡本來就沒有，換膚時也不會被看到，只要相對位置不變。
+
+## 目前引擎狀態
+
+- **已上線（V344）**：所有 10 章的點擊移動改走 A* 路徑（導航格 24px、路徑平滑、被擋或 0.5 秒沒進展就重新規劃、連續 3 次無效才放棄、走不到就走到最近可到達處）。這一層用現有主城資料，不需要新圖。實測十章 1864 組點對：**舊版直線 73.5%（1370）→ 新版 100%（1864）**，平均繞路比 1.02–1.35。
+- **待新圖**：多邊形地基碰撞、前景遮擋層、動態陰影、建築換膚、環境氣氛讀取——這些要等第 1、4 章主圖出來、拆成「地面圖＋建築模組」之後才接。
