@@ -23,5 +23,20 @@ service cloud.firestore {
                    && request.auth.uid == userId
                    && request.resource.data.uid == request.auth.uid;
     }
+    // 新增（V355）：議事廳組隊布告欄。文件 id = 自己的 uid（每人一則）；登入者可讀、只能寫／刪自己的；
+    // 欄位長度限制與遊戲端 src/net/partyRules.js 一致，有效期最長 1 小時（遊戲寫 30 分鐘）。
+    match /party_board/{userId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+                            && request.auth.uid == userId
+                            && request.resource.data.uid == request.auth.uid
+                            && request.resource.data.name is string && request.resource.data.name.size() <= 18
+                            && request.resource.data.note is string && request.resource.data.note.size() <= 30
+                            && request.resource.data.goal is string && request.resource.data.goal.size() <= 12
+                            && request.resource.data.createdAt is number
+                            && request.resource.data.expiresAt is number
+                            && request.resource.data.expiresAt - request.resource.data.createdAt <= 3600000;
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
   }
 }

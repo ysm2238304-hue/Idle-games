@@ -1,6 +1,6 @@
 // 王都廣場「深淵環形大廣場」基礎資料（chapterIdx = 10）。版面（建築、門、可走區）在 assets/towns/layouts/plaza.json，
 // 這裡提供設施／NPC／巡邏的「內容」（名稱、功能、招呼語、站位），由 TownScene 的版面模式套用。
-import { PLAZA_FACILITY_NPCS, PLAZA_PATROL_NPCS, PLAZA_NPC_SCALE } from './plazaNpcs.js?v=354';
+import { PLAZA_FACILITY_NPCS, PLAZA_PATROL_NPCS, PLAZA_NPC_SCALE } from './plazaNpcs.js?v=355';
 
 export const PLAZA_IDX = 10;
 
@@ -33,7 +33,11 @@ export const TOWN_PLAZA = {
   ambientColor: 0x94a3b8,
   particleColor: 0xfb923c,
   spawn: { x: 4096, y: 4482 },
-  landmark: { id: 'hall', name: '深淵議事廳', frame: null, x: 4096, y: 2000, scale: 1, radius: 130, action: 'town_board', tip: '公告、組隊與日後的榜單（敬請期待）' },
+  landmark: {
+    id: 'hall', name: '深淵議事廳', frame: null, x: 4096, y: 2000, scale: 1, radius: 130, action: 'town_board', tip: '公告與組隊布告欄（榜單之後開放）', icon: '📜',
+    // 視窗上的議事官肖像（點議事廳本體與點議事官會開同一個視窗）
+    atlasKey: 'town_npc_atlas_plaza', npc: { frame: 'plaza_npc_steward_idle_0', name: '議事官', title: '深淵議事廳', greeting: '公告在這裡，組隊也在這裡。想站多久都行。' },
+  },
   facilities: Object.entries(FACILITIES).map(([id, f]) => {
     const n = npcOf({ temple: 'master', smith: 'forger', alchemy: 'mixer', market: 'merchant', bounty: 'marshal', vault: 'keeper', altar: 'seer' }[id]);
     return { id, name: f.name, action: f.action, actionLabel: f.actionLabel, workStyle: f.workStyle, radius: 130,

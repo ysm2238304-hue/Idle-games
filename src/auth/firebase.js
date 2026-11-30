@@ -432,3 +432,72 @@ export async function subscribeTownPresence(chIdx, onPlayers, onError) {
     return () => {};
   }
 }
+
+// ===================== V355: 議事廳組隊布告欄（Firestore party_board，文件 id = uid，30 分鐘失效） =====================
+const PARTY_COLLECTION = 'party_board';
+let partyBoardDisabled = false;
+
+export async function publishPartyListing(listing) {
+  if (partyBoardDisabled) return { ok: false, reason: 'disabled' };
+  if (!currentUser?.uid) return { ok: false, reason: 'guest' };
+  const ctx = await ensureFirebase();
+  if (!ctx) return { ok: false, reason: 'no-firebase' };
+  try {
+    const { doc, setDoc } = ctx.fsMod;
+    await setDoc(doc(ctx.db, PARTY_COLLECTION, currentUser.uid), {
+      uid: currentUser.uid,
+      name: String(listing.name || '冒險者').slice(0, 18),
+      classId: String(listing.classId || 'warrior'),
+      level: Number(listing.level || 1),
+      power: Number(listing.power || 0),
+      chapterIdx: Number(listing.chapterIdx || 0),
+      goal: String(listing.goal || 'any').slice(0, 12),
+      note: String(listing.note || '').slice(0, 30),
+      createdAt: Number(listing.createdAt || Date.now()),
+      expiresAt: Number(listing.expiresAt || (Date.now() + 1800000)),
+    });
+    return { ok: true };
+  } catch (e) {
+    const msg = String(e?.message || '');
+    if (e?.code === 'permission-denied' || msg.includes('permissions')) { partyBoardDisabled = true; return { ok: false, reason: 'permission-denied' }; }
+    return { ok: false, reason: msg || 'error' };
+  }
+}
+
+export async function removePartyListing() {
+  if (!currentUser?.uid) return { ok: false, reason: 'guest' };
+  const ctx = await ensureFirebase();
+  if (!ctx) return { ok: false, reason: 'no-firebase' };
+  try {
+    const { doc, deleteDoc } = ctx.fsMod;
+    await deleteDoc(doc(ctx.db, PARTY_COLLECTION, currentUser.uid));
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, reason: String(e?.message || 'error') };
+  }
+}
+
+/** 訂閱布告欄：成功時每次變動都呼叫 onList(全部尚未過期的公告)；失敗（沒登入、離線、規則未開通）呼叫 onError(原因) */
+export async function subscribePartyBoard(onList, onError) {
+  if (partyBoardDisabled) { onError?.('disabled'); return () => {}; }
+  if (!currentUser?.uid) { onError?.('guest'); return () => {}; }
+  const ctx = await ensureFirebase();
+  if (!ctx) { onError?.('no-firebase'); return () => {}; }
+  try {
+    const { collection, query, orderBy, limit, onSnapshot } = ctx.fsMod;
+    const q = query(collection(ctx.db, PARTY_COLLECTION), orderBy('createdAt', 'desc'), limit(80));
+    return onSnapshot(q, (snap) => {
+      const now = Date.now();
+      const list = [];
+      snap.forEach((d) => { const v = d.data(); if (v && Number(v.expiresAt) > now) list.push(v); });
+      onList?.(list);
+    }, (err) => {
+      const msg = String(err?.message || '');
+      if (err?.code === 'permission-denied' || msg.includes('permissions')) partyBoardDisabled = true;
+      onError?.(msg || 'error');
+    });
+  } catch (e) {
+    onError?.(String(e?.message || 'error'));
+    return () => {};
+  }
+}

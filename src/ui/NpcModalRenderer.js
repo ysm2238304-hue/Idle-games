@@ -8,19 +8,24 @@
  * 5. modal_trainer 補回目前裝備技能與暴擊率顯示
  */
 
-import { NpcStageEngine } from './NpcStageEngine.js?v=354';
-import { RARITIES } from '../data/items.js?v=354';
-import { calcItemPower } from '../logic/lootGen.js?v=354';
-import { UniversalTooltip, resolveItemIconUniversal } from './UniversalTooltip.js?v=354';
-import { renderDeepBlacksmithHTML, bindDeepBlacksmithEvents, renderDeepAlchemyHTML, bindDeepAlchemyEvents, renderDeepMarketHTML, bindDeepMarketEvents } from './TownDeepPanels.js?v=354';
+import { NpcStageEngine } from './NpcStageEngine.js?v=355';
+import { ANNOUNCEMENTS, ANNOUNCE_TAG_COLORS } from '../data/announcements.js?v=355';
+import { PARTY_GOALS, goalLabel, buildListing, visibleListings, ageText, remainText, postCooldownLeft, PARTY_MAX_NOTE } from '../net/partyRules.js?v=355';
+import { RARITIES } from '../data/items.js?v=355';
+import { calcItemPower } from '../logic/lootGen.js?v=355';
+import { UniversalTooltip, resolveItemIconUniversal } from './UniversalTooltip.js?v=355';
+import { renderDeepBlacksmithHTML, bindDeepBlacksmithEvents, renderDeepAlchemyHTML, bindDeepAlchemyEvents, renderDeepMarketHTML, bindDeepMarketEvents } from './TownDeepPanels.js?v=355';
 
 let activeStageEngine = null;
 let activeDummyTimer = null;
 let activeBountyTab = 'hunt';
 let activeVaultTab = 0;
+let activeCouncilTab = 'notice';
+let activeCouncilCleanup = null;   // 議事廳：離開／換頁時取消組隊布告欄的雲端訂閱與計時器
 
 export function destroyActiveNpcStage() {
   UniversalTooltip.hide();
+  if (activeCouncilCleanup) { try { activeCouncilCleanup(); } catch { /* 忽略 */ } activeCouncilCleanup = null; }
   if (activeStageEngine) {
     activeStageEngine.destroy();
     activeStageEngine = null;
@@ -129,6 +134,7 @@ const FACILITY_META = {
   modal_waypoint: { title: '主城快速傳送陣', icon: './assets/ui/ui_waypoint.png', defaultName: '傳送陣導師', defaultRole: '空間引導者', greeting: '透過符文節點，可以瞬間抵達城內各處、出城關卡或跨章節主城。' },
   modal_vault: { title: '冒險者金庫・防誤拆鎖定庫', icon: './assets/ui/ui_bag.png', defaultName: '霍克', defaultRole: '軍需書記官', greeting: '把極品神裝鎖進重型金庫，才不會在批量分解時誤傷。' },
   modal_sanctum: { title: '三芒星魂晶祭壇・永久光環', icon: './assets/ui/ui_rebirth.png', defaultName: '奧爾登', defaultRole: '虛空先知', greeting: '將魂晶注入祭壇星辰，這份力量將跨越多輪輪迴。' },
+  modal_council: { title: '深淵議事廳・公告與組隊', icon: './assets/ui/ui_log.png', defaultName: '議事官', defaultRole: '深淵議事廳', greeting: '公告在這裡，組隊也在這裡。想站多久都行。' },
   modal_patrol_guard: { title: '城防巡邏衛兵', icon: './assets/ui/ui_auto.png', defaultName: '巡邏衛兵', defaultRole: '城防精銳', greeting: '防線一切正常！需要我為你施加城防激勵嗎？' },
   modal_patrol_villager: { title: '城鎮旅人', icon: './assets/ui/ui_chest.png', defaultName: '城鎮旅人', defaultRole: '行腳商旅', greeting: '冒險者大人！這是路上撿到的小補給，請收下吧。' },
   modal_scout: { title: '邊境斥候長・莉娜的哨站補給', icon: './assets/ui/ui_worldmap.png', defaultName: '莉娜', defaultRole: '邊境斥候長', greeting: '歡迎來到曙光哨站！點燃中央烽火台可獲得戰意祝福。' },
@@ -198,6 +204,7 @@ export function renderTownFacilityModal(ui, action, data, ctx, deps = {}) {
     modal_alchemy:    './assets/ui/npc_bg_alchemy.jpg?v=227',
     modal_market:     './assets/ui/npc_bg_market.jpg?v=227',
     modal_bounty:     './assets/ui/npc_bg_bounty.jpg?v=227',
+    modal_council:    './assets/ui/npc_bg_bounty.jpg?v=227',
     modal_trainer:    './assets/bg/arena_training_v299.webp?v=299',
     modal_sanctum:    './assets/ui/npc_bg_sanctum.jpg?v=227',
     modal_vault:      './assets/ui/npc_bg_vault.jpg?v=227',
@@ -215,7 +222,7 @@ export function renderTownFacilityModal(ui, action, data, ctx, deps = {}) {
         <div class="npc-canvas-wrap">
           <canvas id="npc-stage-canvas" class="npc-stage-canvas" width="282" height="248"></canvas>
           <div id="npc-anim-slot" class="npc-anim-slot"></div>
-          <div class="npc-ch-badge">${CHAPTER_NAMES[chapter - 1] || `第 ${chapter} 章`}</div>
+          <div class="npc-ch-badge">${data?.inPlaza ? '王都・深淵環形大廣場' : (CHAPTER_NAMES[chapter - 1] || `第 ${chapter} 章`)}</div>
           <div class="npc-nameplate">
             <strong>${npcName}</strong>
             <span>${npcTitle}</span>
@@ -316,6 +323,17 @@ function buildWorkspaceHtml(ui, action, data, ctx, deps, st, chIdx, chapter) {
           `;
         }).join('')}
       </div>
+    `;
+  }
+
+  if (action === 'modal_council') {
+    return `
+      <div class="npc-sec-head"><div class="npc-sec-title">深淵議事廳</div></div>
+      <div class="v223-tab-row" id="council-tabs">
+        <button type="button" class="v223-tab-btn ${activeCouncilTab === 'notice' ? 'is-active' : ''}" data-council-tab="notice">📜 公告</button>
+        <button type="button" class="v223-tab-btn ${activeCouncilTab === 'party' ? 'is-active' : ''}" data-council-tab="party">🤝 組隊布告欄</button>
+      </div>
+      <div id="council-body" style="margin-top:10px;max-height:430px;overflow-y:auto;padding-right:4px;"></div>
     `;
   }
 
@@ -699,6 +717,132 @@ function buildWorkspaceHtml(ui, action, data, ctx, deps, st, chIdx, chapter) {
   return `<div class="npc-card"><div class="npc-card-desc">此設施準備中。</div></div>`;
 }
 
+const COUNCIL_CLASS_BADGE = { warrior: '⚔️', ranger: '🏹', mage: '🔮', paladin: '🛡️', necro: '💀', assassin: '🗡️' };
+const escHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const COUNCIL_REASON = { guest: '尚未登入', 'no-firebase': '無法連線雲端', 'permission-denied': '雲端規則尚未開通', disabled: '雲端規則尚未開通', error: '連線失敗' };
+
+/** 議事廳：公告頁（靜態內容）＋組隊布告欄頁（Firestore party_board，離線時降級為唯讀說明） */
+function bindCouncilEvents(bodyEl, ctx, say) {
+  const box = bodyEl.querySelector('#council-body');
+  const pb = ctx?.partyBoard || null;
+  const state = { list: [], status: 'connecting', reason: '', lastPostAt: 0, built: false };
+  let unsub = null; let tick = null; let destroyed = false;
+  const myUid = () => pb?.myUid?.() || null;
+  const cleanup = () => {
+    destroyed = true;
+    try { unsub?.(); } catch { /* 忽略 */ }
+    unsub = null;
+    if (tick) { clearInterval(tick); tick = null; }
+  };
+  activeCouncilCleanup = cleanup;
+
+  const renderNotice = () => {
+    box.innerHTML = ANNOUNCEMENTS.map((a) => `
+      <div class="npc-card" style="margin-bottom:8px;">
+        <div class="npc-card-title"><span style="color:${ANNOUNCE_TAG_COLORS[a.tag] || '#e2e8f0'};font-weight:800;">【${escHtml(a.tag)}】</span> ${escHtml(a.title)} <small style="opacity:.65;float:right;">${escHtml(a.date)}</small></div>
+        <div class="npc-card-desc" style="white-space:normal;line-height:1.75;">${escHtml(a.body)}</div>
+      </div>`).join('');
+  };
+
+  const statusLine = () => (state.status === 'ok' ? '☁️ 已連線：全站玩家看得到你的公告'
+    : state.status === 'connecting' ? '⏳ 連線雲端中…'
+    : `⚠️ 離線（${COUNCIL_REASON[state.reason] || '連線失敗'}）：可以看說明，但無法發布或回應`);
+
+  const buildPartySkeleton = () => {
+    box.innerHTML = `
+      <div id="council-status" style="font-size:12px;color:#cbd5e1;margin-bottom:8px;"></div>
+      <div class="npc-card" style="margin-bottom:10px;">
+        <div class="npc-card-title">📢 發布我的組隊公告（30 分鐘後自動失效，每人一則）</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;">
+          <select id="council-goal" style="padding:5px 8px;border-radius:6px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
+            ${PARTY_GOALS.map((g) => `<option value="${g.id}">${g.label}</option>`).join('')}
+          </select>
+          <input id="council-note" type="text" maxlength="${PARTY_MAX_NOTE}" placeholder="備註（${PARTY_MAX_NOTE} 字內，例如：晚上 9 點刷第 4 章）" style="flex:1;min-width:180px;padding:5px 8px;border-radius:6px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;" />
+          <label style="font-size:12px;color:#cbd5e1;display:flex;align-items:center;gap:4px;"><input id="council-world" type="checkbox" checked /> 同時在世界頻道喊話</label>
+          <button id="council-post" type="button" class="npc-btn-primary" style="width:auto;"><span>發布</span></button>
+        </div>
+        <div id="council-mine" style="margin-top:8px;font-size:12px;color:#fde68a;"></div>
+      </div>
+      <div class="npc-sec-head"><div class="npc-sec-title">目前的組隊公告</div><span style="font-size:11px;color:#94a3b8;">目前遊戲沒有共同戰鬥：這裡用來約刷圖、交流；「回應」會在世界頻道替你喊一句</span></div>
+      <div id="council-list"></div>`;
+    state.built = true;
+    const note = box.querySelector('#council-note');
+    note?.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') box.querySelector('#council-post')?.click(); });
+    box.querySelector('#council-post')?.addEventListener('click', async () => {
+      const btn = box.querySelector('#council-post');
+      if (state.status !== 'ok') { say('目前離線，無法發布到布告欄。', 'info'); return; }
+      const left = postCooldownLeft(state.lastPostAt);
+      if (left > 0) { say(`請稍等 ${left} 秒再發布。`, 'info'); return; }
+      const listing = buildListing(pb?.profile?.() || {}, box.querySelector('#council-goal')?.value, note?.value, Date.now());
+      if (btn) btn.disabled = true;
+      const res = await pb.publish(listing);
+      if (btn) btn.disabled = false;
+      if (destroyed) return;
+      if (res?.ok) {
+        state.lastPostAt = Date.now();
+        say('已發布到布告欄！30 分鐘內大家都看得到。', 'success');
+        if (box.querySelector('#council-world')?.checked) pb.announce?.(listing);
+      } else {
+        say(`發布失敗（${COUNCIL_REASON[res?.reason] || res?.reason || '未知原因'}）。`, 'info');
+      }
+    });
+    box.addEventListener('click', async (e) => {
+      const t = e.target.closest?.('button[data-party-act]');
+      if (!t) return;
+      if (t.dataset.partyAct === 'remove') {
+        const r = await pb?.remove?.();
+        if (!destroyed) say(r?.ok ? '已撤下你的組隊公告。' : '撤下失敗，請稍後再試。', r?.ok ? 'success' : 'info');
+      } else if (t.dataset.partyAct === 'respond') {
+        const l = visibleListings(state.list, Date.now(), myUid()).find((x) => x.uid === t.dataset.uid);
+        if (l && state.status === 'ok') { pb?.respond?.(l); say(`已在世界頻道回應 ${l.name}！`, 'success'); }
+      }
+    });
+  };
+
+  const updateParty = () => {
+    if (destroyed || activeCouncilTab !== 'party' || !state.built) return;
+    const now = Date.now();
+    const st = box.querySelector('#council-status'); if (st) st.textContent = statusLine();
+    const online = state.status === 'ok';
+    const postBtn = box.querySelector('#council-post'); if (postBtn) postBtn.style.opacity = online ? '1' : '0.45';
+    const list = visibleListings(state.list, now, myUid());
+    const mine = list.find((l) => l.uid === myUid());
+    const mineEl = box.querySelector('#council-mine');
+    if (mineEl) {
+      mineEl.innerHTML = mine
+        ? `我的公告：${escHtml(goalLabel(mine.goal))}${mine.note ? `｜${escHtml(mine.note)}` : ''}｜${remainText(mine.expiresAt, now)} <button type="button" class="npc-btn-secondary" data-party-act="remove" style="width:auto;margin-left:8px;padding:2px 10px;">撤下</button>`
+        : '';
+    }
+    const listEl = box.querySelector('#council-list');
+    if (!listEl) return;
+    const others = list.filter((l) => l.uid !== myUid());
+    listEl.innerHTML = others.length ? others.map((l) => `
+      <div class="npc-card" style="margin-bottom:6px;display:flex;gap:10px;align-items:center;">
+        <div style="flex:1;min-width:0;">
+          <div class="npc-card-title">${COUNCIL_CLASS_BADGE[l.classId] || '⚔️'} ${escHtml(l.name)} <small style="opacity:.75;">Lv.${Number(l.level) || 1}｜戰力 ${fmtNum(l.power)}｜第 ${(Number(l.chapterIdx) || 0) + 1} 章</small></div>
+          <div class="npc-card-desc">${escHtml(goalLabel(l.goal))}${l.note ? `｜${escHtml(l.note)}` : ''} <small style="opacity:.6;">・${ageText(l.createdAt, now)}</small></div>
+        </div>
+        <button type="button" class="npc-btn-secondary" data-party-act="respond" data-uid="${escHtml(l.uid)}" style="width:auto;white-space:nowrap;${online ? '' : 'opacity:.4;'}">💬 回應</button>
+      </div>`).join('') : `<div class="npc-card"><div class="npc-card-desc">${online ? '目前沒有別人的組隊公告，你可以先發布一則。' : '離線中，沒有資料可以顯示。'}</div></div>`;
+  };
+
+  const startParty = () => {
+    if (!pb) { state.status = 'offline'; state.reason = 'no-firebase'; return; }
+    if (unsub || destroyed) return;
+    state.status = 'connecting'; state.reason = '';
+    Promise.resolve(pb.subscribe((list) => { state.list = list || []; state.status = 'ok'; updateParty(); }, (why) => { state.status = 'offline'; state.reason = why; updateParty(); }))
+      .then((u) => { if (destroyed) { try { u?.(); } catch { /* 忽略 */ } } else unsub = u; });
+    if (!tick) tick = setInterval(updateParty, 20000);   // 「剛剛／N 分鐘前」「剩 N 分鐘」每 20 秒刷新
+  };
+
+  const show = () => {
+    bodyEl.querySelectorAll('button[data-council-tab]').forEach((b) => b.classList.toggle('is-active', b.dataset.councilTab === activeCouncilTab));
+    if (activeCouncilTab === 'party') { buildPartySkeleton(); startParty(); updateParty(); } else { state.built = false; renderNotice(); }
+  };
+  bodyEl.querySelectorAll('button[data-council-tab]').forEach((b) => b.addEventListener('click', () => { activeCouncilTab = b.dataset.councilTab; show(); }));
+  show();
+}
+
 function bindWorkspaceEvents(ui, action, data, ctx, deps, st, chIdx, bodyEl, modal, say) {
   const reopen = () => renderTownFacilityModal(ui, action, data, ctx, deps);
   const closeAnd = (fn) => {
@@ -717,6 +861,8 @@ function bindWorkspaceEvents(ui, action, data, ctx, deps, st, chIdx, bodyEl, mod
     bodyEl.querySelector('#btn-portal-battle')?.addEventListener('click', () => closeAnd(() => ctx?.onExitTown?.()));
     bodyEl.querySelector('#btn-portal-map')?.addEventListener('click', () => closeAnd(() => ctx?.onOpenWorldMap?.()));
     bodyEl.querySelectorAll('button[data-tp-ch]').forEach((b) => b.addEventListener('click', () => closeAnd(() => ctx?.onTeleportTown?.(Number(b.dataset.tpCh)))));
+  } else if (action === 'modal_council') {
+    bindCouncilEvents(bodyEl, ctx, say);
   } else if (action === 'modal_bounty') {
     bodyEl.querySelectorAll('button[data-qtab]').forEach((btn) => {
       btn.addEventListener('click', () => { activeBountyTab = btn.dataset.qtab || 'hunt'; reopen(); });
