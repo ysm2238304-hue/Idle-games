@@ -27,6 +27,13 @@ const [,, S, BASE, SEEDF, CHS] = process.argv;
         let cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = Math.max(...ys) - (Math.max(...ys) - Math.min(...ys)) * 0.35;
         const inside = (x, y) => { let ins = false; for (let i = 0, j = ol.length - 1; i < ol.length; j = i++) { if (((ol[i][1] > y) !== (ol[j][1] > y)) && (x < ((ol[j][0] - ol[i][0]) * (y - ol[i][1])) / (ol[j][1] - ol[i][1]) + ol[i][0])) ins = !ins; } return ins; };
         for (let k = 0; k < 60 && !inside(cx, cy); k++) cy -= 12;
+        // 與別棟輪廓重疊的地方（例如前面的石柱蓋住後面小屋的一角）會點到前面那棟：改挑「只屬於這棟」的點
+        const pin = (poly, x, y) => { let ins = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { if (((poly[i][1] > y) !== (poly[j][1] > y)) && (x < ((poly[j][0] - poly[i][0]) * (y - poly[i][1])) / (poly[j][1] - poly[i][1]) + poly[i][0])) ins = !ins; } return ins; };
+        const others = sc.layoutBuildings.filter((x) => x.lb.id !== id && x.lb.outline && x.io && x.spr).map((x) => x.lb.outline);
+        const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+        let best = null;
+        for (let fy = 0.35; fy <= 0.95 && !best; fy += 0.06) { const yy = maxY - (maxY - minY) * fy; for (let dx = 0; dx <= (maxX - minX) / 2 && !best; dx += 8) for (const sg of [1, -1]) { const xx = cx + sg * dx; if (pin(ol, xx, yy) && !others.some((o) => pin(o, xx, yy))) { best = [xx, yy]; break; } } }
+        if (best) { cx = best[0]; cy = best[1]; }
         sc.moveTarget = null; sc.hero.setPosition(sc.townData.spawn.x, sc.townData.spawn.y);
         sc.cameras.main.stopFollow(); sc.cameras.main.centerOn(cx, cy);
         return { cx, cy };
