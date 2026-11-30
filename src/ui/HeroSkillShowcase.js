@@ -1,12 +1,12 @@
-import { getHeroAtlasInfo, getSkillAnimAction } from '../combat/HeroAnimRouter.js?v=355';
+import { getHeroAtlasInfo, getSkillAnimAction } from '../combat/HeroAnimRouter.js?v=356';
 // v301: 創角大廳 2.5D 三層景深實戰技能演武引擎（HeroSkillShowcase）
 // 徹底廢除 ctx.filter 杜絕白色色塊、對齊英雄真實動畫幀名、全 6 職業精準元素配對＋4 種真實演出模式
-import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=355';
-import { RANGER_SKILLS } from '../data/rangerSkills.js?v=355';
-import { MAGE_SKILLS } from '../data/mageSkills.js?v=355';
-import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=355';
-import { NECRO_SKILLS } from '../data/necroSkills.js?v=355';
-import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=355';
+import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=356';
+import { RANGER_SKILLS } from '../data/rangerSkills.js?v=356';
+import { MAGE_SKILLS } from '../data/mageSkills.js?v=356';
+import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=356';
+import { NECRO_SKILLS } from '../data/necroSkills.js?v=356';
+import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=356';
 
 export const CLASS_SKILLS_MAP = {
   warrior: WARRIOR_SKILLS,

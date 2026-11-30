@@ -132,6 +132,18 @@ def main():
                 for j, idx in enumerate(LEGACY_PICK):
                     legacy_frames[f'plaza_npc_{role}_walk_{j}'] = (outs[idx], f'{role}|walk|{g[1]}|{idx}')
 
+    # 章節門守衛：沿用各章既有的 guard 待機幀（chN_npc_guard_idle_0..3），併進舊式圖集，不另外載入 10 個章節 NPC 圖集
+    for ch in range(1, 11):
+        lj = OUT / f'atlas_town_npc_ch{ch}.json'; lp = OUT / f'atlas_town_npc_ch{ch}.png'
+        if not (lj.exists() and lp.exists()):
+            errors.append(f'缺 {lj.name}／{lp.name}（章節門守衛用）'); continue
+        meta = json.loads(lj.read_text())['frames']; sheet = Image.open(lp).convert('RGBA')
+        for i in range(4):
+            name = f'ch{ch}_npc_guard_idle_{i}'
+            if name not in meta: errors.append(f'{lj.name} 缺 {name}'); continue
+            f = meta[name]['frame']
+            legacy_frames[name] = (sheet.crop((f['x'], f['y'], f['x'] + f['w'], f['y'] + f['h'])), f'guard|ch{ch}|{i}')
+
     print('角色畫布（寬×高）：', '、'.join(f'{r} {w}×{h}' for r, (w, h) in roles_info.items()))
     print(f'幀數：舊式 {len(legacy_frames)}、方向 {len(dir_frames)}；錯誤 {len(errors)}、警告 {len(warnings)}')
     for w in warnings[:60]: print('  警告', w)

@@ -1,30 +1,30 @@
-import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=355';
-import { CameraZoomHelper } from './CameraZoomHelper.js?v=355';
-import { TOWN_CH1 } from '../data/towns/ch1.js?v=355';
-import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=355';
-import { npcGaitStep } from '../town/npcGait.js?v=355';
-import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=355';
-import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=355';
-import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=355';
-import { TOWN_CH2 } from '../data/towns/ch2.js?v=355';
-import { TOWN_CH3 } from '../data/towns/ch3.js?v=355';
-import { TOWN_CH4 } from '../data/towns/ch4.js?v=355';
-import { TOWN_CH5 } from '../data/towns/ch5.js?v=355';
-import { TOWN_CH6 } from '../data/towns/ch6.js?v=355';
-import { TOWN_CH7 } from '../data/towns/ch7.js?v=355';
-import { TOWN_CH8 } from '../data/towns/ch8.js?v=355';
-import { TOWN_CH9 } from '../data/towns/ch9.js?v=355';
-import { TOWN_CH10 } from '../data/towns/ch10.js?v=355';
-import { TOWN_PLAZA } from '../data/towns/plaza.js?v=355';
-import { TileGround } from '../town/TileGround.js?v=355';
-import { SelfMarker } from '../town/SelfMarker.js?v=355';
-import { formatNum } from '../logic/statCalc.js?v=355';
-import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=355';
-import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=355';
-import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=355';
-import { buildCollision, validateLayout } from '../logic/townLayout.js?v=355';
-import { TownDebug } from '../town/TownDebug.js?v=355';
-import { PET_CATALOG, getPetDef, getPetRarityMeta } from '../data/pets.js?v=355';
+import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=356';
+import { CameraZoomHelper } from './CameraZoomHelper.js?v=356';
+import { TOWN_CH1 } from '../data/towns/ch1.js?v=356';
+import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=356';
+import { npcGaitStep } from '../town/npcGait.js?v=356';
+import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=356';
+import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=356';
+import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=356';
+import { TOWN_CH2 } from '../data/towns/ch2.js?v=356';
+import { TOWN_CH3 } from '../data/towns/ch3.js?v=356';
+import { TOWN_CH4 } from '../data/towns/ch4.js?v=356';
+import { TOWN_CH5 } from '../data/towns/ch5.js?v=356';
+import { TOWN_CH6 } from '../data/towns/ch6.js?v=356';
+import { TOWN_CH7 } from '../data/towns/ch7.js?v=356';
+import { TOWN_CH8 } from '../data/towns/ch8.js?v=356';
+import { TOWN_CH9 } from '../data/towns/ch9.js?v=356';
+import { TOWN_CH10 } from '../data/towns/ch10.js?v=356';
+import { TOWN_PLAZA } from '../data/towns/plaza.js?v=356';
+import { TileGround } from '../town/TileGround.js?v=356';
+import { SelfMarker } from '../town/SelfMarker.js?v=356';
+import { formatNum } from '../logic/statCalc.js?v=356';
+import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=356';
+import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=356';
+import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=356';
+import { buildCollision, validateLayout } from '../logic/townLayout.js?v=356';
+import { TownDebug } from '../town/TownDebug.js?v=356';
+import { PET_CATALOG, getPetDef, getPetRarityMeta } from '../data/pets.js?v=356';
 
 const TOWN_REGISTRY = {
   0: TOWN_CH1,
@@ -136,7 +136,8 @@ export class TownScene extends Phaser.Scene {
     const npcPng = td.atlasPng.replace('atlas_town_', 'atlas_town_npc_');
     const npcJson = td.atlasJson.replace('atlas_town_', 'atlas_town_npc_');
     if (!this.textures.exists(npcAtlasKey)) {
-      this.load.atlas(npcAtlasKey, `${npcPng}?v=66`, `${npcJson}?v=66`);
+      const npcVer = td.id === 'town_plaza' ? 'p2' : '66';   // 廣場的 NPC 圖集有改版（併入章節門守衛幀），換快取參數
+      this.load.atlas(npcAtlasKey, `${npcPng}?v=${npcVer}`, `${npcJson}?v=${npcVer}`);
     }
     // v323: 方向走路圖（walk_side／front／back、idle_side／back）；只有清單內的章節才載入
     if (td.id === 'town_plaza') {
@@ -446,6 +447,7 @@ export class TownScene extends Phaser.Scene {
     if (action === 'modal_market') return '🎲';
     if (action === 'drawer_rebirth') return '🌀';
     if (action === 'modal_portal') return '🚪';
+    if (action === 'enter_chapter') return '🌀';
     if (action.startsWith('gimmick_')) return '✨';
     return '🎁';
   }
@@ -516,7 +518,7 @@ export class TownScene extends Phaser.Scene {
       title: `${iconStr} ${npc.title}・${npc.name}`,
       sub: `[F] ${actionLabel}`,
       action,
-      data: { npc, facilityName, parentObj, atlasKey: this.townData?.id === 'town_plaza' ? this.npcAtlasKey : atlasKey, frame: this.townData?.id === 'town_plaza' ? `${npc.frame}_idle_0` : npc.frame },   // 廣場：視窗肖像取 NPC 圖集的待機第 0 幀
+      data: { ...(npc.actionData || {}), npc, facilityName, parentObj, atlasKey: this.townData?.id === 'town_plaza' ? this.npcAtlasKey : atlasKey, frame: this.townData?.id === 'town_plaza' ? `${npc.frame}_idle_0` : npc.frame },   // 廣場：視窗肖像取 NPC 圖集的待機第 0 幀
     };
     this.interactables.push(interactObj);
     if (!action.startsWith('gimmick_')) {
@@ -1068,7 +1070,7 @@ export class TownScene extends Phaser.Scene {
           repeat: -1,
         });
       }
-      if (!this.anims.exists(`${base}_walk`)) {
+      if (!this.anims.exists(`${base}_walk`) && this.textures.get(npcAtlasKey).has(`${base}_walk_0`)) {
         this.anims.create({
           key: `${base}_walk`,
           frames: [0, 1, 2, 3].map((i) => ({ key: npcAtlasKey, frame: `${base}_walk_${i}` })),

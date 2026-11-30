@@ -8,13 +8,13 @@
  * 5. modal_trainer 補回目前裝備技能與暴擊率顯示
  */
 
-import { NpcStageEngine } from './NpcStageEngine.js?v=355';
-import { ANNOUNCEMENTS, ANNOUNCE_TAG_COLORS } from '../data/announcements.js?v=355';
-import { PARTY_GOALS, goalLabel, buildListing, visibleListings, ageText, remainText, postCooldownLeft, PARTY_MAX_NOTE } from '../net/partyRules.js?v=355';
-import { RARITIES } from '../data/items.js?v=355';
-import { calcItemPower } from '../logic/lootGen.js?v=355';
-import { UniversalTooltip, resolveItemIconUniversal } from './UniversalTooltip.js?v=355';
-import { renderDeepBlacksmithHTML, bindDeepBlacksmithEvents, renderDeepAlchemyHTML, bindDeepAlchemyEvents, renderDeepMarketHTML, bindDeepMarketEvents } from './TownDeepPanels.js?v=355';
+import { NpcStageEngine } from './NpcStageEngine.js?v=356';
+import { ANNOUNCEMENTS, ANNOUNCE_TAG_COLORS } from '../data/announcements.js?v=356';
+import { PARTY_GOALS, goalLabel, buildListing, visibleListings, ageText, remainText, postCooldownLeft, PARTY_MAX_NOTE } from '../net/partyRules.js?v=356';
+import { RARITIES } from '../data/items.js?v=356';
+import { calcItemPower } from '../logic/lootGen.js?v=356';
+import { UniversalTooltip, resolveItemIconUniversal } from './UniversalTooltip.js?v=356';
+import { renderDeepBlacksmithHTML, bindDeepBlacksmithEvents, renderDeepAlchemyHTML, bindDeepAlchemyEvents, renderDeepMarketHTML, bindDeepMarketEvents } from './TownDeepPanels.js?v=356';
 
 let activeStageEngine = null;
 let activeDummyTimer = null;

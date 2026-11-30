@@ -1,7 +1,7 @@
 // V344 主城版面模式：用「版面資料＋融合主圖＋建築模組」重建主城，沿用舊場景的 NPC、互動、導航與 UI。
 // 流程：adaptTownData() 把舊章節資料換成版面座標 → TownScene.create 走 buildLayoutWorld() 建構世界。
 // 碰撞一律走 buildCollision()（地基多邊形、地形多邊形），不再用貼圖像素估碰撞盒。
-import { buildingFootprint } from '../logic/townLayout.js?v=355';
+import { buildingFootprint } from '../logic/townLayout.js?v=356';
 
 /** 多邊形在直線 x 上的最大 y（最前緣）；x 超出範圍就取最近端 */
 export function frontYAt(poly, x) {
@@ -172,7 +172,11 @@ export function buildLayoutWorld(scene, td) {
   scene.layoutDepth = new LayoutDepth(items);
 
   // 章節限定 NPC
-  for (const npc of td.extraNpcs || []) scene.placeNpc(td.atlasKey, npc, npc.title, npc.action, npc.actionLabel, npc);
+  for (const npc0 of td.extraNpcs || []) {
+    let npc = npc0;
+    if (npc.actionData?.chapterIdx != null) npc = { ...npc, actionData: { ...npc.actionData, locked: npc.actionData.chapterIdx > unlockedChapterIdx(scene) } };   // 章節門守衛：標記該章是否已解鎖
+    scene.placeNpc(td.atlasKey, npc, npc.title, npc.action, npc.actionLabel, npc);
+  }
 
   // 出口（出城戰鬥傳送陣）
   const ex = (L.exits || []).find((e) => e.to === 'battle');

@@ -1,5 +1,5 @@
 // 王都廣場端到端實測（真實瀏覽器）：
-//  1. 開機直接落在廣場（town_plaza）、出生點、23 個互動點、2 位巡邏、方向動畫已註冊
+//  1. 開機直接落在廣場（town_plaza）、出生點、33 個互動點、2 位巡邏、方向動畫已註冊
 //  2. 地面圖塊串流：出生點附近的圖塊已載入；傳送到四個角落與中央後，英雄腳下的圖塊都會載入；縮到最小（0.4）不爆量；總圖塊數受上限約束
 //  3. 十道章節門：逐一觸發 enter_chapter → 進入對應章節主城；再用傳送陣視窗的「王都廣場」按鈕回到廣場
 //  4. G 鍵：廣場 → 戰鬥 → 廣場
@@ -18,10 +18,11 @@ const [S, BASE, SEEDF] = process.argv.slice(2);
   await p.waitForTimeout(2500);
   const t0 = await town();
   check('開機落在王都廣場', t0?.id === 'town_plaza' && t0.ch === 10, JSON.stringify(t0));
-  const s1 = await p.evaluate(() => { const sc = window.__G.scene.getScenes(true).find((x) => x.scene.key === 'TownScene'); return { n: sc.interactables.length, patrols: sc.patrolActors.length, layout: sc._layoutMode, anims: ['plaza_npc_warden_walk_side', 'plaza_npc_warden_walk_front', 'plaza_npc_warden_walk_back', 'plaza_npc_herald_idle_side', 'plaza_npc_steward_idle'].map((k) => sc.anims.exists(k)), gates: sc.interactables.filter((i) => i.action === 'enter_chapter').length, locked: sc.interactables.filter((i) => i.locked).map((i) => i.id) }; });
-  check('互動點 23、巡邏 2、版面模式', s1.n === 23 && s1.patrols === 2 && s1.layout, JSON.stringify(s1));
+  const s1 = await p.evaluate(() => { const sc = window.__G.scene.getScenes(true).find((x) => x.scene.key === 'TownScene'); return { n: sc.interactables.length, patrols: sc.patrolActors.length, layout: sc._layoutMode, anims: ['plaza_npc_warden_walk_side', 'plaza_npc_warden_walk_front', 'plaza_npc_warden_walk_back', 'plaza_npc_herald_idle_side', 'plaza_npc_steward_idle'].map((k) => sc.anims.exists(k)), gates: sc.interactables.filter((i) => String(i.id).startsWith('gate_')).length, locked: sc.interactables.filter((i) => i.locked).map((i) => i.id), guards: sc.interactables.filter((i) => i.action === 'enter_chapter' && !String(i.id).startsWith('gate_')).map((i) => [i.id, i.data.chapterIdx, !!i.data.locked]) }; });
+  check('互動點 33（含 10 位章節門守衛）、巡邏 2、版面模式', s1.n === 33 && s1.patrols === 2 && s1.layout, JSON.stringify(s1));
   check('方向動畫已註冊', s1.anims.every(Boolean), s1.anims.join(','));
   check('十道章節門；進度第 3 章 → 第 4～10 章是暗門', s1.gates === 10 && s1.locked.length === 7, s1.locked.join(','));
+  check('10 位章節門守衛：名字不重複、章節對、第 4～10 章標記為未解鎖', s1.guards.length === 10 && new Set(s1.guards.map((g) => g[0])).size === 10 && s1.guards.every((g) => g[2] === (g[1] >= 3)), JSON.stringify(s1.guards.map((g) => g.join(':'))));
 
   // 2 圖塊串流
   const tiles = () => p.evaluate(() => { const sc = window.__G.scene.getScenes(true).find((x) => x.scene.key === 'TownScene'); return sc._tileGround.stats(); });
@@ -56,6 +57,15 @@ const [S, BASE, SEEDF] = process.argv.slice(2);
     check(`第 ${i} 章 → 傳送陣視窗「王都廣場」→ 回廣場`, clicked && back?.id === 'town_plaza', JSON.stringify(back));
     if (!clicked || back?.id !== 'town_plaza') break;
   }
+
+  // 3b 章節門守衛：點守衛也進該章
+  await p.evaluate(() => { const sc = window.__G.scene.getScenes(true).find((x) => x.scene.key === 'TownScene'); sc.executeInteraction(sc.interactables.find((i) => i.id === 'enter_chapter_熔爐衛兵')); });
+  await p.waitForTimeout(5500);
+  const tg = await town();
+  check('點「熔爐衛兵」→ 第 4 章主城', tg?.ch === 3 && tg.id !== 'town_plaza', JSON.stringify(tg));
+  await p.evaluate(() => document.getElementById('btn-top-waypoint')?.click()); await p.waitForTimeout(700);
+  await p.evaluate(() => { const bt = document.querySelector('button[data-wp-ch="10"]'); if (bt && !bt.disabled) bt.click(); });
+  await p.waitForTimeout(5500);
 
   // 4 G 鍵
   await p.keyboard.press('KeyG');
