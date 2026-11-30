@@ -1,4 +1,4 @@
-// 10 大主城專屬 Web Audio 奇幻音樂引擎 (v78 支援音量動態調節)
+// 10 大主城＋王都廣場專屬 Web Audio 奇幻音樂引擎 (v78 支援音量動態調節；V357 加廣場主題 index 10)
 const CHAPTER_THEMES = [
   { name: '曙光哨站・民謠魯特琴', tempoMs: 460, wave: 'triangle', filterHz: 1400, notes: [293.66, 369.99, 440.00, 587.33, 440.00, 369.99, 329.63, 440.00], bass: 146.83 },
   { name: '菌菇黑市・神秘水晶鐘琴', tempoMs: 520, wave: 'sine',     filterHz: 2200, notes: [369.99, 440.00, 554.37, 659.25, 554.37, 493.88, 440.00, 329.63], bass: 185.00 },
@@ -10,6 +10,9 @@ const CHAPTER_THEMES = [
   { name: '蒼穹浮空城・奧術天籟', tempoMs: 480, wave: 'sine',     filterHz: 2400, notes: [329.63, 415.30, 493.88, 659.25, 739.99, 659.25, 493.88, 415.30], bass: 164.81 },
   { name: '聖血修道院・憂鬱大提琴', tempoMs: 600, wave: 'triangle', filterHz: 950,  notes: [246.94, 293.66, 369.99, 440.00, 369.99, 329.63, 293.66, 246.94], bass: 123.47 },
   { name: '永恆星辰聖域・星界交響', tempoMs: 540, wave: 'sine',     filterHz: 2100, notes: [277.18, 329.63, 415.30, 554.37, 659.25, 554.37, 415.30, 329.63], bass: 138.59 },
+  // 王都廣場：d 小調、慢板。低音持續音＋每 8 拍換一個和弦的長音墊（Dm → B♭ → C → Am），旋律疏朗，每 8 拍一聲遠處的鐘
+  { name: '王都廣場・深淵大廳', tempoMs: 780, wave: 'triangle', filterHz: 1050, notes: [293.66, 349.23, 440.00, 349.23, 392.00, 293.66, 261.63, 293.66], bass: 73.42,
+    padChords: [[146.83, 220.00, 293.66], [116.54, 174.61, 233.08], [130.81, 196.00, 261.63], [110.00, 164.81, 220.00]], bell: 880.00 },
 ];
 
 export class TownBgmEngine {
@@ -56,7 +59,7 @@ export class TownBgmEngine {
   }
 
   playChapter(chIdx = 0) {
-    const idx = Math.max(0, Math.min(9, chIdx));
+    const idx = Math.max(0, Math.min(CHAPTER_THEMES.length - 1, chIdx));   // 0～9＝章節主城，10＝王都廣場
     if (this.currentCh === idx && this.timer) return;
     this.stop();
     if (!this._ensureCtx()) return;
@@ -74,6 +77,11 @@ export class TownBgmEngine {
       this._playTone(freq, theme.wave, theme.filterHz, 0.14, 1.35, now);
       if (this.step % 4 === 0) {
         this._playTone(theme.bass, 'sine', 420, 0.16, 2.1, now);
+      }
+      if (theme.padChords && this.step % 8 === 0) {   // 廣場：長音墊＋遠鐘
+        const chord = theme.padChords[(this.step / 8) % theme.padChords.length];
+        for (const f of chord) this._playTone(f, 'sine', 700, 0.055, theme.tempoMs * 8 / 1000 * 1.15, now);
+        if (theme.bell) this._playTone(theme.bell, 'sine', 3200, 0.05, 3.2, now + theme.tempoMs * 0.002);
       }
       this.step++;
     };
