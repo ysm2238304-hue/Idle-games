@@ -52,3 +52,12 @@ python3 tools/npc/batch_prep.py --chapters 2-10             # 拆格、去背、
 python3 tools/npc/pack_npc_dir.py --chapter 2 --src art/npc_dir/ch2   # 逐章驗證並合圖（圖集寬 4096，高度壓在 4096 內）
 ```
 `art/npc_dir/` 是可重新產生的中間檔，不進版控（`.gitignore`）；圖集與 `src/town/npcDirConfig.js` 才進版控。
+
+
+## 王都廣場 NPC（plaza，2026-11-30）
+廣場 11 位新 NPC 沒有舊圖集，所以不走上面的 `batch_prep.py`／`pack_npc_dir.py`（它們靠章節舊圖集決定畫布大小），改用一支打包：
+```bash
+python3 tools/npc/plaza_check_raw.py     # 原圖是否齊全、背景是否綠幕（art/npc_raw/plaza/<角色>_front|side_ref|back_ref|walk_side|walk_front|walk_back.png）
+python3 tools/npc/plaza_build.py         # 去背、縮放、腳底對齊 → atlas_town_npc_plaza.*（舊式 idle／walk）與 atlas_town_npc_dir_plaza.*（方向）
+```
+規則與章節 NPC 相同：畫布高 242（巡邏角色 warden、herald）／224（設施 NPC），人物高約 85%，腳底 94%，同角色共用畫布（寬度依最寬的一幀）；idle 用定稿單張重複 4 次（共用像素）；舊式 walk_0..3 取方向走路 6 格中的第 0、2、3、5 格。站位與巡邏資料在 `src/data/towns/plazaNpcs.js`。

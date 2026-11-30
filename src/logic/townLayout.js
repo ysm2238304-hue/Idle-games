@@ -16,7 +16,7 @@ export const TIERS = {
 export const BLOCK_KINDS = ['wall', 'water', 'lava', 'abyss', 'cliff', 'decor'];
 export const ROLES = ['facility', 'landmark', 'arena', 'waypoint', 'decor', 'gate'];
 /** 建築功能（與舊資料 action 一致）。decor 沒有功能 */
-export const FUNCTIONS = ['drawer_upgrade', 'drawer_bag', 'drawer_skills', 'drawer_rebirth', 'modal_alchemy', 'modal_market', 'modal_bounty', 'modal_portal', 'open_waypoint', 'hit_dummy', 'gimmick'];
+export const FUNCTIONS = ['enter_chapter', 'town_board', 'drawer_upgrade', 'drawer_bag', 'drawer_skills', 'drawer_rebirth', 'modal_alchemy', 'modal_market', 'modal_bounty', 'modal_portal', 'open_waypoint', 'hit_dummy', 'gimmick'];
 
 export const DEFAULT_HERO = { radius: 20, footOff: 24 };
 export const MAIN_CORRIDOR = 160;   // 主要通道最小寬度（世界 px）
