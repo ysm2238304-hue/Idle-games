@@ -1,8 +1,47 @@
-# 主城重製：十章風格設定書（草案 v1，請審）
+# 主城重製：十章風格設定書（v2：暗黑寫實・全幅場景・世界放大）
 
+> **v2 修訂（第 1、4 章試點後）**：試點出圖成了「微縮模型」風（漂浮平台、粗描邊、平塗、明亮），與遊戲的暗黑寫實不搭，主城也顯得小。
+> 原因是 v1 規格把視角寫成「2:1 等角」、經驗裡又寫了「粗描邊」。v2 改成**暗黑寫實、全幅場景、世界放大到 4096×2560**，並加了自動檢查工具（`tools/town/style_check.py`）。
+> 以下第零節是新增的總綱，與其他節衝突時以第零節為準。
+>
 > 目標：十章主城**技術規格一致、風格各異**。本文件分兩半：
 > 第一～三節是「十章共用的技術規格」，每章都要遵守；第四節是「每章一頁的風格設定書」，各章各自獨立，**不互相參考**。
 > 你只需要審第四節（色盤、材質、版型、地標）。審完我才開始做編輯器與引擎之外的出圖相關檔案。
+
+---
+
+## 零、風格總綱：暗黑寫實（v2 新增，優先於其他節）
+
+**定位**：與遊戲現有的戰鬥地圖、區域背景、怪物、英雄同一調性——暗黑奇幻（Diablo IV 式）。主城是「一整個場景」，不是桌上的模型。
+
+| 要 | 不要 |
+|---|---|
+| **全幅場景**：地面鋪滿整個畫面，邊緣是城牆、懸崖、森林、水岸等「景觀」往外延伸 | 漂浮的平台／托盤、黑色虛空邊、微縮模型（diorama）、玩具感 |
+| 寫實手繪筆觸（painterly realistic），石、鐵、木、血、霧的材質顆粒與髒污 | **粗黑描邊**、卡通平塗、乾淨光滑的色塊 |
+| **低調光（low-key）**：整體暗，只有火光、魔光、月光、窗光等局部光源把重點照亮；有霧、有煙、有空氣感 | 明亮日光、均勻打光、高彩度糖果色 |
+| 飽和度克制，主色鮮豔的地方只在光源附近（岩漿、魔陣、火盆） | 整張都高飽和 |
+| 視角約 45–55° 俯視、輕微透視，**與 `assets/bg/town_ch1.jpg`、`assets/bg/map_3.jpg` 同一視角** | 嚴格 2:1 等角正投影 |
+| 建築與地面同一套光影與髒污，底部有接地暗角、苔、積水、碎石 | 建築像貼圖浮在地上、自帶不同方向的打光 |
+
+**數字門檻**（`python3 tools/town/style_check.py 主圖…`，基準＝遊戲現有 15 張戰鬥地圖與區域背景）：
+平均亮度 0.09–0.25、亮部面積（亮度 > 0.6）≤ 2.7%、飽和度 ≤ 0.67、平坦區塊（卡通平塗的代理指標）≤ 31%。這是代理指標，**最後一定要用並排圖用眼睛確認**（`--sheet` 會產生候選圖與遊戲現有美術的並排比較）。
+
+**風格參考圖**：出圖時除了佈局圖，再附上遊戲現有的暗黑美術當**風格**參考（只學畫法、光線、材質，不學構圖）：`assets/bg/town_chN.jpg`（該章舊版主城）與 `assets/bg/map_{N-1}.jpg`（該章戰鬥地圖）。指令寫：`Match the rendering style, lighting and material treatment of the reference images. Follow the layout of the grey blockout.`
+
+**各章光線暗黑化修訂**（取代第四節各章「光線」中偏亮的描述；色相與氣氛不變，只是整體壓暗，主色留在光源與局部）：
+
+| 章 | 原設定 | 修訂（亮度目標：平均亮度 0.10–0.22） |
+|---|---|---|
+| 1 | 晨光、暖黃、地面淺暖霧 | **陰天黎明前的昏暗**：灰藍天光，暖琥珀只留在烽火台火盆、鍛爐火、窗光 |
+| 2 | 螢光河、暗藍紫 | 維持（已暗）；螢光只在河與菇附近 |
+| 3 | 月光冷藍 | 維持（已暗）；幽藍火只在火盆與燭台 |
+| 4 | 熔岩橘光 | 維持（已暗）；熔岩是光源，其餘壓黑；**平塗改寫實岩石紋理** |
+| 5 | 血紅天光 | 維持；紅黑金低調，魔紫光在法陣 |
+| 6 | 高緯度日光、冷白、積雪反光 | **極夜／暮光**：藍黑天空、積雪是暗藍灰、極光綠帶當局部光源，暖光只有長屋窗火 |
+| 7 | 樹冠斑駁綠光 | 樹冠濃密、整體暗綠；只有毒液瀑布、螢火蟲、火把發光 |
+| 8 | 高空強烈日光、白亮大理石 | **暴風雲夜**：深色雲層、白金大理石變成暗灰金，電弧與避雷針是光源 |
+| 9 | 午後金色日光、高調 | **燭光夜間迴廊**：暗紅酒色與暗象牙，燭光、彩窗透光、血泉微光 |
+| 10 | 星光、紫金 | 維持（已暗）；星象儀紫金光是光源 |
 
 ---
 
@@ -10,19 +49,21 @@
 
 | 項目 | 規格 |
 |---|---|
-| 視角 | 2:1 等角（地磚菱形寬：高 = 2:1），俯角約 30°，鏡頭固定，不透視變形 |
-| 世界尺寸 | 3072 × 1920 px（8:5） |
-| 主圖出圖尺寸 | 2048 × 1280 px，之後用你的放大工具 ×1.5 → 3072 × 1920 |
-| 英雄可見高度 | 世界 120 px（主圖上約 80 px） |
-| NPC 可見高度 | 世界約 130 px（主圖上約 87 px） |
-| 門 | 高 200 px × 寬 110 px（主圖上 133 × 73），**門朝畫面下方**，允許偏左或偏右 ≤ 30° |
-| 走廊寬度 | 主要通道 ≥ 160 px（主圖 107 px），次要通道 ≥ 120 px |
-| 門前空地 | 每棟建築門前留 ≥ 220 × 140 px（主圖 147 × 93），NPC 與英雄站這裡 |
+| 視角 | 約 45–55° 俯視、輕微透視（同 `assets/bg/town_ch1.jpg`），鏡頭固定；**不是**嚴格 2:1 等角 |
+| 世界尺寸 | **4096 × 2560 px**（8:5，與舊版主城同尺寸；v1 的 3072×1920 太小，可走面積只有舊版的 27–33%） |
+| 主圖出圖尺寸 | 2048 × 1280 px，之後用你的放大工具 **×2 → 4096 × 2560** |
+| 英雄可見高度 | 世界 120 px（主圖上約 60 px） |
+| NPC 可見高度 | 世界約 130 px（主圖上約 65 px） |
+| 門 | 高 200 px × 寬 110 px（主圖上 100 × 55），**門朝畫面下方**，允許偏左或偏右 ≤ 30° |
+| 走廊寬度 | 主要通道 ≥ 160 px（主圖 80 px），次要通道 ≥ 120 px；**畫面上請留更寬（≥ 240 px，主圖 120 px）**，AI 會把走道畫窄 |
+| 門前空地 | 每棟建築門前留 ≥ 220 × 140 px（主圖 110 × 70），NPC 與英雄站這裡 |
+| 場景密度 | 除了 11 座功能建築（8 設施＋地標＋演武場＋傳送陣），**另有約 8 棟民宅（decor，S／M 檔，佈局圖上的棕色方塊，標「民宅」）**散在外圍，讓主城像個有人住的城鎮；功能建築要比民宅更醒目 |
+| 建築相對畫面大小 | 世界放大後，建築在畫面上要**比試點小**（M 檔建築寬約 140 px／主圖 2048），畫面大部分是街道、廣場與景觀；不要把建築畫得頂天立地 |
 | 地基 | 每棟建築底部要有「石座／木樁／岩台」這類明確的基座與清楚的底邊，不要讓建築直接「長」在地上 |
 | 陰影 | **只畫建築底部的接觸暗角（柔），不要畫長長的投影**；投影之後由引擎動態產生，這樣建築才能單獨換外觀 |
 | 禁止出現 | 文字、UI、英雄與 NPC、發光圓陣圖示、浮空標記、浮水印 |
 
-### 建築大小檔次（世界 px，主圖上乘 2/3）
+### 建築大小檔次（世界 px，主圖上乘 1/2）
 
 | 檔次 | 外觀（含屋頂）最大 | 地基（地面佔地） | 用途 |
 |---|---|---|---|
@@ -65,25 +106,32 @@
 4. 我在編輯器裡把建築、路、地形對齊你的主圖，再拆成「乾淨地面圖＋每棟建築獨立模組」。
 5. 驗收：十章主圖縮成縮圖並排，我用程式量主色相與明度差；任兩章太像就退回重畫。
 
-### 出圖指令骨架（每章把【】換成該章設定書的內容）
+### 出圖指令骨架（v2：每章把【】換成該章設定書的內容）
 
 ```
-Isometric 2:1 dimetric fantasy town plaza, 30 degree top-down view, painterly hand-painted game environment,
-single image 2048x1280.
-Setting: 【定位】. Palette: 【色盤】. Materials: 【材質】. Architecture: 【建築語彙與剪影】.
-Lighting: 【光線】. Terrain: 【地形】. Composition follows the attached grey blockout layout.
-Ten buildings (sizes S/M/L as marked), each with a clear stone or wooden foundation base and an open area in front of the door.
+Dark fantasy town environment concept art, Diablo IV style, realistic painterly rendering with gritty material texture,
+low-key lighting with dramatic local light sources, atmospheric fog and smoke, desaturated palette.
+FULL-BLEED scene: the ground fills the entire frame, no floating platform, no diorama or miniature look, no black void borders,
+no thick cartoon outlines, no flat cel shading. Camera: about 50 degree top-down view with mild perspective.
+Single image 2048x1280, wide shot: buildings are small relative to the frame, mostly streets, plazas and surroundings.
+Setting: 【定位】. Palette: 【色盤，暗化後】. Materials: 【材質】. Architecture: 【建築語彙與剪影】.
+Lighting: 【光線（見第零節暗黑化修訂）】. Terrain: 【地形】.
+Follow the layout of the attached grey blockout (brown boxes are ordinary houses; the area outside the walkable ground is scenery such as walls, cliffs, water or forest, NOT void).
+Match the rendering style, lighting and material treatment of the attached style reference images.
+Leave wide open walkways: at least three character-widths of clear floor between every two buildings and between buildings and the edge.
+Each building has a clear stone or wooden foundation and an open area in front of the door.
 No characters, no text, no UI, no icons, no long cast shadows (only soft contact shadow at building bases).
 ```
 
-
 ### 從第 1、4 章學到的出圖經驗（其餘 8 章請照做）
 
-1. **十章用同一套畫法，只換色盤／材質／建築語彙。**第 1、4 章都是「手繪、粗深色描邊、2:1 等角」，放在一起像同一款遊戲，但配色與建築完全不同——這就是我們要的「技術一致、風格各異」。其餘 8 章出圖時，指令裡保留這一句畫法描述：`hand-painted, thick dark outlines, isometric 2:1, painterly game environment`。
-2. **出圖 AI 會把走道畫得比佈局圖窄、把建築貼近平台邊緣。**指令裡加一句：`Leave wide open walkways: at least three character-widths of clear floor between every two buildings and between buildings and the platform edge. Do not let buildings touch the platform edge.`
-3. **每章要出兩張**：融合主圖，以及「同構圖、移除所有建築與道具、只留地面與地基台座」的地面圖（建築換膚需要）。
-4. **構圖照 `docs/town-ref/layout_chN_clean.png`**（第 2、3、5–10 章已備好，檔名一律這樣）；高塔類地標前後不要再擺別的建築，避免互相遮擋。
-5. 英雄與 NPC 目前的畫風比新地圖寫實（陰影柔、描邊細）。若要完全統一，之後可以用同一套畫法重畫 NPC（待決定）。
+1. **十章用同一套「暗黑寫實」畫法，只換色盤／材質／建築語彙／光源。**（v1 寫的「粗描邊手繪」是錯的，會畫成模型風，已作廢。）
+2. **不要微縮模型**：地面鋪滿畫面、景觀往外延伸；指令裡明確寫 FULL-BLEED、no diorama、no floating platform。
+3. **出圖 AI 會把走道畫得比佈局圖窄、把建築貼近平台邊緣**，指令裡的「留寬走道」那句不要刪。
+4. **每章要出兩張**：融合主圖，以及「同構圖、移除所有建築與道具、只留地面與地基台座」的地面圖（建築換膚需要）。
+5. **構圖照 `docs/town-ref/layout_chN_clean.png`**（10 章都已更新成 4096×2560 的新版；第 1、4 章的新版是「放大＋加民宅」的重出圖參考，與已上線的舊畫作不同）；高塔類地標前後不要再擺別的建築，避免互相遮擋。
+6. **出圖後先跑 `python3 tools/town/style_check.py 主圖 --sheet 並排圖.png`**，不過就退回重畫，不要等對齊完才發現。
+7. 英雄與 NPC 的畫風本來就是寫實暗黑，新地圖改成暗黑寫實後兩者會自然協調。
 
 ---
 

@@ -1,0 +1,676 @@
+{
+ "version": 1,
+ "chapter": 4,
+ "name": "黑曜石熔爐要塞",
+ "status": "blockout",
+ "archetype": "三層火山階梯",
+ "world": {
+  "w": 4096,
+  "h": 2560
+ },
+ "art": {
+  "master": null,
+  "ground": null
+ },
+ "atmosphere": {
+  "ambient": "#f97316",
+  "particle": "#fb923c",
+  "light": {
+   "angle": 90,
+   "shadowLen": 0.15,
+   "shadowAlpha": 0.55,
+   "note": "主光源是熔岩（由下往上），朝熔岩的牆面有橘色邊光"
+  },
+  "fog": {
+   "color": "#7c2d12",
+   "alpha": 0.08
+  },
+  "fx": []
+ },
+ "hero": {
+  "radius": 20,
+  "footOff": 24
+ },
+ "spawn": {
+  "x": 2280,
+  "y": 2293
+ },
+ "terrain": {
+  "walkable": [
+   {
+    "id": "fortress",
+    "poly": [
+     [
+      405,
+      106
+     ],
+     [
+      3645,
+      80
+     ],
+     [
+      3840,
+      284
+     ],
+     [
+      3855,
+      2261
+     ],
+     [
+      3713,
+      2426
+     ],
+     [
+      390,
+      2426
+     ],
+     [
+      240,
+      2261
+     ],
+     [
+      248,
+      308
+     ]
+    ]
+   }
+  ],
+  "blocked": [
+   {
+    "id": "cliff_TM",
+    "kind": "cliff",
+    "poly": [
+     [
+      225,
+      697
+     ],
+     [
+      3878,
+      697
+     ],
+     [
+      3878,
+      1005
+     ],
+     [
+      225,
+      1005
+     ]
+    ]
+   },
+   {
+    "id": "lava_river",
+    "kind": "lava",
+    "poly": [
+     [
+      225,
+      1399
+     ],
+     [
+      3878,
+      1399
+     ],
+     [
+      3878,
+      1778
+     ],
+     [
+      225,
+      1778
+     ]
+    ]
+   }
+  ],
+  "bridges": [
+   {
+    "id": "stairs_W",
+    "kind": "stairs",
+    "poly": [
+     [
+      833,
+      689
+     ],
+     [
+      1080,
+      689
+     ],
+     [
+      1080,
+      1013
+     ],
+     [
+      833,
+      1013
+     ]
+    ]
+   },
+   {
+    "id": "stairs_E",
+    "kind": "stairs",
+    "poly": [
+     [
+      2985,
+      689
+     ],
+     [
+      3338,
+      689
+     ],
+     [
+      3338,
+      1013
+     ],
+     [
+      2985,
+      1013
+     ]
+    ]
+   },
+   {
+    "id": "iron_bridge_W",
+    "kind": "bridge",
+    "poly": [
+     [
+      1079,
+      1386
+     ],
+     [
+      1394,
+      1386
+     ],
+     [
+      1394,
+      1791
+     ],
+     [
+      1079,
+      1791
+     ]
+    ]
+   },
+   {
+    "id": "iron_bridge_E",
+    "kind": "bridge",
+    "poly": [
+     [
+      2588,
+      1386
+     ],
+     [
+      2904,
+      1386
+     ],
+     [
+      2904,
+      1791
+     ],
+     [
+      2588,
+      1791
+     ]
+    ]
+   }
+  ]
+ },
+ "buildings": [
+  {
+   "id": "smith",
+   "role": "facility",
+   "function": "drawer_upgrade",
+   "tier": "M",
+   "module": "smith",
+   "skin": "default",
+   "x": 930,
+   "y": 443,
+   "door": {
+    "x": 930,
+    "y": 509,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 930,
+    "y": 23,
+    "text": "巨龍吐息岩漿鍛造巨砧"
+   }
+  },
+  {
+   "id": "lava_fountain",
+   "role": "landmark",
+   "function": "gimmick",
+   "tier": "XL",
+   "module": "landmark",
+   "skin": "default",
+   "x": 2036,
+   "y": 529,
+   "door": {
+    "x": 2036,
+    "y": 595,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 175
+   },
+   "label": {
+    "x": 2036,
+    "y": -171,
+    "text": "雙頭巨龍熔岩噴泉"
+   }
+  },
+  {
+   "id": "guild",
+   "role": "facility",
+   "function": "drawer_bag",
+   "tier": "L",
+   "module": "guild",
+   "skin": "default",
+   "x": 3153,
+   "y": 496,
+   "door": {
+    "x": 3153,
+    "y": 562,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 3153,
+    "y": -4,
+    "text": "矮人黑曜石金庫"
+   }
+  },
+  {
+   "id": "bounty",
+   "role": "facility",
+   "function": "modal_bounty",
+   "tier": "S",
+   "module": "bounty",
+   "skin": "default",
+   "x": 704,
+   "y": 1204,
+   "door": {
+    "x": 704,
+    "y": 1270,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 704,
+    "y": 884,
+    "text": "焦土戰功鐵碑"
+   }
+  },
+  {
+   "id": "market",
+   "role": "facility",
+   "function": "modal_market",
+   "tier": "M",
+   "module": "market",
+   "skin": "default",
+   "x": 1755,
+   "y": 1178,
+   "door": {
+    "x": 1755,
+    "y": 1244,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1755,
+    "y": 758,
+    "text": "走私熔火軍火帳"
+   }
+  },
+  {
+   "id": "altar",
+   "role": "facility",
+   "function": "drawer_rebirth",
+   "tier": "M",
+   "module": "altar",
+   "skin": "default",
+   "x": 2559,
+   "y": 1217,
+   "door": {
+    "x": 2559,
+    "y": 1283,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2559,
+    "y": 797,
+    "text": "火山灰燼輪迴聖壇"
+   }
+  },
+  {
+   "id": "portal",
+   "role": "facility",
+   "function": "modal_portal",
+   "tier": "S",
+   "module": "portal",
+   "skin": "default",
+   "x": 3570,
+   "y": 1225,
+   "door": {
+    "x": 3570,
+    "y": 1291,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 3570,
+    "y": 905,
+    "text": "黑曜石熔岩傳送閘門"
+   }
+  },
+  {
+   "id": "alchemy",
+   "role": "facility",
+   "function": "modal_alchemy",
+   "tier": "M",
+   "module": "alchemy",
+   "skin": "default",
+   "x": 713,
+   "y": 2132,
+   "door": {
+    "x": 713,
+    "y": 2198,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 713,
+    "y": 1712,
+    "text": "火山硫磺煉金鍋爐房"
+   }
+  },
+  {
+   "id": "temple",
+   "role": "facility",
+   "function": "drawer_skills",
+   "tier": "L",
+   "module": "temple",
+   "skin": "default",
+   "x": 1830,
+   "y": 2068,
+   "door": {
+    "x": 1830,
+    "y": 2134,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1830,
+    "y": 1568,
+    "text": "熔岩戰鎚演武場"
+   }
+  },
+  {
+   "id": "arena",
+   "role": "arena",
+   "function": "hit_dummy",
+   "tier": "L",
+   "module": "arena",
+   "skin": "default",
+   "x": 3032,
+   "y": 2173,
+   "door": {
+    "x": 3032,
+    "y": 2239,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 155
+   },
+   "label": {
+    "x": 3032,
+    "y": 1673,
+    "text": "黑曜石熔岩演武場"
+   }
+  },
+  {
+   "id": "waypoint",
+   "role": "waypoint",
+   "function": "open_waypoint",
+   "tier": "S",
+   "module": "waypoint",
+   "skin": "default",
+   "x": 3615,
+   "y": 1881,
+   "door": {
+    "x": 3615,
+    "y": 1947,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 3615,
+    "y": 1561,
+    "text": "主城傳送陣"
+   }
+  },
+  {
+   "id": "house_1",
+   "role": "decor",
+   "tier": "S",
+   "module": "house_1",
+   "skin": "default",
+   "x": 2631,
+   "y": 264,
+   "collide": true,
+   "label": {
+    "x": 2631,
+    "y": -76,
+    "text": "民宅"
+   }
+  },
+  {
+   "id": "house_2",
+   "role": "decor",
+   "tier": "S",
+   "module": "house_2",
+   "skin": "default",
+   "x": 3639,
+   "y": 2220,
+   "collide": true,
+   "label": {
+    "x": 3639,
+    "y": 1880,
+    "text": "民宅"
+   }
+  },
+  {
+   "id": "house_3",
+   "role": "decor",
+   "tier": "M",
+   "module": "house_3",
+   "skin": "default",
+   "x": 1418,
+   "y": 2315,
+   "collide": true,
+   "label": {
+    "x": 1418,
+    "y": 1875,
+    "text": "民宅"
+   }
+  },
+  {
+   "id": "house_4",
+   "role": "decor",
+   "tier": "S",
+   "module": "house_4",
+   "skin": "default",
+   "x": 1476,
+   "y": 623,
+   "collide": true,
+   "label": {
+    "x": 1476,
+    "y": 283,
+    "text": "民宅"
+   }
+  },
+  {
+   "id": "house_5",
+   "role": "decor",
+   "tier": "S",
+   "module": "house_5",
+   "skin": "default",
+   "x": 1361,
+   "y": 1843,
+   "collide": true,
+   "label": {
+    "x": 1361,
+    "y": 1503,
+    "text": "民宅"
+   }
+  },
+  {
+   "id": "house_6",
+   "role": "decor",
+   "tier": "M",
+   "module": "house_6",
+   "skin": "default",
+   "x": 3095,
+   "y": 1172,
+   "collide": true,
+   "label": {
+    "x": 3095,
+    "y": 732,
+    "text": "民宅"
+   }
+  },
+  {
+   "id": "house_7",
+   "role": "decor",
+   "tier": "S",
+   "module": "house_7",
+   "skin": "default",
+   "x": 429,
+   "y": 434,
+   "collide": true,
+   "label": {
+    "x": 429,
+    "y": 94,
+    "text": "民宅"
+   }
+  },
+  {
+   "id": "house_8",
+   "role": "decor",
+   "tier": "S",
+   "module": "house_8",
+   "skin": "default",
+   "x": 1415,
+   "y": 291,
+   "collide": true,
+   "label": {
+    "x": 1415,
+    "y": -49,
+    "text": "民宅"
+   }
+  }
+ ],
+ "covers": [],
+ "props": [],
+ "patrols": [
+  {
+   "id": "guard",
+   "npc": "dwarf_guard",
+   "path": [
+    [
+     780,
+     521
+    ],
+    [
+     1575,
+     521
+    ],
+    [
+     2430,
+     533
+    ],
+    [
+     1575,
+     521
+    ]
+   ]
+  },
+  {
+   "id": "miner_w",
+   "npc": "lava_miner",
+   "path": [
+    [
+     570,
+     2254
+    ],
+    [
+     1230,
+     2254
+    ],
+    [
+     1230,
+     1800
+    ],
+    [
+     1230,
+     2254
+    ]
+   ]
+  },
+  {
+   "id": "smelter_e",
+   "npc": "east_smelter",
+   "path": [
+    [
+     3030,
+     942
+    ],
+    [
+     3030,
+     1201
+    ],
+    [
+     3030,
+     942
+    ]
+   ]
+  }
+ ],
+ "npcSpots": [
+  {
+   "id": "hephaestus",
+   "x": 1572,
+   "y": 423
+  },
+  {
+   "id": "sluice",
+   "x": 2070,
+   "y": 1120
+  }
+ ],
+ "exits": [
+  {
+   "id": "gate",
+   "x": 2040,
+   "y": 2374,
+   "to": "battle"
+  }
+ ]
+}

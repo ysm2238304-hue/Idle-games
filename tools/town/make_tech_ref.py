@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """產生主城「技術參考圖」：灰階、不帶任何風格，只鎖視角、比例與建築檔次。
 輸出 docs/town-ref/tech_ref_labeled.png（給人看，有標註）與 tech_ref_clean.png（給出圖 AI 當比例參考，無文字）。
-主圖尺寸 2048x1280；世界尺寸 3072x1920，換算係數 K = 2/3。
+主圖尺寸 2048x1280；世界尺寸 4096x2560，換算係數 K = 1/2。
 用法：python3 tools/town/make_tech_ref.py"""
 import os
 from PIL import Image, ImageDraw, ImageFont
 
-K = 2 / 3
+K = 0.5      # 世界 4096×2560 → 主圖 2048×1280
 W, H = 2048, 1280
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'docs', 'town-ref')
 FONT = '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'
@@ -90,11 +90,11 @@ def build(labeled):
         d.rectangle([20, 20, 1090, 250], fill=(255, 255, 255, 215))
         lines = [
             '主城技術參考圖（灰階・不含任何風格）',
-            '視角：2:1 等角，俯角約 30°；主圖 2048×1280 → 放大 ×1.5 = 3072×1920',
-            '標註尺寸皆為「世界 px」；此圖已換算成主圖尺寸（×2/3）',
+            '視角：約 50° 俯視、輕微透視（同 assets/bg/town_ch1.jpg）；主圖 2048×1280 → 放大 ×2 = 4096×2560',
+            '標註尺寸皆為「世界 px」；此圖已換算成主圖尺寸（×1/2）',
             '紅框＝建築外觀最大範圍　藍菱形＝門前空地 220×140（NPC 與英雄站這裡）',
             '門一律朝畫面下方（允許偏左或偏右 ≤ 30°）',
-            '陰影：只畫底部接觸暗角，不要長投影（引擎動態生成）',
+            '灰色方塊只表示大小與位置，建築造型請依風格設定書；風格＝暗黑寫實、全幅、無描邊',
         ]
         for i, s in enumerate(lines):
             d.text((36, 30 + i * 36), s, font=f(26 if i == 0 else 22), fill=(15, 15, 15))

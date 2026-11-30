@@ -4,8 +4,10 @@ import fs from 'fs';
 import { analyzeLayout } from '../../src/logic/townLayout.js';
 import { findPath, nearestWalkable } from '../../src/logic/townNav.js';
 
-const DIR = new URL('../../assets/towns/layouts/', import.meta.url).pathname;
-const want = process.argv.slice(2).map(Number);
+const argv = process.argv.slice(2);
+const sub = argv.includes('--dir') ? argv[argv.indexOf('--dir') + 1] : '';
+const DIR = new URL('../../assets/towns/layouts/', import.meta.url).pathname + (sub ? sub + '/' : '');
+const want = argv.filter((a, i) => !a.startsWith('--') && argv[i - 1] !== '--dir').map(Number);
 const files = fs.readdirSync(DIR).filter((f) => /^ch\d+\.json$/.test(f)).sort((a, b) => parseInt(a.slice(2)) - parseInt(b.slice(2)))
   .filter((f) => !want.length || want.includes(parseInt(f.slice(2))));
 let bad = false; const out = [];
@@ -26,7 +28,7 @@ let bad = false; const out = [];
     if (!hit) { bad = true; out.push(`FAIL 自我檢驗「${name}」沒被抓到`); } else out.push(`ok   自我檢驗「${name}」`);
   };
   expectErr('門被蓋在建築地基裡', (L) => { const b = L.buildings[0]; b.door = { x: b.x, y: b.y - 60, facing: 'S' }; }, /站不住/);
-  expectErr('兩棟建築地基重疊', (L) => { L.buildings[1].footprint = L.buildings[0].footprint ? L.buildings[0].footprint.map((p) => [p[0] + 30, p[1]]) : undefined; L.buildings[1].x = L.buildings[0].x + 60; }, /重疊/);
+  expectErr('兩棟建築地基重疊', (L) => { const b0 = L.buildings[0], b1 = L.buildings[1]; b1.footprint = b0.footprint ? b0.footprint.map((p) => [p[0] + 30, p[1]]) : undefined; if (!b0.footprint) { b1.x = b0.x + 60; b1.y = b0.y; } }, /重疊/);
   expectErr('一道牆把庭院切成兩半', (L) => { L.terrain.blocked.push({ id: 'cut', kind: 'wall', poly: [[1650, 400], [1950, 400], [1950, 1800], [1650, 1800]] }); }, /走不到/);
   expectErr('走廊被擠到 < 160px', (L) => { L.props.push({ id: 'squeeze_a', x: 1560, y: 1170, radius: 100 }, { id: 'squeeze_b', x: 1560, y: 1320, radius: 100 }); }, /最窄處|站不住|走不到/);
   expectErr('缺少必要欄位', (L) => { delete L.buildings[2].door; }, /door/);

@@ -5,7 +5,7 @@
 
 ## 座標與單位
 
-- 世界尺寸預設 3072 × 1920（`world.w/h`）。所有座標是世界像素。
+- 世界尺寸預設 **4096 × 2560**（`world.w/h`，V346 起；已上線的第 1、4 章是依舊畫作對齊的 3072×1920，重新出圖後會換成新尺寸）。所有座標是世界像素。
 - 英雄位置＝精靈中心；腳底＝`(x, y + hero.footOff)`，預設 `footOff = 24`、`radius = 20`。
 - 地形、地基、門、NPC 站位、巡邏路點都寫在**地面座標**上（腳底碰到的那個平面）。
 - 建築的錨點 `(x, y)`＝地基**最前面（畫面下方）的角**。
@@ -64,6 +64,8 @@
 | 版面編輯器 | 瀏覽器內拖曳建築／頂點、畫禁區／橋／巡邏、即時檢查、測試路徑、復原、下載 JSON | 開 `http://localhost:8080/tools/town-editor/index.html?ch=1` |
 | 編輯器實測 | 真實瀏覽器操作編輯器 | `node tools/qa/town_editor.js <BASE>` |
 | 主圖拆解 | 融合主圖 → 乾淨地面圖＋每棟建築獨立 RGBA 模組，並做合成還原檢查；`--selftest` 用灰階佈局圖當假主圖驗證整條流程 | `python3 tools/town/decompose.py --selftest`；正式：`--layout ... --master ... [--ground ...]` |
+| 暗黑風格檢查 | 量主圖是否落在遊戲現有暗黑美術（戰鬥地圖、區域背景）的範圍：亮度、亮部、飽和度、平坦區塊（卡通平塗代理）；`--sheet` 產生與遊戲現有美術的並排圖。出圖後、對齊前先跑 | `python3 tools/town/style_check.py 主圖… [--sheet 並排圖.png]` |
+| 其餘章佈局產生器 | 產生第 2、3、5–10 章（4096×2560、含民宅）與第 1、4 章重出圖用的 `layouts/next/` 草稿；`townlayout.mjs --dir next` 可檢查 next/ | `node tools/town/gen_layouts_rest.mjs` |
 | 灰階佈局圖 | 由版面 JSON 畫出構圖參考（給出圖 AI） | `python3 tools/town/render_blockout.py 1 4` |
 | 試點版面產生器 | 重新產生第 1、4 章草稿（會覆蓋手改！編輯器改完後別再跑） | `node tools/town/gen_pilot_layouts.mjs` |
 | 資源清單產生 | 由版面檔產生引擎的預載清單；`--check` 比對是否同步（版面檢查會自動跑） | `node tools/town/gen_layout_index.mjs` |

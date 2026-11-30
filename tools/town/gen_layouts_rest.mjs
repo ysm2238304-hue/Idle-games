@@ -1,15 +1,19 @@
 // 產生其餘 8 章（2、3、5–10）的佈局草稿 assets/towns/layouts/chN.json（status: blockout）。
 // 版型依風格設定書：2 S 型河谷＋雙拱橋、3 南北中殿＋雙翼、5 雙排王道、6 同心圓港灣＋碼頭、7 群島＋木棧道、8 浮空十字、9 四方迴廊圍中庭、10 星軌環形＋中央星象儀。
 // 從第 1、4 章的經驗：出圖 AI 會把走道畫得比佈局圖窄，所以這裡刻意留寬（主要通道 ≥ 220px），建築離邊緣與彼此都拉開。
-// 用法：node tools/town/gen_layouts_rest.mjs [章號…]（預設全部）；產生後請跑 node tools/qa/townlayout.mjs
+// V346：世界放大到 4096×2560（可走面積要不輸舊版），並自動加入民宅（decor）讓主城有「城鎮」的密度。
+// 第 1、4 章（已上線的新版面是依舊畫作對齊的）另外寫到 layouts/next/，作為重新出圖的佈局參考。
+// 用法：node tools/town/gen_layouts_rest.mjs [章號…]（預設全部）；產生後請跑 node tools/qa/townlayout.mjs [--dir next]
 import fs from 'fs';
 import vm from 'vm';
 import { isoDiamond } from '../../src/logic/townGeom.js';
-import { TIERS } from '../../src/logic/townLayout.js';
+import { TIERS, analyzeLayout } from '../../src/logic/townLayout.js';
+import { distToPolyEdge, pointInPoly } from '../../src/logic/townGeom.js';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const OUT = ROOT + 'assets/towns/layouts/';
-const W = 3072, H = 1920;
+const W = 4096, H = 2560;       // 世界尺寸（V346：放大到與舊版相同；原 3072×1920 的座標在下方統一 ×4/3）
+const F = 4 / 3;
 const want = process.argv.slice(2).map(Number);
 
 // 舊章節資料（取名稱、環境色）
@@ -176,23 +180,107 @@ DEF[9] = {
 }
 
 // ───── 輸出 ─────
+const sp = (q) => [Math.round(q[0] * F), Math.round(q[1] * F)];
 const hullPolys = (d) => d.hull.map((poly, i) => ({ id: d.hull.length > 1 ? `zone_${i}` : 'hull', poly }));
+
+/** 確定性亂數 */
+const rng = (seed) => () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+/** 加入民宅：貼近可走區邊緣、離既有建築與門口夠遠、不破壞連通與走廊寬度 */
+function addDecor(L, count, seed) {
+  const rnd = rng(seed);
+  const xs = L.terrain.walkable.flatMap((z) => z.poly.map((q) => q[0])), ys = L.terrain.walkable.flatMap((z) => z.poly.map((q) => q[1]));
+  const bb = { x1: Math.min(...xs), x2: Math.max(...xs), y1: Math.min(...ys), y2: Math.max(...ys) };
+  const base = analyzeLayout(L);
+  const baseMin = base.stats.minCorridorPx || 0;
+  let placed = 0, attempts = 0, heavy = 0;
+  while (placed < count && attempts < 6000 && heavy < 60) {
+    attempts++;
+    const x = Math.round(bb.x1 + rnd() * (bb.x2 - bb.x1)), y = Math.round(bb.y1 + rnd() * (bb.y2 - bb.y1));
+    const tier = placed % 3 === 2 ? 'M' : 'S';
+    const [fw, fd] = TIERS[tier].foot;
+    const fp = isoDiamond(x, y, fw, fd);
+    const walk = (px, py) => L.terrain.walkable.some((z) => pointInPoly(px, py, z.poly)) && !(L.terrain.blocked || []).some((z) => pointInPoly(px, py, z.poly) && !(L.terrain.bridges || []).some((b) => pointInPoly(px, py, b.poly)));
+    // 地基四角與外擴 70px 的點都要在可走區內
+    const probes = [...fp, [x, y - fd / 2], [x, y + 70], [x - fw / 2 - 70, y - fd / 2], [x + fw / 2 + 70, y - fd / 2]];
+    if (!probes.every(([px, py]) => walk(px, py))) continue;
+    // 要靠近可走區邊緣（民宅在外圍，中央留給主路與廣場）
+    const edge = Math.min(...L.terrain.walkable.map((z) => distToPolyEdge(x, y - fd / 2, z.poly)));
+    if (edge < 110 || edge > 760) continue;
+    // 離既有建築地基 ≥ 260、離門口 ≥ 300、離出生點 ≥ 500
+    let ok = true;
+    for (const b of L.buildings) {
+      const bp = b.footprint || isoDiamond(b.x, b.y, ...TIERS[b.tier].foot);
+      const d = Math.min(...fp.map(([px, py]) => distToPolyEdge(px, py, bp)), ...bp.map(([px, py]) => distToPolyEdge(px, py, fp)));
+      if (pointInPoly(x, y - fd / 2, bp) || d < 220) { ok = false; break; }
+      if (b.door && Math.hypot(b.door.x - x, b.door.y - y) < 260) { ok = false; break; }
+    }
+    if (!ok || Math.hypot(L.spawn.x - x, L.spawn.y - y) < 500) continue;
+    const id = `house_${placed + 1}`;
+    const cand = { id, role: 'decor', tier, module: id, skin: 'default', x, y, collide: true, label: { x, y: y - TIERS[tier].art[1], text: '民宅' } };
+    L.buildings.push(cand);
+    heavy++;
+    const r = analyzeLayout(L);
+    if (r.errors.length || (r.stats.minCorridorPx || 0) < Math.min(baseMin, 112)) { L.buildings.pop(); continue; }
+    placed++;
+  }
+  return placed;
+}
+
 for (const ch of Object.keys(DEF).map(Number)) {
   if (want.length && !want.includes(ch)) continue;
   const d = DEF[ch], td = legacy(ch);
-  const bs = Object.entries(d.b).map(([id, [x, y]]) => building(td, id, x, y));
+  const bs = Object.entries(d.b).map(([id, [x, y]]) => building(td, id, ...sp([x, y])));
   const L = {
     version: 1, chapter: ch, name: td.name, status: 'blockout', archetype: d.type,
     world: { w: W, h: H }, art: { master: null, ground: null },
     atmosphere: { ambient: hex(td.ambientColor), particle: hex(td.particleColor), light: { angle: 315, shadowLen: 0.2, shadowAlpha: 0.4 }, fog: { color: '#000000', alpha: 0 }, fx: [] },
     hero: { radius: 20, footOff: 24 },
-    spawn: { x: d.spawn[0], y: d.spawn[1] },
-    terrain: { walkable: hullPolys(d), blocked: d.blocked, bridges: d.bridges },
+    spawn: { x: sp(d.spawn)[0], y: sp(d.spawn)[1] },
+    terrain: {
+      walkable: hullPolys(d).map((z) => ({ ...z, poly: z.poly.map(sp) })),
+      blocked: d.blocked.map((z) => ({ ...z, poly: z.poly.map(sp) })),
+      bridges: d.bridges.map((z) => ({ ...z, poly: z.poly.map(sp) })),
+    },
     buildings: bs, covers: [], props: [],
-    patrols: d.patrols.map((path, i) => ({ id: `patrol_${i + 1}`, npc: `patrol_${i + 1}`, path })),
-    npcSpots: d.npc.map(([x, y], i) => ({ id: `npc_${i + 1}`, x, y })),
-    exits: [{ id: 'gate', x: d.exit[0], y: d.exit[1], to: 'battle' }],
+    patrols: d.patrols.map((path, i) => ({ id: `patrol_${i + 1}`, npc: `patrol_${i + 1}`, path: path.map(sp) })),
+    npcSpots: d.npc.map((q, i) => { const [x, y] = sp(q); return { id: `npc_${i + 1}`, x, y }; }),
+    exits: [{ id: 'gate', x: sp(d.exit)[0], y: sp(d.exit)[1], to: 'battle' }],
   };
+  const n = addDecor(L, 8, ch * 7919);
   fs.writeFileSync(`${OUT}ch${ch}.json`, JSON.stringify(L, null, 1));
-  console.log(`ch${ch} ${td.name}（${d.type}）：${bs.length} 棟`);
+  console.log(`ch${ch} ${td.name}（${d.type}）：${bs.length} 棟＋民宅 ${n}`);
+}
+
+// ───── 第 1、4 章：依已上線（已對齊舊畫作）的版面放大，寫到 layouts/next/ 當重新出圖的佈局參考 ─────
+// 舊畫作的可走面積只有舊版主城的 27%／33%，所以不是等比放大，而是把外框往外撐（x、y 不同倍率），建築地基大小不變 → 更多開闊地面與街道。
+const AFF = { 1: { x0: 270, y0: 470, sx: 1.40, sy: 1.6, ox: 250, oy: 220 }, 4: { x0: 340, y0: 314, sx: 1.5, sy: 1.62, ox: 240, oy: 80, dy: -120 } };   // dy：建築、巡邏、NPC 另外往後（上）退，讓平台前緣留出走道
+for (const ch of [1, 4]) {
+  if (want.length && !want.includes(ch)) continue;
+  const A = JSON.parse(fs.readFileSync(`${OUT}ch${ch}.json`, 'utf8'));
+  if (A.world.w === W) continue; // 已經是新尺寸（不是舊的已對齊版）
+  const a = AFF[ch];
+  const sp2 = (q) => [Math.round((q[0] - a.x0) * a.sx + a.ox), Math.round((q[1] - a.y0) * a.sy + a.oy)];
+  const td = legacy(ch);
+  const kept = A.buildings.filter((b) => b.role !== 'decor');
+  const dy = a.dy || 0, spd = (q) => { const r = sp2(q); return [r[0], r[1] + dy]; };
+  const bs = kept.map((b) => building(td, b.role === 'landmark' ? 'landmark' : b.id, ...spd([b.x, b.y])));
+  const N = {
+    version: 1, chapter: ch, name: td.name, status: 'blockout', archetype: A.archetype || (ch === 1 ? 'L 型堡壘庭院' : '三層火山階梯'),
+    world: { w: W, h: H }, art: { master: null, ground: null }, atmosphere: { ...A.atmosphere, fx: [] }, hero: { radius: 20, footOff: 24 },
+    spawn: { x: sp2([A.spawn.x, A.spawn.y])[0], y: sp2([A.spawn.x, A.spawn.y])[1] },
+    terrain: {
+      walkable: A.terrain.walkable.map((z) => ({ ...z, poly: z.poly.map(sp2) })),
+      blocked: (A.terrain.blocked || []).map((z) => ({ ...z, poly: z.poly.map(sp2) })),
+      bridges: (A.terrain.bridges || []).map((z) => ({ ...z, poly: z.poly.map(sp2) })),
+    },
+    buildings: bs, covers: [], props: [],
+    patrols: A.patrols.map((p) => ({ id: p.id, npc: p.npc, path: p.path.map(spd) })),
+    npcSpots: (A.npcSpots || []).map((n) => { const [x, y] = spd([n.x, n.y]); return { id: n.id, x, y }; }),
+    exits: A.exits.map((e) => { const [x, y] = sp2([e.x, e.y]); return { ...e, x, y }; }),
+  };
+  fs.mkdirSync(OUT + 'next/', { recursive: true });
+  const dn = addDecor(N, 8, ch * 104729);
+  fs.writeFileSync(`${OUT}next/ch${ch}.json`, JSON.stringify(N, null, 1));
+  console.log(`next/ch${ch} ${td.name}：${bs.length} 棟（含民宅 ${dn}）`);
 }
