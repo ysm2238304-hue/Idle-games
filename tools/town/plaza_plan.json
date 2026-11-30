@@ -1,38 +1,210 @@
 {
   "_說明": "王都廣場（深淵裂隙環形廣場）佈局計畫。座標單位＝『廣場主圖像素』：整個廣場是 4000×2500，由 5 張 2000×1250 的出圖拼成（四象限＋中央蓋圖）；放大 ×2.048 後世界 8192×5120。",
-  "canvas": [4000, 2500],
+  "canvas": [
+    4000,
+    2500
+  ],
   "worldScale": 2.048,
-  "center": [2000, 1250],
-  "centerBox": [1000, 625, 3000, 1875],
-  "walkEllipse": { "rx": 1880, "ry": 1120 },
-  "promenade": { "rx": 450, "ry": 240 },
-  "rift": { "rx": 200, "ry": 120 },
-  "arrival": { "x": 2000, "y": 2180, "rx": 300, "ry": 110, "_說明": "登入落點：引擎畫發光圓台，不要畫進主圖（它在南北縫線上）" },
+  "center": [
+    2000,
+    1250
+  ],
+  "centerBox": [
+    1000,
+    625,
+    3000,
+    1875
+  ],
+  "walkEllipse": {
+    "rx": 1880,
+    "ry": 1120
+  },
+  "promenade": {
+    "rx": 450,
+    "ry": 240
+  },
+  "rift": {
+    "rx": 200,
+    "ry": 120
+  },
+  "arrival": {
+    "x": 2000,
+    "y": 2180,
+    "rx": 300,
+    "ry": 110,
+    "_說明": "登入落點：引擎畫發光圓台，不要畫進主圖（它在南北縫線上）"
+  },
   "facilities": [
-    { "id": "hall",     "fn": "gimmick",        "label": "深淵議事廳",   "tier": "L", "x": 2000, "y": 905,  "role": "landmark", "note": "公告、組隊、之後的榜單" },
-    { "id": "temple",   "fn": "drawer_skills",  "label": "技能神殿",     "tier": "L", "x": 2527, "y": 959 },
-    { "id": "smith",    "fn": "drawer_upgrade", "label": "裂隙鍛造所",   "tier": "M", "x": 2808, "y": 1184 },
-    { "id": "alchemy",  "fn": "modal_alchemy",  "label": "餘燼煉金坊",   "tier": "M", "x": 2710, "y": 1440 },
-    { "id": "market",   "fn": "modal_market",   "label": "萬界市集",     "tier": "M", "x": 2280, "y": 1607 },
-    { "id": "bounty",   "fn": "modal_bounty",   "label": "懸賞公告碑",   "tier": "S", "x": 1720, "y": 1607 },
-    { "id": "vault",    "fn": "drawer_bag",     "label": "深淵金庫",     "tier": "L", "x": 1290, "y": 1440 },
-    { "id": "altar",    "fn": "drawer_rebirth", "label": "輪迴祭壇",     "tier": "M", "x": 1192, "y": 1184 },
-    { "id": "waypoint", "fn": "open_waypoint",  "label": "星門傳送陣",   "tier": "S", "x": 1473, "y": 959, "role": "waypoint" }
+    {
+      "id": "hall",
+      "fn": "gimmick",
+      "label": "深淵議事廳",
+      "tier": "M",
+      "x": 2000,
+      "y": 950,
+      "role": "landmark",
+      "note": "公告、組隊、之後的榜單"
+    },
+    {
+      "id": "temple",
+      "fn": "drawer_skills",
+      "label": "技能神殿",
+      "tier": "L",
+      "x": 2450,
+      "y": 985
+    },
+    {
+      "id": "smith",
+      "fn": "drawer_upgrade",
+      "label": "裂隙鍛造所",
+      "tier": "M",
+      "x": 2689,
+      "y": 1184
+    },
+    {
+      "id": "alchemy",
+      "fn": "modal_alchemy",
+      "label": "餘燼煉金坊",
+      "tier": "M",
+      "x": 2606,
+      "y": 1440
+    },
+    {
+      "id": "market",
+      "fn": "modal_market",
+      "label": "萬界市集",
+      "tier": "M",
+      "x": 2239,
+      "y": 1607
+    },
+    {
+      "id": "bounty",
+      "fn": "modal_bounty",
+      "label": "懸賞公告碑",
+      "tier": "S",
+      "x": 1761,
+      "y": 1607
+    },
+    {
+      "id": "vault",
+      "fn": "drawer_bag",
+      "label": "深淵金庫",
+      "tier": "L",
+      "x": 1394,
+      "y": 1440
+    },
+    {
+      "id": "altar",
+      "fn": "drawer_rebirth",
+      "label": "輪迴祭壇",
+      "tier": "M",
+      "x": 1311,
+      "y": 1184
+    },
+    {
+      "id": "waypoint",
+      "fn": "open_waypoint",
+      "label": "星門傳送陣",
+      "tier": "S",
+      "x": 1550,
+      "y": 985,
+      "role": "waypoint"
+    }
   ],
   "gates": [
-    { "chapter": 1,  "x": 1110, "y": 2190, "label": "第 1 章 曙光哨站門" },
-    { "chapter": 2,  "x": 458,  "y": 1775, "label": "第 2 章 菌菇黑市門" },
-    { "chapter": 3,  "x": 281,  "y": 991,  "label": "第 3 章 聖骨禮拜堂門" },
-    { "chapter": 4,  "x": 636,  "y": 607,  "label": "第 4 章 熔爐要塞門" },
-    { "chapter": 5,  "x": 1248, "y": 344,  "label": "第 5 章 魔獄王庭門" },
-    { "chapter": 6,  "x": 2752, "y": 344,  "label": "第 6 章 極光冰晶門" },
-    { "chapter": 7,  "x": 3364, "y": 607,  "label": "第 7 章 翠玉水寨門" },
-    { "chapter": 8,  "x": 3719, "y": 991,  "label": "第 8 章 浮空城門" },
-    { "chapter": 9,  "x": 3542, "y": 1775, "label": "第 9 章 薔薇修道院門" },
-    { "chapter": 10, "x": 2890, "y": 2190, "label": "第 10 章 星辰聖域門" }
+    {
+      "chapter": 1,
+      "x": 1110,
+      "y": 2190,
+      "label": "第 1 章 曙光哨站門"
+    },
+    {
+      "chapter": 2,
+      "x": 458,
+      "y": 1775,
+      "label": "第 2 章 菌菇黑市門"
+    },
+    {
+      "chapter": 3,
+      "x": 281,
+      "y": 991,
+      "label": "第 3 章 聖骨禮拜堂門"
+    },
+    {
+      "chapter": 4,
+      "x": 636,
+      "y": 607,
+      "label": "第 4 章 熔爐要塞門"
+    },
+    {
+      "chapter": 5,
+      "x": 1248,
+      "y": 344,
+      "label": "第 5 章 魔獄王庭門"
+    },
+    {
+      "chapter": 6,
+      "x": 2752,
+      "y": 344,
+      "label": "第 6 章 極光冰晶門"
+    },
+    {
+      "chapter": 7,
+      "x": 3364,
+      "y": 607,
+      "label": "第 7 章 翠玉水寨門"
+    },
+    {
+      "chapter": 8,
+      "x": 3719,
+      "y": 991,
+      "label": "第 8 章 浮空城門"
+    },
+    {
+      "chapter": 9,
+      "x": 3542,
+      "y": 1775,
+      "label": "第 9 章 薔薇修道院門"
+    },
+    {
+      "chapter": 10,
+      "x": 2890,
+      "y": 2190,
+      "label": "第 10 章 星辰聖域門"
+    }
   ],
   "pavilions": [
-    [1560, 440], [2440, 440], [780, 760], [3220, 760],
-    [780, 1740], [3220, 1740], [1500, 2060], [2500, 2060]
+    [
+      1560,
+      440
+    ],
+    [
+      2440,
+      440
+    ],
+    [
+      780,
+      760
+    ],
+    [
+      3220,
+      760
+    ],
+    [
+      780,
+      1740
+    ],
+    [
+      3220,
+      1740
+    ],
+    [
+      1500,
+      2060
+    ],
+    [
+      2500,
+      2060
+    ]
   ]
 }

@@ -59,7 +59,7 @@ if __name__ == '__main__':
     if sheet:
         # 並排比較圖：每張候選圖旁邊放遊戲現有的舊版主城背景與戰鬥地圖，用眼睛確認調性
         F = ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', 22)
-        ref_imgs = [os.path.join(ROOT, 'assets/bg/town_ch1.webp'), os.path.join(ROOT, 'assets/bg/map_3.jpg')]
+        ref_imgs = [os.path.join(ROOT, 'assets/towns/new/ch4/master.webp'), os.path.join(ROOT, 'assets/bg/map_3.jpg')]   # 現行主城主圖（V350 起舊版 town_chN 已刪除）與戰鬥地圖
         W, H = 640, 400; rows = []
         for p in args:
             row = Image.new('RGB', (W * 3 + 20, H + 34), (20, 20, 20)); d = ImageDraw.Draw(row)
