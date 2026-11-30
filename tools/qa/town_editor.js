@@ -12,10 +12,10 @@ const [,, BASE, SHOTS] = process.argv;
   rec('載入第 1 章：建築清單與檢查結果出現', r0.b === 9 && r0.list === 9 && r0.err === 0, JSON.stringify(r0));
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/editor_ch1.png` });
   // 真實滑鼠：在畫布上點選鐵匠鋪並拖曳
-  const pos = await p.evaluate(() => { const e = window.__editor; const bd = e.L.buildings.find((x) => x.id === 'smith'); const r = document.getElementById('cv').getBoundingClientRect(); return { x: r.left + e.view.x + (bd.x) * e.view.s, y: r.top + e.view.y + (bd.y - 60) * e.view.s, ox: bd.x, oy: bd.y, s: e.view.s }; });
+  const pos = await p.evaluate(() => { const e = window.__editor; const bd = e.L.buildings.find((x) => x.id === 'smith'); const r = document.getElementById('cv').getBoundingClientRect(); return { doff: bd.door.x - bd.x, x: r.left + e.view.x + (bd.x) * e.view.s, y: r.top + e.view.y + (bd.y - 60) * e.view.s, ox: bd.x, oy: bd.y, s: e.view.s }; });
   await p.mouse.move(pos.x, pos.y); await p.mouse.down(); await p.mouse.move(pos.x + 120 * pos.s, pos.y + 40 * pos.s, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(400);
-  const r1 = await p.evaluate(() => { const bd = window.__editor.L.buildings.find((x) => x.id === 'smith'); return { x: bd.x, y: bd.y, doorMoved: bd.door.x - bd.x, sel: window.__editor.sel }; });
-  rec('拖曳建築：座標改變、門跟著走、保持選取', r1.x > pos.ox + 100 && r1.y > pos.oy + 20 && r1.doorMoved === 0 && r1.sel?.id === 'smith', JSON.stringify(r1));
+  const r1 = await p.evaluate(() => { const bd = window.__editor.L.buildings.find((x) => x.id === 'smith'); return { x: bd.x, y: bd.y, doorOff: bd.door.x - bd.x, sel: window.__editor.sel }; });
+  rec('拖曳建築：座標改變、門跟著走、保持選取', r1.x > pos.ox + 100 && r1.y > pos.oy + 20 && r1.doorOff === pos.doff && r1.sel?.id === 'smith', JSON.stringify(r1));
   // 外觀輪廓：建立、拖曳頂點
   await p.click('#bOl'); await p.waitForTimeout(250);
   const ol0 = await p.evaluate(() => { const b = window.__editor.L.buildings.find((x) => x.id === 'smith'); return b.outline ? b.outline.map((q) => [...q]) : null; });

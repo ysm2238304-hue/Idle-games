@@ -1,11 +1,19 @@
 // V344 主城重構：導航格 + A* + 路徑平滑。純邏輯（不依賴 Phaser），可在 Node 內做全點對可達測試。
 // canStand(x, y) 由呼叫端提供：回傳「英雄站在這個座標是否合法」。導航格只是把它在固定間隔上取樣。
 
-export function buildNavGrid(w, h, cell, canStand) {
+/**
+ * opts.conservative：格子中心與四邊中點都要可站（新版面模式用；比格子窄的細縫不會被當成通道）。
+ * 舊版主城資料有很多細縫與站在碰撞體邊緣的互動點，維持只取中心（保守取樣會讓部分互動點被判定走不到）。
+ */
+export function buildNavGrid(w, h, cell, canStand, opts = {}) {
   const cols = Math.ceil(w / cell), rows = Math.ceil(h / cell);
   const data = new Uint8Array(cols * rows);
+  const hf = cell / 2;
   for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) data[r * cols + c] = canStand((c + 0.5) * cell, (r + 0.5) * cell) ? 1 : 0;
+    for (let c = 0; c < cols; c++) {
+      const x = (c + 0.5) * cell, y = (r + 0.5) * cell;
+      data[r * cols + c] = canStand(x, y) && (!opts.conservative || (canStand(x - hf, y) && canStand(x + hf, y) && canStand(x, y - hf) && canStand(x, y + hf))) ? 1 : 0;
+    }
   }
   return { w, h, cell, cols, rows, data, canStand };
 }

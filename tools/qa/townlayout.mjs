@@ -9,6 +9,12 @@ const want = process.argv.slice(2).map(Number);
 const files = fs.readdirSync(DIR).filter((f) => /^ch\d+\.json$/.test(f)).sort((a, b) => parseInt(a.slice(2)) - parseInt(b.slice(2)))
   .filter((f) => !want.length || want.includes(parseInt(f.slice(2))));
 let bad = false; const out = [];
+{
+  // 引擎資源清單必須與版面檔同步
+  const { spawnSync } = await import('child_process');
+  const r = spawnSync('node', [new URL('../town/gen_layout_index.mjs', import.meta.url).pathname, '--check'], { encoding: 'utf8' });
+  if (r.status === 0) out.push('ok   引擎資源清單 layoutIndex.js 與版面檔同步'); else { bad = true; out.push('FAIL 引擎資源清單 layoutIndex.js 與版面檔不同步：' + (r.stderr || '').trim()); }
+}
 
 // ── 自我檢驗：故意弄壞版面，確認檢查器真的抓得到問題（避免「全部通過」其實是檢查器壞了）──
 {
@@ -20,9 +26,9 @@ let bad = false; const out = [];
     if (!hit) { bad = true; out.push(`FAIL 自我檢驗「${name}」沒被抓到`); } else out.push(`ok   自我檢驗「${name}」`);
   };
   expectErr('門被蓋在建築地基裡', (L) => { const b = L.buildings[0]; b.door = { x: b.x, y: b.y - 60, facing: 'S' }; }, /站不住/);
-  expectErr('兩棟建築地基重疊', (L) => { L.buildings[1].x = L.buildings[0].x + 60; }, /重疊/);
-  expectErr('一道牆把庭院切成兩半', (L) => { L.terrain.blocked.push({ id: 'cut', kind: 'wall', poly: [[1700, 400], [1900, 400], [1900, 1800], [1700, 1800]] }); }, /走不到/);
-  expectErr('走廊被擠到 < 160px', (L) => { L.buildings.find((b) => b.id === 'guild').x = 1300; L.buildings.find((b) => b.id === 'beacon').x = 1300; L.buildings.find((b) => b.id === 'beacon').y = 1000; }, /最窄處|重疊|站不住/);
+  expectErr('兩棟建築地基重疊', (L) => { L.buildings[1].footprint = L.buildings[0].footprint ? L.buildings[0].footprint.map((p) => [p[0] + 30, p[1]]) : undefined; L.buildings[1].x = L.buildings[0].x + 60; }, /重疊/);
+  expectErr('一道牆把庭院切成兩半', (L) => { L.terrain.blocked.push({ id: 'cut', kind: 'wall', poly: [[1650, 400], [1950, 400], [1950, 1800], [1650, 1800]] }); }, /走不到/);
+  expectErr('走廊被擠到 < 160px', (L) => { L.props.push({ id: 'squeeze_a', x: 1560, y: 1170, radius: 100 }, { id: 'squeeze_b', x: 1560, y: 1320, radius: 100 }); }, /最窄處|站不住|走不到/);
   expectErr('缺少必要欄位', (L) => { delete L.buildings[2].door; }, /door/);
 }
 for (const f of files) {

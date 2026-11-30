@@ -6,7 +6,7 @@
   --master   融合主圖（任意尺寸，會縮放到世界尺寸 3072x1920）
   --ground   選填：出圖 AI 另外產生的「移除建築後」地面圖。沒給就用內建補洞（只適合先看流程，正式請用 AI 版本）
 輸出（--out，預設 assets/towns/new/chN/）
-  ground.png、mod_<id>.png、composite.png、diff.png（差異 ×4 放大）；並把 art.master/art.ground 與每棟建築的 sprite 資訊寫回版面檔
+  ground.webp（只有給 --ground 時）、mod_<id>.webp；_debug/ 內有 ground_auto.png（內建補洞，僅供參考）、composite.png、diff.png（差異 ×4 放大）；並把 art.master/art.ground 與每棟建築的 sprite 資訊寫回版面檔
 檢查：合成還原（地面＋模組 疊回去）與主圖的差異，建築內部應 ≈ 0，建築周圍補洞區域在容許範圍內。
 
 用法
@@ -118,7 +118,12 @@ def decompose(layout_path, master_path, ground_path, out_dir, synthetic=False, w
     else:
         ground = fill_ground(master, holes)
         ground_src = 'auto'
-    Image.fromarray(ground).save(os.path.join(out_dir, 'ground.png'))
+    dbg = os.path.join(out_dir, '_debug'); os.makedirs(dbg, exist_ok=True)   # 大圖與差異圖放這裡，不進版本庫
+    ground_name = 'ground.webp' if ground_src == 'ai' else 'ground_auto.png'
+    if ground_src == 'ai':
+        Image.fromarray(ground).save(os.path.join(out_dir, ground_name), 'WEBP', quality=90, method=6)
+    else:
+        Image.fromarray(ground).save(os.path.join(dbg, ground_name))
     # 模組
     comp = ground.astype(np.float32)
     for b in sorted([x for x in L['buildings'] if x['id'] in masks], key=lambda x: x['y']):
@@ -129,15 +134,15 @@ def decompose(layout_path, master_path, ground_path, out_dir, synthetic=False, w
         x1, x2, y1, y2 = mx + max(0, xs.min() - 2), mx + min(mw, xs.max() + 3), my + max(0, ys.min() - 2), my + min(mh, ys.max() + 3)
         mm = m[y1 - my:y2 - my, x1 - mx:x2 - mx]
         rgba = np.dstack([master[y1:y2, x1:x2], (mm * 255).astype(np.uint8)])
-        fn = f"mod_{b['id']}.png"
-        Image.fromarray(rgba, 'RGBA').save(os.path.join(out_dir, fn))
+        fn = f"mod_{b['id']}.webp"
+        Image.fromarray(rgba, 'RGBA').save(os.path.join(out_dir, fn), 'WEBP', quality=92, method=6)
         b['sprite'] = {'file': f'{rel}/{fn}', 'ox': int(round(b['x'] - x1)), 'oy': int(round(b['y'] - y1)), 'w': int(x2 - x1), 'h': int(y2 - y1), 'x1': int(x1), 'y1': int(y1)}
         a = mm[..., None]
         comp[y1:y2, x1:x2] = comp[y1:y2, x1:x2] * (1 - a) + master[y1:y2, x1:x2].astype(np.float32) * a
     composite = np.clip(comp, 0, 255).astype(np.uint8)
-    Image.fromarray(composite).save(os.path.join(out_dir, 'composite.png'))
+    Image.fromarray(composite).save(os.path.join(dbg, 'composite.png'))
     diff = np.abs(composite.astype(np.int16) - master.astype(np.int16)).max(axis=2)
-    Image.fromarray(np.clip(diff * 4, 0, 255).astype(np.uint8)).save(os.path.join(out_dir, 'diff.png'))
+    Image.fromarray(np.clip(diff * 4, 0, 255).astype(np.uint8)).save(os.path.join(dbg, 'diff.png'))
     allm = np.zeros((H, W), np.float32)
     for roi in masks.values():
         paste_max(allm, roi)
@@ -152,9 +157,15 @@ def decompose(layout_path, master_path, ground_path, out_dir, synthetic=False, w
         'modules': len(masks), 'ground': ground_src,
     }
     if write_back:
-        L.setdefault('art', {})['master'] = f"{rel}/master.png"
-        L['art']['ground'] = f"{rel}/ground.png"
-        Image.fromarray(master).save(os.path.join(out_dir, 'master.png'))
+        L.setdefault('art', {})
+        mp = os.path.abspath(master_path)
+        if mp.startswith(ROOT + os.sep):
+            L['art']['master'] = os.path.relpath(mp, ROOT).replace(os.sep, '/')
+        else:
+            Image.fromarray(master).save(os.path.join(out_dir, 'master.webp'), 'WEBP', quality=88, method=6)
+            L['art']['master'] = f'{rel}/master.webp'
+        # 地面圖：只有 AI 版（移除建築）才寫進版面；自動補洞版只是糊色參考，不給引擎用
+        L['art']['ground'] = f'{rel}/{ground_name}' if ground_src == 'ai' else None
         json.dump(L, open(layout_path, 'w'), ensure_ascii=False, indent=1)
     return stats
 
@@ -180,7 +191,6 @@ def selftest():
         L2 = json.load(open(lay))
         for b in L2['buildings']:
             sp = b.get('sprite')
-            fn = os.path.join(ROOT, sp['file']) if sp else None
             f2 = os.path.join(tmp, f'out{n}', os.path.basename(sp['file'])) if sp else None
             im = Image.open(f2) if f2 and os.path.exists(f2) else None
             if im is None or im.mode != 'RGBA' or np.array(im)[..., 3].min() != 0 or np.array(im)[..., 3].max() != 255:

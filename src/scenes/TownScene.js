@@ -1,24 +1,27 @@
-import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=344';
-import { CameraZoomHelper } from './CameraZoomHelper.js?v=344';
-import { TOWN_CH1 } from '../data/towns/ch1.js?v=344';
-import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=344';
-import { npcGaitStep } from '../town/npcGait.js?v=344';
-import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=344';
-import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=344';
-import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=344';
-import { TOWN_CH2 } from '../data/towns/ch2.js?v=344';
-import { TOWN_CH3 } from '../data/towns/ch3.js?v=344';
-import { TOWN_CH4 } from '../data/towns/ch4.js?v=344';
-import { TOWN_CH5 } from '../data/towns/ch5.js?v=344';
-import { TOWN_CH6 } from '../data/towns/ch6.js?v=344';
-import { TOWN_CH7 } from '../data/towns/ch7.js?v=344';
-import { TOWN_CH8 } from '../data/towns/ch8.js?v=344';
-import { TOWN_CH9 } from '../data/towns/ch9.js?v=344';
-import { TOWN_CH10 } from '../data/towns/ch10.js?v=344';
-import { formatNum } from '../logic/statCalc.js?v=344';
-import { buildNavGrid, findPath, nearestReachable, segmentClear } from '../logic/townNav.js?v=344';
-import { TownDebug } from '../town/TownDebug.js?v=344';
-import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta } from '../data/pets.js?v=344';
+import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=345';
+import { CameraZoomHelper } from './CameraZoomHelper.js?v=345';
+import { TOWN_CH1 } from '../data/towns/ch1.js?v=345';
+import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=345';
+import { npcGaitStep } from '../town/npcGait.js?v=345';
+import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=345';
+import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=345';
+import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=345';
+import { TOWN_CH2 } from '../data/towns/ch2.js?v=345';
+import { TOWN_CH3 } from '../data/towns/ch3.js?v=345';
+import { TOWN_CH4 } from '../data/towns/ch4.js?v=345';
+import { TOWN_CH5 } from '../data/towns/ch5.js?v=345';
+import { TOWN_CH6 } from '../data/towns/ch6.js?v=345';
+import { TOWN_CH7 } from '../data/towns/ch7.js?v=345';
+import { TOWN_CH8 } from '../data/towns/ch8.js?v=345';
+import { TOWN_CH9 } from '../data/towns/ch9.js?v=345';
+import { TOWN_CH10 } from '../data/towns/ch10.js?v=345';
+import { formatNum } from '../logic/statCalc.js?v=345';
+import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=345';
+import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=345';
+import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=345';
+import { buildCollision, validateLayout } from '../logic/townLayout.js?v=345';
+import { TownDebug } from '../town/TownDebug.js?v=345';
+import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta } from '../data/pets.js?v=345';
 
 const TOWN_REGISTRY = {
   0: TOWN_CH1,
@@ -67,6 +70,30 @@ export class TownScene extends Phaser.Scene {
     if (data?.callbacks) this.callbacks = data.callbacks;
     const chIdx = data?.chapterIdx ?? 0;
     this.townData = TOWN_REGISTRY[chIdx] || TOWN_CH1;
+    this._baseTownData = this.townData;
+    // V344：有版面資料的章節走「融合主圖＋建築模組」新版主城；?town=legacy 或載入失敗時退回舊版
+    let forceLegacy = !!data?.forceLegacy;
+    try { if (new URLSearchParams(window.location.search).get('town') === 'legacy' || window.localStorage.getItem('townLegacy') === '1') forceLegacy = true; } catch (e) { /* 無法讀取就用預設 */ }
+    this._layoutInfo = !forceLegacy ? (TOWN_LAYOUTS[chIdx] || null) : null;
+    this._layoutMode = false;
+    this.layout = null; this.layoutCol = null; this.layoutDepth = null; this.layoutBuildings = [];
+    this._bldClick = null;
+  }
+
+  _initLayoutMode() {
+    const li = this._layoutInfo;
+    try {
+      const L = this.cache.json.get(`town_layout_json_ch${li.chapter}`);
+      if (!L || validateLayout(L).length || !this.textures.exists(`town_layout_ch${li.chapter}`)) return false;
+      this.layout = L;
+      this.layoutCol = buildCollision(L);
+      this.townData = adaptTownData(this._baseTownData, L, li.ground);
+      this._layoutMode = true;
+      return true;
+    } catch (e) {
+      console.warn('[TownScene] 新版主城初始化失敗，退回舊版', e);
+      return false;
+    }
   }
 
   preload() {
@@ -85,24 +112,33 @@ export class TownScene extends Phaser.Scene {
     if (!this.textures.exists('town_waypoint_circle')) {
       this.load.image('town_waypoint_circle', './assets/ui/town_waypoint_circle.png?v=227');
     }
-    if (!this.textures.exists(td.bgKey)) {
+    if (this._layoutInfo) {
+      const li = this._layoutInfo;
+      if (!this.cache.json.exists(`town_layout_json_ch${li.chapter}`)) this.load.json(`town_layout_json_ch${li.chapter}`, li.layout);
+      if (!this.textures.exists(`town_layout_ch${li.chapter}`)) this.load.image(`town_layout_ch${li.chapter}`, li.ground);
+      for (const [id, url] of li.modules) {
+        const k = `town_mod_ch${li.chapter}_${id}`;
+        if (!this.textures.exists(k)) this.load.image(k, url);
+      }
+    }
+    if (!this._layoutInfo && !this.textures.exists(td.bgKey)) {
       this.load.image(td.bgKey, td.bgUrl);
     }
     // v267/v312: 載入新版暗黑 4 獨立地形融合 WebP 建築、專屬演武場與建築式傳送陣
-    if (!this.textures.exists('town_dummy_v287')) {
+    if (!this._layoutInfo && !this.textures.exists('town_dummy_v287')) {
       this.load.image('town_dummy_v287', './assets/towns/town_dummy.webp?v=287');
     }
     const chNum = (td.chapterIdx ?? 0) + 1;
     const arenaKey = td.trainingDummy?.imgKey || `ch${chNum}_arena_v312`;
     const arenaUrl = td.trainingDummy?.imgUrl || `./assets/towns/ch${chNum}_arena.webp?v=312`;
-    if (!this.textures.exists(arenaKey)) {
+    if (!this._layoutInfo && !this.textures.exists(arenaKey)) {
       this.load.image(arenaKey, arenaUrl);
     }
     const wpBldKey = `ch${chNum}_waypoint_v312`;
-    if (!this.textures.exists(wpBldKey)) {
+    if (!this._layoutInfo && !this.textures.exists(wpBldKey)) {
       this.load.image(wpBldKey, `./assets/towns/ch${chNum}_waypoint.webp?v=312`);
     }
-    if (td.modularBuildings || !td.integratedBuildings) {
+    if (!this._layoutInfo && (td.modularBuildings || !td.integratedBuildings)) {
       if (td.landmark?.imgKey && td.landmark?.imgUrl && !this.textures.exists(td.landmark.imgKey)) {
         this.load.image(td.landmark.imgKey, td.landmark.imgUrl);
       }
@@ -135,6 +171,11 @@ export class TownScene extends Phaser.Scene {
   }
 
   create() {
+    if (this._layoutInfo && !this._initLayoutMode()) {
+      // 新版資源沒載入成功：整個場景以舊版重啟（舊版資源會在 preload 載入）
+      this.scene.restart({ chapterIdx: this._baseTownData.chapterIdx ?? 0, callbacks: this.callbacks, forceLegacy: true });
+      return;
+    }
     const td = this.townData;
     this.obstacles = [];
     this.rectObstacles = [];
@@ -180,6 +221,9 @@ export class TownScene extends Phaser.Scene {
       .setDisplaySize(td.mapWidth, td.mapHeight)
       .setDepth(0);
 
+    if (this._layoutMode) {
+      buildLayoutWorld(this, td);
+    } else {
     // 2. 主城章節地標（v283 三層分離架構：獨立 2.5D 地標建築＋Y-Sort＋懸停微光）
     if (td.landmark) {
       const lm = td.landmark;
@@ -333,6 +377,8 @@ export class TownScene extends Phaser.Scene {
       }
     }
 
+    }
+
     // 8. 巡邏衛兵與商販平民（支援靠近停步轉向與點擊/F 互動）
     for (const pt of td.patrols || []) {
       const wps = pt.waypoints || pt.points || [];
@@ -430,6 +476,7 @@ export class TownScene extends Phaser.Scene {
     // v278: 全場景通用滑鼠滾輪縮放引擎（0.55x 全景俯瞰 ↔ 1.45x 近距細看，按 [0] 重置）
     this.cameraZoom = new CameraZoomHelper(this, { minZoom: 0.55, maxZoom: 1.45, defaultZoom: 0.88, step: 0.09, mapWidth: td.mapWidth, mapHeight: td.mapHeight });
 
+    if (!this._layoutMode) {
     // 9.2 全 10 座主城 2.5D「建築式主城傳送陣」（v312 專屬石柱/拱門建築＋地面微光魔法陣）
     const wpX = td.waypoint?.x ?? (td.spawn.x + 225);
     const wpY = td.waypoint?.y ?? (td.spawn.y - 38);
@@ -526,6 +573,8 @@ export class TownScene extends Phaser.Scene {
       data: {},
     });
 
+    }
+
     // 9.5 地面選取光環與 NPC 隨機閒聊氣泡
     this.hoverRing = this.add.image(0, 0, 'fx_glow')
       .setTint(td.ambientColor || 0xfbbf24).setScale(1.15, 0.45).setAlpha(0.55).setDepth(3).setVisible(false);
@@ -585,11 +634,17 @@ export class TownScene extends Phaser.Scene {
       // 若點擊在某個可互動物件附近，設為目標並接近後自動觸發
       let clickedObj = null;
       let bestDist = 115;
-      for (const obj of this.interactables) {
-        const d = Phaser.Math.Distance.Between(wx, wy, obj.x, obj.y - 30);
-        if (d < bestDist) {
-          bestDist = d;
-          clickedObj = obj;
+      if (this._bldClick) {
+        // V344：點在建築模組上（外觀輪廓內）→ 直接以該建築的互動點為目標
+        clickedObj = this._bldClick;
+        this._bldClick = null;
+      } else {
+        for (const obj of this.interactables) {
+          const d = Phaser.Math.Distance.Between(wx, wy, obj.x, obj.y - 30);
+          if (d < bestDist) {
+            bestDist = d;
+            clickedObj = obj;
+          }
         }
       }
       const dest = clickedObj
@@ -614,7 +669,7 @@ export class TownScene extends Phaser.Scene {
       loop: true,
       callback: () => {
         if (!this.scene.isActive('TownScene')) return;
-        const lm = td.landmark;
+        const lm = this._layoutMode ? null : td.landmark;
         if (lm) {
           const ex = lm.x + Phaser.Math.Between(-34, 34);
           const ey = lm.y + Phaser.Math.Between(-18, 12);
@@ -900,6 +955,12 @@ export class TownScene extends Phaser.Scene {
   resolveSafeNpcPos(nx, ny) {
     let x = Number.isFinite(nx) ? nx : (this.townData?.spawn?.x || 2048);
     let y = Number.isFinite(ny) ? ny : (this.townData?.spawn?.y || 1440);
+    if (this._layoutMode) {
+      // 版面模式：NPC 站位由版面資料決定，不再用貼圖碰撞盒推開
+      if (!this._placedNpcPos) this._placedNpcPos = [];
+      this._placedNpcPos.push({ x, y });
+      return { x, y };
+    }
     // v312: 避開新版 2.5D 建築矩形碰撞盒，優先將 NPC 推往建築前方門口安全處
     for (const r of this.rectObstacles || []) {
       const pad = 26;
@@ -1292,6 +1353,7 @@ export class TownScene extends Phaser.Scene {
   }
 
   _isWalkable(x, y, footOff = 20) {
+    if (this._layoutMode) return this.layoutCol.terrainOk(x, y + (footOff === 0 ? 0 : this.layoutCol.hero.footOff));
     const td = this.townData;
     const fy = y + footOff;
     const zones = td?.walkableZones;
@@ -1308,6 +1370,7 @@ export class TownScene extends Phaser.Scene {
   }
 
   _isBlockedByObstacle(x, y, pad = 22) {
+    if (this._layoutMode) return this.layoutCol.obstacleHit(x, y + this.layoutCol.hero.footOff);
     for (const rb of this.rectObstacles || []) {
       if (x > rb.x1 - pad && x < rb.x2 + pad && y > rb.y1 - pad && y < rb.y2 + pad) {
         return true;
@@ -1321,6 +1384,11 @@ export class TownScene extends Phaser.Scene {
   }
 
   _pushOutOfObstacles(x, y, pad = 22) {
+    if (this._layoutMode) {
+      const col = this.layoutCol;
+      const q = col.pushOut(x, y + col.hero.footOff, Math.min(pad, col.hero.radius));
+      return { x: q.x, y: q.y - col.hero.footOff, pushed: q.pushed };
+    }
     let cx = x, cy = y, pushed = false;
     for (let pass = 0; pass < 3; pass++) {
       let moved = false;
@@ -1370,7 +1438,7 @@ export class TownScene extends Phaser.Scene {
   _buildNav() {
     const td = this.townData;
     try {
-      this.nav = buildNavGrid(td.mapWidth, td.mapHeight, 24, (x, y) => this._heroCanStand(x, y));
+      this.nav = buildNavGrid(td.mapWidth, td.mapHeight, this._layoutMode ? 16 : 24, (x, y) => this._heroCanStand(x, y), { conservative: !!this._layoutMode });
     } catch (e) {
       this.nav = null; // 失敗時退回舊的直線移動，不影響進城
     }
@@ -1524,7 +1592,7 @@ export class TownScene extends Phaser.Scene {
       } else mt.stuckT = 0;
     }
 
-    this.hero.setDepth(this.hero.y);
+    this.hero.setDepth(this._layoutMode ? this.layoutDepth.depthFor(this.hero.x, this.hero.y + this.layoutCol.hero.footOff) : this.hero.y);
     if (this.heroShadow) {
       this.heroShadow.setPosition(this.hero.x, this.hero.y + 30);
     }
@@ -1555,6 +1623,7 @@ export class TownScene extends Phaser.Scene {
         const ty = this.hero.y - 16;
         const nx = Phaser.Math.Linear(this.petBuddy.x, tx, 0.11);
         const ny = Phaser.Math.Linear(this.petBuddy.y, ty, 0.11);
+        const pdy = this._layoutMode ? this.layoutDepth.depthFor(nx, ny + this.layoutCol.hero.footOff) : ny;
         const stepX = nx - this.petBuddy.x;
         const moveSpd = Math.hypot(stepX, ny - this.petBuddy.y);
         const moving = moveSpd > 0.45;
@@ -1564,10 +1633,10 @@ export class TownScene extends Phaser.Scene {
         const flip = Math.abs(stepX) > 0.35 ? (stepX < 0) : this.heroFlipX;
         const tilt = moving ? Phaser.Math.Clamp(stepX * 0.04, -0.22, 0.22) : Math.sin(time * 0.003) * 0.04;
 
-        this.petBuddy.setVisible(true).setScale(sxScale, syScale).setFlipX(flip).setRotation(tilt).setPosition(nx, ny - bob).setDepth(ny + 2);
+        this.petBuddy.setVisible(true).setScale(sxScale, syScale).setFlipX(flip).setRotation(tilt).setPosition(nx, ny - bob).setDepth(pdy + 2);
         this.petShadow?.setVisible(true).setPosition(nx, ny + 28).setScale(0.62 - bob * 0.012, 0.24).setDepth(2);
-        this.petAura?.setVisible(true).setTint(pet.tint).setPosition(nx, ny - bob + 4).setScale(0.88 + Math.sin(time * 0.008) * 0.14).setAlpha(moving ? 0.42 : 0.26).setDepth(ny + 1);
-        this.petLabel?.setVisible(true).setText(`${pet.name}${upg > 0 ? ` +${upg}` : ''}`).setColor(rar.color).setPosition(nx, ny - bob - 32).setDepth(ny + 4);
+        this.petAura?.setVisible(true).setTint(pet.tint).setPosition(nx, ny - bob + 4).setScale(0.88 + Math.sin(time * 0.008) * 0.14).setAlpha(moving ? 0.42 : 0.26).setDepth(pdy + 1);
+        this.petLabel?.setVisible(true).setText(`${pet.name}${upg > 0 ? ` +${upg}` : ''}`).setColor(rar.color).setPosition(nx, ny - bob - 32).setDepth(pdy + 4);
 
         if (moving && time >= (this._petTrailAt || 0)) {
           this._petTrailAt = time + 95;
@@ -1796,6 +1865,19 @@ export class TownScene extends Phaser.Scene {
   }
 
   clampNpcToTerrain(nx, ny) {
+    if (this._layoutMode) {
+      // 版面模式：NPC 座標視為腳底（地面）座標
+      const col = this.layoutCol, fo = col.hero.footOff, w = this.townData.mapWidth, h = this.townData.mapHeight;
+      let x = Phaser.Math.Clamp(nx, 180, w - 180), y = Phaser.Math.Clamp(ny, 220, h - 160), hitWall = false;
+      if (!col.terrainOk(x, y)) {
+        hitWall = true;
+        const nw = this.nav ? nearestWalkable(this.nav, x, y - fo, 20) : null;
+        if (nw) { x = nw.x; y = nw.y + fo; }
+      }
+      const q = col.pushOut(x, y, 14);
+      if (q.pushed) { x = q.x; y = q.y; hitWall = true; }
+      return { x, y, hitWall };
+    }
     const td = this.townData;
     let x = Phaser.Math.Clamp(nx, 180, td.mapWidth - 180);
     let y = Phaser.Math.Clamp(ny, 220, td.mapHeight - 160);
@@ -1889,7 +1971,7 @@ export class TownScene extends Phaser.Scene {
         p.spr.setRotation(0);
         p.shadow.setScale(isMoving ? 0.95 + Math.sin(time * 0.014) * 0.08 : 0.95, 0.34);
       }
-      p.spr.setDepth(p.spr.y);
+      p.spr.setDepth(this._layoutMode ? this.layoutDepth.depthFor(p.spr.x, p.spr.y) : p.spr.y);
       if (p.plate) p.plate.setPosition(p.spr.x, p.spr.y - 108);
       if (p.interactObj) {
         p.interactObj.x = p.spr.x;
@@ -1955,7 +2037,7 @@ export class TownScene extends Phaser.Scene {
       } else {
         r.spr.setRotation(0);
       }
-      r.spr.setDepth(r.spr.y);
+      r.spr.setDepth(this._layoutMode ? this.layoutDepth.depthFor(r.spr.x, r.spr.y) : r.spr.y);
       if (r.plate) r.plate.setPosition(r.spr.x, r.spr.y - 112);
       if (r.icon) r.icon.x = r.spr.x;
       if (r.interactObj) {

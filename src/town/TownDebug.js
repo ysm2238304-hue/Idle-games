@@ -46,6 +46,15 @@ export class TownDebug {
     for (const r of s.rectObstacles || []) g.strokeRect(r.x1, r.y1, r.x2 - r.x1, r.y2 - r.y1);
     g.lineStyle(2, 0xfacc15, 0.95);
     for (const o of s.obstacles || []) g.strokeCircle(o.x, o.y, o.radius || 24);
+    if (s._layoutMode) {
+      // 版面模式：建築地基（橘）與外觀輪廓（青虛線感）、道具圓
+      for (const e of s.layoutBuildings || []) {
+        g.lineStyle(3, 0xf59e0b, 1); g.beginPath(); e.poly.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.strokePath();
+        if (e.lb.outline) { g.lineStyle(2, 0x22d3ee, 0.8); g.beginPath(); e.lb.outline.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.strokePath(); }
+      }
+      g.lineStyle(2, 0xfacc15, 0.95);
+      for (const p of s.layout?.props || []) g.strokeCircle(p.x, p.y, p.radius);
+    }
     g.lineStyle(1, 0x4ade80, 0.6);
     for (const i of s.interactables || []) g.strokeCircle(i.x, i.y, i.radius);
     this._navDrawn = true;

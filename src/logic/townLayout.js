@@ -3,8 +3,8 @@
 //
 // 座標系：世界像素（預設 3072×1920）。多邊形 [[x,y],...]。
 // 英雄位置＝精靈中心；腳底（地面接觸點）＝ (x, y + hero.footOff)。所有地形、地基多邊形都在「地面座標」上。
-import { pointInPoly, circleHitsPoly, distToPolyEdge, isoDiamond, movePoly, polyBBox } from './townGeom.js?v=344';
-import { buildNavGrid, clearanceMap, reachableFrom, cellOf, walkableCell } from './townNav.js?v=344';
+import { pointInPoly, circleHitsPoly, distToPolyEdge, isoDiamond, movePoly, polyBBox, pushOutOfPoly } from './townGeom.js?v=345';
+import { buildNavGrid, clearanceMap, reachableFrom, cellOf, walkableCell } from './townNav.js?v=345';
 
 export const LAYOUT_VERSION = 1;
 export const TIERS = {
@@ -93,20 +93,44 @@ export function buildCollision(L) {
   const props = (L.props || []).filter((p) => p.radius > 0).map((p) => ({ x: p.x, y: p.y, r: p.radius }));
   const r = hero.radius;
   const inAny = (x, y, list) => list.some((p) => pointInPoly(x, y, p));
-  const groundOk = (gx, gy) => {
+  /** 只看地形：在可走區內、不在禁區（橋／階梯除外）、在世界範圍內 */
+  const terrainOk = (gx, gy) => {
     if (gx < r || gy < r || gx > L.world.w - r || gy > L.world.h - r) return false;
     if (!inAny(gx, gy, walk)) return false;
     if (inAny(gx, gy, blocked) && !inAny(gx, gy, bridges)) return false;
-    for (const f of feet) {
-      if (gx < f.bb.x1 - r || gx > f.bb.x2 + r || gy < f.bb.y1 - r || gy > f.bb.y2 + r) continue;
-      if (circleHitsPoly(gx, gy, r, f.poly)) return false;
-    }
-    for (const p of props) if (Math.hypot(gx - p.x, gy - p.y) < p.r + r) return false;
     return true;
+  };
+  /** 只看障礙：圓（gx,gy,rad）是否碰到任何建築地基或道具 */
+  const obstacleHit = (gx, gy, rad = r) => {
+    for (const f of feet) {
+      if (gx < f.bb.x1 - rad || gx > f.bb.x2 + rad || gy < f.bb.y1 - rad || gy > f.bb.y2 + rad) continue;
+      if (circleHitsPoly(gx, gy, rad, f.poly)) return true;
+    }
+    for (const p of props) if (Math.hypot(gx - p.x, gy - p.y) < p.r + rad) return true;
+    return false;
+  };
+  const groundOk = (gx, gy) => terrainOk(gx, gy) && !obstacleHit(gx, gy);
+  /** 把圓推出所有地基與道具外（最多 3 輪），回傳 { x, y, pushed } */
+  const pushOut = (gx, gy, rad = r) => {
+    let x = gx, y = gy, pushed = false;
+    for (let pass = 0; pass < 3; pass++) {
+      let moved = false;
+      for (const f of feet) {
+        if (x < f.bb.x1 - rad || x > f.bb.x2 + rad || y < f.bb.y1 - rad || y > f.bb.y2 + rad) continue;
+        const q = pushOutOfPoly(x, y, rad, f.poly);
+        if (q.pushed) { x = q.x; y = q.y; moved = true; pushed = true; }
+      }
+      for (const p of props) {
+        const dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy), m = p.r + rad;
+        if (d < m) { if (d > 0.001) { x = p.x + (dx / d) * m; y = p.y + (dy / d) * m; } else y = p.y + m; moved = true; pushed = true; }
+      }
+      if (!moved) break;
+    }
+    return { x, y, pushed };
   };
   return {
     hero,
-    groundOk,
+    groundOk, terrainOk, obstacleHit, pushOut,
     canStand: (x, y) => groundOk(x, y + hero.footOff),
     feet, walk, blocked, bridges, props,
   };
@@ -117,7 +141,7 @@ export function layoutAnchors(L) {
   const fo = (L.hero && L.hero.footOff) ?? DEFAULT_HERO.footOff;
   const pts = [{ id: 'spawn', kind: 'spawn', x: L.spawn.x, y: L.spawn.y }];
   for (const b of L.buildings || []) if (b.role !== 'decor' && b.door) pts.push({ id: `door:${b.id}`, kind: 'door', x: b.door.x, y: b.door.y - fo });
-  for (const n of L.npcSpots || []) pts.push({ id: `npc:${n.id}`, kind: 'npc', x: n.x, y: n.y - fo });
+  for (const n of L.npcSpots || []) pts.push({ id: `npc:${n.id}`, kind: 'npc', x: n.x, y: n.y + 38 }); // 點擊 NPC 的目的地＝NPC 前方 38px（英雄座標）
   for (const p of L.patrols || []) p.path.forEach((q, i) => pts.push({ id: `patrol:${p.id}#${i}`, kind: 'patrol', x: q[0], y: q[1] - fo }));
   for (const e of L.exits || []) pts.push({ id: `exit:${e.id}`, kind: 'exit', x: e.x, y: e.y - fo });
   return pts;
@@ -131,9 +155,9 @@ export function analyzeLayout(L, opts = {}) {
   const errors = validateLayout(L).map((m) => `格式：${m}`);
   const warnings = [];
   if (errors.length) return { errors, warnings, stats: {}, grid: null, anchors: [] };
-  const cell = opts.cell || 24;
+  const cell = opts.cell || 16;
   const col = buildCollision(L);
-  const grid = buildNavGrid(L.world.w, L.world.h, cell, col.canStand);
+  const grid = buildNavGrid(L.world.w, L.world.h, cell, col.canStand, { conservative: true });
   const anchors = layoutAnchors(L);
   // 1. 錨點必須站得住
   for (const a of anchors) if (!col.canStand(a.x, a.y)) errors.push(`錨點 ${a.id} 站不住（在牆、地基或可走區外）：(${Math.round(a.x)}, ${Math.round(a.y)})`);
@@ -171,6 +195,22 @@ export function analyzeLayout(L, opts = {}) {
     while (lo < hi) { const m = Math.floor((lo + hi + 1) / 2); if (reach(m)) lo = m; else hi = m - 1; }
     return lo;
   };
+  // 瓶頸位置：以「剛好過不去」的門檻泛洪，離錨點最近的那個已到達格子就是卡住的地方附近
+  const bottleneckAt = (a, t) => {
+    const si = cellOf(grid, sp.x, sp.y);
+    const vis = new Uint8Array(grid.cols * grid.rows);
+    const q = [si.r * grid.cols + si.c]; vis[q[0]] = 1;
+    for (let h = 0; h < q.length; h++) {
+      const cur = q[h], cc = cur % grid.cols, cr = (cur / grid.cols) | 0;
+      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nc = cc + dc, nr = cr + dr; if (!walkableCell(grid, nc, nr)) continue;
+        const ni = nr * grid.cols + nc; if (vis[ni] || clr[ni] < t) continue; vis[ni] = 1; q.push(ni);
+      }
+    }
+    let best = null, bd = Infinity;
+    for (const i of q) { const d = Math.hypot(((i % grid.cols) + 0.5) * cell - a.x, (((i / grid.cols) | 0) + 0.5) * cell - a.y); if (d < bd) { bd = d; best = { x: Math.round(((i % grid.cols) + 0.5) * cell), y: Math.round((((i / grid.cols) | 0) + 0.5) * cell) }; } }
+    return best;
+  };
   const r = col.hero.radius;
   // 格子距離 d（到最近不可站格中心）→ 兩側障礙之間可通行寬度 ≈ 2·d·cell + 2·r
   const widthOf = (d) => Math.round(2 * d * cell + 2 * r);
@@ -180,7 +220,7 @@ export function analyzeLayout(L, opts = {}) {
     const w = widthOf(bottleneck(a));
     if (w < minWidth) { minWidth = w; minAnchor = a.id; }
     const need = a.kind === 'door' || a.kind === 'spawn' ? MAIN_CORRIDOR : SIDE_CORRIDOR;
-    if (w < need) warnings.push(`通往 ${a.id} 的最窄處只有約 ${w}px（建議 ≥ ${need}px）`);
+    if (w < need) { const at = bottleneckAt(a, bottleneck(a) + 1); warnings.push(`通往 ${a.id} 的最窄處只有約 ${w}px（建議 ≥ ${need}px）${at ? `，卡在 (${at.x}, ${at.y}) 附近` : ''}`); }
   }
   // 4. 門前空地：門口周圍 R 內要有足夠站位（至少 220×140 約等於半徑 70 的圓）
   for (const b of L.buildings || []) {
@@ -196,8 +236,8 @@ export function analyzeLayout(L, opts = {}) {
     if (a.bb.x2 < b.bb.x1 || b.bb.x2 < a.bb.x1 || a.bb.y2 < b.bb.y1 || b.bb.y2 < a.bb.y1) continue;
     if (a.poly.some(([x, y]) => pointInPoly(x, y, b.poly)) || b.poly.some(([x, y]) => pointInPoly(x, y, a.poly))) errors.push(`建築 ${a.id} 與 ${b.id} 的地基重疊`);
   }
-  // 6. 地基是否在可走區內
-  for (const f of feet) if (!f.poly.every(([x, y]) => col.walk.some((p) => pointInPoly(x, y, p)))) warnings.push(`建築 ${f.id} 的地基有一部分在可走區外（可能貼著城牆或地圖邊界）`);
+  // 6. 建築錨點（地基最前面的角）必須在可走區內或貼著邊（地基背面常常刻意伸進牆裡，不算）
+  for (const b of L.buildings || []) if (b.role !== 'decor' && !col.walk.some((p) => pointInPoly(b.x, b.y, p) || distToPolyEdge(b.x, b.y, p) < 40)) warnings.push(`建築 ${b.id} 的錨點 (${b.x}, ${b.y}) 在可走區外`);
   // 7. 可走面積統計
   let walkable = 0; for (let i = 0; i < grid.data.length; i++) walkable += grid.data[i];
   const stats = { anchors: anchors.length, walkablePct: +(walkable / grid.data.length * 100).toFixed(1), minCorridorPx: Number.isFinite(minWidth) ? minWidth : 0, minCorridorAt: minAnchor, cell };
@@ -205,9 +245,9 @@ export function analyzeLayout(L, opts = {}) {
 }
 
 /** 把版面轉成給 TownScene 用的導航格（英雄座標空間） */
-export function layoutNavGrid(L, cell = 24) {
+export function layoutNavGrid(L, cell = 16) {
   const col = buildCollision(L);
-  return { grid: buildNavGrid(L.world.w, L.world.h, cell, col.canStand), collision: col };
+  return { grid: buildNavGrid(L.world.w, L.world.h, cell, col.canStand, { conservative: true }), collision: col };
 }
 
 export { movePoly };
