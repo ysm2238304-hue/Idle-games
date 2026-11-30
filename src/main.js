@@ -1,28 +1,28 @@
-import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=352';
-import { CLASSES } from './data/classes.js?v=352';
-import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult, setActiveTier } from './data/monsters.js?v=352';
-import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=352';
-import { RANGER_SKILLS } from './data/rangerSkills.js?v=352';
-import { MAGE_SKILLS } from './data/mageSkills.js?v=352';
-import { PALADIN_SKILLS } from './data/paladinSkills.js?v=352';
-import { NECRO_SKILLS } from './data/necroSkills.js?v=352';
-import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=352';
-import { RARITIES } from './data/items.js?v=352';
-import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=352';
-import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=352';
-import { SKILL_MAX_LEVEL } from './logic/skillLevel.js?v=352';
-import { rollRuneDrop, addRune, runeLabel, runeKey } from './logic/runeSystem.js?v=352';
-import { ensureDropFilter, filterRejects, resolveMythicDrop, defaultRuleSet, RULE_SLOTS, RARITY_RANK } from './logic/lootRules.js?v=352';
-import { tickGrowth } from './logic/growth.js?v=352';
-import { equipCosmetic } from './logic/cosmetics.js?v=352';
-import { buildWeeklyRun, buildChallengeRun, canStartWeekly, canStartChallenge, claimWeeklyClear, claimChallengeClear, ensureInstances } from './logic/instances.js?v=352';
-import { recordMonster, recordGear, recordMythic } from './logic/codex.js?v=352';
-import './ui/LootFx.js?v=352';
-import { ensureQuests, claimQuest, claimQuestBonus, claimableQuestCount } from './logic/quests.js?v=352';
-import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, rerollSingleAffix, reforgeItem, generateBlackMarketItem, setLootTier } from './logic/lootGen.js?v=352';
-import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum, getCrystalShopLevel, getCrystalShopCost, getCrystalShopEffect, getSpendableCrystals } from './logic/statCalc.js?v=352';
-import { BALANCE } from './data/balance.js?v=352';
-import { createInitialState, loadGame, saveGame, calcOfflineProgress, migrateSave, sanitizeTier, compactForCloud, expandFromCloud, estimateSaveBytes, CLOUD_DOC_SOFT_LIMIT_BYTES } from './logic/saveSystem.js?v=352';
+import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=353';
+import { CLASSES } from './data/classes.js?v=353';
+import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult, setActiveTier } from './data/monsters.js?v=353';
+import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=353';
+import { RANGER_SKILLS } from './data/rangerSkills.js?v=353';
+import { MAGE_SKILLS } from './data/mageSkills.js?v=353';
+import { PALADIN_SKILLS } from './data/paladinSkills.js?v=353';
+import { NECRO_SKILLS } from './data/necroSkills.js?v=353';
+import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=353';
+import { RARITIES } from './data/items.js?v=353';
+import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=353';
+import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=353';
+import { SKILL_MAX_LEVEL } from './logic/skillLevel.js?v=353';
+import { rollRuneDrop, addRune, runeLabel, runeKey } from './logic/runeSystem.js?v=353';
+import { ensureDropFilter, filterRejects, resolveMythicDrop, defaultRuleSet, RULE_SLOTS, RARITY_RANK } from './logic/lootRules.js?v=353';
+import { tickGrowth } from './logic/growth.js?v=353';
+import { equipCosmetic } from './logic/cosmetics.js?v=353';
+import { buildWeeklyRun, buildChallengeRun, canStartWeekly, canStartChallenge, claimWeeklyClear, claimChallengeClear, ensureInstances } from './logic/instances.js?v=353';
+import { recordMonster, recordGear, recordMythic } from './logic/codex.js?v=353';
+import './ui/LootFx.js?v=353';
+import { ensureQuests, claimQuest, claimQuestBonus, claimableQuestCount } from './logic/quests.js?v=353';
+import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, rerollSingleAffix, reforgeItem, generateBlackMarketItem, setLootTier } from './logic/lootGen.js?v=353';
+import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum, getCrystalShopLevel, getCrystalShopCost, getCrystalShopEffect, getSpendableCrystals } from './logic/statCalc.js?v=353';
+import { BALANCE } from './data/balance.js?v=353';
+import { createInitialState, loadGame, saveGame, calcOfflineProgress, migrateSave, sanitizeTier, compactForCloud, expandFromCloud, estimateSaveBytes, CLOUD_DOC_SOFT_LIMIT_BYTES } from './logic/saveSystem.js?v=353';
 import {
   initCloudAuth,
   signInWithGoogle,
@@ -31,26 +31,27 @@ import {
   loadCloudSave,
   saveCloudData,
   deleteCloudSave,
-} from './auth/firebase.js?v=352';
-import { BattleScene } from './scenes/BattleScene.js?v=352';
-import { TownScene } from './scenes/TownScene.js?v=352';
-import { TOWN_SPLASHES } from './data/towns/splashes.js?v=352';
-import { DashboardUI } from './ui/DashboardUI.js?v=352';
-import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=352';
-import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=352';
-import { UniversalTooltip } from './ui/UniversalTooltip.js?v=352';
-import { SkillSpecModal } from './ui/SkillSpecModal.js?v=352';
-import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=352';
-import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=352';
-import { EndgameModal } from './ui/EndgameModal.js?v=352';
-import { TownBgmEngine } from './audio/TownBgmEngine.js?v=352';
-import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=352';
-import { HudSettingsManager } from './ui/HudSettingsManager.js?v=352';
-import { ShopModal } from './ui/ShopModal.js?v=352';
-import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=352';
-import { ACHIEVEMENTS, getClaimableAchievementCount } from './data/achievements.js?v=352';
-import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, getRerollAllCost, getRerollOneCost, getReforgeCost, reforgeKeptLevel, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=352';
-import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=352';
+} from './auth/firebase.js?v=353';
+import { BattleScene } from './scenes/BattleScene.js?v=353';
+import { TownScene } from './scenes/TownScene.js?v=353';
+import { TOWN_SPLASHES } from './data/towns/splashes.js?v=353';
+import { PLAZA_IDX } from './data/towns/plaza.js?v=353';
+import { DashboardUI } from './ui/DashboardUI.js?v=353';
+import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=353';
+import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=353';
+import { UniversalTooltip } from './ui/UniversalTooltip.js?v=353';
+import { SkillSpecModal } from './ui/SkillSpecModal.js?v=353';
+import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=353';
+import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=353';
+import { EndgameModal } from './ui/EndgameModal.js?v=353';
+import { TownBgmEngine } from './audio/TownBgmEngine.js?v=353';
+import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=353';
+import { HudSettingsManager } from './ui/HudSettingsManager.js?v=353';
+import { ShopModal } from './ui/ShopModal.js?v=353';
+import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=353';
+import { ACHIEVEMENTS, getClaimableAchievementCount } from './data/achievements.js?v=353';
+import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, getRerollAllCost, getRerollOneCost, getReforgeCost, reforgeKeptLevel, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=353';
+import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=353';
 
 let gameState = loadGame() || createInitialState('warrior');
 let computedStats = recalcPlayerStats(gameState);
@@ -60,6 +61,12 @@ let townHudVitalsAt = 0;
 let townScene = null;
 let isInTown = false;
 let isRecalling = false;
+// 王都廣場：登入／按 G 回城的落點（2026-11-30）。網址加 ?plaza=0 可退回章節主城（排查用）。
+const PLAZA_ON = (() => { try { return new URLSearchParams(location.search).get('plaza') !== '0'; } catch { return true; } })();
+function homeTownIdx() { return PLAZA_ON ? PLAZA_IDX : Math.min(9, getChapterIdx(gameState.stage)); }
+function townLabel(idx) { return idx >= PLAZA_IDX ? '王都「深淵環形大廣場」' : `第 ${idx + 1} 章主城`; }
+// 廣場沒有「所屬章節」：設施彈窗（市集、煉金、鍛造…的價格倍率與關卡捷徑）一律依玩家目前進度的章節
+function townModalChapterIdx(idx) { return idx >= PLAZA_IDX ? Math.min(9, getChapterIdx(gameState.stage)) : idx; }
 let selectedLobbyClass = gameState.classId || 'warrior';
 let gameStarted = false;
 
@@ -296,7 +303,7 @@ const ui = new DashboardUI({
       battleScene?.setPaused?.(true);
       isInTown = false;
       isRecalling = false;
-      enterTown(Math.min(9, getChapterIdx(gameState.stage)), true);
+      enterTown(homeTownIdx(), true);
     }
     persistAll(true);
   },
@@ -1014,7 +1021,7 @@ function initPhaserGame() {
       }
       isInTown = false;
       isRecalling = false;
-      enterTown(Math.min(9, getChapterIdx(gameState.stage)), true);
+      enterTown(homeTownIdx(), true);
     });
     return;
   }
@@ -1293,11 +1300,11 @@ function initPhaserGame() {
       },
       onInstanceExit: (inst, reason) => {
         if (reason) ui.addLog(`${inst.def.kind === 'weekly' ? '👑 週首領' : '⚔️ 限時挑戰'}（${inst.def.name}）：${reason}`, 'system');
-        enterTown(Math.min(9, getChapterIdx(gameState.stage)));
+        enterTown(homeTownIdx());
       },
       onTowerExit: (floor, reason) => {
         if (reason) ui.addLog(`🌀 無盡深淵塔（第 ${floor} 層）：${reason}`, 'system');
-        enterTown(Math.min(9, getChapterIdx(gameState.stage)));
+        enterTown(homeTownIdx());
       },
       onLootPickedUp: (item) => {
         if (!item) return;
@@ -1487,7 +1494,7 @@ function initPhaserGame() {
     townScene = phaserGame.scene.getScene('TownScene');
     requestAnimationFrame(() => {
       phaserGame?.scale?.refresh();
-      enterTown(Math.min(9, getChapterIdx(gameState.stage)), true);
+      enterTown(homeTownIdx(), true);
     });
   });
 }
@@ -1560,6 +1567,17 @@ function enterTown(chapterIdx = 0, instant = false) {
       };
       if (action === 'open_waypoint') openTownWaypointUI();
       else if (action === 'exit_battle') exitTownToBattle();
+      else if (action === 'enter_chapter') {
+        // 廣場章節門：進入該章主城（未解鎖的章節也能「觀光傳送」，與傳送陣視窗規則相同）
+        const target = Math.max(0, Math.min(9, Number(data?.chapterIdx)));
+        if (Number.isFinite(target)) {
+          isInTown = false;
+          enterTown(target, true);
+          ui.addLog(`🌀 通過章節門，已抵達${townLabel(target)}！`, 'victory');
+        }
+      } else if (action === 'town_board') {
+        ui.addLog('📜 深淵議事廳：公告與組隊功能開發中，敬請期待。', 'system');
+      }
       else if (action === 'gimmick_beacon') {
         if (!gameState.potionBuffs) gameState.potionBuffs = {};
         gameState.potionBuffs.beaconUntil = Date.now() + 300000;
@@ -1676,7 +1694,7 @@ function enterTown(chapterIdx = 0, instant = false) {
         refreshStatsAndUI();
       } else {
         const modalAction = action === 'drawer_upgrade' ? 'modal_blacksmith' : (action === 'drawer_skills' ? 'modal_trainer' : (action === 'drawer_bag' ? 'modal_vault' : (action === 'drawer_rebirth' ? 'modal_sanctum' : action)));
-        const modalData = { ...(data || {}), chapterIdx };
+        const modalData = { ...(data || {}), chapterIdx: townModalChapterIdx(chapterIdx), inPlaza: chapterIdx >= PLAZA_IDX };
         ui.openTownFacilityModal(modalAction, modalData, {
           onRefreshAll: () => { refreshStatsAndUI(); persistAll(); },
           onEnterTrainingArena: () => enterTrainingArenaFromTown(),
@@ -2060,7 +2078,7 @@ function enterTown(chapterIdx = 0, instant = false) {
           onTeleportTown: (targetChIdx) => {
             isInTown = false;
             enterTown(targetChIdx, true);
-            ui.addLog(`🌀 星門傳送完成！已抵達第 ${targetChIdx + 1} 章主城！`, 'victory');
+            ui.addLog(`🌀 星門傳送完成！已抵達${townLabel(targetChIdx)}！`, 'victory');
           },
           getWaypoints: () => townScene?.getWaypointList?.() || [],
           onTeleportWaypoint: (wx, wy, label) => {
@@ -2295,7 +2313,7 @@ function enterTown(chapterIdx = 0, instant = false) {
   const wpBtn = document.getElementById('btn-top-waypoint');
     if (wpBtn) { wpBtn.classList.add('in-town'); wpBtn.classList.remove('is-disabled'); }
     const townNames = ["曙光哨站堡壘", "地下菌菇黑市", "守夜人聖骨禮拜堂", "黑曜石熔爐要塞", "緋紅魔獄王庭", "極光冰晶堡", "翠玉樹冠水寨", "蒼穹電弧浮空城", "聖血薔薇修道院", "永恆星辰聖域"];
-    const townTitle = `第 ${chapterIdx + 1} 章主城「${townNames[chapterIdx] || townNames[0]}」`;
+    const townTitle = chapterIdx >= PLAZA_IDX ? townLabel(chapterIdx) : `第 ${chapterIdx + 1} 章主城「${townNames[chapterIdx] || townNames[0]}」`;
     ui.addLog(`🏰 已傳送至${townTitle}（安全區）`, 'system');
     townBgm.playChapter(chapterIdx);
   };
@@ -2380,7 +2398,7 @@ function exitTownToBattle(forceRespawn = false, forTraining = false) {
 
 document.getElementById('btn-town-toggle')?.addEventListener('click', () => {
   if (isInTown) exitTownToBattle();
-  else enterTown(Math.min(9, getChapterIdx(gameState.stage)));
+  else enterTown(homeTownIdx());
 });
 
 function openTownWaypointUI() {
@@ -2388,8 +2406,9 @@ function openTownWaypointUI() {
     ui.addLog('🧭 快速傳送陣僅限於主城內使用，請先按 [G] 返回主城！', 'system');
     return;
   }
-  const chIdx = townScene?.townData?.chapterIdx ?? Math.min(9, getChapterIdx(gameState.stage));
-  ui.openTownFacilityModal('modal_waypoint', { chapterIdx: chIdx }, {
+  const tIdx = townScene?.townData?.chapterIdx ?? Math.min(9, getChapterIdx(gameState.stage));
+  const chIdx = townModalChapterIdx(tIdx);
+  ui.openTownFacilityModal('modal_waypoint', { chapterIdx: chIdx, inPlaza: tIdx >= PLAZA_IDX }, {
     getWaypoints: () => townScene?.getWaypointList?.() || [],
     onTeleportWaypoint: (wx, wy, label) => {
       townScene?.teleportHeroTo?.(wx, wy);
@@ -2407,7 +2426,7 @@ function openTownWaypointUI() {
     onTeleportTown: (targetChIdx) => {
       isInTown = false;
       enterTown(targetChIdx, true);
-      ui.addLog(`🌀 星門傳送完成！已抵達第 ${targetChIdx + 1} 章主城！`, 'victory');
+      ui.addLog(`🌀 星門傳送完成！已抵達${townLabel(targetChIdx)}！`, 'victory');
     },
   });
 }
@@ -2950,7 +2969,7 @@ window.addEventListener('keydown', (e) => {
     ui.activeDrawer === 'rebirth' ? ui.closeDrawer() : ui.openDrawer('rebirth');
 
   } else if (e.code === kb.townToggle) {
-    if (isInTown) exitTownToBattle(); else enterTown(Math.min(9, getChapterIdx(gameState.stage)));
+    if (isInTown) exitTownToBattle(); else enterTown(homeTownIdx());
   } else if (e.code === kb.powerSave) {
     e.preventDefault(); togglePowerSaveMode();
   } else if (e.code === kb.achTower) {

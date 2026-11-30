@@ -24,7 +24,7 @@ const SKIP_BTN = /關閉|close|✕|×|出城|傳送|進入戰鬥|演武場|前�
     await p.addInitScript(() => { let _P; Object.defineProperty(window, 'Phaser', { configurable: true, get() { return _P; }, set(v) { _P = v; const B = v.Game; v.Game = class extends B { constructor(c) { super(c); window.__G = this; } }; } }); });
     const seed = { ...base, stage: (ch - 1) * 10 + 1, lastSavedAt: Date.now() };
     await p.addInitScript(([s]) => { try { if (!sessionStorage.getItem('__s')) { sessionStorage.setItem('__s', '1'); localStorage.setItem('desk_diablo_idle_save_v1', JSON.stringify(s)); } } catch (e) {} }, [seed]);
-    await p.goto(BASE + '/index.html', { waitUntil: 'load' });
+    await p.goto(BASE + '/index.html?plaza=0', { waitUntil: 'load' });
     await p.waitForTimeout(4500);
     await p.evaluate(() => { document.querySelectorAll('[id^="welcome-step"]').forEach((e) => e.classList.add('hidden')); document.getElementById('welcome-step-class')?.classList.remove('hidden'); });
     await p.waitForTimeout(500);

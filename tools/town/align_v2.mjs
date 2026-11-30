@@ -30,7 +30,7 @@ const buildings = D.buildings.map((b) => {
   const o = {
     id: b.id, role: b.role, function: b.fn, tier: b.tier, module: b.id, skin: 'default',
     x: front[0], y: front[1], footprint: fp, ...(ol ? { outline: ol } : {}),
-    label: { x: front[0], y: (ol ? Math.min(...ol.map((p) => p[1])) : front[1] - 80) - 10, text: b.label },
+    label: { x: isPlaza && ol ? Math.round((Math.min(...ol.map((p) => p[0])) + Math.max(...ol.map((p) => p[0]))) / 2) : front[0], y: (ol ? Math.min(...ol.map((p) => p[1])) : front[1] - 80) - 10, text: b.label },   // 廣場：名牌置中於外觀輪廓上方（章節主城維持以地基前緣為準）
   };
   if (!b.fn) delete o.function;
   if (b.role !== 'decor') { o.door = { ...(() => { const q = P(b.door); return { x: q[0], y: q[1] }; })(), facing: 'S' }; o.interact = { radius: b.radius || 140 }; }

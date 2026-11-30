@@ -3,9 +3,9 @@
 const { chromium } = require('playwright');
 const [,, S, BASE, SEEDFILE, CHS] = process.argv;
 const base = JSON.parse(require('fs').readFileSync(SEEDFILE, 'utf8'));
-const chapters = (CHS || '1,2,3,4,5,6,7,8,9,10').split(',').map(Number);
+const chapters = (CHS || '1,2,3,4,5,6,7,8,9,10').split(',').map((x) => (x === 'plaza' ? 'plaza' : Number(x)));   // 'plaza'＝王都廣場（不加 ?plaza=0）
 const IGNORE = /Firebase SDK|GL Driver|ERR_FAILED|ERR_TUNNEL|gstatic|firebasejs|Failed to load resource: net::ERR/;
-const SKIP = /^(exit|leave|enter_battle|portal_go)/;
+const SKIP = /^(exit|leave|enter_battle|portal_go|enter_chapter)/;   // enter_chapter（廣場章節門）會換場景，另由 plaza.js 測試
 (async () => {
   const browser = await chromium.launch();
   let total = 0, bad = 0;
@@ -19,9 +19,9 @@ const SKIP = /^(exit|leave|enter_battle|portal_go)/;
     await p.route('**/phaser.min.js', (r) => r.fulfill({ path: S + '/ph/package/dist/phaser.min.js', contentType: 'application/javascript' }));
     await p.route(/firebasejs|gstatic|googleapis/, (r) => r.abort());
     await p.addInitScript(() => { let _P; Object.defineProperty(window, 'Phaser', { configurable: true, get() { return _P; }, set(v) { _P = v; const B = v.Game; v.Game = class extends B { constructor(c) { super(c); window.__G = this; } }; } }); });
-    const seed = { ...base, stage: (ch - 1) * 10 + 1, lastSavedAt: Date.now() };
+    const seed = { ...base, stage: ch === 'plaza' ? 12 : (ch - 1) * 10 + 1, lastSavedAt: Date.now() };
     await p.addInitScript(([s]) => { try { if (!sessionStorage.getItem('__s')) { sessionStorage.setItem('__s', '1'); localStorage.setItem('desk_diablo_idle_save_v1', JSON.stringify(s)); } } catch (e) {} }, [seed]);
-    await p.goto(BASE + '/index.html', { waitUntil: 'load' });
+    await p.goto(BASE + '/index.html' + (ch === 'plaza' ? '' : '?plaza=0'), { waitUntil: 'load' });
     await p.waitForTimeout(4500);
     await p.evaluate(() => { document.querySelectorAll('[id^="welcome-step"]').forEach((e) => e.classList.add('hidden')); document.getElementById('welcome-step-class')?.classList.remove('hidden'); });
     await p.waitForTimeout(500);

@@ -1,27 +1,29 @@
-import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=352';
-import { CameraZoomHelper } from './CameraZoomHelper.js?v=352';
-import { TOWN_CH1 } from '../data/towns/ch1.js?v=352';
-import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=352';
-import { npcGaitStep } from '../town/npcGait.js?v=352';
-import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=352';
-import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=352';
-import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=352';
-import { TOWN_CH2 } from '../data/towns/ch2.js?v=352';
-import { TOWN_CH3 } from '../data/towns/ch3.js?v=352';
-import { TOWN_CH4 } from '../data/towns/ch4.js?v=352';
-import { TOWN_CH5 } from '../data/towns/ch5.js?v=352';
-import { TOWN_CH6 } from '../data/towns/ch6.js?v=352';
-import { TOWN_CH7 } from '../data/towns/ch7.js?v=352';
-import { TOWN_CH8 } from '../data/towns/ch8.js?v=352';
-import { TOWN_CH9 } from '../data/towns/ch9.js?v=352';
-import { TOWN_CH10 } from '../data/towns/ch10.js?v=352';
-import { formatNum } from '../logic/statCalc.js?v=352';
-import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=352';
-import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=352';
-import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=352';
-import { buildCollision, validateLayout } from '../logic/townLayout.js?v=352';
-import { TownDebug } from '../town/TownDebug.js?v=352';
-import { PET_CATALOG, getPetDef, getPetRarityMeta } from '../data/pets.js?v=352';
+import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=353';
+import { CameraZoomHelper } from './CameraZoomHelper.js?v=353';
+import { TOWN_CH1 } from '../data/towns/ch1.js?v=353';
+import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=353';
+import { npcGaitStep } from '../town/npcGait.js?v=353';
+import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=353';
+import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=353';
+import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=353';
+import { TOWN_CH2 } from '../data/towns/ch2.js?v=353';
+import { TOWN_CH3 } from '../data/towns/ch3.js?v=353';
+import { TOWN_CH4 } from '../data/towns/ch4.js?v=353';
+import { TOWN_CH5 } from '../data/towns/ch5.js?v=353';
+import { TOWN_CH6 } from '../data/towns/ch6.js?v=353';
+import { TOWN_CH7 } from '../data/towns/ch7.js?v=353';
+import { TOWN_CH8 } from '../data/towns/ch8.js?v=353';
+import { TOWN_CH9 } from '../data/towns/ch9.js?v=353';
+import { TOWN_CH10 } from '../data/towns/ch10.js?v=353';
+import { TOWN_PLAZA } from '../data/towns/plaza.js?v=353';
+import { TileGround } from '../town/TileGround.js?v=353';
+import { formatNum } from '../logic/statCalc.js?v=353';
+import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=353';
+import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=353';
+import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=353';
+import { buildCollision, validateLayout } from '../logic/townLayout.js?v=353';
+import { TownDebug } from '../town/TownDebug.js?v=353';
+import { PET_CATALOG, getPetDef, getPetRarityMeta } from '../data/pets.js?v=353';
 
 const TOWN_REGISTRY = {
   0: TOWN_CH1,
@@ -34,6 +36,7 @@ const TOWN_REGISTRY = {
   7: TOWN_CH8,
   8: TOWN_CH9,
   9: TOWN_CH10,
+  10: TOWN_PLAZA,   // 王都廣場（登入落點）
 };
 
 export class TownScene extends Phaser.Scene {
@@ -78,6 +81,7 @@ export class TownScene extends Phaser.Scene {
     this._layoutMode = false;
     this.layout = null; this.layoutCol = null; this.layoutDepth = null; this.layoutBuildings = [];
     this._bldClick = null;
+    this._tileGround?.destroy(); this._tileGround = null;
   }
 
   _initLayoutMode() {
@@ -116,13 +120,14 @@ export class TownScene extends Phaser.Scene {
       const li = this._layoutInfo;
       if (!this.cache.json.exists(`town_layout_json_ch${li.chapter}`)) this.load.json(`town_layout_json_ch${li.chapter}`, li.layout);
       if (!this.textures.exists(`town_layout_ch${li.chapter}`)) this.load.image(`town_layout_ch${li.chapter}`, li.ground);
+      if (li.tiles) TileGround.queueAround(this, li.tiles, td.spawn.x, td.spawn.y);   // 廣場：出生點附近的圖塊先載好
       for (const [id, url] of li.modules) {
         const k = `town_mod_ch${li.chapter}_${id}`;
         if (!this.textures.exists(k)) this.load.image(k, url);
       }
     }
     const chNum = (td.chapterIdx ?? 0) + 1;
-    if (!this.textures.exists(td.atlasKey)) {
+    if (!td.noBuildingAtlas && !this.textures.exists(td.atlasKey)) {   // 廣場沒有舊式建築圖集
       this.load.atlas(td.atlasKey, td.atlasPng, td.atlasJson);
     }
     const npcAtlasKey = td.atlasKey.replace('town_atlas_', 'town_npc_atlas_');
@@ -132,7 +137,11 @@ export class TownScene extends Phaser.Scene {
       this.load.atlas(npcAtlasKey, `${npcPng}?v=66`, `${npcJson}?v=66`);
     }
     // v323: 方向走路圖（walk_side／front／back、idle_side／back）；只有清單內的章節才載入
-    if (NPC_DIR_ATLAS_CHAPTERS.includes(chNum) && !this.textures.exists(dirAtlasKey(npcAtlasKey))) {
+    if (td.id === 'town_plaza') {
+      if (!this.textures.exists(dirAtlasKey(npcAtlasKey))) {
+        this.load.atlas(dirAtlasKey(npcAtlasKey), `./assets/towns/atlas_town_npc_dir_plaza.png?v=${NPC_DIR_ATLAS_VERSION}`, `./assets/towns/atlas_town_npc_dir_plaza.json?v=${NPC_DIR_ATLAS_VERSION}`);
+      }
+    } else if (NPC_DIR_ATLAS_CHAPTERS.includes(chNum) && !this.textures.exists(dirAtlasKey(npcAtlasKey))) {
       this.load.atlas(dirAtlasKey(npcAtlasKey), `./assets/towns/atlas_town_npc_dir_ch${chNum}.png?v=${NPC_DIR_ATLAS_VERSION}`, `./assets/towns/atlas_town_npc_dir_ch${chNum}.json?v=${NPC_DIR_ATLAS_VERSION}`);
     }
     this.load.off('progress');
@@ -197,6 +206,12 @@ export class TownScene extends Phaser.Scene {
     this.add.image(td.mapWidth / 2, td.mapHeight / 2, td.bgKey)
       .setDisplaySize(td.mapWidth, td.mapHeight)
       .setDepth(0);
+    if (this._layoutInfo?.tiles) {   // 廣場：低解析底圖墊底，清楚的圖塊依鏡頭範圍串流載入
+      this._tileGround = new TileGround(this, this._layoutInfo.tiles);
+      const killTiles = () => { this._tileGround?.destroy(); this._tileGround = null; };
+      this.events.once('shutdown', killTiles);
+      this.events.once('destroy', killTiles);
+    }
 
     buildLayoutWorld(this, td);
 
@@ -207,7 +222,7 @@ export class TownScene extends Phaser.Scene {
       pt.waypoints = wps;
       if (!pt.scale) pt.scale = 0.62;
       const start = wps[0];
-      const isGuard = pt.frame.includes('guard');
+      const isGuard = pt.isGuard ?? pt.frame.includes('guard');
       const sh = this.add.image(start.x, start.y + 2, 'fx_glow')
         .setTint(0x000000).setScale(0.95, 0.34).setAlpha(0.48).setDepth(2);
       const hasNpcAnim = this.anims.exists(`${pt.frame}_idle`);
@@ -225,7 +240,7 @@ export class TownScene extends Phaser.Scene {
         title: `${isGuard ? '🛡️' : '💬'} ${pt.name}`,
         sub: isGuard ? '[F] 詢問首領情報・領取護衛祝福' : '[F] 與旅人交談・領取小補給',
         action: isGuard ? 'modal_patrol_guard' : 'modal_patrol_villager',
-        data: { atlasKey: td.atlasKey, frame: pt.frame, name: pt.name, title: isGuard ? '城防巡邏衛兵' : '城鎮旅人', greeting: isGuard ? '警戒中！隨時可以向我打聽本章節首領情報。' : '冒險者你好！這是我剛採集到的小心意。' },
+        data: { atlasKey: td.atlasKey, frame: pt.frame, name: pt.name, title: pt.title || (isGuard ? '城防巡邏衛兵' : '城鎮旅人'), greeting: pt.greeting || (isGuard ? '警戒中！隨時可以向我打聽本章節首領情報。' : '冒險者你好！這是我剛採集到的小心意。') },
       };
       this.interactables.push(interactObj);
       this.patrolActors.push({
@@ -295,7 +310,7 @@ export class TownScene extends Phaser.Scene {
     this.mpSync?.start();
     this.cameras.main.startFollow(this.hero, true, 0.14, 0.14);
     // v278: 全場景通用滑鼠滾輪縮放引擎（0.55x 全景俯瞰 ↔ 1.45x 近距細看，按 [0] 重置）
-    this.cameraZoom = new CameraZoomHelper(this, { minZoom: 0.55, maxZoom: 1.45, defaultZoom: 0.88, step: 0.09, mapWidth: td.mapWidth, mapHeight: td.mapHeight });
+    this.cameraZoom = new CameraZoomHelper(this, { minZoom: td.minZoom ?? 0.55, maxZoom: 1.45, defaultZoom: 0.88, step: 0.09, mapWidth: td.mapWidth, mapHeight: td.mapHeight });
 
     // 9.5 地面選取光環與 NPC 隨機閒聊氣泡
     this.hoverRing = this.add.image(0, 0, 'fx_glow')
@@ -616,6 +631,9 @@ export class TownScene extends Phaser.Scene {
         list.push({ label: `${b.action === 'modal_tavern' ? '🍺' : '🔭'} ${b.name}`, x: b.x, y: b.y + 62 });
       }
     }
+    for (const g of td?.gates || []) {
+      list.push({ label: `🌀 ${g.label}`, x: g.x, y: g.y + 44 });
+    }
     if (td?.trainingDummy) {
       list.push({ label: `🎯 ${td.trainingDummy.name}`, x: td.trainingDummy.x, y: td.trainingDummy.y + 50 });
     }
@@ -769,6 +787,7 @@ export class TownScene extends Phaser.Scene {
     if (!this.hero) return;
     const dt = Math.min(0.05, delta / 1000);
     this.cameraZoom?.update(delta);
+    this._tileGround?.update(time);
     const td = this.townData;
 
     // 鍵盤移動優先
@@ -781,7 +800,7 @@ export class TownScene extends Phaser.Scene {
 
     let vx = 0;
     let vy = 0;
-    const moveSpeed = 320;
+    const moveSpeed = td.moveSpeed ?? 320;
 
     if (kx !== 0 || ky !== 0) {
       this.moveTarget = null;

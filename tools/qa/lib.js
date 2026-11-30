@@ -1,7 +1,8 @@
 // QA 共用：啟動遊戲（Phaser 本機替身、Firebase 中止、種入存檔、點開始），回傳 page 與錯誤收集器
 const pw = require('playwright');
 const IGNORE = /Firebase SDK|GL Driver|ERR_FAILED|ERR_TUNNEL|gstatic|firebasejs|net::ERR|Failed to create WebGL|WebglAllowWindowsNativeGl/;
-async function boot({ S, BASE, seed, browser = 'chromium', viewport = { width: 1440, height: 900 }, startBattle = false, waitAfterStart = 9000 }) {
+// plaza=true：開機落在王都廣場（遊戲預設）；預設 false → 網址加 ?plaza=0，維持「依關卡章節進主城」，舊的章節主城測試不受影響
+async function boot({ S, BASE, seed, browser = 'chromium', viewport = { width: 1440, height: 900 }, startBattle = false, waitAfterStart = 9000, plaza = false }) {
   const b = await pw[browser].launch();
   const ctx = await b.newContext({ viewport });
   const p = await ctx.newPage();
@@ -14,7 +15,7 @@ async function boot({ S, BASE, seed, browser = 'chromium', viewport = { width: 1
   await p.route(/firebasejs|gstatic|googleapis/, (r) => r.abort());
   await p.addInitScript(() => { let _P; Object.defineProperty(window, 'Phaser', { configurable: true, get() { return _P; }, set(v) { _P = v; const B = v.Game; v.Game = class extends B { constructor(c) { super(c); window.__G = this; } }; } }); });
   await p.addInitScript(([s]) => { try { if (!sessionStorage.getItem('__s')) { sessionStorage.setItem('__s', '1'); localStorage.setItem('desk_diablo_idle_save_v1', JSON.stringify(s)); } } catch (e) {} }, [{ ...seed, lastSavedAt: Date.now() }]);
-  await p.goto(BASE + '/index.html', { waitUntil: 'load' });
+  await p.goto(BASE + '/index.html' + (plaza ? '' : '?plaza=0'), { waitUntil: 'load' });
   await p.waitForTimeout(4500);
   await p.evaluate(() => { document.querySelectorAll('[id^="welcome-step"]').forEach((e) => e.classList.add('hidden')); document.getElementById('welcome-step-class')?.classList.remove('hidden'); });
   await p.waitForTimeout(500);

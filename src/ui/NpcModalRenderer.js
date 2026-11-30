@@ -8,11 +8,11 @@
  * 5. modal_trainer 補回目前裝備技能與暴擊率顯示
  */
 
-import { NpcStageEngine } from './NpcStageEngine.js?v=352';
-import { RARITIES } from '../data/items.js?v=352';
-import { calcItemPower } from '../logic/lootGen.js?v=352';
-import { UniversalTooltip, resolveItemIconUniversal } from './UniversalTooltip.js?v=352';
-import { renderDeepBlacksmithHTML, bindDeepBlacksmithEvents, renderDeepAlchemyHTML, bindDeepAlchemyEvents, renderDeepMarketHTML, bindDeepMarketEvents } from './TownDeepPanels.js?v=352';
+import { NpcStageEngine } from './NpcStageEngine.js?v=353';
+import { RARITIES } from '../data/items.js?v=353';
+import { calcItemPower } from '../logic/lootGen.js?v=353';
+import { UniversalTooltip, resolveItemIconUniversal } from './UniversalTooltip.js?v=353';
+import { renderDeepBlacksmithHTML, bindDeepBlacksmithEvents, renderDeepAlchemyHTML, bindDeepAlchemyEvents, renderDeepMarketHTML, bindDeepMarketEvents } from './TownDeepPanels.js?v=353';
 
 let activeStageEngine = null;
 let activeDummyTimer = null;
@@ -596,6 +596,7 @@ function buildWorkspaceHtml(ui, action, data, ctx, deps, st, chIdx, chapter) {
     const maxCh = Math.min(9, getChIdx(maxStg));
     const getStageLabel = deps.getStageLabel || ((s) => `${Math.floor((s - 1) / 10) + 1}-${((s - 1) % 10) + 1}`);
     const quickStages = [chIdx * 10 + 1, chIdx * 10 + 5, chIdx * 10 + 10].filter((s) => s <= maxStg);
+    const inPlaza = !!data?.inPlaza;   // 王都廣場：沒有「所在章節」，另外列一顆「王都廣場」
 
     return `
       <div class="npc-sec-head">
@@ -613,8 +614,12 @@ function buildWorkspaceHtml(ui, action, data, ctx, deps, st, chIdx, chapter) {
       ` : ''}
       <div class="npc-sec-head"><div class="npc-sec-title">跨章節主城傳送（1～10 章）</div></div>
       <div class="starmap-route">
+        <button data-wp-ch="10" class="starmap-node ${inPlaza ? 'is-current' : ''}" ${inPlaza ? 'disabled' : ''}>
+          <span style="font-size:12.5px;font-weight:800;">王都廣場</span>
+          <span class="starmap-badge">${inPlaza ? '所在廣場' : '返回廣場'}</span>
+        </button>
         ${CHAPTER_NAMES.map((name, i) => {
-          const isCur = i === chIdx;
+          const isCur = !inPlaza && i === chIdx;
           const isUnlocked = i <= maxCh;
           const cls = isCur ? 'is-current' : (isUnlocked ? '' : 'is-preview');
           return `

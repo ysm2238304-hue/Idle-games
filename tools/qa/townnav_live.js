@@ -8,10 +8,11 @@ const legacy = process.argv.includes('--legacy');
 const [S, BASE, SEEDF, CHS] = args;
 (async () => {
   const seed = JSON.parse(fs.readFileSync(SEEDF, 'utf8'));
-  const chapters = CHS ? CHS.split(',').map(Number) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const chapters = CHS ? CHS.split(',').map((x) => (x === 'plaza' ? 'plaza' : Number(x))) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];   // 'plaza'＝王都廣場
   const lines = []; let anyFail = false; let totals = { n: 0, ok: 0 };
   for (const ch of chapters) {
-    const { b, p, errs } = await boot({ S, BASE, seed: { ...seed, stage: (ch - 1) * 10 + 1, maxStageReached: ch * 10 }, startBattle: false, waitAfterStart: 6000, viewport: { width: 1600, height: 1000 } });
+    const isPlaza = ch === 'plaza';
+    const { b, p, errs } = await boot({ S, BASE, plaza: isPlaza, seed: { ...seed, stage: isPlaza ? 12 : (ch - 1) * 10 + 1, maxStageReached: isPlaza ? 100 : ch * 10 }, startBattle: false, waitAfterStart: 6000, viewport: { width: 1600, height: 1000 } });
     await p.waitForTimeout(2000);
     const r = await p.evaluate(({ legacy }) => {
       const sc = window.__G.scene.getScenes(true).find((s) => s.scene.key === 'TownScene');
@@ -41,7 +42,7 @@ const [S, BASE, SEEDF, CHS] = args;
           sc._setMoveTarget(targets[j].x, targets[j].y, targets[j].obj || null);
           const destX = sc.moveTarget ? sc.moveTarget.x : targets[j].x, destY = sc.moveTarget ? sc.moveTarget.y : targets[j].y;
           let frames = 0, walked = 0, lx = sc.hero.x, ly = sc.hero.y; const tr = [];
-          while (frames < 1500 && sc.moveTarget) {
+          while (frames < (td.mapWidth > 6000 ? 4500 : 1500) && sc.moveTarget) {   // 廣場 8192 寬：最遠一對要走約 11000px
             T += 16.7; sc.update(T, 16.7); frames++;
             if (frames % 150 === 0) tr.push([frames, Math.round(sc.hero.x), Math.round(sc.hero.y), sc.moveTarget ? (sc.moveTarget.path ? sc.moveTarget.path.length : -1) : null, sc.moveTarget ? sc.moveTarget.replans : null]);
             walked += Math.hypot(sc.hero.x - lx, sc.hero.y - ly); lx = sc.hero.x; ly = sc.hero.y;

@@ -1,7 +1,7 @@
 // V344 主城版面模式：用「版面資料＋融合主圖＋建築模組」重建主城，沿用舊場景的 NPC、互動、導航與 UI。
 // 流程：adaptTownData() 把舊章節資料換成版面座標 → TownScene.create 走 buildLayoutWorld() 建構世界。
 // 碰撞一律走 buildCollision()（地基多邊形、地形多邊形），不再用貼圖像素估碰撞盒。
-import { buildingFootprint } from '../logic/townLayout.js?v=352';
+import { buildingFootprint } from '../logic/townLayout.js?v=353';
 
 /** 多邊形在直線 x 上的最大 y（最前緣）；x 超出範圍就取最近端 */
 export function frontYAt(poly, x) {
@@ -72,9 +72,27 @@ export function adaptTownData(td, L, groundUrl) {
   out.waypoint = wpB ? { x: wpB.door.x, y: wpB.door.y - 62 } : td.waypoint;
   out.neighborhood = [];
   out.props = [];
-  out.patrols = (td.patrols || []).slice(0, (L.patrols || []).length).map((pt, i) => ({ ...pt, waypoints: L.patrols[i].path.map(([x, y]) => ({ x, y })) }));
-  out.extraNpcs = (td.extraNpcs || []).slice(0, (L.npcSpots || []).length).map((n, i) => ({ ...n, x: L.npcSpots[i].x, y: L.npcSpots[i].y }));
+  if (td.id === 'town_plaza') {
+    // 廣場：巡邏路線與 NPC 站位直接寫在 src/data/towns/plaza.js（世界座標，已用導航格驗證），不從版面檔切片
+    out.patrols = td.patrols || [];
+    out.extraNpcs = td.extraNpcs || [];
+    out.gates = L.buildings.filter((b) => b.role === 'gate').map((b) => ({ label: b.label?.text || b.id, x: b.door.x, y: b.door.y - 62, chapter: b.chapter }));
+    out.moveSpeed = td.moveSpeed ?? 400;   // 世界是章節主城的 4 倍面積，走路略快一點
+  } else {
+    out.patrols = (td.patrols || []).slice(0, (L.patrols || []).length).map((pt, i) => ({ ...pt, waypoints: L.patrols[i].path.map(([x, y]) => ({ x, y })) }));
+    out.extraNpcs = (td.extraNpcs || []).slice(0, (L.npcSpots || []).length).map((n, i) => ({ ...n, x: L.npcSpots[i].x, y: L.npcSpots[i].y }));
+  }
   return out;
+}
+
+// 廣場十道章節門的主色（名牌用；與出圖提示詞的光色一致）
+const GATE_COLORS = ['#fbbf24', '#34d399', '#7dd3fc', '#fb923c', '#f472b6', '#bae6fd', '#86efac', '#facc15', '#fda4af', '#c084fc'];
+
+/** 玩家已解鎖到第幾章（0 起算）：由最高到達關卡推得，與傳送陣視窗的規則相同（每章 10 關） */
+export function unlockedChapterIdx(scene) {
+  const st = scene.callbacks?.getState?.() || window.__IDLE_ARPG_BRIDGE__?.getState?.() || {};
+  const maxStg = st.maxStageReached || st.maxStage || st.stage || 1;
+  return Math.min(9, Math.floor((Math.max(1, maxStg) - 1) / 10));
 }
 
 /** 建構世界：建築模組（遮擋＋點擊）、NPC、地標／演武場／傳送陣互動、出口、特效、名牌 */
@@ -105,14 +123,21 @@ export function buildLayoutWorld(scene, td) {
       }
     } else if (lb.role === 'landmark' && td.landmark) {
       const lm = td.landmark;
-      icon = '🔥'; name = lm.name;
-      io = { id: lm.id, x: lb.door.x, y: lb.door.y - 62, radius: lb.interact?.radius || 175, title: `🔥 ${lm.name}`, sub: lm.tip, action: lm.action, data: lm };
+      icon = lm.icon || (td.id === 'town_plaza' ? '📜' : '🔥'); name = lm.name;
+      io = { id: lm.id, x: lb.door.x, y: lb.door.y - 62, radius: lb.interact?.radius || 175, title: `${icon} ${lm.name}`, sub: lm.tip, action: lm.action, data: lm };
     } else if (lb.role === 'arena' && td.trainingDummy) {
       const dm = td.trainingDummy;
       icon = '⚔️'; name = dm.name; plateColor = '#facc15';
       io = { id: 'dummy', x: lb.door.x, y: lb.door.y - 62, radius: lb.interact?.radius || 155, title: `⚔️ ${dm.name}`, sub: '點擊或按 [F] 進入「2.5D 實戰演武場」（多木人＋自動攻擊＋DPS）', action: 'hit_dummy', data: dm };
+    } else if (lb.role === 'gate') {
+      // 章節門：點擊 → 走到門前 → 進入該章主城；尚未解鎖的章節仍可「觀光傳送」，但門是暗的
+      const n = lb.chapter, locked = n - 1 > unlockedChapterIdx(scene);
+      icon = locked ? '🔒' : '🌀'; plateColor = locked ? '#94a3b8' : (GATE_COLORS[n - 1] || '#e2e8f0');   // 尚未解鎖：名牌灰色＋鎖（不對門的圖加暗色，模組輪廓內帶著原圖地板，染色會露出多邊形邊）
+      io = { id: `gate_${n}`, x: lb.door.x, y: lb.door.y - 62, radius: lb.interact?.radius || 160, locked,
+        title: `🌀 ${name}`, sub: locked ? '[F] 觀光傳送（尚未解鎖該章；先打到本章才能挑戰關卡）' : '點擊或按 [F] 進入該章主城',
+        action: 'enter_chapter', data: { chapterIdx: n - 1, name, locked } };
     } else if (lb.role === 'waypoint') {
-      icon = '🧭'; name = '主城傳送陣'; plateColor = '#a5f3fc';
+      icon = '🧭'; name = td.id === 'town_plaza' ? (lb.label?.text || '星門傳送陣') : '主城傳送陣'; plateColor = '#a5f3fc';
       io = { id: 'town_waypoint_pad', x: lb.door.x, y: lb.door.y - 62, radius: lb.interact?.radius || 135, title: '🧭 主城星門傳送陣', sub: '點擊或按 [F] 開啟城內瞬移／跨章傳送', action: 'open_waypoint', data: { chapterIdx: td.chapterIdx } };
       if (lb.pad) { // 主圖沒有傳送陣建築：用程式畫地面法陣（與舊版同款）
         const CH_WP_TINTS = [0xfbbf24, 0xa855f7, 0x38bdf8, 0xf97316, 0xe879f9, 0x22d3ee, 0x4ade80, 0xfacc15, 0xf43f5e, 0xc084fc];

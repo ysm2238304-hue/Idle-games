@@ -16,7 +16,7 @@ const IGNORE = /Firebase SDK|GL Driver|ERR_FAILED|ERR_TUNNEL|gstatic|firebasejs|
   await p.addInitScript(() => { let _P; Object.defineProperty(window, 'Phaser', { configurable: true, get() { return _P; }, set(v) { _P = v; const B = v.Game; v.Game = class extends B { constructor(c) { super(c); window.__G = this; } }; } }); });
   const seed = { ...base, stage: (Number(CH) - 1) * 10 + 1, lastSavedAt: Date.now() };
   await p.addInitScript(([s]) => { try { if (!sessionStorage.getItem('__s')) { sessionStorage.setItem('__s', '1'); localStorage.setItem('desk_diablo_idle_save_v1', JSON.stringify(s)); } } catch (e) {} }, [seed]);
-  await p.goto(BASE + '/index.html', { waitUntil: 'load' });
+  await p.goto(BASE + '/index.html?plaza=0', { waitUntil: 'load' });
   await p.waitForTimeout(5000);
   await p.evaluate(() => { document.querySelectorAll('[id^="welcome-step"]').forEach((e) => e.classList.add('hidden')); document.getElementById('welcome-step-class')?.classList.remove('hidden'); });
   await p.waitForTimeout(600);

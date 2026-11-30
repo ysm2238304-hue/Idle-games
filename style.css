@@ -1987,6 +1987,8 @@ button { font-family: inherit; }
 .splash-ch9 .town-splash-progress-fill { background: linear-gradient(90deg, #be123c, #fbbf24); }
 .splash-ch10 { border-color: #c084fc; box-shadow: 0 0 48px rgba(192, 132, 252, 0.55); }
 .splash-ch10 .town-splash-badge { color: #e9d5ff; }
+.splash-plaza { border-color: #94a3b8; box-shadow: 0 0 48px rgba(148, 163, 184, 0.5); }
+.splash-plaza .town-splash-badge { color: #e2e8f0; }
 .splash-ch10 .town-splash-progress-fill { background: linear-gradient(90deg, #6d28d9, #c084fc, #fde047); }
 
 /* ========== v54 NPC 立繪對話框與哨塔怪物圖鑑 ========== */

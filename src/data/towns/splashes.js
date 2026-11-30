@@ -109,6 +109,17 @@ export const TOWN_SPLASHES = [
     bgUrl: './assets/bg/town_ch10.jpg',
     tintColor: 0xc084fc,
   },
+  {
+    chapterIdx: 10,
+    themeClass: 'splash-plaza',
+    badge: '王都廣場・十道門的交會處',
+    title: '深淵環形大廣場',
+    styleTag: '黑曜石環形大廣場',
+    quote: '「十道門通往十個世界，從哪一道開始都行。」',
+    tip: '💡 廣場亮點：九座通用設施環繞中央，外環十道章節門各有主色；按 [G] 出城戰鬥，傳送陣可直達各章主城。',
+    bgUrl: './assets/towns/new/plaza/splash.webp',
+    tintColor: 0x94a3b8,
+  },
 ];
 
 // v203 自動掛載新版 NPC 概念視窗（直接覆蓋檔案即可生效，免手動改 DashboardUI.js / index.html）
@@ -116,16 +127,16 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   queueMicrotask(async () => {
     try {
       const [{ DashboardUI }, { renderTownFacilityModal }, monsters, { initLobbyClassClarity }, { initWelcomeAuthUI }, { initBagSalvageFix }, { initBattleStuckGuard }, { initHudOverhaulV217 }, { hookWorldMap25D }, { initSpriteWhiteCleaner }] = await Promise.all([
-        import('../../ui/DashboardUI.js?v=352'),
-        import('../../ui/NpcModalRenderer.js?v=352'),
-        import('../monsters.js?v=352'),
-        import('../../ui/LobbyClassClarity.js?v=352'),
-        import('../../ui/WelcomeAuthUI.js?v=352'),
-        import('../../ui/BagFixEnhancer.js?v=352'),
-        import('../../ui/BattleStuckGuard.js?v=352'),
-        import('../../ui/HudOverhaulV217.js?v=352'),
-        import('../../ui/WorldMap25D.js?v=352'),
-        import('../../ui/SpriteWhiteCleaner.js?v=352'),
+        import('../../ui/DashboardUI.js?v=353'),
+        import('../../ui/NpcModalRenderer.js?v=353'),
+        import('../monsters.js?v=353'),
+        import('../../ui/LobbyClassClarity.js?v=353'),
+        import('../../ui/WelcomeAuthUI.js?v=353'),
+        import('../../ui/BagFixEnhancer.js?v=353'),
+        import('../../ui/BattleStuckGuard.js?v=353'),
+        import('../../ui/HudOverhaulV217.js?v=353'),
+        import('../../ui/WorldMap25D.js?v=353'),
+        import('../../ui/SpriteWhiteCleaner.js?v=353'),
       ]);
       initLobbyClassClarity();
       initWelcomeAuthUI();

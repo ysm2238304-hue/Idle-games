@@ -57,6 +57,7 @@
 | `drawerclick.js S BASE seed.json` | 背包／裝備／強化／技能樹／技能／轉生／寵物／成就塔／商店／設定／世界地圖 11 個視窗內按鈕全點，並檢查狀態無 NaN |
 | `townnav.mjs` | V344 導航核心單元測試（純邏輯）：A*、路徑平滑、泛洪、淨空、幾何、3072×1920 大地圖效能 |
 | `townlayout.mjs [章號]` | V344 主城版面資料檢查（純邏輯）：格式、錨點、全點對可達、走廊寬度、門前空地、地基重疊；內含 5 個故意弄壞的自我檢驗 |
+| `plaza.js S BASE seedgear.json` | 王都廣場端到端：開機落在廣場、23 個互動點、方向動畫、地面圖塊串流（四角傳送／縮放 0.4／圖塊上限）、十道章節門進各章再由傳送陣視窗回廣場、`G` 廣場↔戰鬥 |
 | `townnav_live.js S BASE seedgear.json [章,…] [--legacy]` | V344 十章主城真實場景全點對點擊移動（逐幀驅動，不用等即時）；`--legacy` 關閉 A* 對照舊版直線硬走（舊版 73.5%，新版 100%） |
 | `townnav_stuck.js S BASE seedgear.json` | V344 卡住保險：路徑規劃後憑空放一堵牆，英雄須在合理時間內放棄 |
 | `town_editor.js BASE [截圖資料夾]` | V344 版面編輯器真實瀏覽器操作：載入、拖曳、即時檢查、復原、測試路徑、切章、畫牆切斷後報錯 |
@@ -68,3 +69,5 @@
 純公式模擬 1000 小時的成長曲線，直接呼叫遊戲本身的函式；詳見 `docs/sim-baseline-v329.md`。
 - `node tools/sim/growth.mjs --root <專案根> --ver <版本號> [--class warrior] [--hours 1000] [--every 25] [--rebirth 100] [--stall 20] [--out run.csv]`
 - `node tools/sim/run_all.mjs --root <專案根> --ver <版本號>`：六職業總表與警示（每個階段改版後與基準線對照）
+
+> 2026-11-30（V353）：遊戲開機預設落在王都廣場。舊的章節主城測試（`lib.js` 的 `boot`、`townsweep`、`townclick`、`travel`、`dirtest`、`soak`）已固定加 `?plaza=0` 維持原行為；要測廣場請用 `boot({ plaza: true })`，或 `townnav_live.js … plaza`、`townsweep.js … plaza`、`plaza.js`。
