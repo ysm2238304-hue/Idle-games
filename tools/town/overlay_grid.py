@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把主圖縮放到世界座標（3072x1920）後疊上座標格線，方便讀出建築、地形的世界座標。
+"""把主圖縮放到世界座標（預設 3072x1920，--world 可改）後疊上座標格線，方便讀出建築、地形的世界座標。
 可選：疊上版面（地形、地基、輪廓、門、巡邏）檢查對齊。輸出縮小到 view 寬度。
 用法：python3 tools/town/overlay_grid.py master.png out.png [--layout assets/towns/layouts/ch1.json] [--crop x1,y1,x2,y2] [--step 128] [--width 1800]"""
 import argparse, json
@@ -8,8 +8,9 @@ from PIL import Image, ImageDraw, ImageFont
 ap = argparse.ArgumentParser()
 ap.add_argument('master'); ap.add_argument('out'); ap.add_argument('--layout'); ap.add_argument('--crop'); ap.add_argument('--step', type=int, default=128); ap.add_argument('--width', type=int, default=1800)
 ap.add_argument('--nogrid', action='store_true')
+ap.add_argument('--world', help='WxH，預設 3072x1920；新版 4096x2560；也可用 2000x1250 直接讀主圖像素')
 a = ap.parse_args()
-W, H = 3072, 1920
+W, H = map(int, a.world.lower().split('x')) if a.world else (3072, 1920)
 im = Image.open(a.master).convert('RGB').resize((W, H), Image.LANCZOS)
 d = ImageDraw.Draw(im, 'RGBA')
 font = ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', 22)

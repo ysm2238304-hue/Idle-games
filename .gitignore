@@ -1,3 +1,5 @@
 art/npc_dir/
 __pycache__/
 assets/towns/new/*/_debug/
+assets/towns/_incoming/
+assets/towns/layouts/prev/
