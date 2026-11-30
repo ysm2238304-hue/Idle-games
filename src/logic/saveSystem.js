@@ -1,12 +1,12 @@
-import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=358';
-import { generateLoot } from './lootGen.js?v=358';
-import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=358';
-import { sanitizeGrowth } from './growth.js?v=358';
-import { sanitizeQuests } from './quests.js?v=358';
-import { sanitizeCodex } from './codex.js?v=358';
-import { sanitizeInstanceStats } from './instances.js?v=358';
-import { BALANCE } from '../data/balance.js?v=358';
-import { ensureRunes } from './runeSystem.js?v=358';
+import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=359';
+import { generateLoot } from './lootGen.js?v=359';
+import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=359';
+import { sanitizeGrowth } from './growth.js?v=359';
+import { sanitizeQuests } from './quests.js?v=359';
+import { sanitizeCodex } from './codex.js?v=359';
+import { sanitizeInstanceStats } from './instances.js?v=359';
+import { BALANCE } from '../data/balance.js?v=359';
+import { ensureRunes } from './runeSystem.js?v=359';
 
 const SAVE_KEY = 'desk_diablo_idle_save_v1';
 
