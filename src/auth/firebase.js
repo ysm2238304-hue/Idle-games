@@ -418,7 +418,7 @@ export async function subscribeTownPresence(chIdx, onPlayers, onError) {
         }
       });
       list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-      onPlayers?.(list.slice(0, 24));
+      onPlayers?.(list.slice(0, 400));   // V354：全部交給客戶端，依「離我最近」挑要畫的 40 位（TownMultiplayerSync）
     }, (err) => {
       const msg = String(err?.message || '');
       if (err?.code === 'permission-denied' || msg.includes('permissions')) {

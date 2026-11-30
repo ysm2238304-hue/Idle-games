@@ -1,6 +1,11 @@
 // v274: 公測專用多人共享主城即時同步引擎（TownMultiplayerSync）
-// 移除所有假 AI 冒險者，純粹同步 Firebase 真實線上玩家；同屏角色縮放統一為 0.42，附可折疊主城表情喊話條
-import { publishTownPresence, subscribeTownPresence, getCurrentUser } from '../auth/firebase.js?v=353';
+// 移除所有假 AI 冒險者，純粹同步 Firebase 真實線上玩家，附可折疊主城表情喊話條
+// V354（人多時找得到自己）：只畫「離我最近」的 40 位、只有最近 12 位顯示名牌（其餘滑鼠移上去才顯示）、近身玩家半透明且不吃點擊、
+//   站著不動每 20 秒送一次心跳（不然別人 65 秒後就看不到你）、其他玩家與自己同樣 0.56 倍並依版面遮擋排序、可一鍵隱藏其他玩家、小地圖顯示其他玩家的點
+import { publishTownPresence, subscribeTownPresence, getCurrentUser } from '../auth/firebase.js?v=354';
+import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=354';
+import { selfMarkerEnabled } from '../town/SelfMarker.js?v=354';
+import { MP_MAX_VISIBLE, MP_KEEP_EXTRA, MP_LABEL_NEAR, MP_NEAR_FADE, MP_HEARTBEAT_MS, MP_REMOTE_SCALE, pickNearest, needsPublish, labelUids } from './crowdRules.js?v=354';
 
 const CLASS_META = {
   warrior:  { badge: '⚔️', label: '狂戰士', color: '#f97316' },
@@ -20,6 +25,8 @@ const QUICK_EMOTES = [
   { id: 'trade', label: '💰 交易', text: '💰 鐵匠鋪強化一波！' },
 ];
 
+export { MP_MAX_VISIBLE, MP_KEEP_EXTRA, MP_LABEL_NEAR, MP_NEAR_FADE, MP_HEARTBEAT_MS, MP_REMOTE_SCALE, pickNearest, needsPublish, labelUids };
+
 export class TownMultiplayerSync {
   constructor(scene, townData) {
     this.scene = scene;
@@ -36,33 +43,28 @@ export class TownMultiplayerSync {
     this._heroBubble = null;
     this._heroBubbleTimer = null;
     this._loadingAtlases = false;
+    this._players = new Map();      // uid -> 最新一筆資料（全部線上玩家，不只畫出來的）
+    this._pending = new Set();      // 正在載入職業圖集、尚未建好的 uid
+    this._reselectAt = 0;
+    this._rankAt = 0;
+    this._labelSet = new Set();
+    try { this.hideOthers = localStorage.getItem('town_hide_others') === '1'; } catch { this.hideOthers = false; }
   }
 
   _ensureClassAtlas(cid, onReady) {
+    // 與自己的英雄用同一份圖集（getHeroAtlasInfo：v307 新圖集或舊 v66），動畫由 TownScene.registerHeroAnims 註冊
     const s = this.scene;
-    const key = `atlas_${cid}`;
-    if (s.textures.exists(key)) {
-      s.registerHeroAnims?.(cid);
-      onReady?.();
-      return;
+    const info = getHeroAtlasInfo(cid);
+    const key = info.baseKey;
+    const probe = `${s.getHeroFramePrefix?.(cid) || 'wf'}_down_walk_0`;
+    if (isAtlasTextureReady(s, key, probe)) { s.registerHeroAnims?.(cid); onReady?.(); return; }
+    const done = () => { if (this._destroyed) return; s.registerHeroAnims?.(cid); onReady?.(); };
+    if (safeQueueAtlas(s, key, info.basePng, info.baseJson)) {
+      s.load.once('complete', () => waitAtlasReady(s, key, done));
+      if (!s.load.isLoading()) s.load.start();
+    } else {
+      waitAtlasReady(s, key, done);
     }
-    const startLoad = () => {
-      if (this._destroyed) return;
-      if (s.textures.exists(key)) {
-        s.registerHeroAnims?.(cid);
-        onReady?.();
-        return;
-      }
-      s.load.atlas(key, `./assets/heroes/${key}.png?v=66`, `./assets/heroes/${key}.json?v=66`);
-      s.load.once('complete', () => {
-        if (this._destroyed) return;
-        s.registerHeroAnims?.(cid);
-        onReady?.();
-      });
-      s.load.start();
-    };
-    if (s.load.isLoading()) s.load.once('complete', startLoad);
-    else startLoad();
   }
 
   start() {
@@ -86,86 +88,130 @@ export class TownMultiplayerSync {
     return map[cid] || 'w';
   }
 
+  _footOff() { return this.scene.layoutCol?.hero?.footOff ?? 24; }
+
+  _depthAt(x, y) {
+    const s = this.scene;
+    return s.layoutDepth ? s.layoutDepth.depthFor(x, y + this._footOff()) : y;
+  }
+
+  /** 建立一位其他玩家；圖集還沒好時先排隊、回傳 null（好了之後自動補建） */
   _createRemoteActor(info) {
     const s = this.scene;
     const cid = info.classId || 'warrior';
-    const atlasKey = `atlas_${cid}`;
-    if (!s.textures.exists(atlasKey)) {
+    const hInfo = getHeroAtlasInfo(cid);
+    const atlasKey = hInfo.baseKey;
+    const pfx = s.getHeroFramePrefix?.(cid) || 'wf';
+    const first = `${pfx}_down_walk_0`;
+    if (!isAtlasTextureReady(s, atlasKey, first)) {
+      if (this._pending.has(info.uid)) return null;
+      this._pending.add(info.uid);
       this._ensureClassAtlas(cid, () => {
-        if (this._destroyed || this.remoteActors.has(info.uid)) return;
-        const a = this._createRemoteActor(info);
+        this._pending.delete(info.uid);
+        if (this._destroyed || this.hideOthers || this.remoteActors.has(info.uid)) return;
+        const latest = this._players.get(info.uid);
+        if (!latest) return;
+        const a = this._createRemoteActor(latest);
         if (a) this.remoteActors.set(info.uid, a);
       });
       return null;
     }
     const meta = CLASS_META[cid] || CLASS_META.warrior;
-    const pfx = this._getClassPrefix(cid);
     const cx = info.x || (this.townData.spawn?.x || 2048);
     const cy = info.y || (this.townData.spawn?.y || 1400);
 
-    const shadow = s.add.ellipse(cx, cy + 28, 34, 13, 0x000000, 0.45).setDepth(3);
-    const body = s.add.sprite(cx, cy, atlasKey, `${pfx}f_down_walk_0`)
-      .setScale(0.42)
-      .setDepth(cy)
+    const shadow = s.add.ellipse(cx, cy + 30, 44, 17, 0x000000, 0.45).setDepth(3);
+    const body = s.add.sprite(cx, cy, atlasKey, first)
+      .setScale(MP_REMOTE_SCALE)
+      .setDepth(this._depthAt(cx, cy))
       .setInteractive({ useHandCursor: true });
-    body.on('pointerdown', () => this._openPlayerPopover(info));
-
-    const label = s.add.text(cx, cy - 54, `${meta.badge} ${info.name} Lv.${info.level}`, {
-      fontFamily: '"Noto Sans TC", sans-serif',
-      fontSize: '12px',
-      fontStyle: 'bold',
-      color: '#fef08a',
-      backgroundColor: 'rgba(15, 20, 30, 0.76)',
-      padding: { x: 6, y: 2 },
-    }).setOrigin(0.5).setDepth(cy + 120);
-
-    return {
-      uid: info.uid,
-      info: { ...info },
-      body,
-      shadow,
-      label,
-      bubble: null,
-      bubbleUntil: 0,
-      tx: cx,
-      ty: cy,
-      _lastBubbleText: '',
+    const actor = {
+      uid: info.uid, info: { ...info }, body, shadow, label: null, bubble: null, bubbleUntil: 0,
+      tx: cx, ty: cy, _lastBubbleText: '', dir: 'down', hover: false, a: 1,
     };
+    body.on('pointerdown', () => this._openPlayerPopover(actor.info));
+    body.on('pointerover', () => { actor.hover = true; });
+    body.on('pointerout', () => { actor.hover = false; });
+
+    // 名牌比自己的小、顏色偏冷（自己的名牌是金黃色）；預設隱藏，只有最近 12 位與滑鼠移上去的才顯示
+    actor.label = s.add.text(cx, cy - 54, `${meta.badge} ${info.name} Lv.${info.level}`, {
+      fontFamily: '"Noto Sans TC", sans-serif',
+      fontSize: '11px',
+      fontStyle: 'bold',
+      color: '#bfdbfe',
+      backgroundColor: 'rgba(15, 20, 30, 0.72)',
+      padding: { x: 5, y: 2 },
+    }).setOrigin(0.5).setDepth(cy + 120).setVisible(false);
+    return actor;
   }
 
+  _destroyAll() {
+    for (const a of this.remoteActors.values()) this._destroyActor(a);
+    this.remoteActors.clear();
+  }
+
+  /** 依「離我最近」決定畫哪些玩家：建立缺的、移除排名掉出（最近 N+8 名）的 */
+  _reselect(force = false) {
+    const s = this.scene;
+    const nowMs = s.time?.now || Date.now();
+    if (!force && nowMs - this._reselectAt < 800) return;
+    this._reselectAt = nowMs;
+    if (this.hideOthers) { if (this.remoteActors.size) this._destroyAll(); return; }
+    const hx = s.hero?.x ?? (this.townData.spawn?.x || 2048);
+    const hy = s.hero?.y ?? (this.townData.spawn?.y || 1400);
+    const ranked = pickNearest([...this._players.values()], hx, hy, MP_MAX_VISIBLE + MP_KEEP_EXTRA);
+    const keep = new Set(ranked.map((p) => p.uid));
+    for (const [uid, actor] of [...this.remoteActors.entries()]) {
+      if (!keep.has(uid)) { this._destroyActor(actor); this.remoteActors.delete(uid); }
+    }
+    for (const p of ranked.slice(0, MP_MAX_VISIBLE)) {
+      if (this.remoteActors.has(p.uid)) continue;
+      const a = this._createRemoteActor(p);
+      if (a) this.remoteActors.set(p.uid, a);
+    }
+  }
+
+  /** 訂閱回呼（也給測試直接餵資料）：players = 目前線上的其他玩家（全部，不限 24） */
   _syncRemotePlayers(players) {
-    const activeIds = new Set();
-    players.forEach((p) => {
-      activeIds.add(p.uid);
-      let actor = this.remoteActors.get(p.uid);
-      if (!actor) {
-        actor = this._createRemoteActor(p);
-        if (actor) this.remoteActors.set(p.uid, actor);
-      } else {
-        actor.info = { ...p };
-        actor.tx = p.x;
-        actor.ty = p.y;
-        const txt = p.chat || p.emote;
-        if (txt && txt !== actor._lastBubbleText) {
-          actor._lastBubbleText = txt;
-          this._showActorBubble(actor, txt, 3800);
-        }
-      }
-    });
-    for (const [uid, actor] of this.remoteActors.entries()) {
-      if (!activeIds.has(uid)) {
-        this._destroyActor(actor);
-        this.remoteActors.delete(uid);
+    this._players.clear();
+    for (const p of players) if (p?.uid) this._players.set(p.uid, p);
+    for (const [uid, actor] of [...this.remoteActors.entries()]) {
+      const p = this._players.get(uid);
+      if (!p) { this._destroyActor(actor); this.remoteActors.delete(uid); continue; }
+      actor.info = { ...p };
+      actor.tx = p.x;
+      actor.ty = p.y;
+      const txt = p.chat || p.emote;
+      if (txt && txt !== actor._lastBubbleText) {
+        actor._lastBubbleText = txt;
+        this._showActorBubble(actor, txt, 3800);
       }
     }
-    this._onlineCount = 1 + this.remoteActors.size;
+    this._onlineCount = 1 + this._players.size;
+    this._reselect(true);
     this._updateOnlineBadge();
   }
+
+  setHideOthers(on) {
+    this.hideOthers = !!on;
+    try { localStorage.setItem('town_hide_others', this.hideOthers ? '1' : '0'); } catch { /* 忽略 */ }
+    this._reselect(true);
+  }
+
+  /** 小地圖用：離我最近的其他玩家座標（最多 max 個） */
+  getMinimapDots(max = 80) {
+    const s = this.scene;
+    if (!this._players.size || !s.hero) return [];
+    return pickNearest([...this._players.values()], s.hero.x, s.hero.y, max).map((p) => ({ x: p.x, y: p.y }));
+  }
+
+  /** 英雄頭上氣泡的高度：開著星星標記時要再往上，避免蓋住星星 */
+  _bubbleY() { return selfMarkerEnabled() ? 128 : 78; }
 
   _showActorBubble(actor, text, durationMs = 3600) {
     const s = this.scene;
     if (actor.bubble?.active) actor.bubble.destroy();
-    actor.bubble = s.add.text(actor.body.x, actor.body.y - 78, text, {
+    actor.bubble = s.add.text(actor.body.x, actor.body.y - 96, text, {
       fontFamily: '"Noto Sans TC", sans-serif',
       fontSize: '12px',
       color: '#fef3c7',
@@ -179,7 +225,7 @@ export class TownMultiplayerSync {
     const s = this.scene;
     if (!s.hero) return;
     if (this._heroBubble?.active) this._heroBubble.destroy();
-    this._heroBubble = s.add.text(s.hero.x, s.hero.y - 78, text, {
+    this._heroBubble = s.add.text(s.hero.x, s.hero.y - this._bubbleY(), text, {
       fontFamily: '"Noto Sans TC", sans-serif',
       fontSize: '12px',
       fontStyle: 'bold',
@@ -206,7 +252,7 @@ export class TownMultiplayerSync {
     if (!s.hero || !getCurrentUser?.()?.uid) return;
     const now = s.time?.now || Date.now();
     const moved = Phaser.Math.Distance.Between(s.hero.x, s.hero.y, this._lastPubX, this._lastPubY);
-    if (!force && (now - this._lastPubAt < 450 || moved < 24)) return;
+    if (!needsPublish({ now, lastAt: this._lastPubAt, moved, force })) return;
     this._lastPubAt = now;
     this._lastPubX = s.hero.x;
     this._lastPubY = s.hero.y;
@@ -231,9 +277,17 @@ export class TownMultiplayerSync {
     const s = this.scene;
 
     if (this._heroBubble?.active && s.hero) {
-      this._heroBubble.setPosition(s.hero.x, s.hero.y - 78);
+      this._heroBubble.setPosition(s.hero.x, s.hero.y - this._bubbleY());
     }
     this._publishNow(false);
+    this._reselect(false);
+
+    const hx = s.hero?.x ?? 0;
+    const hy = s.hero?.y ?? 0;
+    if (time - this._rankAt > 250) {   // 名牌名單：離我最近的 12 位（每 250ms 重算一次）
+      this._rankAt = time;
+      this._labelSet = labelUids([...this.remoteActors.values()].map((a) => ({ uid: a.uid, x: a.body.x, y: a.body.y })), hx, hy);
+    }
 
     for (const actor of this.remoteActors.values()) {
       const b = actor.body;
@@ -241,28 +295,39 @@ export class TownMultiplayerSync {
       const dx = actor.tx - b.x;
       const dy = actor.ty - b.y;
       const dist = Math.hypot(dx, dy);
+      const pfx = this._getClassPrefix(actor.info.classId);
       if (dist > 6) {
         const step = Math.min(dist, 260 * dt);
         b.x += (dx / dist) * step;
         b.y += (dy / dist) * step;
-        if (b.setFlipX) b.setFlipX(dx < -4);
-        const pfx = this._getClassPrefix(actor.info.classId);
-        const animKey = Math.abs(dx) > Math.abs(dy) ? `${pfx}_right_walk` : (dy < 0 ? `${pfx}_up_walk` : `${pfx}_down_walk`);
+        if (b.setFlipX && Math.abs(dx) > 4) b.setFlipX(dx < 0);
+        actor.dir = Math.abs(dx) > Math.abs(dy) ? 'right' : (dy < 0 ? 'up' : 'down');
+        const animKey = `${pfx}_${actor.dir}_walk`;
         if (b.anims && s.anims.exists(animKey) && b.anims.currentAnim?.key !== animKey) {
           b.play(animKey, true);
         }
-      } else if (b.anims?.isPlaying) {
-        b.anims.stop();
+      } else if (b.anims) {
+        const idleKey = `${pfx}_${actor.dir}_idle`;
+        if (s.anims.exists(idleKey)) { if (b.anims.currentAnim?.key !== idleKey || !b.anims.isPlaying) b.play(idleKey, true); }
+        else if (b.anims.isPlaying) b.anims.stop();
       }
-      b.setDepth(b.y);
-      actor.shadow.setPosition(b.x, b.y + 28).setDepth(3);
-      actor.label.setPosition(b.x, b.y - 54).setDepth(b.y + 120);
+      b.setDepth(this._depthAt(b.x, b.y));
+      actor.shadow.setPosition(b.x, b.y + 30).setDepth(3);
+
+      // 近身（離英雄 < 96px）：半透明、不吃點擊 → 人擠在一起時看得到自己、也點得到後面的設施與 NPC
+      const near = Math.hypot(b.x - hx, b.y - hy) < MP_NEAR_FADE;
+      actor.a += ((near ? 0.42 : 1) - actor.a) * Math.min(1, dt * 8);
+      b.setAlpha(actor.a);
+      actor.shadow.setAlpha(0.45 * actor.a);
+      if (b.input) b.input.enabled = !near;
+      // 名牌：只有最近 12 位與滑鼠移上去的人顯示
+      actor.label.setVisible(this._labelSet.has(actor.uid) || actor.hover).setPosition(b.x, b.y - 54).setDepth(b.depth + 120).setAlpha(near ? 0.6 : 1);
       if (actor.bubble?.active) {
         if (time >= actor.bubbleUntil) {
           actor.bubble.destroy();
           actor.bubble = null;
         } else {
-          actor.bubble.setPosition(b.x, b.y - 78);
+          actor.bubble.setPosition(b.x, b.y - 96);
         }
       }
     }
@@ -324,6 +389,26 @@ export class TownMultiplayerSync {
     `;
     document.body.appendChild(wrap);
     const bodyEl = wrap.querySelector('#v274-social-body');
+    // 主城左上角社交列：加兩顆圖示開關（隱藏其他玩家、自己頭上的星星標記），狀態存在 localStorage
+    {
+      const toggleBtn = wrap.querySelector('#v274-social-toggle');
+      const row = document.createElement('div');
+      row.id = 'v274-social-row';
+      row.style.cssText = 'display:flex;gap:6px;align-items:center;';
+      toggleBtn.parentNode.insertBefore(row, toggleBtn);
+      row.appendChild(toggleBtn);
+      const mk = (id, txt, tip, isOn, onClick) => {
+        const b = document.createElement('button');
+        b.id = id; b.type = 'button'; b.textContent = txt; b.title = tip; b.dataset.tip = tip;
+        b.style.cssText = 'width:30px;height:28px;border-radius:8px;border:1px solid rgba(184,138,68,0.55);background:rgba(15,13,18,0.88);color:#fde68a;font-size:14px;cursor:pointer;padding:0;';
+        const paint = () => { b.style.opacity = isOn() ? '1' : '0.42'; b.setAttribute('aria-pressed', isOn() ? 'true' : 'false'); };
+        paint();
+        b.addEventListener('click', () => { onClick(); paint(); });
+        row.appendChild(b);
+      };
+      mk('v274-hide-others', '👥', '顯示／隱藏其他玩家（人多時用）', () => !this.hideOthers, () => this.setHideOthers(!this.hideOthers));
+      mk('v274-self-marker', '⭐', '顯示／隱藏自己頭上的星星標記', () => selfMarkerEnabled(), () => this.scene.selfMarker?.setEnabled(!selfMarkerEnabled()));
+    }
     wrap.querySelector('#v274-social-toggle')?.addEventListener('click', () => {
       bodyEl.style.display = bodyEl.style.display === 'none' ? 'flex' : 'none';
     });
@@ -374,5 +459,7 @@ export class TownMultiplayerSync {
     if (this._heroBubble?.active) this._heroBubble.destroy();
     for (const a of this.remoteActors.values()) this._destroyActor(a);
     this.remoteActors.clear();
+    this._players.clear();
+    this._pending.clear();
   }
 }

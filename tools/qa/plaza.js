@@ -58,11 +58,13 @@ const [S, BASE, SEEDF] = process.argv.slice(2);
   }
 
   // 4 G 鍵
-  await p.keyboard.press('KeyG'); await p.waitForTimeout(3500);
-  const inBattle = await p.evaluate(() => window.__G.scene.getScenes(true).some((s) => s.scene.key === 'BattleScene'));
+  await p.keyboard.press('KeyG');
+  let inBattle = false;
+  for (let i = 0; i < 16 && !inBattle; i++) { await p.waitForTimeout(500); inBattle = await p.evaluate(() => window.__G.scene.getScenes(true).some((s) => s.scene.key === 'BattleScene')); }   // 最多等 8 秒
   check('G：廣場 → 戰鬥', inBattle);
-  await p.keyboard.press('KeyG'); await p.waitForTimeout(5000);
-  const t4 = await town();
+  await p.keyboard.press('KeyG');
+  let t4 = null;
+  for (let i = 0; i < 20 && t4?.id !== 'town_plaza'; i++) { await p.waitForTimeout(500); t4 = await town(); }   // 最多等 10 秒
   check('G：戰鬥 → 廣場', t4?.id === 'town_plaza', JSON.stringify(t4));
 
   check('頁面沒有錯誤', errs.length === 0, errs.slice(0, 4).join(' | '));
