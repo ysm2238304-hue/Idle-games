@@ -1,0 +1,178 @@
+# 王都廣場「深淵裂隙環形廣場」：可直接貼給 Gemini 的指令（5 張）
+
+> 原則和章節主城一樣：**Gemini 只要「附圖＋下面這段英文指令」**，不要貼整份設定書。
+> 廣場由 **5 張 2000×1250** 拼成（中央蓋圖＋四象限），先出中央、再出四象限。構圖、座標與拼法見 `docs/plaza-art-plan.md`。
+> 尺寸要 **8:5（16:10）**。Gemini 如果只給 16:9，請照出，不要自己裁，跟我說一聲。
+
+## 0. 準備附圖
+
+灰階佈局圖已在 `docs/town-ref/`（棕色＝涼亭／攤位，青灰高柱＝章節門，灰方塊＝設施，圖外深褐是景觀、不是虛空）：
+
+| 張 | 佈局圖（構圖用） | 另外附上 |
+|---|---|---|
+| P0 中央 | `plaza_center_clean.png` | 風格參考：第 4、3 章主圖（見下） |
+| P1 NW | `plaza_nw_clean.png` | **P0 的成果**（地板、光線、材質參考）＋ 第 4 章主圖 |
+| P2 NE | `plaza_ne_clean.png` | 同上 ＋ P1 的右邊緣（接縫參考，選用） |
+| P3 SW | `plaza_sw_clean.png` | 同上 ＋ P1 的下邊緣（選用） |
+| P4 SE | `plaza_se_clean.png` | 同上 ＋ P2 的下邊緣、P3 的右邊緣（選用） |
+
+風格參考圖轉成 PNG（webp 有些介面不收）：
+```bash
+mkdir -p refs/plaza
+python3 - <<'EOF'
+from PIL import Image
+for n in (3, 4):
+    Image.open(f'assets/towns/new/ch{n}/master.webp').convert('RGB').resize((2048, 1280)).save(f'refs/plaza/style_ch{n}.png')
+EOF
+```
+**只學畫法、光線、材質，不學構圖**（指令裡已寫）。
+
+---
+
+## 共用區塊（每張都包含；已經寫進下面各段，這裡是給你和我對照）
+
+**STYLE**
+```
+Dark fantasy city environment concept art, Diablo IV style, realistic painterly rendering with gritty material texture, low-key lighting with dramatic local light sources, atmospheric fog and smoke, desaturated cold palette.
+FULL-BLEED scene: the ground fills the entire frame, no floating platform, no diorama or miniature look, no black void borders, no thick cartoon outlines, no flat cel shading, no flat uniform color areas.
+Camera: about 50 degree top-down view with mild perspective. Single image, 16:10 aspect ratio.
+```
+
+**PLAZA DNA（五張必須一模一樣，這是拼起來不穿幫的關鍵）**
+```
+Plaza DNA (identical in every image of this plaza):
+FLOOR: large dark slate-blue-grey obsidian flagstones, each slab about 30 px wide in the image, thin hairline seams, fine ash dust, tiny hairline cracks. Only hairline etched rune lines, never large circles or big symbols on the floor. The floor is never white, never gold and never bright.
+PALETTE: obsidian black-blue #12141C, slate #2A2F3B, cold steel grey #4A5262. Ember orange #FF7A2F appears ONLY at the central rift, braziers and gate lights.
+LIGHT: dim stormy twilight, deep violet-black sky glow from above, soft cold ambient light. The central rift is the main light source (warm orange glow, falling off with distance). Each chapter gate casts a soft pool of its own colored light on the floor, about 150 px radius.
+SCALE: a human character would be about 60 px tall in this image; a medium building is about 140 px wide; a gate is about 270 px tall.
+EDGE OF THE PLAZA: a colossal curved black-iron and obsidian retaining wall with buttresses, arcades and braziers; beyond it, abyssal cliffs and distant dark spires fading into mist. This is scenery that fills the frame, NOT void.
+```
+
+**RULES（每張都附）**
+```
+Buildings and gates are small relative to the frame; most of the image is open plaza floor. Leave wide open walkways: at least three character-widths of clear floor between any two objects. Each structure has a clear stone foundation and an open area in front of its door; doors face the bottom of the image.
+No characters, no text, no letters, no UI, no icons, no glowing round markers on the floor, no watermark, no long cast shadows (only soft contact shadow at the base of structures).
+```
+
+---
+
+## P0　中央蓋圖（先出這張）
+
+附圖：① `plaza_center_clean.png`（構圖）　② `refs/plaza/style_ch4.png`、③ `refs/plaza/style_ch3.png`（風格）
+
+```
+Use the attached images as references: the first image is a GREY BLOCKOUT for composition only (follow its layout exactly: the dark oval in the middle is a huge fissure in the floor, the lighter ring around it is a raised promenade, the grey boxes are buildings, the purple box is a standing gate). The other images are STYLE references: match their rendering style, lighting, and material treatment, but do not copy their composition.
+
+Dark fantasy city environment concept art, Diablo IV style, realistic painterly rendering with gritty material texture, low-key lighting with dramatic local light sources, atmospheric fog and smoke, desaturated cold palette.
+FULL-BLEED scene: the ground fills the entire frame, no floating platform, no diorama or miniature look, no black void borders, no thick cartoon outlines, no flat cel shading, no flat uniform color areas.
+Camera: about 50 degree top-down view with mild perspective. Single image, 16:10 aspect ratio, wide shot.
+
+Setting: the heart of a vast abyssal capital plaza. In the exact center is a huge jagged fissure in the floor, "the Abyss Rift": ragged cracked edges of broken obsidian, molten ember-orange light welling up from far below, glowing embers and ash drifting upward, thin heat haze. Around it a raised circular promenade of paler obsidian with a low black-iron balustrade and four broad stone stairways (north, east, south, west) leading up to it. The rest of the image is open plaza floor with nine structures arranged in a ring around the rift, as in the blockout.
+Structures (each is a small building or stall, dark obsidian and blackened iron with faded ash-grey banners and a small ember-lit brazier, each with ONE unmistakable function marker):
+- top center, large (yellow box): "Abyss Council Hall", a tall brutalist-gothic hall with a wide front stair, big notice boards and hanging banners at its foot.
+- upper right, large: "Hall of Arts", an open pavilion with weapon racks, six carved pillars each with a different weapon emblem, banners, straw training dummies in front.
+- right, medium: "Rift Forge", a forge with a big anvil, a chimney and a channel of ember light fed from the ground.
+- lower right, medium: "Ember Alchemist", a large cauldron, shelves of glass vials and rising steam.
+- bottom right, medium: "Market of Worlds", a stall with a dark canvas canopy, scales, shelves of goods and hanging lanterns.
+- bottom left, small: a bounty stele covered with pinned paper scraps (no legible text).
+- left lower, large: "Abyss Vault", a heavy iron-banded door, chained crates stacked beside it, a banner.
+- left, medium: "Reincarnation Altar", a circular stone altar with an upright obsidian ring and an hourglass-shaped glowing core (a real physical object, not a floating icon).
+- upper left, small (purple box): "Star Gate", a freestanding stone arch holding a swirling violet-white energy vortex.
+Lighting: the rift is the main light source (orange upward glow, hard dark shadows falling away from it, orange rim light on the walls facing the rift); cold violet-grey ambient; embers in the air.
+
+PLAZA DNA — FLOOR: large dark slate-blue-grey obsidian flagstones, each slab about 30 px wide in the image, thin hairline seams, fine ash dust, tiny hairline cracks. Only hairline etched rune lines, never large circles or big symbols on the floor. The floor is never white, never gold and never bright. PALETTE: obsidian black-blue #12141C, slate #2A2F3B, cold steel grey #4A5262; ember orange #FF7A2F appears ONLY at the rift, braziers and gate lights. SCALE: a human character would be about 60 px tall in this image; a medium building is about 140 px wide.
+IMPORTANT: this image will be blended over a larger plaza. The outer edge of the image (the outer 150 px on every side) must be PLAIN open obsidian floor with the same slab pattern, no objects, no strong light, no walls.
+
+Buildings are small relative to the frame; most of the image is open plaza floor. Leave wide open walkways: at least three character-widths of clear floor between any two structures. Each structure has a clear stone foundation and an open area in front of its door; doors face the bottom of the image.
+No characters, no text, no letters, no UI, no icons, no glowing round markers on the floor, no watermark, no long cast shadows (only soft contact shadow at the base of structures).
+```
+
+**驗收**：先確認 ①「縫」：外圍 150px 是素面地板；②「亮部」：只有裂隙、火盆、門光是暖色；③ 地板沒有白金色。不過就退回重畫。
+
+---
+
+## P1～P4　四象限（共用骨架；每張替換【】）
+
+附圖：① 該象限灰階佈局圖　② **P0 的成果**（只學地板材質、尺寸、光線）　③ `refs/plaza/style_ch4.png`（風格）
+
+```
+Use the attached images as references: the first image is a GREY BLOCKOUT for composition only (follow its layout exactly; the oval light-grey area is open plaza floor, the dark brown area outside it is scenery such as the colossal retaining wall and abyssal cliffs, NOT void; tall blue-grey boxes are chapter gates; small brown boxes are small pavilions). The second image is the center of the same plaza: copy its floor material, slab size, colors and lighting exactly. The third image is a STYLE reference: match rendering style and material treatment, do not copy its composition.
+
+Dark fantasy city environment concept art, Diablo IV style, realistic painterly rendering with gritty material texture, low-key lighting with dramatic local light sources, atmospheric fog and smoke, desaturated cold palette.
+FULL-BLEED scene: the ground fills the entire frame, no floating platform, no diorama or miniature look, no black void borders, no thick cartoon outlines, no flat cel shading, no flat uniform color areas.
+Camera: about 50 degree top-down view with mild perspective. Single image, 16:10 aspect ratio, wide shot.
+
+Setting: the outer ring of a vast abyssal capital plaza, 【QUADRANT: which corner of the plaza this image shows】. A huge oval of dark obsidian flagstones; at its edge a colossal curved black-iron and obsidian retaining wall with buttresses, arcades and braziers, beyond it abyssal cliffs and distant dark spires fading into mist (fills the frame, NOT void). Chapter gates stand along the rim of the plaza, each a freestanding gate about 270 px tall with a swirling vertical portal surface, each casting a soft pool of its own colored light about 150 px radius on the floor:
+【GATES: the gates in this image, position and design】
+Small open-air pavilions (about 90 px wide, dark canvas canopy, hanging lanterns, benches or stall counters) stand where the blockout shows brown boxes:【PAVILIONS】
+The lower-right / right / lower-left area (the part of the plaza toward the center of the whole plaza) must be PLAIN open obsidian floor with the same slab pattern, no objects, no strong light, no walls, because another image will be blended over it.
+IMPORTANT: along the image edges that touch another quadrant 【SEAMS】, the outer 250 px must be wide, plain, open obsidian avenue: no structures, no walls, no light pools, no strong glow.
+
+PLAZA DNA — FLOOR: large dark slate-blue-grey obsidian flagstones, each slab about 30 px wide in the image, thin hairline seams, fine ash dust, tiny hairline cracks. Only hairline etched rune lines, never large circles or big symbols on the floor. The floor is never white, never gold and never bright. PALETTE: obsidian black-blue #12141C, slate #2A2F3B, cold steel grey #4A5262; ember orange #FF7A2F only at braziers and gate lights. LIGHT: dim stormy twilight, deep violet-black sky glow, soft cold ambient. SCALE: a human character would be about 60 px tall in this image; a gate about 270 px tall.
+
+Leave wide open walkways: at least three character-widths of clear floor between any two structures. Each structure has a clear stone foundation and an open area in front of its door; doors face the bottom of the image.
+No characters, no text, no letters, no UI, no icons, no glowing round markers on the floor, no watermark, no long cast shadows (only soft contact shadow at the base of structures).
+```
+
+### 十道章節門的設計（貼進各象限的【GATES】）
+所有門的輪廓同一家族：**一座黑曜石基座＋高約 270px 的拱門，門內是垂直漩渦光面**；材質與光色隨章節。
+
+| 章 | 門的材質與造型 | 光色 |
+|---|---|---|
+| 1 曙光哨站 | 粗鑿灰岩拱門、橡木樑與鐵箍、麻布旗，頂端鐵火盆 | 琥珀 #F59E0B |
+| 2 菌菇黑市 | 濕岩拱門，頂上長出巨大菇傘，銅管與蒸汽閥 | 螢光青綠 #34D399，點綴紫 #A855F7 |
+| 3 聖骨禮拜堂 | 哥德尖拱、骨肋與尖塔、黑鐵欄與墓碑紋 | 幽藍火 #38BDF8、骨白 |
+| 4 熔爐要塞 | 矮胖梯形黑玄武岩門、鉚釘鐵板、黃銅齒輪、煙囪 | 熔岩橘 #F97316 |
+| 5 魔獄王庭 | 巴洛克拱門、尖刺、鎏金雕飾、骷髏浮雕、鎖鏈 | 緋紅 #B91C3C、魔紫 #E879F9、金 |
+| 6 極光冰晶 | 冰晶簇與維京龍首木雕、符文石、積雪 | 冰藍白 #E0F2FE、極光綠 #34D399 |
+| 7 翠玉水寨 | 活樹根與竹編成的拱門、藤蔓、棕櫚葉、圖騰木雕 | 毒液螢光綠 #86EFAC |
+| 8 蒼穹浮空城 | 暗灰金大理石古典柱式、黃銅管、避雷針與電弧 | 電弧黃 #FACC15、天空藍 #38BDF8 |
+| 9 聖血薔薇 | 象牙大理石圓拱、玫瑰花窗、酒紅蠟燭、薔薇藤、金飾 | 燭光暖金、酒紅 #7F1D1D、薔薇粉 #E8A0A8 |
+| 10 星辰聖域 | 懸浮星環拱門、水晶尖塔、星座刻紋 | 星紫 #7C3AED、金 #FDE047 |
+
+### 各象限要替換的內容
+
+**P1　NW（左上）**
+- 【QUADRANT】the north-west (upper-left) quarter of the plaza
+- 【GATES】three gates: far left, middle height (about x=280, y=990 of this image): Chapter 3 gate; upper left (about x=640, y=610): Chapter 4 gate; top, left of center (about x=1250, y=345): Chapter 5 gate — use the design and light color from the table.
+- 【PAVILIONS】about (1560, 440) and (780, 760)
+- 【SEAMS】the right edge and the bottom edge
+- 右下四分之一（約 x 1000–2000、y 625–1250）是素面地板（中央蓋圖會蓋上去）。
+
+**P2　NE（右上）**
+- 【QUADRANT】the north-east (upper-right) quarter
+- 【GATES】upper right (about x=750, y=345): Chapter 6; (about x=1365, y=610): Chapter 7; far right, middle height (about x=1720, y=990): Chapter 8
+- 【PAVILIONS】about (440, 440) and (1220, 760)
+- 【SEAMS】the left edge and the bottom edge
+- 左下四分之一是素面地板。
+- 接縫（選用）：多附 P1 的右邊緣，加一句：`The left edge of this image must continue the right edge of the attached strip: same floor, same lighting, same plain avenue.`
+
+**P3　SW（左下）**
+- 【QUADRANT】the south-west (lower-left) quarter
+- 【GATES】left (about x=460, y=525): Chapter 2; bottom, left of center (about x=1110, y=940): Chapter 1
+- 【PAVILIONS】about (780, 490) and (1500, 810)
+- 【SEAMS】the right edge and the top edge；**右邊緣中段是登入落點的大道，必須是素面地板，不要畫任何圓台或符文**
+- 右上四分之一是素面地板。
+
+**P4　SE（右下）**
+- 【QUADRANT】the south-east (lower-right) quarter
+- 【GATES】right (about x=1540, y=525): Chapter 9; bottom, right of center (about x=890, y=940): Chapter 10
+- 【PAVILIONS】about (1220, 490) and (500, 810)
+- 【SEAMS】the left edge and the top edge；左邊緣同樣是素面大道
+- 左上四分之一是素面地板。
+
+---
+
+## 出圖後的接縫補強（選用，我會先試著用程式混合；不夠自然才需要）
+
+**延伸補畫**：把相鄰兩張已完成的圖，各取 300px 寬的邊緣拼成一張，中間留空白，上傳後貼：
+```
+Continue and complete this painting: fill the empty middle band so that the floor, lighting, fog and materials flow seamlessly between the two sides. Keep both sides exactly as they are. Plain open obsidian avenue, no objects, no text.
+```
+
+## 你傳給我的東西
+1. 5 張原圖（P0～P4，原尺寸即可）。
+2. 哪一張你不滿意、想單獨重畫，告訴我是哪一區。
+3. 有想換造型的建築或門，告訴我是哪一座。
+
+收到後我會：拼接與羽化 → 對齊座標、寫版面資料 → 切建築與章節門模組 → 跑完整檢查 → 接進引擎。
