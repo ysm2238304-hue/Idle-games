@@ -1,27 +1,27 @@
-import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=350';
-import { CameraZoomHelper } from './CameraZoomHelper.js?v=350';
-import { TOWN_CH1 } from '../data/towns/ch1.js?v=350';
-import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=350';
-import { npcGaitStep } from '../town/npcGait.js?v=350';
-import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=350';
-import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=350';
-import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=350';
-import { TOWN_CH2 } from '../data/towns/ch2.js?v=350';
-import { TOWN_CH3 } from '../data/towns/ch3.js?v=350';
-import { TOWN_CH4 } from '../data/towns/ch4.js?v=350';
-import { TOWN_CH5 } from '../data/towns/ch5.js?v=350';
-import { TOWN_CH6 } from '../data/towns/ch6.js?v=350';
-import { TOWN_CH7 } from '../data/towns/ch7.js?v=350';
-import { TOWN_CH8 } from '../data/towns/ch8.js?v=350';
-import { TOWN_CH9 } from '../data/towns/ch9.js?v=350';
-import { TOWN_CH10 } from '../data/towns/ch10.js?v=350';
-import { formatNum } from '../logic/statCalc.js?v=350';
-import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=350';
-import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=350';
-import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=350';
-import { buildCollision, validateLayout } from '../logic/townLayout.js?v=350';
-import { TownDebug } from '../town/TownDebug.js?v=350';
-import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta } from '../data/pets.js?v=350';
+import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=351';
+import { CameraZoomHelper } from './CameraZoomHelper.js?v=351';
+import { TOWN_CH1 } from '../data/towns/ch1.js?v=351';
+import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=351';
+import { npcGaitStep } from '../town/npcGait.js?v=351';
+import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=351';
+import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=351';
+import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=351';
+import { TOWN_CH2 } from '../data/towns/ch2.js?v=351';
+import { TOWN_CH3 } from '../data/towns/ch3.js?v=351';
+import { TOWN_CH4 } from '../data/towns/ch4.js?v=351';
+import { TOWN_CH5 } from '../data/towns/ch5.js?v=351';
+import { TOWN_CH6 } from '../data/towns/ch6.js?v=351';
+import { TOWN_CH7 } from '../data/towns/ch7.js?v=351';
+import { TOWN_CH8 } from '../data/towns/ch8.js?v=351';
+import { TOWN_CH9 } from '../data/towns/ch9.js?v=351';
+import { TOWN_CH10 } from '../data/towns/ch10.js?v=351';
+import { formatNum } from '../logic/statCalc.js?v=351';
+import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=351';
+import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=351';
+import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=351';
+import { buildCollision, validateLayout } from '../logic/townLayout.js?v=351';
+import { TownDebug } from '../town/TownDebug.js?v=351';
+import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta } from '../data/pets.js?v=351';
 
 const TOWN_REGISTRY = {
   0: TOWN_CH1,
@@ -71,9 +71,10 @@ export class TownScene extends Phaser.Scene {
     const chIdx = data?.chapterIdx ?? 0;
     this.townData = TOWN_REGISTRY[chIdx] || TOWN_CH1;
     this._baseTownData = this.townData;
-    // V344：有版面資料的章節走「融合主圖＋建築模組」新版主城。V350：舊版主城美術已刪除，網址／localStorage 的 legacy 開關一併移除
-    const forceLegacy = !!data?.forceLegacy;
-    this._layoutInfo = !forceLegacy ? (TOWN_LAYOUTS[chIdx] || null) : null;
+    // V344：有版面資料的章節走「融合主圖＋建築模組」新版主城。V350：舊版主城美術與退路已刪除，十章都只走版面模式
+    this._layoutInfo = TOWN_LAYOUTS[chIdx] || null;
+    this._layoutRetried = !!data?.layoutRetried;
+    this.hero = null; // 場景重啟時舊英雄已被銷毀，避免 create 提早結束後 update 去碰已銷毀的物件
     this._layoutMode = false;
     this.layout = null; this.layoutCol = null; this.layoutDepth = null; this.layoutBuildings = [];
     this._bldClick = null;
@@ -90,7 +91,7 @@ export class TownScene extends Phaser.Scene {
       this._layoutMode = true;
       return true;
     } catch (e) {
-      console.warn('[TownScene] 新版主城初始化失敗，退回舊版', e);
+      console.warn('[TownScene] 主城版面初始化失敗', e);
       return false;
     }
   }
@@ -120,36 +121,7 @@ export class TownScene extends Phaser.Scene {
         if (!this.textures.exists(k)) this.load.image(k, url);
       }
     }
-    if (!this._layoutInfo && !this.textures.exists(td.bgKey)) {
-      this.load.image(td.bgKey, td.bgUrl);
-    }
-    // v267/v312: 載入新版暗黑 4 獨立地形融合 WebP 建築、專屬演武場與建築式傳送陣
-    if (!this._layoutInfo && !this.textures.exists('town_dummy_v287')) {
-      this.load.image('town_dummy_v287', './assets/towns/town_dummy.webp?v=287');
-    }
     const chNum = (td.chapterIdx ?? 0) + 1;
-    const arenaKey = td.trainingDummy?.imgKey || `ch${chNum}_arena_v312`;
-    const arenaUrl = td.trainingDummy?.imgUrl || `./assets/towns/ch${chNum}_arena.webp?v=312`;
-    if (!this._layoutInfo && !this.textures.exists(arenaKey)) {
-      this.load.image(arenaKey, arenaUrl);
-    }
-    const wpBldKey = `ch${chNum}_waypoint_v312`;
-    if (!this._layoutInfo && !this.textures.exists(wpBldKey)) {
-      this.load.image(wpBldKey, `./assets/towns/ch${chNum}_waypoint.webp?v=312`);
-    }
-    if (!this._layoutInfo && (td.modularBuildings || !td.integratedBuildings)) {
-      if (td.landmark?.imgKey && td.landmark?.imgUrl && !this.textures.exists(td.landmark.imgKey)) {
-        this.load.image(td.landmark.imgKey, td.landmark.imgUrl);
-      }
-      if (td.portal?.imgKey && td.portal?.imgUrl && !this.textures.exists(td.portal.imgKey)) {
-        this.load.image(td.portal.imgKey, td.portal.imgUrl);
-      }
-      (td.facilities || []).forEach((fac) => {
-        if (fac.imgKey && fac.imgUrl && !this.textures.exists(fac.imgKey)) {
-          this.load.image(fac.imgKey, fac.imgUrl);
-        }
-      });
-    }
     if (!this.textures.exists(td.atlasKey)) {
       this.load.atlas(td.atlasKey, td.atlasPng, td.atlasJson);
     }
@@ -171,8 +143,14 @@ export class TownScene extends Phaser.Scene {
 
   create() {
     if (this._layoutInfo && !this._initLayoutMode()) {
-      // 新版資源沒載入成功：整個場景以舊版重啟（舊版資源會在 preload 載入）
-      this.scene.restart({ chapterIdx: this._baseTownData.chapterIdx ?? 0, callbacks: this.callbacks, forceLegacy: true });
+      // 版面資源沒載入成功：先重試一次（重新載入缺的檔），還是失敗就明確顯示錯誤（舊版主城已移除，沒有退路）
+      if (!this._layoutRetried) {
+        this.scene.restart({ chapterIdx: this._baseTownData.chapterIdx ?? 0, callbacks: this.callbacks, layoutRetried: true });
+        return;
+      }
+      console.error('[TownScene] 主城版面載入失敗');
+      this.add.text(this.scale.width / 2, this.scale.height / 2, '主城載入失敗，請重新整理頁面', { fontSize: '24px', color: '#fca5a5' }).setOrigin(0.5).setScrollFactor(0);
+      this.callbacks?.onTownReady?.();
       return;
     }
     const td = this.townData;
