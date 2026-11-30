@@ -3,3 +3,6 @@ __pycache__/
 assets/towns/new/*/_debug/
 assets/towns/_incoming/
 assets/towns/layouts/prev/
+
+# 出圖附圖用的衍生檔（由 assets/ 轉檔產生，不入庫）
+refs/
