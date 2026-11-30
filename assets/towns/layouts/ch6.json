@@ -1,0 +1,575 @@
+{
+ "version": 1,
+ "chapter": 6,
+ "name": "極光冰晶堡",
+ "status": "blockout",
+ "archetype": "同心圓港灣＋碼頭",
+ "world": {
+  "w": 3072,
+  "h": 1920
+ },
+ "art": {
+  "master": null,
+  "ground": null
+ },
+ "atmosphere": {
+  "ambient": "#38bdf8",
+  "particle": "#e0f2fe",
+  "light": {
+   "angle": 315,
+   "shadowLen": 0.2,
+   "shadowAlpha": 0.4
+  },
+  "fog": {
+   "color": "#000000",
+   "alpha": 0
+  },
+  "fx": []
+ },
+ "hero": {
+  "radius": 20,
+  "footOff": 24
+ },
+ "spawn": {
+  "x": 1150,
+  "y": 1620
+ },
+ "terrain": {
+  "walkable": [
+   {
+    "id": "hull",
+    "poly": [
+     [
+      2866,
+      1000
+     ],
+     [
+      2846,
+      1144
+     ],
+     [
+      2786,
+      1284
+     ],
+     [
+      2688,
+      1415
+     ],
+     [
+      2555,
+      1534
+     ],
+     [
+      2391,
+      1636
+     ],
+     [
+      2201,
+      1719
+     ],
+     [
+      1991,
+      1780
+     ],
+     [
+      1767,
+      1817
+     ],
+     [
+      1536,
+      1830
+     ],
+     [
+      1305,
+      1817
+     ],
+     [
+      1081,
+      1780
+     ],
+     [
+      871,
+      1719
+     ],
+     [
+      681,
+      1636
+     ],
+     [
+      517,
+      1534
+     ],
+     [
+      384,
+      1415
+     ],
+     [
+      286,
+      1284
+     ],
+     [
+      226,
+      1144
+     ],
+     [
+      206,
+      1000
+     ],
+     [
+      226,
+      856
+     ],
+     [
+      286,
+      716
+     ],
+     [
+      384,
+      585
+     ],
+     [
+      517,
+      466
+     ],
+     [
+      681,
+      364
+     ],
+     [
+      871,
+      281
+     ],
+     [
+      1081,
+      220
+     ],
+     [
+      1305,
+      183
+     ],
+     [
+      1536,
+      170
+     ],
+     [
+      1767,
+      183
+     ],
+     [
+      1991,
+      220
+     ],
+     [
+      2201,
+      281
+     ],
+     [
+      2391,
+      364
+     ],
+     [
+      2555,
+      466
+     ],
+     [
+      2688,
+      585
+     ],
+     [
+      2786,
+      716
+     ],
+     [
+      2846,
+      856
+     ]
+    ]
+   }
+  ],
+  "blocked": [
+   {
+    "id": "harbor",
+    "kind": "water",
+    "poly": [
+     [
+      1950,
+      1350
+     ],
+     [
+      2750,
+      1100
+     ],
+     [
+      2900,
+      1700
+     ],
+     [
+      2000,
+      1790
+     ]
+    ]
+   }
+  ],
+  "bridges": [
+   {
+    "id": "pier",
+    "kind": "bridge",
+    "poly": [
+     [
+      1878,
+      1438
+     ],
+     [
+      2598,
+      1588
+     ],
+     [
+      2642,
+      1372
+     ],
+     [
+      1922,
+      1222
+     ]
+    ]
+   }
+  ]
+ },
+ "buildings": [
+  {
+   "id": "aurora_spire",
+   "role": "landmark",
+   "function": "gimmick",
+   "tier": "XL",
+   "module": "landmark",
+   "skin": "default",
+   "x": 1536,
+   "y": 1080,
+   "door": {
+    "x": 1536,
+    "y": 1146,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 175
+   },
+   "label": {
+    "x": 1536,
+    "y": 380,
+    "text": "永凍極光水晶塔"
+   }
+  },
+  {
+   "id": "waypoint",
+   "role": "waypoint",
+   "function": "open_waypoint",
+   "tier": "S",
+   "module": "waypoint",
+   "skin": "default",
+   "x": 2470,
+   "y": 1450,
+   "door": {
+    "x": 2470,
+    "y": 1516,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2470,
+    "y": 1130,
+    "text": "主城傳送陣"
+   }
+  },
+  {
+   "id": "smith",
+   "role": "facility",
+   "function": "drawer_upgrade",
+   "tier": "M",
+   "module": "smith",
+   "skin": "default",
+   "x": 669,
+   "y": 906,
+   "door": {
+    "x": 669,
+    "y": 972,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 669,
+    "y": 486,
+    "text": "永凍藍冰符文鍛造柱"
+   }
+  },
+  {
+   "id": "alchemy",
+   "role": "facility",
+   "function": "modal_alchemy",
+   "tier": "M",
+   "module": "alchemy",
+   "skin": "default",
+   "x": 970,
+   "y": 586,
+   "door": {
+    "x": 970,
+    "y": 652,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 970,
+    "y": 166,
+    "text": "雪松草藥與冰晶蒸餾屋"
+   }
+  },
+  {
+   "id": "guild",
+   "role": "facility",
+   "function": "drawer_bag",
+   "tier": "L",
+   "module": "guild",
+   "skin": "default",
+   "x": 1536,
+   "y": 460,
+   "door": {
+    "x": 1536,
+    "y": 526,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1536,
+    "y": -40,
+    "text": "維京毛皮與秘寶長屋"
+   }
+  },
+  {
+   "id": "temple",
+   "role": "facility",
+   "function": "drawer_skills",
+   "tier": "L",
+   "module": "temple",
+   "skin": "default",
+   "x": 2102,
+   "y": 586,
+   "door": {
+    "x": 2102,
+    "y": 652,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2102,
+    "y": 86,
+    "text": "英靈殿狂戰訓練場"
+   }
+  },
+  {
+   "id": "market",
+   "role": "facility",
+   "function": "modal_market",
+   "tier": "M",
+   "module": "market",
+   "skin": "default",
+   "x": 2403,
+   "y": 906,
+   "door": {
+    "x": 2403,
+    "y": 972,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2403,
+    "y": 486,
+    "text": "極地毛皮雪橇黑市"
+   }
+  },
+  {
+   "id": "bounty",
+   "role": "facility",
+   "function": "modal_bounty",
+   "tier": "S",
+   "module": "bounty",
+   "skin": "default",
+   "x": 1717,
+   "y": 1415,
+   "door": {
+    "x": 1717,
+    "y": 1481,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1717,
+    "y": 1095,
+    "text": "北歐符文懸賞巨石"
+   }
+  },
+  {
+   "id": "altar",
+   "role": "facility",
+   "function": "drawer_rebirth",
+   "tier": "M",
+   "module": "altar",
+   "skin": "default",
+   "x": 970,
+   "y": 1414,
+   "door": {
+    "x": 970,
+    "y": 1480,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 970,
+    "y": 994,
+    "text": "極光世界樹輪迴聖壇"
+   }
+  },
+  {
+   "id": "portal",
+   "role": "facility",
+   "function": "modal_portal",
+   "tier": "S",
+   "module": "portal",
+   "skin": "default",
+   "x": 847,
+   "y": 1075,
+   "door": {
+    "x": 847,
+    "y": 1141,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 847,
+    "y": 755,
+    "text": "北歐巨石陣傳送冰門"
+   }
+  },
+  {
+   "id": "arena",
+   "role": "arena",
+   "function": "hit_dummy",
+   "tier": "L",
+   "module": "arena",
+   "skin": "default",
+   "x": 1459,
+   "y": 1538,
+   "door": {
+    "x": 1459,
+    "y": 1604,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 155
+   },
+   "label": {
+    "x": 1459,
+    "y": 1038,
+    "text": "英靈殿冰霜演武場"
+   }
+  }
+ ],
+ "covers": [],
+ "props": [],
+ "patrols": [
+  {
+   "id": "patrol_1",
+   "npc": "patrol_1",
+   "path": [
+    [
+     1086,
+     1000
+    ],
+    [
+     1536,
+     740
+    ],
+    [
+     1986,
+     1000
+    ],
+    [
+     1536,
+     1260
+    ]
+   ]
+  },
+  {
+   "id": "patrol_2",
+   "npc": "patrol_2",
+   "path": [
+    [
+     1100,
+     1200
+    ],
+    [
+     1100,
+     800
+    ],
+    [
+     1100,
+     1200
+    ]
+   ]
+  },
+  {
+   "id": "patrol_3",
+   "npc": "patrol_3",
+   "path": [
+    [
+     2000,
+     800
+    ],
+    [
+     2000,
+     1050
+    ],
+    [
+     2000,
+     800
+    ]
+   ]
+  }
+ ],
+ "npcSpots": [
+  {
+   "id": "npc_1",
+   "x": 1000,
+   "y": 1000
+  },
+  {
+   "id": "npc_2",
+   "x": 2050,
+   "y": 1000
+  }
+ ],
+ "exits": [
+  {
+   "id": "gate",
+   "x": 1150,
+   "y": 1660,
+   "to": "battle"
+  }
+ ]
+}

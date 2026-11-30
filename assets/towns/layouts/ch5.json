@@ -1,0 +1,462 @@
+{
+ "version": 1,
+ "chapter": 5,
+ "name": "緋紅魔獄王庭",
+ "status": "blockout",
+ "archetype": "雙排王道",
+ "world": {
+  "w": 3072,
+  "h": 1920
+ },
+ "art": {
+  "master": null,
+  "ground": null
+ },
+ "atmosphere": {
+  "ambient": "#e879f9",
+  "particle": "#f43f5e",
+  "light": {
+   "angle": 315,
+   "shadowLen": 0.2,
+   "shadowAlpha": 0.4
+  },
+  "fog": {
+   "color": "#000000",
+   "alpha": 0
+  },
+  "fx": []
+ },
+ "hero": {
+  "radius": 20,
+  "footOff": 24
+ },
+ "spawn": {
+  "x": 1536,
+  "y": 1730
+ },
+ "terrain": {
+  "walkable": [
+   {
+    "id": "hull",
+    "poly": [
+     [
+      480,
+      400
+     ],
+     [
+      2600,
+      400
+     ],
+     [
+      2800,
+      600
+     ],
+     [
+      2800,
+      1500
+     ],
+     [
+      2500,
+      1790
+     ],
+     [
+      570,
+      1790
+     ],
+     [
+      270,
+      1500
+     ],
+     [
+      270,
+      600
+     ]
+    ]
+   }
+  ],
+  "blocked": [
+   {
+    "id": "abyss_w",
+    "kind": "abyss",
+    "poly": [
+     [
+      200,
+      620
+     ],
+     [
+      330,
+      620
+     ],
+     [
+      330,
+      1480
+     ],
+     [
+      200,
+      1480
+     ]
+    ]
+   },
+   {
+    "id": "abyss_e",
+    "kind": "abyss",
+    "poly": [
+     [
+      2740,
+      620
+     ],
+     [
+      2870,
+      620
+     ],
+     [
+      2870,
+      1480
+     ],
+     [
+      2740,
+      1480
+     ]
+    ]
+   }
+  ],
+  "bridges": []
+ },
+ "buildings": [
+  {
+   "id": "abyss_sigil",
+   "role": "landmark",
+   "function": "gimmick",
+   "tier": "XL",
+   "module": "landmark",
+   "skin": "default",
+   "x": 1536,
+   "y": 780,
+   "door": {
+    "x": 1536,
+    "y": 846,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 175
+   },
+   "label": {
+    "x": 1536,
+    "y": 80,
+    "text": "深淵召喚巨陣"
+   }
+  },
+  {
+   "id": "smith",
+   "role": "facility",
+   "function": "drawer_upgrade",
+   "tier": "M",
+   "module": "smith",
+   "skin": "default",
+   "x": 760,
+   "y": 760,
+   "door": {
+    "x": 760,
+    "y": 826,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 760,
+    "y": 340,
+    "text": "血魔骨鑄鍛造殿"
+   }
+  },
+  {
+   "id": "alchemy",
+   "role": "facility",
+   "function": "modal_alchemy",
+   "tier": "M",
+   "module": "alchemy",
+   "skin": "default",
+   "x": 760,
+   "y": 1060,
+   "door": {
+    "x": 760,
+    "y": 1126,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 760,
+    "y": 640,
+    "text": "魅魔猩紅魔藥沙龍"
+   }
+  },
+  {
+   "id": "temple",
+   "role": "facility",
+   "function": "drawer_skills",
+   "tier": "L",
+   "module": "temple",
+   "skin": "default",
+   "x": 760,
+   "y": 1400,
+   "door": {
+    "x": 760,
+    "y": 1466,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 760,
+    "y": 900,
+    "text": "角魔血鬥演武場"
+   }
+  },
+  {
+   "id": "guild",
+   "role": "facility",
+   "function": "drawer_bag",
+   "tier": "L",
+   "module": "guild",
+   "skin": "default",
+   "x": 2310,
+   "y": 760,
+   "door": {
+    "x": 2310,
+    "y": 826,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2310,
+    "y": 260,
+    "text": "深淵魔契珍寶庫"
+   }
+  },
+  {
+   "id": "market",
+   "role": "facility",
+   "function": "modal_market",
+   "tier": "M",
+   "module": "market",
+   "skin": "default",
+   "x": 2310,
+   "y": 1060,
+   "door": {
+    "x": 2310,
+    "y": 1126,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2310,
+    "y": 640,
+    "text": "深淵黑市拍賣寶座"
+   }
+  },
+  {
+   "id": "altar",
+   "role": "facility",
+   "function": "drawer_rebirth",
+   "tier": "M",
+   "module": "altar",
+   "skin": "default",
+   "x": 2310,
+   "y": 1400,
+   "door": {
+    "x": 2310,
+    "y": 1466,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2310,
+    "y": 980,
+    "text": "魔獄血祭輪迴巨陣"
+   }
+  },
+  {
+   "id": "bounty",
+   "role": "facility",
+   "function": "modal_bounty",
+   "tier": "S",
+   "module": "bounty",
+   "skin": "default",
+   "x": 1180,
+   "y": 1250,
+   "door": {
+    "x": 1180,
+    "y": 1316,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1180,
+    "y": 930,
+    "text": "魔王通緝血契柱"
+   }
+  },
+  {
+   "id": "portal",
+   "role": "facility",
+   "function": "modal_portal",
+   "tier": "S",
+   "module": "portal",
+   "skin": "default",
+   "x": 1900,
+   "y": 1250,
+   "door": {
+    "x": 1900,
+    "y": 1316,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1900,
+    "y": 930,
+    "text": "懸浮鎖鏈深淵裂隙門"
+   }
+  },
+  {
+   "id": "arena",
+   "role": "arena",
+   "function": "hit_dummy",
+   "tier": "L",
+   "module": "arena",
+   "skin": "default",
+   "x": 1536,
+   "y": 1560,
+   "door": {
+    "x": 1536,
+    "y": 1626,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 155
+   },
+   "label": {
+    "x": 1536,
+    "y": 1060,
+    "text": "緋紅血鬥演武場"
+   }
+  },
+  {
+   "id": "waypoint",
+   "role": "waypoint",
+   "function": "open_waypoint",
+   "tier": "S",
+   "module": "waypoint",
+   "skin": "default",
+   "x": 1536,
+   "y": 1250,
+   "door": {
+    "x": 1536,
+    "y": 1316,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1536,
+    "y": 930,
+    "text": "主城傳送陣"
+   }
+  }
+ ],
+ "covers": [],
+ "props": [],
+ "patrols": [
+  {
+   "id": "patrol_1",
+   "npc": "patrol_1",
+   "path": [
+    [
+     1350,
+     900
+    ],
+    [
+     1350,
+     1320
+    ],
+    [
+     1750,
+     1320
+    ],
+    [
+     1750,
+     900
+    ]
+   ]
+  },
+  {
+   "id": "patrol_2",
+   "npc": "patrol_2",
+   "path": [
+    [
+     1050,
+     1000
+    ],
+    [
+     1050,
+     1500
+    ],
+    [
+     1050,
+     1000
+    ]
+   ]
+  },
+  {
+   "id": "patrol_3",
+   "npc": "patrol_3",
+   "path": [
+    [
+     2050,
+     1000
+    ],
+    [
+     2050,
+     1500
+    ],
+    [
+     2050,
+     1000
+    ]
+   ]
+  }
+ ],
+ "npcSpots": [
+  {
+   "id": "npc_1",
+   "x": 1250,
+   "y": 1650
+  },
+  {
+   "id": "npc_2",
+   "x": 1850,
+   "y": 1650
+  }
+ ],
+ "exits": [
+  {
+   "id": "gate",
+   "x": 1536,
+   "y": 1765,
+   "to": "battle"
+  }
+ ]
+}

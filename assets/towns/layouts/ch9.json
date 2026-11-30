@@ -1,0 +1,469 @@
+{
+ "version": 1,
+ "chapter": 9,
+ "name": "聖血薔薇修道院",
+ "status": "blockout",
+ "archetype": "四方迴廊圍中庭",
+ "world": {
+  "w": 3072,
+  "h": 1920
+ },
+ "art": {
+  "master": null,
+  "ground": null
+ },
+ "atmosphere": {
+  "ambient": "#f87171",
+  "particle": "#f43f5e",
+  "light": {
+   "angle": 315,
+   "shadowLen": 0.2,
+   "shadowAlpha": 0.4
+  },
+  "fog": {
+   "color": "#000000",
+   "alpha": 0
+  },
+  "fx": []
+ },
+ "hero": {
+  "radius": 20,
+  "footOff": 24
+ },
+ "spawn": {
+  "x": 1500,
+  "y": 1730
+ },
+ "terrain": {
+  "walkable": [
+   {
+    "id": "hull",
+    "poly": [
+     [
+      300,
+      380
+     ],
+     [
+      2770,
+      380
+     ],
+     [
+      2770,
+      1780
+     ],
+     [
+      300,
+      1780
+     ]
+    ]
+   }
+  ],
+  "blocked": [
+   {
+    "id": "rose_garden",
+    "kind": "decor",
+    "poly": [
+     [
+      1000,
+      900
+     ],
+     [
+      2070,
+      900
+     ],
+     [
+      2070,
+      1300
+     ],
+     [
+      1000,
+      1300
+     ]
+    ]
+   }
+  ],
+  "bridges": [
+   {
+    "id": "path_ns",
+    "kind": "bridge",
+    "poly": [
+     [
+      1436,
+      880
+     ],
+     [
+      1636,
+      880
+     ],
+     [
+      1636,
+      1320
+     ],
+     [
+      1436,
+      1320
+     ]
+    ]
+   },
+   {
+    "id": "path_ew",
+    "kind": "bridge",
+    "poly": [
+     [
+      980,
+      1000
+     ],
+     [
+      2090,
+      1000
+     ],
+     [
+      2090,
+      1200
+     ],
+     [
+      980,
+      1200
+     ]
+    ]
+   }
+  ]
+ },
+ "buildings": [
+  {
+   "id": "smith",
+   "role": "facility",
+   "function": "drawer_upgrade",
+   "tier": "M",
+   "module": "smith",
+   "skin": "default",
+   "x": 660,
+   "y": 600,
+   "door": {
+    "x": 660,
+    "y": 666,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 660,
+    "y": 180,
+    "text": "聖光黃金錘洗煉聖台"
+   }
+  },
+  {
+   "id": "alchemy",
+   "role": "facility",
+   "function": "modal_alchemy",
+   "tier": "M",
+   "module": "alchemy",
+   "skin": "default",
+   "x": 1230,
+   "y": 600,
+   "door": {
+    "x": 1230,
+    "y": 666,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1230,
+    "y": 180,
+    "text": "血薔薇蒸餾聖藥房"
+   }
+  },
+  {
+   "id": "guild",
+   "role": "facility",
+   "function": "drawer_bag",
+   "tier": "L",
+   "module": "guild",
+   "skin": "default",
+   "x": 1900,
+   "y": 600,
+   "door": {
+    "x": 1900,
+    "y": 666,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1900,
+    "y": 100,
+    "text": "修道院聖典珍寶庫"
+   }
+  },
+  {
+   "id": "temple",
+   "role": "facility",
+   "function": "drawer_skills",
+   "tier": "L",
+   "module": "temple",
+   "skin": "default",
+   "x": 560,
+   "y": 1150,
+   "door": {
+    "x": 560,
+    "y": 1216,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 560,
+    "y": 650,
+    "text": "聖殿十字軍演武迴廊"
+   }
+  },
+  {
+   "id": "bounty",
+   "role": "facility",
+   "function": "modal_bounty",
+   "tier": "S",
+   "module": "bounty",
+   "skin": "default",
+   "x": 560,
+   "y": 1580,
+   "door": {
+    "x": 560,
+    "y": 1646,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 560,
+    "y": 1260,
+    "text": "審判庭紅蠟懸賞聖碑"
+   }
+  },
+  {
+   "id": "market",
+   "role": "facility",
+   "function": "modal_market",
+   "tier": "M",
+   "module": "market",
+   "skin": "default",
+   "x": 2520,
+   "y": 1000,
+   "door": {
+    "x": 2520,
+    "y": 1066,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2520,
+    "y": 580,
+    "text": "聖物贖罪券黑市攤"
+   }
+  },
+  {
+   "id": "altar",
+   "role": "facility",
+   "function": "drawer_rebirth",
+   "tier": "M",
+   "module": "altar",
+   "skin": "default",
+   "x": 2520,
+   "y": 1420,
+   "door": {
+    "x": 2520,
+    "y": 1486,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2520,
+    "y": 1000,
+    "text": "垂淚聖母輪迴祭壇"
+   }
+  },
+  {
+   "id": "blood_fountain",
+   "role": "landmark",
+   "function": "gimmick",
+   "tier": "XL",
+   "module": "landmark",
+   "skin": "default",
+   "x": 1536,
+   "y": 1140,
+   "door": {
+    "x": 1536,
+    "y": 1206,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 175
+   },
+   "label": {
+    "x": 1536,
+    "y": 440,
+    "text": "垂淚聖母血泉"
+   }
+  },
+  {
+   "id": "portal",
+   "role": "facility",
+   "function": "modal_portal",
+   "tier": "S",
+   "module": "portal",
+   "skin": "default",
+   "x": 1000,
+   "y": 1640,
+   "door": {
+    "x": 1000,
+    "y": 1706,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1000,
+    "y": 1320,
+    "text": "玫瑰花窗神聖光門"
+   }
+  },
+  {
+   "id": "arena",
+   "role": "arena",
+   "function": "hit_dummy",
+   "tier": "L",
+   "module": "arena",
+   "skin": "default",
+   "x": 1700,
+   "y": 1620,
+   "door": {
+    "x": 1700,
+    "y": 1686,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 155
+   },
+   "label": {
+    "x": 1700,
+    "y": 1120,
+    "text": "聖殿薔薇演武迴廊"
+   }
+  },
+  {
+   "id": "waypoint",
+   "role": "waypoint",
+   "function": "open_waypoint",
+   "tier": "S",
+   "module": "waypoint",
+   "skin": "default",
+   "x": 2250,
+   "y": 1660,
+   "door": {
+    "x": 2250,
+    "y": 1726,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2250,
+    "y": 1340,
+    "text": "主城傳送陣"
+   }
+  }
+ ],
+ "covers": [],
+ "props": [],
+ "patrols": [
+  {
+   "id": "patrol_1",
+   "npc": "patrol_1",
+   "path": [
+    [
+     820,
+     820
+    ],
+    [
+     820,
+     1500
+    ],
+    [
+     820,
+     820
+    ]
+   ]
+  },
+  {
+   "id": "patrol_2",
+   "npc": "patrol_2",
+   "path": [
+    [
+     2250,
+     820
+    ],
+    [
+     2250,
+     1500
+    ],
+    [
+     2250,
+     820
+    ]
+   ]
+  },
+  {
+   "id": "patrol_3",
+   "npc": "patrol_3",
+   "path": [
+    [
+     800,
+     820
+    ],
+    [
+     1500,
+     820
+    ],
+    [
+     2300,
+     820
+    ],
+    [
+     1500,
+     820
+    ]
+   ]
+  }
+ ],
+ "npcSpots": [
+  {
+   "id": "npc_1",
+   "x": 1230,
+   "y": 1480
+  },
+  {
+   "id": "npc_2",
+   "x": 2100,
+   "y": 1480
+  }
+ ],
+ "exits": [
+  {
+   "id": "gate",
+   "x": 1450,
+   "y": 1760,
+   "to": "battle"
+  }
+ ]
+}

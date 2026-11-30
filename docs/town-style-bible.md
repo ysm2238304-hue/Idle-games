@@ -76,6 +76,15 @@ Ten buildings (sizes S/M/L as marked), each with a clear stone or wooden foundat
 No characters, no text, no UI, no icons, no long cast shadows (only soft contact shadow at building bases).
 ```
 
+
+### 從第 1、4 章學到的出圖經驗（其餘 8 章請照做）
+
+1. **十章用同一套畫法，只換色盤／材質／建築語彙。**第 1、4 章都是「手繪、粗深色描邊、2:1 等角」，放在一起像同一款遊戲，但配色與建築完全不同——這就是我們要的「技術一致、風格各異」。其餘 8 章出圖時，指令裡保留這一句畫法描述：`hand-painted, thick dark outlines, isometric 2:1, painterly game environment`。
+2. **出圖 AI 會把走道畫得比佈局圖窄、把建築貼近平台邊緣。**指令裡加一句：`Leave wide open walkways: at least three character-widths of clear floor between every two buildings and between buildings and the platform edge. Do not let buildings touch the platform edge.`
+3. **每章要出兩張**：融合主圖，以及「同構圖、移除所有建築與道具、只留地面與地基台座」的地面圖（建築換膚需要）。
+4. **構圖照 `docs/town-ref/layout_chN_clean.png`**（第 2、3、5–10 章已備好，檔名一律這樣）；高塔類地標前後不要再擺別的建築，避免互相遮擋。
+5. 英雄與 NPC 目前的畫風比新地圖寫實（陰影柔、描邊細）。若要完全統一，之後可以用同一套畫法重畫 NPC（待決定）。
+
 ---
 
 ## 四、每章風格設定書

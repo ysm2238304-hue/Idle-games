@@ -1,0 +1,429 @@
+{
+ "version": 1,
+ "chapter": 8,
+ "name": "蒼穹電弧浮空城",
+ "status": "blockout",
+ "archetype": "浮空十字",
+ "world": {
+  "w": 3072,
+  "h": 1920
+ },
+ "art": {
+  "master": null,
+  "ground": null
+ },
+ "atmosphere": {
+  "ambient": "#38bdf8",
+  "particle": "#facc15",
+  "light": {
+   "angle": 315,
+   "shadowLen": 0.2,
+   "shadowAlpha": 0.4
+  },
+  "fog": {
+   "color": "#000000",
+   "alpha": 0
+  },
+  "fx": []
+ },
+ "hero": {
+  "radius": 20,
+  "footOff": 24
+ },
+ "spawn": {
+  "x": 1536,
+  "y": 1290
+ },
+ "terrain": {
+  "walkable": [
+   {
+    "id": "hull",
+    "poly": [
+     [
+      1050,
+      340
+     ],
+     [
+      2020,
+      340
+     ],
+     [
+      2020,
+      700
+     ],
+     [
+      2760,
+      700
+     ],
+     [
+      2760,
+      1320
+     ],
+     [
+      2020,
+      1320
+     ],
+     [
+      2020,
+      1780
+     ],
+     [
+      1050,
+      1780
+     ],
+     [
+      1050,
+      1320
+     ],
+     [
+      310,
+      1320
+     ],
+     [
+      310,
+      700
+     ],
+     [
+      1050,
+      700
+     ]
+    ]
+   }
+  ],
+  "blocked": [],
+  "bridges": []
+ },
+ "buildings": [
+  {
+   "id": "storm_core",
+   "role": "landmark",
+   "function": "gimmick",
+   "tier": "XL",
+   "module": "landmark",
+   "skin": "default",
+   "x": 1536,
+   "y": 1050,
+   "door": {
+    "x": 1536,
+    "y": 1116,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 175
+   },
+   "label": {
+    "x": 1536,
+    "y": 350,
+    "text": "聚雷磁能核心球"
+   }
+  },
+  {
+   "id": "temple",
+   "role": "facility",
+   "function": "drawer_skills",
+   "tier": "L",
+   "module": "temple",
+   "skin": "default",
+   "x": 1250,
+   "y": 600,
+   "door": {
+    "x": 1250,
+    "y": 666,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1250,
+    "y": 100,
+    "text": "蒼穹翼騎兵演武神殿"
+   }
+  },
+  {
+   "id": "alchemy",
+   "role": "facility",
+   "function": "modal_alchemy",
+   "tier": "M",
+   "module": "alchemy",
+   "skin": "default",
+   "x": 1850,
+   "y": 600,
+   "door": {
+    "x": 1850,
+    "y": 666,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1850,
+    "y": 180,
+    "text": "雲端星露蒸餾玻璃塔"
+   }
+  },
+  {
+   "id": "smith",
+   "role": "facility",
+   "function": "drawer_upgrade",
+   "tier": "M",
+   "module": "smith",
+   "skin": "default",
+   "x": 560,
+   "y": 1000,
+   "door": {
+    "x": 560,
+    "y": 1066,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 560,
+    "y": 580,
+    "text": "奧術黃銅避雷針鍛造台"
+   }
+  },
+  {
+   "id": "bounty",
+   "role": "facility",
+   "function": "modal_bounty",
+   "tier": "S",
+   "module": "bounty",
+   "skin": "default",
+   "x": 940,
+   "y": 1190,
+   "door": {
+    "x": 940,
+    "y": 1256,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 940,
+    "y": 870,
+    "text": "黃銅電弧懸賞觀測塔"
+   }
+  },
+  {
+   "id": "guild",
+   "role": "facility",
+   "function": "drawer_bag",
+   "tier": "L",
+   "module": "guild",
+   "skin": "default",
+   "x": 2480,
+   "y": 1000,
+   "door": {
+    "x": 2480,
+    "y": 1066,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2480,
+    "y": 500,
+    "text": "風暴飛艇貨運金庫"
+   }
+  },
+  {
+   "id": "portal",
+   "role": "facility",
+   "function": "modal_portal",
+   "tier": "S",
+   "module": "portal",
+   "skin": "default",
+   "x": 2130,
+   "y": 1190,
+   "door": {
+    "x": 2130,
+    "y": 1256,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2130,
+    "y": 870,
+    "text": "高壓電弧跳躍傳送塔"
+   }
+  },
+  {
+   "id": "altar",
+   "role": "facility",
+   "function": "drawer_rebirth",
+   "tier": "M",
+   "module": "altar",
+   "skin": "default",
+   "x": 1150,
+   "y": 1480,
+   "door": {
+    "x": 1150,
+    "y": 1546,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1150,
+    "y": 1060,
+    "text": "雷鳴雲端輪迴聖殿"
+   }
+  },
+  {
+   "id": "market",
+   "role": "facility",
+   "function": "modal_market",
+   "tier": "M",
+   "module": "market",
+   "skin": "default",
+   "x": 1920,
+   "y": 1480,
+   "door": {
+    "x": 1920,
+    "y": 1546,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1920,
+    "y": 1060,
+    "text": "浮空飛艇零件黑市攤"
+   }
+  },
+  {
+   "id": "arena",
+   "role": "arena",
+   "function": "hit_dummy",
+   "tier": "L",
+   "module": "arena",
+   "skin": "default",
+   "x": 1536,
+   "y": 1700,
+   "door": {
+    "x": 1536,
+    "y": 1766,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 155
+   },
+   "label": {
+    "x": 1536,
+    "y": 1200,
+    "text": "蒼穹電弧演武穹台"
+   }
+  },
+  {
+   "id": "waypoint",
+   "role": "waypoint",
+   "function": "open_waypoint",
+   "tier": "S",
+   "module": "waypoint",
+   "skin": "default",
+   "x": 1700,
+   "y": 1360,
+   "door": {
+    "x": 1700,
+    "y": 1426,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1700,
+    "y": 1040,
+    "text": "主城傳送陣"
+   }
+  }
+ ],
+ "covers": [],
+ "props": [],
+ "patrols": [
+  {
+   "id": "patrol_1",
+   "npc": "patrol_1",
+   "path": [
+    [
+     420,
+     780
+    ],
+    [
+     900,
+     780
+    ],
+    [
+     420,
+     780
+    ]
+   ]
+  },
+  {
+   "id": "patrol_2",
+   "npc": "patrol_2",
+   "path": [
+    [
+     2000,
+     850
+    ],
+    [
+     2300,
+     780
+    ],
+    [
+     2000,
+     850
+    ]
+   ]
+  },
+  {
+   "id": "patrol_3",
+   "npc": "patrol_3",
+   "path": [
+    [
+     1050,
+     800
+    ],
+    [
+     2000,
+     800
+    ],
+    [
+     1050,
+     800
+    ]
+   ]
+  }
+ ],
+ "npcSpots": [
+  {
+   "id": "npc_1",
+   "x": 1000,
+   "y": 820
+  },
+  {
+   "id": "npc_2",
+   "x": 2100,
+   "y": 820
+  }
+ ],
+ "exits": [
+  {
+   "id": "gate",
+   "x": 1300,
+   "y": 1740,
+   "to": "battle"
+  }
+ ]
+}

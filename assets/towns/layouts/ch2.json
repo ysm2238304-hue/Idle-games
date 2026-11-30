@@ -1,0 +1,533 @@
+{
+ "version": 1,
+ "chapter": 2,
+ "name": "地下菌菇黑市",
+ "status": "blockout",
+ "archetype": "S 型螢光河谷＋雙拱橋",
+ "world": {
+  "w": 3072,
+  "h": 1920
+ },
+ "art": {
+  "master": null,
+  "ground": null
+ },
+ "atmosphere": {
+  "ambient": "#a855f7",
+  "particle": "#34d399",
+  "light": {
+   "angle": 315,
+   "shadowLen": 0.2,
+   "shadowAlpha": 0.4
+  },
+  "fog": {
+   "color": "#000000",
+   "alpha": 0
+  },
+  "fx": []
+ },
+ "hero": {
+  "radius": 20,
+  "footOff": 24
+ },
+ "spawn": {
+  "x": 1450,
+  "y": 1700
+ },
+ "terrain": {
+  "walkable": [
+   {
+    "id": "hull",
+    "poly": [
+     [
+      350,
+      500
+     ],
+     [
+      900,
+      380
+     ],
+     [
+      2150,
+      380
+     ],
+     [
+      2700,
+      500
+     ],
+     [
+      2850,
+      1000
+     ],
+     [
+      2800,
+      1500
+     ],
+     [
+      2400,
+      1760
+     ],
+     [
+      700,
+      1760
+     ],
+     [
+      300,
+      1500
+     ],
+     [
+      270,
+      1000
+     ]
+    ]
+   }
+  ],
+  "blocked": [
+   {
+    "id": "glow_river",
+    "kind": "water",
+    "poly": [
+     [
+      227,
+      1190
+     ],
+     [
+      720,
+      1002
+     ],
+     [
+      1198,
+      915
+     ],
+     [
+      1623,
+      1020
+     ],
+     [
+      1872,
+      1179
+     ],
+     [
+      2307,
+      1290
+     ],
+     [
+      2924,
+      1081
+     ],
+     [
+      2876,
+      939
+     ],
+     [
+      2293,
+      1140
+     ],
+     [
+      1928,
+      1041
+     ],
+     [
+      1677,
+      880
+     ],
+     [
+      1202,
+      765
+     ],
+     [
+      680,
+      858
+     ],
+     [
+      173,
+      1050
+     ]
+    ]
+   }
+  ],
+  "bridges": [
+   {
+    "id": "arch_stone",
+    "kind": "bridge",
+    "poly": [
+     [
+      740,
+      800
+     ],
+     [
+      880,
+      800
+     ],
+     [
+      880,
+      1050
+     ],
+     [
+      740,
+      1050
+     ]
+    ]
+   },
+   {
+    "id": "arch_wood",
+    "kind": "bridge",
+    "poly": [
+     [
+      2180,
+      1100
+     ],
+     [
+      2330,
+      1100
+     ],
+     [
+      2330,
+      1330
+     ],
+     [
+      2180,
+      1330
+     ]
+    ]
+   }
+  ]
+ },
+ "buildings": [
+  {
+   "id": "smith",
+   "role": "facility",
+   "function": "drawer_upgrade",
+   "tier": "M",
+   "module": "smith",
+   "skin": "default",
+   "x": 600,
+   "y": 640,
+   "door": {
+    "x": 600,
+    "y": 706,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 600,
+    "y": 220,
+    "text": "地精蒸汽鍛造鍋爐"
+   }
+  },
+  {
+   "id": "alchemy",
+   "role": "facility",
+   "function": "modal_alchemy",
+   "tier": "M",
+   "module": "alchemy",
+   "skin": "default",
+   "x": 1100,
+   "y": 640,
+   "door": {
+    "x": 1100,
+    "y": 706,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1100,
+    "y": 220,
+    "text": "螢光孢子煉金菇屋"
+   }
+  },
+  {
+   "id": "guild",
+   "role": "facility",
+   "function": "drawer_bag",
+   "tier": "L",
+   "module": "guild",
+   "skin": "default",
+   "x": 1650,
+   "y": 640,
+   "door": {
+    "x": 1650,
+    "y": 706,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1650,
+    "y": 140,
+    "text": "地精金庫與贓物倉庫"
+   }
+  },
+  {
+   "id": "bounty",
+   "role": "facility",
+   "function": "modal_bounty",
+   "tier": "S",
+   "module": "bounty",
+   "skin": "default",
+   "x": 2200,
+   "y": 640,
+   "door": {
+    "x": 2200,
+    "y": 706,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2200,
+    "y": 320,
+    "text": "洞窟懸賞石柱"
+   }
+  },
+  {
+   "id": "portal",
+   "role": "facility",
+   "function": "modal_portal",
+   "tier": "S",
+   "module": "portal",
+   "skin": "default",
+   "x": 2650,
+   "y": 700,
+   "door": {
+    "x": 2650,
+    "y": 766,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2650,
+    "y": 380,
+    "text": "地下礦車軌道升降梯"
+   }
+  },
+  {
+   "id": "temple",
+   "role": "facility",
+   "function": "drawer_skills",
+   "tier": "L",
+   "module": "temple",
+   "skin": "default",
+   "x": 650,
+   "y": 1560,
+   "door": {
+    "x": 650,
+    "y": 1626,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 650,
+    "y": 1060,
+    "text": "地下角鬥士訓練坑"
+   }
+  },
+  {
+   "id": "market",
+   "role": "facility",
+   "function": "modal_market",
+   "tier": "M",
+   "module": "market",
+   "skin": "default",
+   "x": 1150,
+   "y": 1560,
+   "door": {
+    "x": 1150,
+    "y": 1626,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1150,
+    "y": 1140,
+    "text": "哥布林黑市拍賣棚"
+   }
+  },
+  {
+   "id": "spore_fountain",
+   "role": "landmark",
+   "function": "gimmick",
+   "tier": "XL",
+   "module": "landmark",
+   "skin": "default",
+   "x": 1700,
+   "y": 1500,
+   "door": {
+    "x": 1700,
+    "y": 1566,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 175
+   },
+   "label": {
+    "x": 1700,
+    "y": 800,
+    "text": "螢光孢子噴泉"
+   }
+  },
+  {
+   "id": "altar",
+   "role": "facility",
+   "function": "drawer_rebirth",
+   "tier": "M",
+   "module": "altar",
+   "skin": "default",
+   "x": 2050,
+   "y": 1540,
+   "door": {
+    "x": 2050,
+    "y": 1606,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2050,
+    "y": 1120,
+    "text": "地下菌絲輪迴石陣"
+   }
+  },
+  {
+   "id": "arena",
+   "role": "arena",
+   "function": "hit_dummy",
+   "tier": "L",
+   "module": "arena",
+   "skin": "default",
+   "x": 2500,
+   "y": 1480,
+   "door": {
+    "x": 2500,
+    "y": 1546,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 155
+   },
+   "label": {
+    "x": 2500,
+    "y": 980,
+    "text": "地下蒸汽角鬥演武場"
+   }
+  },
+  {
+   "id": "waypoint",
+   "role": "waypoint",
+   "function": "open_waypoint",
+   "tier": "S",
+   "module": "waypoint",
+   "skin": "default",
+   "x": 1000,
+   "y": 1330,
+   "door": {
+    "x": 1000,
+    "y": 1396,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1000,
+    "y": 1010,
+    "text": "主城傳送陣"
+   }
+  }
+ ],
+ "covers": [],
+ "props": [],
+ "patrols": [
+  {
+   "id": "patrol_1",
+   "npc": "patrol_1",
+   "path": [
+    [
+     500,
+     780
+    ],
+    [
+     1500,
+     740
+    ],
+    [
+     2400,
+     760
+    ],
+    [
+     1500,
+     740
+    ]
+   ]
+  },
+  {
+   "id": "patrol_2",
+   "npc": "patrol_2",
+   "path": [
+    [
+     925,
+     1380
+    ],
+    [
+     925,
+     1680
+    ],
+    [
+     925,
+     1380
+    ]
+   ]
+  },
+  {
+   "id": "patrol_3",
+   "npc": "patrol_3",
+   "path": [
+    [
+     1900,
+     1700
+    ],
+    [
+     2300,
+     1700
+    ],
+    [
+     1900,
+     1700
+    ]
+   ]
+  }
+ ],
+ "npcSpots": [
+  {
+   "id": "npc_1",
+   "x": 1000,
+   "y": 700
+  },
+  {
+   "id": "npc_2",
+   "x": 1430,
+   "y": 1420
+  }
+ ],
+ "exits": [
+  {
+   "id": "gate",
+   "x": 1450,
+   "y": 1730,
+   "to": "battle"
+  }
+ ]
+}

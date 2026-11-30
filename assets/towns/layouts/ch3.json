@@ -1,0 +1,478 @@
+{
+ "version": 1,
+ "chapter": 3,
+ "name": "守夜人聖骨禮拜堂",
+ "status": "blockout",
+ "archetype": "南北中殿＋雙翼",
+ "world": {
+  "w": 3072,
+  "h": 1920
+ },
+ "art": {
+  "master": null,
+  "ground": null
+ },
+ "atmosphere": {
+  "ambient": "#38bdf8",
+  "particle": "#7dd3fc",
+  "light": {
+   "angle": 315,
+   "shadowLen": 0.2,
+   "shadowAlpha": 0.4
+  },
+  "fog": {
+   "color": "#000000",
+   "alpha": 0
+  },
+  "fx": []
+ },
+ "hero": {
+  "radius": 20,
+  "footOff": 24
+ },
+ "spawn": {
+  "x": 1536,
+  "y": 1740
+ },
+ "terrain": {
+  "walkable": [
+   {
+    "id": "hull",
+    "poly": [
+     [
+      1200,
+      350
+     ],
+     [
+      1870,
+      350
+     ],
+     [
+      1870,
+      780
+     ],
+     [
+      2760,
+      780
+     ],
+     [
+      2760,
+      1700
+     ],
+     [
+      2400,
+      1790
+     ],
+     [
+      700,
+      1790
+     ],
+     [
+      330,
+      1700
+     ],
+     [
+      330,
+      780
+     ],
+     [
+      1200,
+      780
+     ]
+    ]
+   }
+  ],
+  "blocked": [
+   {
+    "id": "graves_w",
+    "kind": "decor",
+    "poly": [
+     [
+      420,
+      1330
+     ],
+     [
+      860,
+      1330
+     ],
+     [
+      860,
+      1450
+     ],
+     [
+      420,
+      1450
+     ]
+    ]
+   },
+   {
+    "id": "graves_e",
+    "kind": "decor",
+    "poly": [
+     [
+      2210,
+      1330
+     ],
+     [
+      2650,
+      1330
+     ],
+     [
+      2650,
+      1450
+     ],
+     [
+      2210,
+      1450
+     ]
+    ]
+   }
+  ],
+  "bridges": []
+ },
+ "buildings": [
+  {
+   "id": "soul_brazier",
+   "role": "landmark",
+   "function": "gimmick",
+   "tier": "XL",
+   "module": "landmark",
+   "skin": "default",
+   "x": 1536,
+   "y": 760,
+   "door": {
+    "x": 1536,
+    "y": 826,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 175
+   },
+   "label": {
+    "x": 1536,
+    "y": 60,
+    "text": "靈魂永恆火盆"
+   }
+  },
+  {
+   "id": "arena",
+   "role": "arena",
+   "function": "hit_dummy",
+   "tier": "L",
+   "module": "arena",
+   "skin": "default",
+   "x": 1536,
+   "y": 1300,
+   "door": {
+    "x": 1536,
+    "y": 1366,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 155
+   },
+   "label": {
+    "x": 1536,
+    "y": 800,
+    "text": "聖骨騎士演武台"
+   }
+  },
+  {
+   "id": "smith",
+   "role": "facility",
+   "function": "drawer_upgrade",
+   "tier": "M",
+   "module": "smith",
+   "skin": "default",
+   "x": 650,
+   "y": 1050,
+   "door": {
+    "x": 650,
+    "y": 1116,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 650,
+    "y": 630,
+    "text": "魂火附魔鍛造石台"
+   }
+  },
+  {
+   "id": "alchemy",
+   "role": "facility",
+   "function": "modal_alchemy",
+   "tier": "M",
+   "module": "alchemy",
+   "skin": "default",
+   "x": 1000,
+   "y": 1050,
+   "door": {
+    "x": 1000,
+    "y": 1116,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1000,
+    "y": 630,
+    "text": "骨灰聖水煉金室"
+   }
+  },
+  {
+   "id": "bounty",
+   "role": "facility",
+   "function": "modal_bounty",
+   "tier": "S",
+   "module": "bounty",
+   "skin": "default",
+   "x": 600,
+   "y": 1620,
+   "door": {
+    "x": 600,
+    "y": 1686,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 600,
+    "y": 1300,
+    "text": "墓園亡靈通緝碑"
+   }
+  },
+  {
+   "id": "temple",
+   "role": "facility",
+   "function": "drawer_skills",
+   "tier": "L",
+   "module": "temple",
+   "skin": "default",
+   "x": 1000,
+   "y": 1620,
+   "door": {
+    "x": 1000,
+    "y": 1686,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1000,
+    "y": 1120,
+    "text": "聖骨騎士演武殿"
+   }
+  },
+  {
+   "id": "guild",
+   "role": "facility",
+   "function": "drawer_bag",
+   "tier": "L",
+   "module": "guild",
+   "skin": "default",
+   "x": 2420,
+   "y": 1050,
+   "door": {
+    "x": 2420,
+    "y": 1116,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2420,
+    "y": 550,
+    "text": "守夜人聖物保管庫"
+   }
+  },
+  {
+   "id": "market",
+   "role": "facility",
+   "function": "modal_market",
+   "tier": "M",
+   "module": "market",
+   "skin": "default",
+   "x": 2070,
+   "y": 1050,
+   "door": {
+    "x": 2070,
+    "y": 1116,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2070,
+    "y": 630,
+    "text": "午夜棺槨黑市攤"
+   }
+  },
+  {
+   "id": "portal",
+   "role": "facility",
+   "function": "modal_portal",
+   "tier": "S",
+   "module": "portal",
+   "skin": "default",
+   "x": 2480,
+   "y": 1620,
+   "door": {
+    "x": 2480,
+    "y": 1686,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2480,
+    "y": 1300,
+    "text": "哥德刻文傳送墓碑門"
+   }
+  },
+  {
+   "id": "altar",
+   "role": "facility",
+   "function": "drawer_rebirth",
+   "tier": "M",
+   "module": "altar",
+   "skin": "default",
+   "x": 2080,
+   "y": 1620,
+   "door": {
+    "x": 2080,
+    "y": 1686,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 2080,
+    "y": 1200,
+    "text": "大教堂永恆輪迴聖壇"
+   }
+  },
+  {
+   "id": "waypoint",
+   "role": "waypoint",
+   "function": "open_waypoint",
+   "tier": "S",
+   "module": "waypoint",
+   "skin": "default",
+   "x": 1536,
+   "y": 1620,
+   "door": {
+    "x": 1536,
+    "y": 1686,
+    "facing": "S"
+   },
+   "interact": {
+    "radius": 140
+   },
+   "label": {
+    "x": 1536,
+    "y": 1300,
+    "text": "主城傳送陣"
+   }
+  }
+ ],
+ "covers": [],
+ "props": [],
+ "patrols": [
+  {
+   "id": "patrol_1",
+   "npc": "patrol_1",
+   "path": [
+    [
+     1260,
+     900
+    ],
+    [
+     1260,
+     1450
+    ],
+    [
+     1810,
+     1450
+    ],
+    [
+     1810,
+     900
+    ]
+   ]
+  },
+  {
+   "id": "patrol_2",
+   "npc": "patrol_2",
+   "path": [
+    [
+     450,
+     1240
+    ],
+    [
+     1100,
+     1240
+    ],
+    [
+     450,
+     1240
+    ],
+    [
+     1100,
+     1240
+    ]
+   ]
+  },
+  {
+   "id": "patrol_3",
+   "npc": "patrol_3",
+   "path": [
+    [
+     2000,
+     1240
+    ],
+    [
+     2650,
+     1240
+    ],
+    [
+     2000,
+     1240
+    ],
+    [
+     2650,
+     1240
+    ]
+   ]
+  }
+ ],
+ "npcSpots": [
+  {
+   "id": "npc_1",
+   "x": 1250,
+   "y": 1700
+  },
+  {
+   "id": "npc_2",
+   "x": 1830,
+   "y": 1700
+  }
+ ],
+ "exits": [
+  {
+   "id": "gate",
+   "x": 1536,
+   "y": 1770,
+   "to": "battle"
+  }
+ ]
+}

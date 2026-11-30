@@ -176,9 +176,10 @@ export function analyzeLayout(L, opts = {}) {
     let lo = 0, hi = Math.ceil(maxD);
     const reach = (t) => {
       const si = cellOf(grid, sp.x, sp.y);
-      if (clr[si.r * grid.cols + si.c] < t) return false;
       const vis = new Uint8Array(grid.cols * grid.rows);
-      const q = [si.r * grid.cols + si.c]; vis[q[0]] = 1;
+      // 出生點周圍 90px 不計入走廊（出生點常貼近邊緣）：整塊都當起點
+      const q = []; const nr = Math.ceil(90 / cell);
+      for (let dr = -nr; dr <= nr; dr++) for (let dc = -nr; dc <= nr; dc++) { const c = si.c + dc, r = si.r + dr; if (walkableCell(grid, c, r)) { const i = r * grid.cols + c; vis[i] = 1; q.push(i); } }
       const near = Math.ceil(90 / cell); // 錨點本身周圍 90px 不計入走廊（門口離建築地基天生就近）
       for (let h = 0; h < q.length; h++) {
         const cur = q[h];
@@ -199,7 +200,8 @@ export function analyzeLayout(L, opts = {}) {
   const bottleneckAt = (a, t) => {
     const si = cellOf(grid, sp.x, sp.y);
     const vis = new Uint8Array(grid.cols * grid.rows);
-    const q = [si.r * grid.cols + si.c]; vis[q[0]] = 1;
+    const q = []; const nr = Math.ceil(90 / cell);
+    for (let dr = -nr; dr <= nr; dr++) for (let dc = -nr; dc <= nr; dc++) { const c = si.c + dc, r = si.r + dr; if (walkableCell(grid, c, r)) { const i = r * grid.cols + c; vis[i] = 1; q.push(i); } }
     for (let h = 0; h < q.length; h++) {
       const cur = q[h], cc = cur % grid.cols, cr = (cur / grid.cols) | 0;
       for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
