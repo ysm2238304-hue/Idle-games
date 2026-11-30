@@ -1,6 +1,6 @@
 // 成就里程碑與專屬稱號系統：v97 起 24 項、V330 起輪迴、V331 階級、V340 擴充至 200 項以上（見 achievementsExtra.js）
-import { getPetCodexInfo, codexIds } from './pets.js?v=347';
-import { buildExtraAchievements } from './achievementsExtra.js?v=347';
+import { getPetCodexInfo, codexIds } from './pets.js?v=348';
+import { buildExtraAchievements } from './achievementsExtra.js?v=348';
 
 export const ACHIEVEMENTS = [
   // === 狩獵征途 (6) ===

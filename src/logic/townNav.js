@@ -108,7 +108,7 @@ export function segmentClear(g, x0, y0, x1, y1, exact = true) {
     if (!walkableCell(g, o.c, o.r)) return false;
   }
   if (!exact) return true;
-  const step2 = 10;
+  const step2 = 5;   // V348：10px 取樣可能漏掉 <10px 的細縫（兩個多邊形之間的縫），改 5px
   const m = Math.max(1, Math.ceil(len / step2));
   for (let i = 1; i <= m; i++) {
     const t = i / m;
