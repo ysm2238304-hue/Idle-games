@@ -20,7 +20,7 @@ let bad = false; const out = [];
 
 // ── 自我檢驗：故意弄壞版面，確認檢查器真的抓得到問題（避免「全部通過」其實是檢查器壞了）──
 {
-  const base = JSON.parse(fs.readFileSync(DIR + 'ch1.json', 'utf8'));
+  const base = JSON.parse(fs.readFileSync(new URL('../../assets/towns/layouts/ch1.json', import.meta.url).pathname, 'utf8')); // 自我檢驗固定用線上第 1 章當底稿（與 --dir 無關）
   const clone = () => JSON.parse(JSON.stringify(base));
   const expectErr = (name, mut, re) => {
     const L = clone(); mut(L); const r = analyzeLayout(L);

@@ -1,7 +1,7 @@
 // V344 主城版面模式：用「版面資料＋融合主圖＋建築模組」重建主城，沿用舊場景的 NPC、互動、導航與 UI。
 // 流程：adaptTownData() 把舊章節資料換成版面座標 → TownScene.create 走 buildLayoutWorld() 建構世界。
 // 碰撞一律走 buildCollision()（地基多邊形、地形多邊形），不再用貼圖像素估碰撞盒。
-import { buildingFootprint } from '../logic/townLayout.js?v=346';
+import { buildingFootprint } from '../logic/townLayout.js?v=347';
 
 /** 多邊形在直線 x 上的最大 y（最前緣）；x 超出範圍就取最近端 */
 export function frontYAt(poly, x) {
@@ -61,7 +61,7 @@ export function adaptTownData(td, L, groundUrl) {
   out.bridgeZones = (L.terrain.bridges || []).map((z) => ({ poly: z.poly }));
   out.facilities = (td.facilities || []).filter((f) => byId[f.id]).map((f) => {
     const b = byId[f.id];
-    return { ...f, x: b.x, y: b.y, npc: f.npc ? { ...f.npc, x: b.door.x, y: b.door.y - 62 } : f.npc };
+    return { ...f, x: b.door.x, y: b.door.y - 62, npc: f.npc ? { ...f.npc, x: b.door.x, y: b.door.y - 62 } : f.npc }; // 以門口為準（地基前緣離門太遠時，placeNpc 會誤判成舊版資料而改放到備用位置）
   });
   const lmB = role('landmark');
   const fx0 = (L.atmosphere?.fx || []).find((f) => f.type === 'embers');
@@ -114,6 +114,20 @@ export function buildLayoutWorld(scene, td) {
     } else if (lb.role === 'waypoint') {
       icon = '🧭'; name = '主城傳送陣'; plateColor = '#a5f3fc';
       io = { id: 'town_waypoint_pad', x: lb.door.x, y: lb.door.y - 62, radius: lb.interact?.radius || 135, title: '🧭 主城星門傳送陣', sub: '點擊或按 [F] 開啟城內瞬移／跨章傳送', action: 'open_waypoint', data: { chapterIdx: td.chapterIdx } };
+      if (lb.pad) { // 主圖沒有傳送陣建築：用程式畫地面法陣（與舊版同款）
+        const CH_WP_TINTS = [0xfbbf24, 0xa855f7, 0x38bdf8, 0xf97316, 0xe879f9, 0x22d3ee, 0x4ade80, 0xfacc15, 0xf43f5e, 0xc084fc];
+        const wpTint = CH_WP_TINTS[Math.max(0, Math.min(9, td.chapterIdx ?? 0))];
+        const px = lb.door.x, py = lb.door.y - 62;
+        const aura = scene.add.image(px, py, 'fx_glow').setTint(wpTint).setScale(2.8, 1.35).setAlpha(0.28).setBlendMode(Phaser.BlendModes.ADD).setDepth(3);
+        scene.tweens.add({ targets: aura, scaleX: 2.9, scaleY: 1.35, alpha: 0.46, duration: 1500, yoyo: true, repeat: -1 });
+        const hasTex = scene.textures.exists('town_waypoint_circle');
+        const pad = scene.add.container(px, py).setScale(1, 0.54).setDepth(4);
+        const outer = scene.add.image(0, 0, hasTex ? 'town_waypoint_circle' : 'fx_glow').setTint(wpTint).setScale(hasTex ? 0.38 : 1.55).setAlpha(0.82).setBlendMode(Phaser.BlendModes.ADD);
+        const inner = scene.add.image(0, 0, hasTex ? 'town_waypoint_circle' : 'fx_glow').setTint(0xf8fafc).setScale(hasTex ? 0.24 : 0.85).setAlpha(0.68).setBlendMode(Phaser.BlendModes.ADD);
+        pad.add([outer, inner]);
+        scene.tweens.add({ targets: outer, angle: 360, duration: 15000, repeat: -1 });
+        scene.tweens.add({ targets: inner, angle: -360, duration: 9500, repeat: -1 });
+      }
     }
     if (io && !scene.interactables.includes(io)) scene.interactables.push(io);
     if (lb.role !== 'decor') scene.addNameplate(lb.label.x, Math.max(60, lb.label.y), `${icon ? icon + ' ' : ''}${name}`, plateColor, true);

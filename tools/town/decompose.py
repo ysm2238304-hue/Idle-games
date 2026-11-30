@@ -101,8 +101,8 @@ def decompose(layout_path, master_path, ground_path, out_dir, synthetic=False, w
     rel = os.path.relpath(out_dir, ROOT).replace(os.sep, '/')
     masks, holes = {}, np.zeros((H, W), np.float32)
     for b in L['buildings']:
-        if b.get('role') == 'decor' and not b.get('outline'):
-            continue
+        if b.get('pad') or (b.get('role') == 'decor' and not b.get('outline')):
+            continue   # pad＝沒有美術的傳送陣（引擎用程式畫法陣）
         outline = b.get('outline') or (prism_outline(b) if synthetic else None)
         if not outline:
             raise SystemExit(f"建築 {b['id']} 缺少 outline（請先在編輯器畫出輪廓，或用 --synthetic 做流程測試）")

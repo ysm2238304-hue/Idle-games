@@ -44,14 +44,15 @@ const [,, S, BASE, SEEDF, CHS] = process.argv;
       await p.mouse.click(pos.px, pos.py);
       const pw = await p.evaluate(() => { const sc = window.__G.scene.getScenes(true).find((s) => s.scene.key === 'TownScene'); return [Math.round(sc.input.activePointer.worldX), Math.round(sc.input.activePointer.worldY)]; });
       if (Math.hypot(pw[0] - pos.wx, pw[1] - pos.wy) > 20) rec(`第 ${ch} 「${t.name}」滑鼠座標換算偏差`, false, JSON.stringify({ want: [Math.round(pos.wx), Math.round(pos.wy)], got: pw }));
-      // 逐幀等待抵達（用場景自己的 update 不方便，直接等真實時間，最多 25 秒）
-      const t0 = Date.now(); let st = null;
-      while (Date.now() - t0 < 25000) {
-        st = await p.evaluate(() => ({ fired: window.__fired.slice(), left: !!window.__G.scene.getScenes(true).find((s) => s.scene.key === 'TownScene').moveTarget }));
+      // 逐幀等待抵達（用場景自己的 update 不方便，直接等真實時間，最多 45 秒；大地圖繞路可能走 20 秒）
+      const t0 = Date.now(); let st = null; const trace = [];
+      while (Date.now() - t0 < 45000) {
+        st = await p.evaluate(() => { const sc = window.__G.scene.getScenes(true).find((s) => s.scene.key === 'TownScene'); return { fired: window.__fired.slice(), left: !!sc.moveTarget, hero: [Math.round(sc.hero.x), Math.round(sc.hero.y)] }; });
+        trace.push(st.hero);
         if (st.fired.length || !st.left) break;
         await p.waitForTimeout(250);
       }
-      rec(`第 ${ch} 章 點「${t.name}」→ 走到門口並觸發互動`, st.fired.includes(t.ioId), JSON.stringify(st.fired));
+      rec(`第 ${ch} 章 點「${t.name}」→ 走到門口並觸發互動`, st.fired.includes(t.ioId), JSON.stringify(st.fired) + (st.fired.includes(t.ioId) ? '' : ' 失敗時：' + JSON.stringify(st) + ' 軌跡(每2.5秒)：' + JSON.stringify(trace.filter((_, i) => i % 10 === 0))));
     }
     // 點空地、點禁區
     const open = await p.evaluate(() => {

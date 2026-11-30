@@ -1,27 +1,27 @@
-import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=346';
-import { CameraZoomHelper } from './CameraZoomHelper.js?v=346';
-import { TOWN_CH1 } from '../data/towns/ch1.js?v=346';
-import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=346';
-import { npcGaitStep } from '../town/npcGait.js?v=346';
-import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=346';
-import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=346';
-import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=346';
-import { TOWN_CH2 } from '../data/towns/ch2.js?v=346';
-import { TOWN_CH3 } from '../data/towns/ch3.js?v=346';
-import { TOWN_CH4 } from '../data/towns/ch4.js?v=346';
-import { TOWN_CH5 } from '../data/towns/ch5.js?v=346';
-import { TOWN_CH6 } from '../data/towns/ch6.js?v=346';
-import { TOWN_CH7 } from '../data/towns/ch7.js?v=346';
-import { TOWN_CH8 } from '../data/towns/ch8.js?v=346';
-import { TOWN_CH9 } from '../data/towns/ch9.js?v=346';
-import { TOWN_CH10 } from '../data/towns/ch10.js?v=346';
-import { formatNum } from '../logic/statCalc.js?v=346';
-import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=346';
-import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=346';
-import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=346';
-import { buildCollision, validateLayout } from '../logic/townLayout.js?v=346';
-import { TownDebug } from '../town/TownDebug.js?v=346';
-import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta } from '../data/pets.js?v=346';
+import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=347';
+import { CameraZoomHelper } from './CameraZoomHelper.js?v=347';
+import { TOWN_CH1 } from '../data/towns/ch1.js?v=347';
+import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=347';
+import { npcGaitStep } from '../town/npcGait.js?v=347';
+import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=347';
+import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=347';
+import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=347';
+import { TOWN_CH2 } from '../data/towns/ch2.js?v=347';
+import { TOWN_CH3 } from '../data/towns/ch3.js?v=347';
+import { TOWN_CH4 } from '../data/towns/ch4.js?v=347';
+import { TOWN_CH5 } from '../data/towns/ch5.js?v=347';
+import { TOWN_CH6 } from '../data/towns/ch6.js?v=347';
+import { TOWN_CH7 } from '../data/towns/ch7.js?v=347';
+import { TOWN_CH8 } from '../data/towns/ch8.js?v=347';
+import { TOWN_CH9 } from '../data/towns/ch9.js?v=347';
+import { TOWN_CH10 } from '../data/towns/ch10.js?v=347';
+import { formatNum } from '../logic/statCalc.js?v=347';
+import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=347';
+import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=347';
+import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=347';
+import { buildCollision, validateLayout } from '../logic/townLayout.js?v=347';
+import { TownDebug } from '../town/TownDebug.js?v=347';
+import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta } from '../data/pets.js?v=347';
 
 const TOWN_REGISTRY = {
   0: TOWN_CH1,
@@ -1540,8 +1540,10 @@ export class TownScene extends Phaser.Scene {
         const dx = tx - this.hero.x;
         const dy = ty - this.hero.y;
         const dist = Math.hypot(dx, dy) || 1;
-        vx = (dx / dist) * moveSpeed;
-        vy = (dy / dist) * moveSpeed;
+        // 中途路點：這一步最多走到路點為止（幀間隔大／低幀率時，一步可能比 4px 的到點判定還長，會在路點兩側來回衝過頭而卡住）
+        const sp = (mt.path && mt.path.length > 1) ? Math.min(moveSpeed, dist / Math.max(dt, 0.001)) : moveSpeed;
+        vx = (dx / dist) * sp;
+        vy = (dy / dist) * sp;
       }
     }
 

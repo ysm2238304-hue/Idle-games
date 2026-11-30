@@ -42,7 +42,8 @@
     "door": { "x": 760, "y": 706, "facing": "S" },   // 英雄站在這裡互動
     "interact": { "radius": 140 },
     "label": { "x": 760, "y": 320, "text": "巨龍吐息岩漿鍛造巨砧" },
-    "collide": true                           // 選填，false＝不擋路
+    "collide": true,                          // 選填，false＝不擋路
+    "pad": true                                // 選填：waypoint 專用。主圖沒有傳送陣建築時，引擎用程式在 door 前畫地面法陣（不需要 outline／模組圖）
   } ],
   "covers": [],                               // 只擋視線、不擋路的物件（樹冠、拱門、柱廊）
   "props": [],                                // 小型圓形障礙 { id, x, y, radius }
@@ -65,6 +66,7 @@
 | 編輯器實測 | 真實瀏覽器操作編輯器 | `node tools/qa/town_editor.js <BASE>` |
 | 主圖拆解 | 融合主圖 → 乾淨地面圖＋每棟建築獨立 RGBA 模組，並做合成還原檢查；`--selftest` 用灰階佈局圖當假主圖驗證整條流程 | `python3 tools/town/decompose.py --selftest`；正式：`--layout ... --master ... [--ground ...]` |
 | 暗黑風格檢查 | 量主圖是否落在遊戲現有暗黑美術（戰鬥地圖、區域背景）的範圍：亮度、亮部、飽和度、平坦區塊（卡通平塗代理）；`--sheet` 產生與遊戲現有美術的並排圖。出圖後、對齊前先跑 | `python3 tools/town/style_check.py 主圖… [--sheet 並排圖.png]` |
+| 主圖座標對齊（V347 起正式流程） | 用 `overlay_grid.py 主圖 out.png --world 2000x1250 --step 50 [--crop …]` 讀出建築地基、外觀輪廓、門、牆線等「主圖像素座標」，寫進 `tools/town/align_data/chN.mjs`；`align_v2.mjs` 乘以 2.048 換成世界座標寫成 `chN.json`（舊檔不覆蓋 `--next`）。之後 `decompose.py` 切模組、`gen_layout_index.mjs` 更新清單 | `node tools/town/align_v2.mjs N [--next]` |
 | 其餘章佈局產生器 | 產生第 2、3、5–10 章（4096×2560、含民宅）與第 1、4 章重出圖用的 `layouts/next/` 草稿；`townlayout.mjs --dir next` 可檢查 next/ | `node tools/town/gen_layouts_rest.mjs` |
 | 灰階佈局圖 | 由版面 JSON 畫出構圖參考（給出圖 AI） | `python3 tools/town/render_blockout.py 1 4` |
 | 試點版面產生器 | 重新產生第 1、4 章草稿（會覆蓋手改！編輯器改完後別再跑） | `node tools/town/gen_pilot_layouts.mjs` |
@@ -94,6 +96,8 @@
   - 碰撞＝版面資料的地基多邊形與地形多邊形（禁區、橋、階梯），不再用貼圖像素估碰撞盒。腳底碰撞半徑 16。
   - 點建築本體（外觀輪廓內）→ 走到門口 → 觸發互動；NPC 站在門前；巡邏、環境特效（餘燼、炊煙、光暈）讀版面資料。
   - 退路：網址加 `?town=legacy`（或 `localStorage.townLegacy = '1'`）強制舊版；新版資源載入失敗會自動以舊版重啟。
+- 2026-11-30：第 1、3 章已換成新版暗黑主圖（4096×2560，V346／V347）；第 2、4–10 章等對齊。
+- 移動修正（V347）：中途路點一步最多走到路點為止（低幀率時一步可能大於 4px 到點判定，會在路點兩側來回衝過頭而卡住）。
 - **尚未做**：
   - 建築換膚（資料與模組結構已備好；缺的是「AI 乾淨地面圖」，沒有它換成較小的建築時，露出的地面會是模糊補洞）。
   - 動態陰影（主圖已烘焙貼地暗角，先不疊加）。
