@@ -2,7 +2,7 @@
 """把 tools/town/plaza_plan.json 畫成王都廣場的灰階佈局圖（給出圖 AI 當構圖參考）。
 輸出到 docs/town-ref/：
   plaza_overview_labeled.png   整體（給人看，有文字，縮小）
-  plaza_center_clean.png       中央蓋圖（裂隙＋環形步道＋9 座設施）  2048x1280
+  plaza_center_clean.png       中央蓋圖（裂隙＋9 座設施；沒有隆起石台，裂隙周圍是開闊廣場）  2048x1280
   plaza_nw_clean.png / plaza_ne_clean.png / plaza_sw_clean.png / plaza_se_clean.png   四象限（外環：10 座章節門＋涼亭＋景觀）  2048x1280
 座標：廣場主圖像素（4000x2500）×1.024 → 出圖像素；建築尺寸沿用 render_blockout.py 的檔次表（世界 px ×0.5）。
 用法：python3 tools/town/plaza_blockout.py"""
@@ -34,15 +34,13 @@ def ell(d, cx, cy, rx, ry, **kw):
 
 
 def draw(labeled, part):
-    """part：'all'＝全部；'center'＝只畫中央（裂隙、步道、設施）；'outer'＝只畫外環（章節門、涼亭）"""
+    """part：'all'＝全部；'center'＝只畫中央（裂隙、設施）；'outer'＝只畫外環（章節門、涼亭）"""
     img = Image.new('RGB', (CW, CH), (88, 80, 72))
     d = ImageDraw.Draw(img, 'RGBA')
     f = lambda n: ImageFont.truetype(FONT, n)
     we = P['walkEllipse']
     ell(d, CX, CY, we['rx'], we['ry'], fill=(188, 184, 176))
     if part in ('all', 'center'):
-        pr = P['promenade']
-        ell(d, CX, CY, pr['rx'], pr['ry'], fill=(206, 202, 194), outline=(150, 146, 138), width=3)
         rf = P['rift']
         ell(d, CX, CY, rf['rx'], rf['ry'], fill=(40, 40, 44), outline=(20, 20, 22), width=4)
     if labeled:

@@ -3,7 +3,7 @@
 > 原則和章節主城一樣：**Gemini 只要「附圖＋下面這段英文指令」**。廣場由 **5 張 2000×1250** 拼成（中央蓋圖＋四象限），先出中央、再出四象限。構圖、座標與拼法見 `docs/plaza-art-plan.md`。尺寸要 **8:5（16:10）**。
 
 ## v2 修訂（P0 第一次出圖後）
-第一版中央圖構圖很好（裂隙、環形步道、9 座設施位置都對），但**畫風不像遊戲**。與第 3、4 章主圖並排比較，差異是：
+第一版中央圖構圖很好（裂隙、9 座設施位置都對；環形石台已在 V3 取消），但**畫風不像遊戲**。與第 3、4 章主圖並排比較，差異是：
 
 | 問題 | 第一版廣場 | 遊戲現有（第 3、4 章） | v2 怎麼修 |
 |---|---|---|---|
@@ -11,7 +11,7 @@
 | 質感 | 乾淨、平滑漸層、像手遊資產圖／插畫 | 有筆觸顆粒、髒污、風化 | 加「不是插畫、不是向量、不是資產圖；無黑色描邊、無賽璐璐、無平滑漸層」 |
 | 建築與地面 | 一棟棟乾淨的模型擺在空地上 | 建築底部有煤灰、碎石、積水，和地面是同一套光影 | 加「接地」規則：底部必須有煤灰、碎礫、木箱、鎖鏈、暗角 |
 | 視角 | 偏嚴格等角（我給的灰階方塊是等角稜柱，AI 照著畫） | 約 50° 輕微透視 | 說明方塊只是位置與大小，並寫明「不是嚴格等角、有透視」 |
-| 亮度 | 平均亮度 0.21（偏亮），環形步道是亮灰色，很突出 | 0.12–0.16，低調光 | 目標 12–15%；步道與地板同為風化暗黑曜石，只略淺 |
+| 亮度 | 平均亮度 0.21（偏亮），環形步道是亮灰色，很突出 | 0.12–0.16，低調光 | 目標 12–15%；V3 已拿掉環形石台，整片都是同一種地板 |
 | 邊緣 | 議事廳被上邊緣切掉、設施貼近左右邊緣 | — | 佈局圖已把整圈設施內縮；指令寫明「所有物件離邊緣 ≥150px、議事廳屋頂離上緣 ≥100px」 |
 
 **驗收標準（出完把圖傳給我，我會跑檢查並做並排圖）**：平坦區塊 ≤ 20%、平均亮度 0.10–0.16、亮部面積 ≤ 2.4%。
@@ -81,14 +81,14 @@ No characters, no text, no letters, no UI, no icons, no glowing round markers on
 附圖：① `plaza_center_clean.png`（定位用）　② `refs/plaza/style_ch4.png`、③ `refs/plaza/style_ch3.png`（風格）
 
 ```
-Use the attached images as references. Image 1 is a GREY BLOCKOUT used ONLY for the positions and sizes of things: ignore its isometric box style, do not draw boxes or isometric cubes. The dark oval in the middle is a huge fissure in the floor, the lighter ring around it is a raised promenade, the grey boxes are buildings, the purple box is a standing gate. Images 2 and 3 are STYLE references from the same game: copy their rendering exactly (realistic painterly matte painting, dense gritty stone texture, dirt, grime, moss and puddles, dark low-key lighting); do NOT copy their composition.
+Use the attached images as references. Image 1 is a GREY BLOCKOUT used ONLY for the positions and sizes of things: ignore its isometric box style, do not draw boxes or isometric cubes. The dark oval in the middle is a huge fissure in the floor, the grey boxes are buildings, the purple box is a standing gate. Everything else is flat open plaza floor. Images 2 and 3 are STYLE references from the same game: copy their rendering exactly (realistic painterly matte painting, dense gritty stone texture, dirt, grime, moss and puddles, dark low-key lighting); do NOT copy their composition.
 
 Photographic-quality dark fantasy environment concept art, painted like a screenshot of a dark realistic action RPG (Diablo IV, Path of Exile). It must NOT look like a cartoon, a vector illustration, a mobile-game asset or an isometric asset sheet: NO black ink outlines, NO cel shading, NO smooth clean gradients, NO flat color areas; show visible brush grain, noise, dirt and subtle color variation everywhere.
 Camera: about 50 degree top-down view with real perspective (vertical lines converge slightly), NOT strict isometric, NOT orthographic. Single image, 16:10 aspect ratio, wide shot.
 FULL-BLEED: the ground fills the entire frame, no floating platform, no diorama or miniature look, no black void borders.
 Overall darkness: low-key, average brightness about 12 to 15 percent, deep shadows; only the rift, braziers and portal glow are bright.
 
-Setting: the heart of a vast abyssal capital plaza. In the exact center is a huge jagged fissure in the floor, "the Abyss Rift": ragged scorched edges of broken obsidian with cooled crust, molten ember-orange light welling up from far below, glowing embers and ash drifting upward, heat haze. Around it a raised circular promenade of weathered dark obsidian (the same material family as the floor, only slightly lighter, cracked, dusty, worn on the steps) with a low black-iron balustrade and four broad stone stairways (north, east, south, west). The rest of the image is open plaza floor with nine structures arranged in a ring around the rift, as in the blockout. Structures are dark obsidian, blackened iron and old stone with faded ash-grey banners and small ember-lit braziers, each with ONE unmistakable function marker:
+Setting: the heart of a vast abyssal capital plaza. In the exact center is a huge jagged fissure in the floor, "the Abyss Rift": ragged scorched edges of broken obsidian with cooled crust, molten ember-orange light welling up from far below, glowing embers and ash drifting upward, heat haze. The rift opens directly in the flat plaza floor: NO raised platform, NO circular dais, NO balustrade, NO railing and NO stairs around it. Its ragged scorched edge simply breaks the cobbled floor, with chunks of cracked stone and scattered rubble fading out into the ordinary floor within about 80 px. Everything around the rift is one huge, flat, open plaza floor, so that a large crowd can stand and walk all around it. Nine structures are arranged in a wide ring around the rift, as in the blockout, with a large empty open floor between the rift and the structures. Structures are dark obsidian, blackened iron and old stone with faded ash-grey banners and small ember-lit braziers, each with ONE unmistakable function marker:
 - top center (yellow box, medium): "Abyss Council Hall", a compact brutalist-gothic hall with a wide front stair, big notice boards and hanging banners at its foot. Its highest point must stay at least 100 px below the top edge of the image.
 - upper right, large: "Hall of Arts", an open pavilion with weapon racks, six carved pillars each with a different weapon emblem, banners, straw training dummies in front.
 - right, medium: "Rift Forge", a forge with a big anvil, a chimney and a channel of ember light fed from the ground.
@@ -111,7 +111,7 @@ No characters, no text, no letters, no UI, no icons, no glowing round markers on
 
 **如果還是偏卡通（備案：修圖指令）**：上傳第一版成果＋第 4 章主圖，貼：
 ```
-Repaint this image in the exact rendering style of the second image (a dark realistic action RPG environment, painterly matte painting). Keep the composition, the rift, the promenade and every structure in the same place. Change ONLY the rendering: remove all black outlines and cartoon shading; replace the large smooth floor slabs with dense small irregular cobblestones, cracks, ash dust, puddles and rubble; add soot, rubble, crates and chains at the base of every structure; darken the overall image to a low-key look (average brightness about 13 percent) with the rift as the main light. Keep at least 150 px of plain textured floor along every edge, and keep the roof of the council hall at least 100 px below the top edge.
+Repaint this image in the exact rendering style of the second image (a dark realistic action RPG environment, painterly matte painting). Keep the composition, the rift and every structure in the same place, EXCEPT: remove the raised circular platform, its balustrade and its stairs around the rift, and replace them with the same flat cobbled plaza floor, so the rift opens directly in a huge open floor. Change the rendering: remove all black outlines and cartoon shading; replace the large smooth floor slabs with dense small irregular cobblestones, cracks, ash dust, puddles and rubble; add soot, rubble, crates and chains at the base of every structure; darken the overall image to a low-key look (average brightness about 13 percent) with the rift as the main light. Keep at least 150 px of plain textured floor along every edge, and keep the roof of the council hall at least 100 px below the top edge.
 ```
 
 ---
