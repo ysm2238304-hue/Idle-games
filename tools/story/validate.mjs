@@ -20,6 +20,7 @@ for (const q of D.QUESTS) {
   for (const o of q.objectives) {
     if (!['stage', 'boss', 'metric', 'talk', 'facility', 'town', 'level', 'flag', 'login', 'visit', 'stat'].includes(o.type)) e(`${q.id}: 未知目標類型 ${o.type}`);
     if (o.type === 'talk' && !N.STORY_NPCS[o.npc]) e(`${q.id}: talk 目標的 NPC ${o.npc} 不存在`);
+    if (o.type === 'stat' && !['rebirth', 'tier', 'tower', 'weekly', 'challenge', 'codex'].includes(o.stat)) e(`${q.id}: 未知 stat ${o.stat}`);
     if (!o.text) e(`${q.id}: 目標缺少 text`);
   }
   if (q.reward?.lore && !D.LORE[q.reward.lore]) e(`${q.id}: 碎片 ${q.reward.lore} 不存在`);
@@ -60,10 +61,12 @@ for (const [k, n] of Object.entries(N.STORY_NPCS)) {
 }
 // 支線規則：不給魂晶與符文；粉塵 ≤1500、保護石 ≤2、精華 ≤60
 for (const q of D.QUESTS.filter((x) => x.kind === 'side')) { const r = q.reward || {}; if (r.crystals || r.runeTier) e(`${q.id}: 支線不能給魂晶／符文`); if ((r.dust || 0) > 1500 || (r.protectStones || 0) > 2 || (r.petEssence || 0) > 60) e(`${q.id}: 支線獎勵超過上限`); }
+// 職業篇／回聲篇：不給魂晶與符文；職業篇每個 ≤1500 粉塵；requires.class 必須是六職業之一
+for (const q of D.QUESTS.filter((x) => x.kind === 'class' || x.kind === 'echo')) { const r = q.reward || {}; if (r.crystals || r.runeTier) e(`${q.id}: 職業／回聲不能給魂晶／符文`); if (q.requires?.class && !['warrior', 'ranger', 'mage', 'paladin', 'necro', 'assassin'].includes(q.requires.class)) e(`${q.id}: 未知職業`); if (q.kind === 'class' && (r.dust || 0) > 1500) e(`${q.id}: 職業篇粉塵超過 1500`); if (q.kind === 'echo' && (r.dust || 0) > 12000) e(`${q.id}: 回聲粉塵超過 12000`); }
 // 獎勵預算（目前章節範圍；全部 56 個主線完成時：魂晶 ≤80、粉塵 ≤60000、保護石合理）
 const sum = (k) => D.QUESTS.reduce((a, q) => a + (q.reward?.[k] || 0), 0);
 if (sum('crystals') > 80) e(`魂晶總量 ${sum('crystals')} > 80`);
-if (sum('dust') > 60000) e(`粉塵總量 ${sum('dust')} > 60000`);
+if (sum('dust') > 150000) e(`粉塵總量 ${sum('dust')} > 150000`);
 if (D.QUESTS.reduce((a, q) => a + (q.reward?.runeTier ? 1 : 0), 0) > 6) e('符文超過 6 顆');
 console.log(`任務 ${ids.length}、對白 ${Object.keys(D.DIALOGUES).length} 段、碎片 ${Object.keys(D.LORE).length} 片；魂晶 ${sum('crystals')}／粉塵 ${sum('dust')}／保護石 ${sum('protectStones')}`);
 warns.forEach((m) => console.log('警告 ' + m));

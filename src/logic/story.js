@@ -3,10 +3,10 @@
 //   done       { 任務id: 完成時間 }      active  { 任務id: { base:{目標序號:基準值}, ev:{事件鍵:1}, ready } }
 //   flags／lore／seen／titles            queue   待播放的對白 [{ id, q }]（只在主城播，戰鬥中不播）
 // 流程：locked → available →（對 giver 說話或自動）active → ready →（對 turnIn 說話或自動）done
-import { QUESTS, QUEST_BY_ID, DIALOGUES, LORE } from '../data/story/index.js?v=365';
-import { STORY_NPCS } from '../data/story/npcs.js?v=365';
-import { codexPct } from './codex.js?v=365';
-import { giveReward, METRICS } from './quests.js?v=365';
+import { QUESTS, QUEST_BY_ID, DIALOGUES, LORE } from '../data/story/index.js?v=366';
+import { STORY_NPCS } from '../data/story/npcs.js?v=366';
+import { codexPct } from './codex.js?v=366';
+import { giveReward, METRICS } from './quests.js?v=366';
 
 const QUEUE_MAX = 20;
 const STATS = {   // 絕對值型目標（支線的傳聞用）
@@ -88,6 +88,7 @@ export function requiresMet(st, q) {
   if (r.flags && !r.flags.every((f) => s.flags[f])) return false;
   if (r.rebirth && num(st.rebirthCount) < r.rebirth) return false;
   if (r.tier && num(st.abyssTierMax) < r.tier) return false;
+  if (r.class && st.classId !== r.class) return false;
   if (r.guide && !(st.playStats.guide && (st.playStats.guide.finished || st.playStats.guide.legacy))) return false;
   return true;
 }
@@ -236,7 +237,7 @@ export function ackDialogue(st, choiceFlag) {
 export function storyFocus(st, ctx = {}) {
   const s = ensureStory(st);
   if (!s) return null;
-  const list = QUESTS.map((q) => ({ q, status: questStatus(st, q) }));
+  const list = QUESTS.filter((q) => !q.requires || !q.requires.class || q.requires.class === st.classId).map((q) => ({ q, status: questStatus(st, q) }));
   const find = (pool) => {                                       // 主線優先；沒有主線可做才顯示支線
     const ready = pool.find((x) => x.status === 'ready' && x.q.turnIn);
     const act = pool.find((x) => x.status === 'active');

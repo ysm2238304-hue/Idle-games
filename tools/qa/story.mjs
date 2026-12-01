@@ -111,6 +111,8 @@ const ids = (ev, t) => ev.filter((e) => e.type === t).map((e) => e.id);
       else if (o.type === 'boss') s.maxStageReached = Math.max(s.maxStageReached, o.chapter * 10 + 1);
       else if (o.type === 'metric' && o.metric === 'boss') s.playStats.bossKills = (s.playStats.bossKills || 0) + o.n;
       else if (o.type === 'metric' && (o.metric === 'salv')) s.playStats.salvaged = (s.playStats.salvaged || 0) + o.n;
+      else if (o.type === 'metric' && o.metric === 'clears') s.playStats.stageClears = (s.playStats.stageClears || 0) + o.n;
+      else if (o.type === 'metric' && (o.metric === 'rare' || o.metric === 'legend')) { s.playStats.drops = s.playStats.drops || {}; s.playStats.drops.legendary = (s.playStats.drops.legendary || 0) + o.n; }
       else if (o.type === 'metric' && o.metric !== 'minutes') s.playStats.kills = (s.playStats.kills || 0) + o.n + 5, s.playStats.enhanceTries = (s.playStats.enhanceTries || 0) + o.n;
       else if (o.type === 'talk') ev.push(...S.talkTo(s, o.npc, ctx));
       else if (o.type === 'facility') S.noteEvent(s, 'facility', (o.fns || [o.fn])[0]);
@@ -125,9 +127,9 @@ const ids = (ev, t) => ev.filter((e) => e.type === t).map((e) => e.id);
     for (const e of ev) if (e.type === 'done') order.push(e.id);
   }
   const mainDone = order.filter((x) => D.QUEST_BY_ID[x].kind === 'main');
-  chk(mainDone.length === 56 && order.length === 92 && S.questStatus(s, q('m11_3')) === 'done', `全部 92 個任務（主線 56＋支線 36）可以走完（${order.length}）`, order.join());
+    chk(mainDone.length === 56 && order.filter((x) => D.QUEST_BY_ID[x].kind !== 'echo').length === 95 && S.questStatus(s, q('m11_3')) === 'done', `全部 95 個任務（主線 56＋支線 36＋狂戰士個人篇 3）可以走完（${order.length}）`, order.join());
   chk(mainDone.slice(0, 8).join() === 'm0_1,m0_2,m0_3,m1_1,m1_2,m1_3,m1_4,m1_5' && mainDone[55] === 'm11_3', '主線依序完成');
-  chk(S.loreCount(s) === 30 && s.playStats.story.titles.length === 12 + 11, '30 片碎片、主線 12＋支線 11 個稱號', `${S.loreCount(s)}／${s.playStats.story.titles.length}`);
+  chk(S.loreCount(s) === 30 && s.playStats.story.titles.length === 12 + 11 + 1, '30 片碎片、主線 12＋支線 11＋個人篇 1 個稱號', `${S.loreCount(s)}／${s.playStats.story.titles.length}`);
   chk(s.soulCrystals === 52, '魂晶總量 52', String(s.soulCrystals));
   chk(s.playStats.story.flags.ch9_keep && s.playStats.story.flags.ch11_refuse && s.playStats.unlocks.story_void, '選項寫旗標、虛位解鎖旗標');
   chk(S.storyFocus(s, {}) === null, '全部完成後追蹤列收起');

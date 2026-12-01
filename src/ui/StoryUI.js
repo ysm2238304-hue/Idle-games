@@ -1,9 +1,9 @@
 // V363：主線的畫面層（全是 DOM）：對白框（打字機、跳過、已看過）、左側追蹤列、任務日誌、完成提示。
 // 狀態全在 logic/story.js；❗／❓標記與巡路由 TownScene（storyMark／guideFind／guideWalkTo）。
-import { ensureStory, advanceStory, talkTo, nextDialogue, ackDialogue, storyFocus, storyList, loreCount, chapterDoneCount, noteEvent } from '../logic/story.js?v=365';
-import { formatStory } from '../logic/storyText.js?v=365';
-import { CHAPTERS, QUEST_BY_ID, LORE, LORE_TOTAL } from '../data/story/index.js?v=365';
-import { STORY_NPCS, npcKeyOf, npcTown } from '../data/story/npcs.js?v=365';
+import { ensureStory, advanceStory, talkTo, nextDialogue, ackDialogue, storyFocus, storyList, loreCount, chapterDoneCount, noteEvent } from '../logic/story.js?v=366';
+import { formatStory } from '../logic/storyText.js?v=366';
+import { CHAPTERS, QUEST_BY_ID, LORE, LORE_TOTAL } from '../data/story/index.js?v=366';
+import { STORY_NPCS, npcKeyOf, npcTown } from '../data/story/npcs.js?v=366';
 
 const CSS = `
 #story-dialog{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:8800;width:min(820px,95vw);display:flex;background:linear-gradient(180deg,rgba(26,20,34,.98),rgba(10,9,16,.99));border:2px solid #c4b5fd;border-radius:16px;box-shadow:0 0 0 3px rgba(0,0,0,.6),0 12px 44px rgba(0,0,0,.75),0 0 36px rgba(167,139,250,.35);color:#ece6f7;font-family:'Noto Sans TC',sans-serif;animation:sdIn .3s ease-out;}
@@ -326,7 +326,8 @@ export class StoryUI {
     const st = this.host.getState(); if (!st) return;
     const list = storyList(st, this.ctx());
     const chap = (c) => {
-      const items = list.filter((x) => x.q.chapter === c.chapter);
+      const items = list.filter((x) => x.q.chapter === c.chapter && !(x.q.requires && x.q.requires.class && x.q.requires.class !== st.classId && x.status !== 'done'));   // 其他職業的個人篇不顯示
+      if (!items.length) return '';
       const done = items.filter((x) => x.status === 'done').length;
       return `<h3>${esc(c.name)}　${esc(c.subtitle)}　<small>${done} / ${items.length}</small></h3>` + items.map((x) => {
         const hidden = x.status === 'locked';
