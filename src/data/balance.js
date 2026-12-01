@@ -92,8 +92,15 @@ export const BALANCE = {
   // 魔力（V371）：技能／普攻回魔的職業倍率；1＝與舊版相同。調低 → 大招更常因魔力不足而等待
   // 非起手技的傷害補償（冷卻變長、放得少，每發要更重）
   skillCompMult: 1.25,
+  // 個別技能傷害微調（V371：兩輪量測都占單套流派傷害過半的削 15%，兩輪都近乎 0 貢獻的補 15%；只動數字）
+  skillDmgAdj: {
+    shadow_blitz: 0.9, m_astral_supernova: 0.85, death_mark: 0.85, corpse_explosion: 0.85,
+    lethal_fangs: 1.15, raise_skeleton: 1.15, m_frozen_orb: 1.15, a_shadow_decoy_bomb: 1.15, caltrops: 1.15,
+  },
   mp: {
-    gainMult: { warrior: 1.15, ranger: 1.1, mage: 1, paladin: 1.1, necro: 0.7, assassin: 1.3 },
+    // 技能耗魔的職業倍率（魔力太寬鬆的職業調高；1＝不變）
+    costMult: { mage: 1.3 },
+    gainMult: { warrior: 1.3, ranger: 1.1, mage: 0.8, paladin: 1.1, necro: 0.7, assassin: 1.3 },
   },
   // 冷卻回補限流（V371）：整體每秒最多回補 refundPerMs×1000 ms、最多存 refundBucketMs
   cd: {

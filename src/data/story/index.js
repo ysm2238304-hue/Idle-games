@@ -1,12 +1,12 @@
 // V363：主線資料總表。新增章節 = 新增 chN.js 並在這裡加進 CHAPTERS。
-import { CH0 } from './ch0.js?v=371';
-import { CH1 } from './ch1.js?v=371';
-import { CH2, CH3, CH4, CH5, CH6, CH7, CH8, CH9, CH10 } from './ch2to10.js?v=371';
-import { CH11 } from './ch11.js?v=371';
-import { SIDE1, SIDE2, SIDE3, SIDE4, SIDE5, SIDE6, SIDE7, SIDE8, SIDE9, SIDE10, SIDE_ROYAL } from './side.js?v=371';
+import { CH0 } from './ch0.js?v=372';
+import { CH1 } from './ch1.js?v=372';
+import { CH2, CH3, CH4, CH5, CH6, CH7, CH8, CH9, CH10 } from './ch2to10.js?v=372';
+import { CH11 } from './ch11.js?v=372';
+import { SIDE1, SIDE2, SIDE3, SIDE4, SIDE5, SIDE6, SIDE7, SIDE8, SIDE9, SIDE10, SIDE_ROYAL } from './side.js?v=372';
 
-import { CLASS_CHAPTERS } from './class.js?v=371';
-import { ECHO1, ECHO2 } from './echo.js?v=371';
+import { CLASS_CHAPTERS } from './class.js?v=372';
+import { ECHO1, ECHO2 } from './echo.js?v=372';
 
 export const CHAPTERS = [CH0, CH1, CH2, CH3, CH4, CH5, CH6, CH7, CH8, CH9, CH10, CH11, SIDE1, SIDE2, SIDE3, SIDE4, SIDE5, SIDE6, SIDE7, SIDE8, SIDE9, SIDE10, SIDE_ROYAL, ...CLASS_CHAPTERS, ECHO1, ECHO2];
 export const QUESTS = CHAPTERS.flatMap((c) => c.quests);
