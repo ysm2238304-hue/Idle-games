@@ -11,7 +11,7 @@ async function boot({ S, BASE, seed, browser = 'chromium', viewport = { width: 1
     ps.guide = { inited: true, finished: true, legacy: true, rewarded: true };
     seed = { ...seed, playStats: ps };
   }
-  const b = await pw[browser].launch();
+  const b = await pw[browser].launch(process.env.QA_HEADED ? { headless: false, slowMo: Number(process.env.QA_SLOWMO) || 0, args: ['--window-size=1500,960'] } : {});   // V370：QA_HEADED=1 → 顯示瀏覽器視窗（只有在有桌面的電腦上才看得到；雲端容器沒有畫面）
   const ctx = await b.newContext({ viewport });
   const p = await ctx.newPage();
   p.on('dialog', (d) => d.accept().catch(() => {}));
