@@ -7,6 +7,7 @@ const ver = '?v=' + process.argv[3];
 const save = await import(`${R}/logic/saveSystem.js${ver}`);
 const S = await import(`${R}/logic/story.js${ver}`);
 const T = await import(`${R}/logic/storyText.js${ver}`);
+const CX = await import(`${R}/logic/codex.js${ver}`);
 const D = await import(`${R}/data/story/index.js${ver}`);
 const out = []; let fail = 0;
 const chk = (c, m, x = '') => { out.push((c ? 'ok   ' : 'FAIL ') + m + (!c && x ? '：' + x : '')); if (!c) fail++; };
@@ -51,7 +52,7 @@ const ids = (ev, t) => ev.filter((e) => e.type === t).map((e) => e.id);
   chk(!ids(ev, 'done').length && (s.soulCrystals || 0) === c0 + 2, '重複對話不會重複領獎');
   // 佇列順序
   const seq = []; let d; while ((d = S.nextDialogue(s))) { seq.push(d.id); S.ackDialogue(s); }
-  chk(seq.join() === 'd_m0_1_d,d_m0_2_d,d_m0_3_d,d_m1_1_s,d_m1_3_d,d_m1_4_d,d_m1_5_d', '對白佇列依發生順序', seq.join());
+  chk(seq.filter((x) => x.startsWith('d_m')).join() === 'd_m0_1_d,d_m0_2_d,d_m0_3_d,d_m1_1_s,d_m1_3_d,d_m1_4_d,d_m1_5_d', '主線對白佇列依發生順序', seq.join());
   chk(S.chapterDoneCount(s, 1) === 5 && S.loreCount(s) === 3, '第 1 章 5 個任務、3 片碎片');
   // 存檔往返與 stageBest 只增不減
   save.saveGame(s); const l = save.loadGame();
@@ -92,5 +93,43 @@ const ids = (ev, t) => ev.filter((e) => e.type === t).map((e) => e.id);
   const idsAll = D.QUESTS.map((q) => q.id); chk(new Set(idsAll).size === idsAll.length, '任務 id 不重複');
   chk(D.QUESTS.every((q) => (q.requires?.quests || []).every((r) => D.QUEST_BY_ID[r])), 'requires 都指向存在的任務');
   chk(D.QUESTS.every((q) => Object.values(q.dialogue || {}).every((d) => D.DIALOGUES[d])), '任務的對白都存在');
+}
+{ // 全主線（序章＋10 章＋終章）模擬走完：每個任務都只靠「說話／關卡／擊殺／設施／進城／走位／選擇」就能完成，沒有死路
+  const s = fresh(); S.ensureStory(s);
+  const q = (id) => D.QUEST_BY_ID[id];
+  let guard = 0, order = [];
+  while (guard++ < 400) {
+    for (const e of S.advanceStory(s, { townId: 'town_plaza' })) if (e.type === 'done') order.push(e.id);
+    const f = S.storyFocus(s, { townId: 'town_plaza' });
+    if (!f) break;
+    const ctx = { townId: 'town_plaza' };
+    const ev = [];
+    if (f.status === 'available' || f.status === 'ready') ev.push(...S.talkTo(s, f.go.npc, ctx));
+    else {
+      const o = f.q.objectives.find((_, i) => !S.objectiveState(s, f.q, i, ctx).done);
+      if (o.type === 'stage') s.maxStageReached = Math.max(s.maxStageReached, o.at + 1);
+      else if (o.type === 'boss') s.maxStageReached = Math.max(s.maxStageReached, o.chapter * 10 + 1);
+      else if (o.type === 'metric' && o.metric === 'boss') s.playStats.bossKills = (s.playStats.bossKills || 0) + o.n;
+      else if (o.type === 'metric' && (o.metric === 'salv')) s.playStats.salvaged = (s.playStats.salvaged || 0) + o.n;
+      else if (o.type === 'metric' && o.metric !== 'minutes') s.playStats.kills = (s.playStats.kills || 0) + o.n + 5, s.playStats.enhanceTries = (s.playStats.enhanceTries || 0) + o.n;
+      else if (o.type === 'talk') ev.push(...S.talkTo(s, o.npc, ctx));
+      else if (o.type === 'facility') S.noteEvent(s, 'facility', (o.fns || [o.fn])[0]);
+      else if (o.type === 'town') S.noteEvent(s, 'town', o.town);
+      else if (o.type === 'visit') S.noteEvent(s, 'visit', o.key);
+      else if (o.type === 'flag') { /* 由對白選項寫入 */ }
+      else if (o.type === 'stat') { const m = { rebirth: () => { s.rebirthCount = o.n; }, tier: () => { s.abyssTierMax = o.n; }, tower: () => { s.maxTowerFloor = o.n; }, weekly: () => { s.playStats.weeklyClears = o.n; }, challenge: () => { s.playStats.challengeClears = o.n; }, codex: () => { const cat = CX.getCatalog().monster; for (const e of cat) { if (CX.codexPct(s, 'monster') >= o.n) break; CX.recordMonster(s, e.id); } } }; m[o.stat](); }
+      else if (o.type === 'metric' && o.metric === 'minutes') s.playStats.playMs = (s.playStats.playMs || 0) + o.n * 60000;
+    }
+    ev.push(...S.advanceStory(s, ctx));
+    let d; while ((d = S.nextDialogue(s))) { S.ackDialogue(s, d.choices ? d.choices[d.choices.length - 1].flag : undefined); }
+    for (const e of ev) if (e.type === 'done') order.push(e.id);
+  }
+  const mainDone = order.filter((x) => D.QUEST_BY_ID[x].kind === 'main');
+  chk(mainDone.length === 56 && order.length === 92 && S.questStatus(s, q('m11_3')) === 'done', `全部 92 個任務（主線 56＋支線 36）可以走完（${order.length}）`, order.join());
+  chk(mainDone.slice(0, 8).join() === 'm0_1,m0_2,m0_3,m1_1,m1_2,m1_3,m1_4,m1_5' && mainDone[55] === 'm11_3', '主線依序完成');
+  chk(S.loreCount(s) === 30 && s.playStats.story.titles.length === 12 + 11, '30 片碎片、主線 12＋支線 11 個稱號', `${S.loreCount(s)}／${s.playStats.story.titles.length}`);
+  chk(s.soulCrystals === 52, '魂晶總量 52', String(s.soulCrystals));
+  chk(s.playStats.story.flags.ch9_keep && s.playStats.story.flags.ch11_refuse && s.playStats.unlocks.story_void, '選項寫旗標、虛位解鎖旗標');
+  chk(S.storyFocus(s, {}) === null, '全部完成後追蹤列收起');
 }
 console.log(out.join('\n')); console.log(fail ? `失敗 ${fail} 項` : '全部通過'); process.exit(fail ? 1 : 0);

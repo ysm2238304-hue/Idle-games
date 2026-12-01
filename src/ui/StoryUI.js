@@ -173,11 +173,18 @@ export class StoryUI {
       <div class="sd-text ${w.sys ? 'sys' : ''}" data-sd-text></div>
       <div class="sd-bar"><span class="sd-dots">${d.lines.map((_, i) => (i <= this.lineIdx ? '●' : '○')).join(' ')}</span>
         <button type="button" class="sd-skip" data-sd-skip>跳過（Esc）</button>
-        <button type="button" class="sd-next" data-sd-next>${this.lineIdx + 1 >= total ? '結束' : '下一句'}（空白鍵）</button></div></div>`;
+        <button type="button" class="sd-next" data-sd-next>${this.lineIdx + 1 >= total ? '結束' : '下一句'}（空白鍵）</button></div>
+        <div class="sd-ch" data-sd-ch></div></div>`;
     this.dlg.querySelector('[data-sd-skip]').onclick = () => this.skipAll();
     this.dlg.querySelector('[data-sd-next]').onclick = () => this.advanceLine();
     this.dlg.querySelector('[data-sd-text]').onclick = () => this.advanceLine();
     this._type(this.dlg.querySelector('[data-sd-text]'), d.seen ? 0 : 18);
+    this._choices = d.choices && this.lineIdx + 1 >= total ? d.choices : null;
+    if (this._choices) {                                  // 最後一句＋選項：隱藏「下一句」，改顯示選項按鈕
+      this.dlg.querySelector('[data-sd-next]').style.display = 'none'; this.dlg.querySelector('[data-sd-skip]').style.display = 'none';
+      const box = this.dlg.querySelector('[data-sd-ch]');
+      this._choices.forEach((c) => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'sd-next'; bt.textContent = c.t; bt.onclick = () => this._finish(c.flag); box.appendChild(bt); });
+    }
   }
 
   _type(el, ms) {
@@ -191,15 +198,20 @@ export class StoryUI {
   advanceLine() {
     if (!this.cur) return;
     if (this.typing) { this._stopType(); const el = this.dlg.querySelector('[data-sd-text]'); if (el) el.textContent = this.full; return; }
+    if (this._choices) return;                         // 有選項時一定要選一個
     this.lineIdx++;
     if (this.lineIdx >= this.cur.lines.length) this._finish(); else this._showLine();
   }
 
-  skipAll() { if (this.cur) this._finish(); }
+  skipAll() {
+    if (!this.cur) return;
+    if (this.cur.choices) { this._stopType(); this.lineIdx = this.cur.lines.length - 1; this._showLine(); return; }   // 有選項：跳到最後一句等你選
+    this._finish();
+  }
 
-  _finish() {
-    const st = this.host.getState(); this._stopType();
-    ackDialogue(st); this.host.save?.();
+  _finish(choiceFlag) {
+    const st = this.host.getState(); this._stopType(); this._choices = null;
+    ackDialogue(st, choiceFlag); this.host.save?.();
     this.cur = null;
     if (nextDialogue(st)) this.play(); else this.close();
   }
@@ -211,7 +223,7 @@ export class StoryUI {
     ensureStory(st);
     const inTown = this.host.getScene() === 'town';
     const tid0 = this.host.getTownId?.();
-    if (inTown && tid0) noteEvent(st, 'town', tid0);
+    if (inTown && tid0) { noteEvent(st, 'town', tid0); this._visitCheck(st, tid0); }
     const events = advanceStory(st, this.ctx());
     if (events.length) this.handleEvents(events);
     const blocked = !!document.querySelector('.modal-overlay:not(.hidden)') || window.__IDLE_GUIDE_BUSY__ || !this.host.canPlay?.();
@@ -222,13 +234,22 @@ export class StoryUI {
     this._runPending(inTown);
   }
 
+  _visitCheck(st, tid) {
+    const ts = this.host.getTownScene?.(); if (!ts || !ts.hero) return;
+    const s = st.playStats.story;
+    for (const id of Object.keys(s.active)) {
+      const q = QUEST_BY_ID[id];
+      for (const o of (q && q.objectives) || []) if (o.type === 'visit' && o.town === tid && Math.hypot(ts.hero.x - o.x, ts.hero.y - o.y) <= o.r) noteEvent(st, 'visit', o.key);
+    }
+  }
+
   _renderTracker(st, inTown) {
     const f = storyFocus(st, this.ctx());
     const hide = !f || !!this.cur;
     this.trk.classList.toggle('hidden', hide);
     if (hide) { this._trkSig = ''; return; }
     const pct = f.goal > 1 ? Math.round((f.cur / f.goal) * 100) : 0;
-    const label = f.go ? ({ npc: '前往', gate: '前往', battle: inTown ? '回戰鬥' : '', facility: '前往' }[f.go.type] || '') : '';
+    const label = f.go ? ({ npc: '前往', gate: '前往', point: '前往', battle: inTown ? '回戰鬥' : '', facility: '前往' }[f.go.type] || '') : '';
     const sig = [f.q.id, f.status, f.cur, f.goal, label, f.text].join('|');
     if (sig === this._trkSig) return;
     this._trkSig = sig;
@@ -276,7 +297,11 @@ export class StoryUI {
       const idx = Math.max(0, Number(String(go.town).replace('town_ch', '')) - 1);
       if (tid !== 'town_plaza') { this._route(ts, tid, 'town_plaza'); return; }
       pred = (o) => o.action === 'enter_chapter' && o.data && o.data.chapterIdx === idx; label = `第 ${idx + 1} 章的門`;
-    } else if (go.type === 'facility') pred = go.fn;
+    } else if (go.type === 'facility') pred = go.fns ? (o) => go.fns.includes(o.action) : go.fn;
+    else if (go.type === 'point') {
+      if (tid !== go.town) { this._route(ts, tid, go.town); return; }
+      ts.navigateToWorldPoint(go.x, go.y); this.toast('走到廣場正中央'); return;
+    }
     if (!pred) return;
     if (ts.guideFind(pred)) { window.__IDLE_STORY_BEACON__ = Date.now() + 20000; ts.guideShow(pred, label); ts.guideWalkTo(pred); this.host.sfx?.(); }
     else this.toast('這個人現在不在附近，往城中走走看');

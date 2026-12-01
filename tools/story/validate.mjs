@@ -18,7 +18,7 @@ for (const q of D.QUESTS) {
   for (const [k, did] of Object.entries(q.dialogue || {})) if (!D.DIALOGUES[did]) e(`${q.id}: dialogue.${k}=${did} 不存在`);
   for (const k of ['giver', 'turnIn']) if (q[k] && !N.STORY_NPCS[q[k].npc]) e(`${q.id}: ${k}.npc=${q[k].npc} 不在 npcs.js`);
   for (const o of q.objectives) {
-    if (!['stage', 'boss', 'metric', 'talk', 'facility', 'town', 'level', 'flag', 'login'].includes(o.type)) e(`${q.id}: 未知目標類型 ${o.type}`);
+    if (!['stage', 'boss', 'metric', 'talk', 'facility', 'town', 'level', 'flag', 'login', 'visit', 'stat'].includes(o.type)) e(`${q.id}: 未知目標類型 ${o.type}`);
     if (o.type === 'talk' && !N.STORY_NPCS[o.npc]) e(`${q.id}: talk 目標的 NPC ${o.npc} 不存在`);
     if (!o.text) e(`${q.id}: 目標缺少 text`);
   }
@@ -42,9 +42,11 @@ for (const [id, d] of Object.entries(D.DIALOGUES)) {
     if (l.mood && !MOODS.includes(l.mood)) e(`${id}[${i}]: mood ${l.mood} 不在白名單`);
     if (BAN.test(l.t)) e(`${id}[${i}]: 含禁用詞`);
     if (/[,;:!?]/.test(l.t.replace(/\{[^}]*\}/g, ''))) w(`${id}[${i}]: 含半形標點`);
-    const sents = l.t.split(/[。！？…—]+/).map((s) => s.trim()).filter(Boolean);
-    if (sents.length > 3) e(`${id}[${i}]: 超過 3 句（${sents.length}）`);
-    for (const s of sents) if (s.replace(/\{[^}]*\}/g, '王').length > 40) e(`${id}[${i}]: 單句超過 40 字：「${s.slice(0, 14)}…」`);
+    for (const variant of [l.t.replace(/\{\?[^:}]+:[^|}]+\|([^|}]*)\|([^}]*)\}/g, '$1'), l.t.replace(/\{\?[^:}]+:[^|}]+\|([^|}]*)\|([^}]*)\}/g, '$2')]) {   // 旗標變體：兩種版本都要符合
+      const sents = variant.split(/[。！？…—]+/).map((s) => s.trim()).filter(Boolean);
+      if (sents.length > 3) e(`${id}[${i}]: 超過 3 句（${sents.length}）`);
+      for (const s of sents) if (s.replace(/\{[^}]*\}/g, '王').length > 40) e(`${id}[${i}]: 單句超過 40 字：「${s.slice(0, 14)}…」`);
+    }
   }
 }
 for (const id of Object.keys(D.DIALOGUES)) if (!D.QUESTS.some((q) => Object.values(q.dialogue || {}).includes(id))) w(`${id}: 沒有任務使用`);
@@ -56,6 +58,8 @@ for (const [k, n] of Object.entries(N.STORY_NPCS)) {
   if (n.portrait && !fs.existsSync(`${R}/${n.portrait}`)) w(`npc ${k}: 專屬立繪 ${n.portrait} 尚未提供（用備案）`);
   if (!n.portrait && n.atlas) w(`npc ${k}: 尚無專屬立繪，使用 ${n.frame} 裁切備案`);
 }
+// 支線規則：不給魂晶與符文；粉塵 ≤1500、保護石 ≤2、精華 ≤60
+for (const q of D.QUESTS.filter((x) => x.kind === 'side')) { const r = q.reward || {}; if (r.crystals || r.runeTier) e(`${q.id}: 支線不能給魂晶／符文`); if ((r.dust || 0) > 1500 || (r.protectStones || 0) > 2 || (r.petEssence || 0) > 60) e(`${q.id}: 支線獎勵超過上限`); }
 // 獎勵預算（目前章節範圍；全部 56 個主線完成時：魂晶 ≤80、粉塵 ≤60000、保護石合理）
 const sum = (k) => D.QUESTS.reduce((a, q) => a + (q.reward?.[k] || 0), 0);
 if (sum('crystals') > 80) e(`魂晶總量 ${sum('crystals')} > 80`);

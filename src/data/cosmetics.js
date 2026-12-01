@@ -12,6 +12,7 @@ export const AURAS = [
   { id: 'aura_t16',    name: '至尊階環',   color: 0xfacc15, unlock: { tier: 16 },    hint: '解鎖深淵階級 T16' },
   { id: 'aura_myth',   name: '神話收藏環', color: 0xfb7185, unlock: { ach: 'x_mythic_owned_3' }, hint: '收集 10 種神話暗金（成就）' },
   { id: 'aura_weekly', name: '週王討伐環', color: 0x38bdf8, unlock: { flag: 'weekly_any' }, hint: '擊敗任一週首領' },
+  { id: 'aura_voidseat', name: '虛位之環', color: 0xe9d5ff, unlock: { flag: 'story_void' }, hint: '完成主線終章「虛位」' },
   { id: 'aura_chal',   name: '試煉者之環', color: 0x4ade80, unlock: { flag: 'challenge_any' }, hint: '通關任一限時挑戰' },
 ];
 
@@ -26,6 +27,7 @@ export const FRAMES = [
   { id: 'frame_weekly', name: '週王討伐外框', css: '#22d3ee', unlock: { flag: 'weekly_any' }, hint: '擊敗任一週首領', glow: true },
   { id: 'frame_login30',  name: '三十日簽到外框', css: '#fbbf24', unlock: { ach: 'x_login_streak_1' }, hint: '連續簽到 30 天', glow: true },
   { id: 'frame_login100', name: '百日不輟外框', css: '#f97316', unlock: { ach: 'x_login_streak_2' }, hint: '連續簽到 100 天', glow: true },
+  { id: 'frame_voidseat', name: '虛位之證外框', css: '#e9d5ff', unlock: { flag: 'story_void' }, hint: '完成主線終章「虛位」', glow: true },
   { id: 'frame_chal',   name: '試煉者外框',   css: '#4ade80', unlock: { flag: 'challenge_any' }, hint: '通關任一限時挑戰', glow: true },
 ];
 

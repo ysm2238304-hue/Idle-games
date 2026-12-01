@@ -4,9 +4,16 @@
 //   flags／lore／seen／titles            queue   待播放的對白 [{ id, q }]（只在主城播，戰鬥中不播）
 // 流程：locked → available →（對 giver 說話或自動）active → ready →（對 turnIn 說話或自動）done
 import { QUESTS, QUEST_BY_ID, DIALOGUES, LORE } from '../data/story/index.js?v=364';
+import { STORY_NPCS } from '../data/story/npcs.js?v=364';
+import { codexPct } from './codex.js?v=364';
 import { giveReward, METRICS } from './quests.js?v=364';
 
 const QUEUE_MAX = 20;
+const STATS = {   // 絕對值型目標（支線的傳聞用）
+  rebirth: (st) => num(st.rebirthCount), tier: (st) => num(st.abyssTierMax), tower: (st) => num(st.maxTowerFloor),
+  weekly: (st) => num(st.playStats && st.playStats.weeklyClears), challenge: (st) => num(st.playStats && st.playStats.challengeClears),
+  codex: (st) => { try { return codexPct(st, 'monster'); } catch { return 0; } },
+};
 const CLEAN = new WeakSet();
 const num = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
 
@@ -103,10 +110,12 @@ export function objectiveState(st, q, i, ctx = {}) {
     case 'boss': goal = o.chapter * 10; cur = Math.min(goal, s.stageBest); break;
     case 'metric': { goal = o.n; const b = a.base[i] != null ? a.base[i] : METRICS[o.metric](ps); cur = Math.max(0, Math.min(goal, Math.floor(METRICS[o.metric](ps) - b))); break; }
     case 'talk': cur = a.ev[`talk:${o.npc}`] ? 1 : 0; break;
-    case 'facility': cur = a.ev[`facility:${o.fn}`] ? 1 : 0; break;
+    case 'facility': cur = (o.fns || [o.fn]).some((f) => a.ev[`facility:${f}`]) ? 1 : 0; break;
+    case 'visit': cur = a.ev[`visit:${o.key}`] ? 1 : 0; break;
     case 'town': cur = (a.ev[`town:${o.town}`] || ctx.townId === o.town) ? 1 : 0; break;
     case 'level': goal = o.n; cur = Math.min(goal, num(st.level, 1)); break;
-    case 'flag': cur = s.flags[o.flag] ? 1 : 0; break;
+    case 'flag': cur = (o.flags || [o.flag]).some((f) => s.flags[f]) ? 1 : 0; break;
+    case 'stat': { goal = o.n; cur = Math.min(goal, STATS[o.stat](st)); break; }
     case 'login': goal = o.days; cur = Math.min(goal, num(ps.login && ps.login.total)); break;
     default: break;
   }
@@ -128,7 +137,7 @@ export function noteEvent(st, kind, key) {
   const k = `${kind}:${key}`;
   for (const id of Object.keys(s.active)) {
     const q = QUEST_BY_ID[id];
-    if (q && q.objectives.some((o) => o.type === kind && (o.npc === key || o.fn === key || o.town === key))) s.active[id].ev[k] = 1;
+    if (q && q.objectives.some((o) => o.type === kind && (o.npc === key || o.fn === key || o.town === key || o.key === key || (o.fns && o.fns.includes(key))))) s.active[id].ev[k] = 1;
   }
 }
 
@@ -154,6 +163,7 @@ function finish(st, s, q, now, silent, rng = Math.random) {
   if (r.lore && LORE[r.lore]) { s.lore[r.lore] = 1; gave.push(`📜傳說碎片〈${LORE[r.lore].title}〉`); }
   if (r.title && !s.titles.includes(r.title)) { s.titles.push(r.title); gave.push(`稱號【${r.title}】`); }
   for (const f of q.setFlags || []) s.flags[f] = 1;
+  if (r.unlock && /^[a-z0-9_]{1,40}$/.test(r.unlock)) { st.playStats.unlocks = st.playStats.unlocks || {}; st.playStats.unlocks[r.unlock] = true; }
   if (s.tracked === q.id) s.tracked = '';
   if (!silent) queueDialogue(s, q.id, 'done');
   return gave;
@@ -227,13 +237,16 @@ export function storyFocus(st, ctx = {}) {
   const s = ensureStory(st);
   if (!s) return null;
   const list = QUESTS.map((q) => ({ q, status: questStatus(st, q) }));
-  const ready = list.find((x) => x.status === 'ready' && x.q.turnIn);
-  const act = list.find((x) => x.status === 'active');
-  const avail = list.find((x) => x.status === 'available' && x.q.giver);
-  const pick = (s.tracked && list.find((x) => x.q.id === s.tracked && (x.status === 'active' || x.status === 'ready'))) || ready || act || avail;
+  const find = (pool) => {                                       // 主線優先；沒有主線可做才顯示支線
+    const ready = pool.find((x) => x.status === 'ready' && x.q.turnIn);
+    const act = pool.find((x) => x.status === 'active');
+    const avail = pool.find((x) => x.status === 'available' && x.q.giver);
+    return (s.tracked && pool.find((x) => x.q.id === s.tracked && (x.status === 'active' || x.status === 'ready'))) || ready || act || avail;
+  };
+  const pick = find(list.filter((x) => x.q.kind === 'main')) || find(list.filter((x) => x.q.kind !== 'main'));
   if (!pick) return null;
   const q = pick.q;
-  if (pick.status === 'available') return { q, status: 'available', text: `與${q.giver.npc === 'hart' ? '哈特·晨哨' : '對方'}交談`, progress: [], go: { type: 'npc', npc: q.giver.npc } };
+  if (pick.status === 'available') return { q, status: 'available', text: `與${(STORY_NPCS[q.giver.npc] || {}).name || '對方'}交談`, progress: [], go: { type: 'npc', npc: q.giver.npc } };
   if (pick.status === 'ready') return { q, status: 'ready', text: '回報', progress: [], go: { type: 'npc', npc: q.turnIn.npc } };
   const progress = questProgress(st, q, ctx);
   const o = q.objectives[progress.findIndex((p) => !p.done)] || q.objectives[0];
@@ -242,7 +255,8 @@ export function storyFocus(st, ctx = {}) {
   if (o.type === 'talk') go = { type: 'npc', npc: o.npc };
   else if (o.type === 'town') go = { type: 'gate', town: o.town };
   else if (o.type === 'stage' || o.type === 'boss' || o.type === 'metric') go = { type: 'battle' };
-  else if (o.type === 'facility') go = { type: 'facility', fn: o.fn };
+  else if (o.type === 'facility') go = { type: 'facility', fn: o.fn, fns: o.fns };
+  else if (o.type === 'visit') go = { type: 'point', x: o.x, y: o.y, town: o.town };
   return { q, status: 'active', text: p ? p.text : q.journal, progress, cur: p ? p.cur : 0, goal: p ? p.goal : 1, go };
 }
 

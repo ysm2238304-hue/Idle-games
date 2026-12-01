@@ -159,7 +159,7 @@ const [S, BASE] = process.argv.slice(2);
   s = await sstate();
   check('m1_5 完成：魂晶 +2、稱號【點火者】、第 3 片碎片', s.done.m1_5 && ((await st()).soulCrystals || 0) === c0 + 2 && s.titles.includes('點火者') && s.lore.frag_ch1_c, JSON.stringify({ t: s.titles, l: Object.keys(s.lore) }));
   t = await trk();
-  check('第 1 章全部完成：追蹤列收起（沒有下一個主線）', t === null, JSON.stringify(t));
+  check('第 1 章完成：追蹤列換成第 2 章「黑市的規矩」（奇普）', t && /黑市的規矩/.test(t.title), JSON.stringify(t));
   // 日誌
   await p.evaluate(() => window.__IDLE_STORY__.openJournal());
   const jr = await p.evaluate(() => ({ done: document.querySelectorAll('#story-journal .sj-q.done').length, lore: document.querySelectorAll('#story-journal .sj-lore').length, head: document.querySelector('#story-journal h3:last-of-type')?.textContent }));

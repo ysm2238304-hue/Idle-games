@@ -15,6 +15,17 @@
 | 傳說碎片插圖（第 1 章 3 張） | 無圖，只顯示文字 | 碎片資料 `art` 欄位 | P3 | §碎片 |
 | ❗／❓標記 | 文字表情符號 | 可換成 `assets/story/ui/mark_quest.png`／`mark_turnin.png` | P2 | §UI 套組 |
 
+## 主線第 2～10 章與終章（R4 / V364）
+
+| 項目 | 目前備案 | 要放的位置／要改的欄位 | 優先 |
+|---|---|---|---|
+| 九位見證者立繪（奇普、瑪蒂爾達、布隆、伊札克、席格瓦、阿魯瓦、奧倫、瑪格麗特、尼奧） | 各章 NPC 圖集待機第 0 幀裁切（`ch2_npc_miner`、`ch3_npc_chronicler`、`ch4_npc_forgemaster`、`ch5_npc_contractor`、`ch6_npc_shaman`、`ch7_npc_witchdoctor`、`ch8_npc_engineer`、`ch9_npc_nun`、`ch10_npc_scholar`） | `src/data/story/npcs.js` 各自 `portrait` | P1 |
+| 九位錨守＋終星＋賽勒斯（對白頭像） | 符號（💰💀🔥😈❄️🐍⚡🌹⭐👁️） | 同上 | P1 |
+| 輪迴祭司／星門領航員／六位設施 NPC 立繪 | 廣場 NPC 圖集裁切 | 同上 | P2 |
+| 虛位之環／虛位之證外框 | 純色光環與外框（`cosmetics.js`：`aura_voidseat`、`frame_voidseat`） | 換成專屬圖 | P2 |
+| 章節標題卡、首領揭露圖 | 尚未做演出（現為對白） | `assets/story/cards/` | P2 |
+| 傳說碎片插圖（30 張） | 無圖，只有文字 | 碎片資料 `art` 欄位 | P3 |
+
 ## 之後的階段會新增
 - R3：章首領揭露圖、階段機制提示圖示
 - R4：第 2～10 章見證者立繪、錨守揭露圖、標題卡
