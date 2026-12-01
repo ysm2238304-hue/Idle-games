@@ -15,9 +15,18 @@ const [S, BASE] = process.argv.slice(2);
   const dlgTxt = () => p.evaluate(() => { const e = document.getElementById('story-dialog'); return e && !e.classList.contains('hidden') ? { who: e.querySelector('.sd-who')?.textContent, pic: e.querySelector('.sd-pic .p')?.getAttribute('style') || '' } : null; });
   await p.waitForTimeout(1500);
   await p.evaluate(() => { const g = window.__IDLE_ARPG_BRIDGE__.getState(); const s = g.playStats.story; s.inited = true; s.queue = []; window.__IDLE_STORY__.close(); });
-  // 第 1 章（沒有標題卡）：直接進對白
-  await q('d_m1_1_s', 'm1_1'); await p.waitForTimeout(1800);
-  check('第 1 章開場：沒有標題卡，直接進對白', !(await card()) && !!(await dlgTxt()));
+  // 序章與第 1 章：有標題卡
+  await q('d_m0_1_d', 'm0_1'); await wait(() => { const c = document.getElementById('story-card'); return c && c.querySelector('img').naturalWidth > 0 ? 1 : 0; }, 6000);
+  const c0 = await card(); check('序章開場：標題卡「序章」', c0 && /序章/.test(c0.t || '') && c0.w > 0, JSON.stringify(c0));
+  await p.keyboard.press('Space'); await p.waitForTimeout(1000);
+  check('序章：引路人專屬立繪', await p.evaluate(() => /herald\.webp/.test(document.querySelector('#story-dialog .sd-pic .p')?.getAttribute('style') || '')));
+  await p.evaluate(() => { window.__IDLE_ARPG_BRIDGE__.getState().playStats.story.queue = []; window.__IDLE_STORY__.close(); });
+  await q('d_m1_1_s', 'm1_1'); await wait(() => !!document.getElementById('story-card'), 6000);
+  const c1 = await card(); check('第 1 章開場：標題卡「第 1 章」', c1 && /第 1 章/.test(c1.t || ''), JSON.stringify(c1));
+  await p.keyboard.press('Space'); await p.waitForTimeout(1000);
+  await p.evaluate(() => { window.__IDLE_ARPG_BRIDGE__.getState().playStats.story.queue = []; window.__IDLE_STORY__.close(); });
+  await q('d_m1_4_d', 'm1_4'); const r1 = await wait(() => { const r = document.getElementById('story-reveal'); return r && r.querySelector('img').naturalWidth > 0 ? 1 : 0; }, 6000);
+  check('第 1 章督軍揭露圖載入', !!r1);
   await p.evaluate(() => { window.__IDLE_ARPG_BRIDGE__.getState().playStats.story.queue = []; window.__IDLE_STORY__.close(); });
   // 第 2 章開場：標題卡
   await q('d_m2_1_s', 'm2_1');

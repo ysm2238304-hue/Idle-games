@@ -6,22 +6,18 @@
 ## 已接上的美術（V368）
 
 你提供的 72 張（`art/story/`，原圖）已用 `python3 tools/story/pack_art.py` 縮成 `assets/story/*.webp` 並接上：
-- **專屬立繪**：奧倫、伊札克、席格瓦、阿魯瓦、瑪格麗特嬤嬤、尼奧（對白框改用專屬立繪）
-- **章節標題卡**：第 2～10 章、終章、回聲篇（每章第一次開場對白前全螢幕播放，只播一次，點擊／空白鍵可略過，4 秒自動關）
-- **錨守揭露圖**：第 2～10 章（首領揭露對白期間當背景）
+- **專屬立繪**：引路人、議事官、哈特·晨哨（V369）、奧倫、伊札克、席格瓦、阿魯瓦、瑪格麗特嬤嬤、尼奧（對白框改用專屬立繪）
+- **章節標題卡**：序章、第 1 章（V369）、第 2～10 章、終章、回聲篇（每章第一次開場對白前全螢幕播放，只播一次，點擊／空白鍵可略過，4 秒自動關）
+- **錨守揭露圖**：第 1～10 章（V369 補上第 1 章督軍）（首領揭露對白期間當背景）
 - **傳說碎片插圖** 30 張（世界之書）、**章節印章** 10 張、**圖示** 4 張（職業篇／回聲篇／世界之書）、日誌背景、世界之書地圖
 - 啟用清單在 `src/data/story/art.js`；之後補圖只要放進 `art/story/` → 執行 pack_art.py → 把 id 加進 `art.js`
 
 ## 還缺（程式已留好備案，補圖就換）
 
+> V369：引路人／議事官／哈特立繪、督軍揭露圖、序章與第 1 章標題卡都已接上。
+
 | 項目 | 目前備案 | 要放的位置 | 優先 |
 |---|---|---|---|
-| 引路人立繪 | 廣場 NPC 圖集裁切 | `art/story/portraits/story_portrait_herald.png`；然後 `npcs.js` 的 `herald.portrait` 填 `./assets/story/portraits/herald.webp` | P0 |
-| 議事官立繪 | 同上 | `story_portrait_steward.png` → `steward.portrait` | P0 |
-| 哈特·晨哨立繪 | 第 1 章 NPC 圖集 | `story_portrait_hart.png` → `hart.portrait` | P0 |
-| 督軍揭露圖（第 1 章） | 只有對白 | `art/story/reveals/story_reveal_ch1.png`，`art.js` 的 `reveals` 加 `'ch1'` | P1 |
-| 序章標題卡 | 直接進對白 | `art/story/cards/story_card_prologue.png`，`art.js` 的 `cards` 加 `'prologue'`（還要在 `StoryUI._cardFor` 加序章對應） | P1 |
-| 第 1 章標題卡 | 直接進對白 | `story_card_ch1.png`，`cards` 加 `'ch1'` | P1 |
 | 其餘 NPC／錨守／賽勒斯／輪迴祭司／領航員／設施 NPC 立繪、賽勒斯揭露 | 圖集裁切或符號 | `npcs.js` 各 `portrait` | P2 |
 | 外觀：虛位之環／證外框、職業篇光環與外框、回聲外觀 | 純色 | `cosmetics.js` | P2 |
 | 四元素圖示（火／冰／雷／毒） | 表情符號 | `resist.js` `ELEM_META` | P2 |

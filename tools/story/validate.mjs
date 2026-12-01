@@ -61,7 +61,7 @@ for (const [k, n] of Object.entries(N.STORY_NPCS)) {
 }
 // 美術清單（V368）：art.js 列出的圖都必須存在於 assets/story；立繪欄位指向的檔案也要存在
 {
-  const A = await import(`${R}/src/data/story/art.js?v=368`);
+  const A = await import(`${R}/src/data/story/art.js?v=369`);
   const chk = (kind, id, ext = 'webp') => { if (!fs.existsSync(`${R}/assets/story/${kind}/${id}.${ext}`)) e(`art.js: assets/story/${kind}/${id}.${ext} 不存在`); };
   A.ART.cards.forEach((i) => chk('cards', i)); A.ART.reveals.forEach((i) => chk('reveals', i)); A.ART.frags.forEach((i) => chk('fragments', i));
   A.ART.stamps.forEach((i) => chk('ui', `stamp_${i}`)); A.ART.icons.forEach((i) => chk('ui', `icon_${i}`));

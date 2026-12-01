@@ -3,15 +3,15 @@
 //   match：互動物件與這個 NPC 的對應（townId＋名稱）；place：只有「劇情專用 NPC」才有（在該主城放一個站樁 NPC）
 export const STORY_NPCS = {
   herald: {
-    name: '引路人', title: '登入落點', atlas: './assets/towns/atlas_town_npc_plaza', frame: 'plaza_npc_herald_idle_0', portrait: null,
+    name: '引路人', title: '登入落點', atlas: './assets/towns/atlas_town_npc_plaza', frame: 'plaza_npc_herald_idle_0', portrait: './assets/story/portraits/herald.webp',
     match: { town: 'town_plaza', names: ['引路人'] }, idle: ['十道門，十個錨。慢慢來，我陪你。'],
   },
   steward: {
-    name: '議事官', title: '深淵議事廳', atlas: './assets/towns/atlas_town_npc_plaza', frame: 'plaza_npc_steward_idle_0', portrait: null,
+    name: '議事官', title: '深淵議事廳', atlas: './assets/towns/atlas_town_npc_plaza', frame: 'plaza_npc_steward_idle_0', portrait: './assets/story/portraits/steward.webp',
     match: { town: 'town_plaza', names: ['議事官'], ids: ['hall'] }, idle: ['依規定，歸來者有任何發現都要回報議事廳。'],
   },
   hart: {
-    name: '哈特·晨哨', title: '哨站老哨長', atlas: './assets/towns/atlas_town_npc_ch1', frame: 'ch1_npc_guard_idle_0', portrait: null,
+    name: '哈特·晨哨', title: '哨站老哨長', atlas: './assets/towns/atlas_town_npc_ch1', frame: 'ch1_npc_guard_idle_0', portrait: './assets/story/portraits/hart.webp',
     match: { town: 'town_ch1', names: ['哈特·晨哨'] },
     place: { town: 'town_ch1', frame: 'ch1_npc_guard', x: 2420, y: 1760, scale: 0.66, greeting: '外頭的火還沒亮起來……你看到了吧。' },
     idle: ['火還沒亮。不急，你先把外頭清乾淨。'],
