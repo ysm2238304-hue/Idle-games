@@ -55,5 +55,20 @@ for (const cid of Object.keys(books)) {
   const r2 = applySchoolSkills(st2, bk, 'paladin', P[1].skills, P);
   if (r2.refunded !== 0) bad('手動配招被誤退點');
 }
+// E4：跨職業來回切換（同一份存檔、同一個點數池）：6 職業隨機輪流換套，總點數永遠守恆、互不污染
+{ let seed = 12345; const rnd = (n) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
+  const cids = Object.keys(books);
+  const st = { skillTree: {}, skillPoints: 400, schoolSkills: {} };
+  const total = 400; let steps = 0;
+  for (let i = 0; i < 300; i++) {
+    const cid = cids[rnd(cids.length)], P = presets[cid], pick = P[rnd(P.length)];
+    applySchoolSkills(st, books[cid], cid, pick.skills, P);
+    if (spentOf(st.skillTree) + st.skillPoints !== total) { bad(`跨職業第 ${i} 步點數不守恆（${cid} ${pick.id}）`); break; }
+    if (st.skillPoints < 0) { bad('點數為負'); break; }
+    for (const o of cids) { if (o === cid) continue; const rec = st.schoolSkills[o]; if (rec) for (const sid of rec) { const n = books[o][sid]?.treeNodeId; if (n && st.skillTree[n] < 1) bad(`${o} 的流派被 ${cid} 污染`); } }
+    steps++;
+  }
+  runs += steps;
+}
 console.log(out.length ? out.join('\n') : `PASS 換流派退點 ${runs} 組`);
 process.exit(out.length ? 1 : 0);

@@ -91,6 +91,10 @@
 | `townnav_stuck.js S BASE seedgear.json` | V344 卡住保險：路徑規劃後憑空放一堵牆，英雄須在合理時間內放棄 |
 | `town_editor.js BASE [截圖資料夾]` | V344 版面編輯器真實瀏覽器操作：載入、拖曳、即時檢查、復原、測試路徑、切章、畫牆切斷後報錯 |
 | `townlayout_click.js S BASE seedgear.json [章,…]` | V345 新版主城（版面模式）真實滑鼠：點每棟建築本體→走到門口並觸發對應互動、點禁區→走到最近可站處（預設第 1、4 章） |
+| `respec.mjs <專案根> <版號>` | V371 換流派退點純測試：6 職業 96 組流派切換、點數守恆（退還＋已花＝不變）、重複套用、點數不足、舊存檔無 `schoolSkills` |
+| `respec_ui.js S BASE seedgear.json` | V371 換流派真實瀏覽器：真的按一鍵流派鈕，驗證 `點數 ≤ 等級 − 已花`、日誌出現「🔁 流派換套」 |
+| `skilltier.mjs <專案根> <版號>` | V371 技能檔位（起手／核心／輔助／重型／大招）與冷卻公式（檔位加值×冷卻縮減，聖騎少加）純測試 |
+| `skill_econ.js S BASE <種子目錄\|-> [職業,…] [秒數] [專案根]` | V371 技能經濟量測：真的按每套一鍵流派鈕，掛機 N 秒統計施放次數、冷卻利用率、被擋次數、魔力平均、平均命中數、傷害占比。種子目錄填 `-` 用 `tools/qa/seeds/`（各職業獨立種子） |
 
 靜態掃描：`npm i eslint@9 globals@15`（裝在暫存資料夾），把 `src/` 複製到 `eslint.config.mjs` 所在資料夾底下後執行 `eslint -c eslint.config.mjs src_copy`；任何 `no-undef` 都是真實的執行期 ReferenceError。
 
@@ -102,3 +106,5 @@
 > 2026-11-30（V353）：遊戲開機預設落在王都廣場。舊的章節主城測試（`lib.js` 的 `boot`、`townsweep`、`townclick`、`travel`、`dirtest`、`soak`）已固定加 `?plaza=0` 維持原行為；要測廣場請用 `boot({ plaza: true })`，或 `townnav_live.js … plaza`、`townsweep.js … plaza`、`plaza.js`。
 
 > 2026-12-01（V360）：`lib.js` 的 `boot` 預設把「今天已簽到」「新手引導已結束」寫進種子存檔，避免簽到彈窗與引導對話框蓋住舊測試的點擊；簽到與引導自己的測試（`login_ui.js`、`guide_ui.js`）傳 `fresh: true` 用全新帳號。議事廳測試現在是 6 則公告、3 個頁籤；成就視窗 8 個分頁（多了榜單）。
+
+> 2026-12-01（V371）：**測試 BASE 網址結尾不可加斜線**（寫 `http://127.0.0.1:8080`，不要 `.../8080/`）。多一條斜線會讓模組路徑變成 `//src/...`，同一個模組被載入兩份，產生「掉落帶 tier 失敗」之類的假失敗。量測技能經濟請用各職業自己的種子（`tools/qa/seeds/`）；共用戰士種子含死靈專屬 `killEssence`，會灌高魔力。
