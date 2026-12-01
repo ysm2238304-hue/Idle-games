@@ -293,6 +293,12 @@ export const AFFIX_POOL = [
   { key: 'lifesteal',      label: '攻擊吸血',     unit: '%', min: 1,  max: 4,   scalePerLvl: 0.05 },
   { key: 'goldFind',       label: '金幣掉落',     unit: '%', min: 6,  max: 18,  scalePerLvl: 0.35 },
   { key: 'magicFind',      label: '掉寶率(MF)',   unit: '%', min: 5,  max: 16,  scalePerLvl: 0.3 },
+  // V365 元素抗性（上限 75%；階級越高怪物元素攻擊越痛）
+  { key: 'resFire',        label: '火焰抗性',     unit: '%', min: 4,  max: 10,  scalePerLvl: 0.08 },
+  { key: 'resIce',         label: '冰霜抗性',     unit: '%', min: 4,  max: 10,  scalePerLvl: 0.08 },
+  { key: 'resLightning',   label: '雷電抗性',     unit: '%', min: 4,  max: 10,  scalePerLvl: 0.08 },
+  { key: 'resPoison',      label: '劇毒抗性',     unit: '%', min: 4,  max: 10,  scalePerLvl: 0.08 },
+  { key: 'resAll',         label: '全元素抗性',   unit: '%', min: 2,  max: 5,   scalePerLvl: 0.04 },
 
   // 狂戰士專屬詞條 (4)
   { key: 'bleedDmgPct',    label: '[戰] 流血增傷',   unit: '%', min: 10, max: 28, scalePerLvl: 0.4,  classReq: 'warrior' },

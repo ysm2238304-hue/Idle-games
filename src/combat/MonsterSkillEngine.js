@@ -1,7 +1,8 @@
 // MonsterSkillEngine.js — v278 全107隻怪物 2.5D 遠近戰主動技能＋實戰判定幾何＋動態召喚實體＋菁英詞綴＋首領二階段引擎
 // 設計規範：零震動（Zero Screen Shake）、零音效（Zero Audio）、全局普通怪同時蓄力上限 3 隻（保持戰場可讀性）
 
-import { chapterMech, shieldAmount, NOVA_RADIUS, P3_HP, noteDodge } from '../logic/bossPhases.js?v=364';
+import { chapterMech, shieldAmount, NOVA_RADIUS, P3_HP, noteDodge } from '../logic/bossPhases.js?v=365';
+import { rollTierAffixes, berserkDue, regenTick, GUARD_PCT, BERSERK_ATK, BERSERK_CD, ELEMS, ELEM_META, HAZARD_ELEM, PROJ_ELEM } from '../logic/resist.js?v=365';
 
 const MAP_W = 4096;
 const MAP_H = 2304;
@@ -93,6 +94,19 @@ export class MonsterSkillEngine {
         m.nameText.setText(`${m.nameText.text}\n${tag}`);
       }
     }
+    // V365：階級詞綴（菁英／稀有、T≥2）
+    const tier = Number(m.tier) || 0;
+    m._tierAffixes = tier >= 2 ? rollTierAffixes(tier, { isElite: !!m.isElite, isRare: !!m.isRare, isBoss: !!m.isBoss }) : [];
+    if (m._tierAffixes.length) {
+      for (const a of m._tierAffixes) {
+        if (a.id === 'guarded') m._shield = Math.max(1, Math.round((m.maxHp || 0) * GUARD_PCT));
+        if (a.id === 'elemental') m._elemAffixElem = ELEMS[Math.floor(Math.random() * ELEMS.length)];
+      }
+      if (m.nameText && m.nameText.active) {
+        const tag = m._tierAffixes.map((a) => (a.id === 'elemental' ? `${ELEM_META[m._elemAffixElem].icon}元素強襲` : a.label)).join(' ');
+        m.nameText.setText(`${m.nameText.text}\n${tag}`);
+      }
+    }
   }
 
   // 主迴圈：每幀由 BattleScene.update 呼叫
@@ -119,6 +133,7 @@ export class MonsterSkillEngine {
         continue;
       }
       this.ensureMonsterInit(m);
+      if (m._tierAffixes && m._tierAffixes.length) this._tierAffixTick(m, time);
       if (m._affixes?.some((a) => a.id === 'molten')) {
         m._moltenPendingDeath = true;
       }
@@ -576,6 +591,26 @@ export class MonsterSkillEngine {
   // ═══════════════════════════════════════════════════════════════
   // 5 大暗黑4 菁英詞綴觸發
   // ═══════════════════════════════════════════════════════════════
+  // V365：階級詞綴逐幀處理（狂暴：血量 ≤40% 攻擊 ×1.3、技能冷卻 ×0.7；再生：2 秒補 2%，被打後 3 秒內不補）
+  _tierAffixTick(m, time) {
+    const s = this.scene;
+    for (const a of m._tierAffixes) {
+      if (a.id === 'berserk' && !m._berserkOn && berserkDue(m.hp, m.maxHp)) {
+        m._berserkOn = true;
+        m.atk = Math.round((m.atk || 1) * BERSERK_ATK);
+        m._skillCdMs = Math.round((m._skillCdMs || 4400) * BERSERK_CD);
+        if (m.sprite) s.spawnFloatingText(m.sprite.x, m.sprite.y - 96, '💢 狂暴！', '#f87171', 17);
+      } else if (a.id === 'regen') {
+        const heal = regenTick(m, time);
+        if (heal > 0) {
+          m.hp += heal;
+          if (m.hpFill) m.hpFill.width = (m.barW || 48) * Math.max(0, Math.min(1, m.hp / Math.max(1, m.maxHp)));
+          if (m.sprite) s.spawnFloatingText(m.sprite.x, m.sprite.y - 84, `+${heal}`, '#86efac', 12);
+        }
+      }
+    }
+  }
+
   _triggerEliteAffix(m, affix, stats) {
     const s = this.scene;
     if (affix.id === 'arcane_enchanted') {
@@ -606,7 +641,7 @@ export class MonsterSkillEngine {
       if (s.isTransitioning) return;
       this.vfx.playSeq16('seq16_e_abyss_fire', x, y - 12, { scale: 1.15 });
       if (Math.hypot(s.hero.x - x, s.hero.y - y) <= 138) {
-        s.performMonsterAttack({ ...m, hp: 1 }, stats, 1.35, true);
+        s.performMonsterAttack({ ...m, hp: 1 }, stats, 1.35, true, 'fire');
       }
     });
     if (tg) this.activeTelegraphs.push(tg);
@@ -748,7 +783,7 @@ export class MonsterSkillEngine {
           const by = e.y + Math.sin(e.angle) * e.beamLen;
           if (this._pointToSegmentDist(s.hero.x, s.hero.y, e.x, e.y, bx, by) <= 26) {
             this.vfx.playSeq16('seq16_e_arcane_beam', s.hero.x, s.hero.y - 8, { scale: 0.58, rotation: e.angle });
-            s.performMonsterAttack(e.owner && e.owner.hp > 0 ? e.owner : { ...e.owner, hp: 1 }, stats, 0.72, true);
+            s.performMonsterAttack(e.owner && e.owner.hp > 0 ? e.owner : { ...e.owner, hp: 1 }, stats, 0.72, true, 'lightning');
           }
         }
       } else if (e.kind === 'frost_orb') {
@@ -812,7 +847,7 @@ export class MonsterSkillEngine {
     this.vfx.playSeq16('seq16_e_frost_pulse', e.x, e.y - 8, { scale: 0.96 });
     this.vfx.spawnDebrisBurst(e.x, e.y, 0x38bdf8, 10);
     if (Math.hypot(s.hero.x - e.x, s.hero.y - e.y) <= 112) {
-      s.performMonsterAttack(e.owner && e.owner.hp > 0 ? e.owner : { ...e.owner, hp: 1 }, stats, 1.15, true);
+      s.performMonsterAttack(e.owner && e.owner.hp > 0 ? e.owner : { ...e.owner, hp: 1 }, stats, 1.15, true, 'ice');
     }
   }
 
@@ -864,7 +899,7 @@ export class MonsterSkillEngine {
       if (h.tickTimer >= 620) {
         h.tickTimer = 0;
         if (Math.hypot(s.hero.x - h.x, s.hero.y - h.y) <= h.radius) {
-          s.performMonsterAttack(h.owner && h.owner.hp > 0 ? h.owner : { ...h.owner, hp: 1 }, stats, 0.42, true);
+          s.performMonsterAttack(h.owner && h.owner.hp > 0 ? h.owner : { ...h.owner, hp: 1 }, stats, 0.42, true, HAZARD_ELEM[h.kind] || null);
         }
       }
     }
@@ -907,7 +942,7 @@ export class MonsterSkillEngine {
         this.enemyProjectiles.splice(i, 1);
         const col = p.texKey === 'proj_e_venom_spit' ? 0x4ade80 : (p.texKey === 'proj_e_soul_bolt' ? 0xc084fc : 0xf97316);
         this.vfx.spawnDebrisBurst(hitX, hitY, col, 7);
-        s.performMonsterAttack(p.mob && p.mob.hp > 0 ? p.mob : { ...p.mob, hp: 1 }, stats, p.dmgMult, true);
+        s.performMonsterAttack(p.mob && p.mob.hp > 0 ? p.mob : { ...p.mob, hp: 1 }, stats, p.dmgMult, true, PROJ_ELEM[p.texKey] || (p.mob && p.mob._elemAffixElem) || null);
       }
     }
   }

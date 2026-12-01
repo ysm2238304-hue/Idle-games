@@ -1,6 +1,6 @@
-import { BALANCE } from '../data/balance.js?v=364';
-import { equipEnhanceMult } from './enhanceSystem.js?v=364';
-import { EQUIP_SLOTS, RARITIES, BASE_ITEMS, AFFIX_POOL, LEGENDARY_EFFECTS, SET_DEFINITIONS, CLASS_ARCHETYPE_SETS, TEMPERING_MANUALS, MYTHIC_UNIQUES } from '../data/items.js?v=364';
+import { BALANCE } from '../data/balance.js?v=365';
+import { equipEnhanceMult } from './enhanceSystem.js?v=365';
+import { EQUIP_SLOTS, RARITIES, BASE_ITEMS, AFFIX_POOL, LEGENDARY_EFFECTS, SET_DEFINITIONS, CLASS_ARCHETYPE_SETS, TEMPERING_MANUALS, MYTHIC_UNIQUES } from '../data/items.js?v=365';
 
 let itemUidCounter = Date.now();
 
@@ -69,7 +69,7 @@ const ZONE_AFFIX_BIAS = {
 let LOOT_TIER = 0;
 export function setLootTier(t) { LOOT_TIER = Math.max(0, Math.min(BALANCE.tier.max, Math.floor(Number(t) || 0))); }
 export function getLootTier() { return LOOT_TIER; }
-const TIER_UNSCALED = new Set(['critRate', 'atkSpeedPct', 'lifesteal', 'dodge', 'cdrPct', 'moveSpeedPct', 'moveAtkSpdPct', 'dodgeHealPct', 'blockHealPct', 'mpRegenFlat', 'killEssence', 'dodgeShadow', 'magicFind', 'goldFind']);
+const TIER_UNSCALED = new Set(['critRate', 'atkSpeedPct', 'lifesteal', 'dodge', 'cdrPct', 'moveSpeedPct', 'moveAtkSpdPct', 'dodgeHealPct', 'blockHealPct', 'mpRegenFlat', 'killEssence', 'dodgeShadow', 'magicFind', 'goldFind', 'resFire', 'resIce', 'resLightning', 'resPoison', 'resAll']);
 // 依階級放大單一屬性值：固定值 × loot^階級、百分比 × (1 + lootPct × 階級)、有上限的屬性不放大
 export function tierScaleStat(key, val, tier = LOOT_TIER) {
   if (!tier || !Number.isFinite(val)) return val;
@@ -367,6 +367,7 @@ export function calcItemPower(item) {
     stunDmgPct: 3.5, armorToAtkPct: 4.5, moveSpeedPct: 4.5, pierceDmgPct: 3.8,
     markCritDmgPct: 3.2, dodgeHealPct: 7.0, maxMpFlat: 2.0, mpRegenFlat: 8.5,
     cdrPct: 7.5, chillDmgPct: 3.8,
+    resFire: 3.0, resIce: 3.0, resLightning: 3.0, resPoison: 3.0, resAll: 9.0,
   };
   let score = (item.baseStat.value || 0) * (weights[item.baseStat.key] || 1);
   for (const a of item.affixes || []) {

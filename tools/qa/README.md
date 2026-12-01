@@ -47,6 +47,8 @@
 | `savesize.mjs 專案根 版本號` | 最壞情況存檔大小（Firestore 1 MiB 上限）與 `compactForCloud` 瘦身效果，瘦身後需 < 700 KB |
 | `balance_equiv.mjs 舊src上層 新專案根 舊版號 新版號 [seedgear…]` | 平衡參數重構的等價性：舊新兩份程式的經驗／強化／輪迴公式與 `recalcPlayerStats` 輸出必須逐項相同 |
 | `oldsave.mjs 專案根 版本號 [variants.json]` | 22 種舊檔／壞檔（缺欄位、錯型別、已移除技能、關卡 0／負數…）讀檔後算屬性，不得拋錯、不得非有限值；第三參數可輸出變形存檔給 `oldsave_boot.js` |
+| `resist.mjs 專案根 版本號` | V365 元素抗性與階級詞綴純邏輯（36 項）：抗性累計與上限、元素傷害（T0 不變、T16 ×1.8、滿抗 ×0.45）、怪物元素對應、詞綴池與配發規則、狂暴／再生、裝備詞綴與 `stats.res` |
+| `resist_ui.js S BASE seedgear.json` | V365 真實瀏覽器：T8 菁英／稀有配發詞綴、護盾吸收、狂暴／再生、元素傷害吃抗性（0／50／75%）、元素強襲、T0 完全不變 |
 | `oldsave_boot.js S BASE variants.json` | 把上述每種存檔實際載入遊戲，不得有 pageerror／console 錯誤，且能進入主城或戰鬥 |
 | `soak.js S BASE seed.json 章 分鐘` | 戰鬥與主城來回切換長時間掛機，每 15 秒取樣記憶體、FPS、場景物件數、補間數、貼圖數；結尾輸出記憶體前後段差異 |
 | `login_real.js S BASE fbemu資料夾 [瀏覽器]` | 官方 Firebase SDK 10.8.0 + 本機 Auth／Firestore 模擬器（見 `fbemu/README.md`）：登入／註冊／忘記密碼／雲端存檔／安全規則／世界頻道／換帳號，可指定 chromium／firefox／webkit |

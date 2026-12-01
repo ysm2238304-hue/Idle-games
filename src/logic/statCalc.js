@@ -1,10 +1,11 @@
-import { calcEndgameBonuses } from './endgameSystems.js?v=364';
-import { getActiveKeystone } from './buildEngine.js?v=364';
-import { getClassMechanicStatBonuses } from './classMechanics.js?v=364';
-import { CLASSES } from '../data/classes.js?v=364';
-import { SET_DEFINITIONS } from '../data/items.js?v=364';
-import { BALANCE } from '../data/balance.js?v=364';
-import { equipEnhanceMult } from './enhanceSystem.js?v=364';
+import { calcEndgameBonuses } from './endgameSystems.js?v=365';
+import { getActiveKeystone } from './buildEngine.js?v=365';
+import { getClassMechanicStatBonuses } from './classMechanics.js?v=365';
+import { CLASSES } from '../data/classes.js?v=365';
+import { SET_DEFINITIONS } from '../data/items.js?v=365';
+import { BALANCE } from '../data/balance.js?v=365';
+import { calcResists, RES_KEYS } from './resist.js?v=365';
+import { equipEnhanceMult } from './enhanceSystem.js?v=365';
 
 export function formatNum(num) {
   const n = Math.floor(num);
@@ -133,6 +134,7 @@ export function recalcPlayerStats(state) {
   let dodgeShadow = 0;
   let moveAtkSpdPct = 0;
   const activeEffects = new Set();
+  const resSrc = {};   // V365：元素抗性累計
 
   for (const slotKey of Object.keys(state.equipment || {})) {
     const item = state.equipment[slotKey];
@@ -180,6 +182,7 @@ export function recalcPlayerStats(state) {
       else if (key === 'comboCritDmgPct') comboCritDmgPct += v;
       else if (key === 'dodgeShadow') dodgeShadow += v;
       else if (key === 'moveAtkSpdPct') moveAtkSpdPct += v;
+      else if (RES_KEYS.includes(key)) resSrc[key] = (resSrc[key] || 0) + v;
     };
 
     if (item.baseStat) applyStat(item.baseStat.key, item.baseStat.value);
@@ -523,5 +526,6 @@ export function recalcPlayerStats(state) {
     activeSets,
     dps: finalDps,
     activeEffects,
+    res: calcResists(resSrc),
   };
 }
