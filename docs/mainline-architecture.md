@@ -54,9 +54,9 @@
   kind: 'main',                  // main｜side｜class｜echo
   chapter: 1,
   title: '取回火種',
-  journal: '艾拉要我把外圍荒野清乾淨，才找得到熄滅的火種。',   // 日誌一句話提要（≤ 40 字）
-  giver:  { npc: 'ella' },       // npcs.js 的 key；null＝系統自動給（章節解鎖後）
-  turnIn: { npc: 'ella' },       // 回報對象；null＝條件達成就自動完成（只用在純關卡類）
+  journal: '哈特要我把外圍荒野清乾淨，才找得到熄滅的火種。',   // 日誌一句話提要（≤ 40 字）
+  giver:  { npc: 'hart' },       // npcs.js 的 key；null＝系統自動給（章節解鎖後）
+  turnIn: { npc: 'hart' },       // 回報對象；null＝條件達成就自動完成（只用在純關卡類）
   requires: { quests: ['m1_2'] },          // 先決：全部完成才解鎖；另可 { stageBest: 3 }、{ flags: ['x'] }、{ rebirth: 1 }
   objectives: [                            // 全部達成才算「可交」
     { type: 'metric', metric: 'kills', n: 150, text: '擊殺 150 隻怪物' },
@@ -88,8 +88,8 @@
 ```js
 d_m1_3_s: {
   lines: [
-    { sp: 'ella', mood: 'worried', t: '火種是我們最後的存貨。外面那些東西，一直在找它。' },
-    { sp: 'ella', mood: 'flat',    t: '{name}，不用全部殺光。夠多就好。' },
+    { sp: 'hart', mood: 'worried', t: '火種是我們最後的存貨。外面那些東西，一直在找它。' },
+    { sp: 'hart', mood: 'flat',    t: '{name}，不用全部殺光。夠多就好。' },
     { sp: 'me',                    t: '……夠多是多少？' },            // me＝玩家（無立繪，只顯示暱稱）
   ],
   choices: null,                       // 只在需要的地方：[{ t:'讓他安息', flag:'ch9_mercy' }, { t:'讓他繼續守著', flag:'ch9_keep' }]
@@ -107,7 +107,7 @@ d_m1_3_s: {
 
 ### 3.5 劇情 NPC（`npcs.js`）
 ```js
-ella: { name: '艾拉·晨哨', title: '哨站副官', scene: 'ch1', ref: 'ch1_npc_guard' /* 沿用既有 NPC 圖集的幀當立繪備案 */, portrait: 'story_portrait_ella' /* 專屬立繪（美術完成後） */ },
+hart: { name: '哈特·晨哨', title: '哨站老哨長', scene: 'ch1', ref: 'ch1_npc_guard' /* 沿用既有 NPC 圖集的幀當立繪備案 */, portrait: 'story_portrait_hart' /* 專屬立繪（美術完成後） */ },
 herald: { name: '引路人', scene: 'plaza', ref: 'plaza_npc_herald', portrait: 'story_portrait_herald' },
 ```
 - **不需要新增場景 NPC 的精靈圖**：見證者直接「借用」該章既有的 NPC（改顯示名稱與對白），專屬立繪只用在對話框。
@@ -185,7 +185,7 @@ route(state, ctx)       → 見 storyRoute.js
 ### 6.1 對話框（`DialogueUI`）— 立繪版
 ```
 ┌──────────────────────────────────────────────────────────┐
-│ [立繪 160×220]  艾拉·晨哨（哨站副官）                    │
+│ [立繪 160×220]  哈特·晨哨（哨站老哨長）                    │
 │                 「火種是我們最後的存貨。外面那些東西，    │
 │                  一直在找它。」                          │
 │                                          ▶ 下一句（空白鍵）│

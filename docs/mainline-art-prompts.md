@@ -6,6 +6,9 @@
 
 ## 0. 使用方法
 
+> ⚠️ **外觀以現有 NPC 定稿為準**（`art/npc_raw/plaza/`、`art/npc_raw/chN/` 已經是遊戲裡的 NPC）：引路人＝黑髮少年；議事官＝女、單片眼鏡；輪迴祭司＝女、蒙眼＋橘色光環；星門領航員＝男、兜帽＋星空披風；第 1 章見證者＝哈特（鬍鬚中年老兵）。
+> **第 2～10 章見證者的外觀是我暫定的，出圖前要先比對該章既有 NPC 原圖，改選一位既有 NPC 當見證者並改寫外觀段落**，不要硬畫成別的樣子。第 10 章尼奧＝引路人的臉（少年，三百年沒變老）。
+
 1. **每一張提示詞 = 〔共用前言 A 或 B 或 C〕＋〔該張專屬段落〕**。共用前言在第 1 節，複製貼上即可。
 2. **一定要附參考圖**（Gemini 才會抓到同一個畫風與同一個角色）：
    - 立繪：附該角色既有的 NPC 原圖（`art/npc_raw/plaza/<角色>_front.png`、`art/npc_raw/chN/…`），提示詞裡寫「保持同樣的臉、服裝、配色」。
@@ -49,7 +52,7 @@ Single object centered on a perfectly flat solid chroma-key green (#00FF00) back
 
 | 級 | 內容 | 張數 | 何時需要 |
 |---|---|---|---|
-| **P0** | 引路人、議事官、艾拉的立繪；督軍揭露；序章與第 1 章標題卡 | 6 | M1（沒有它們功能也能上線，用 NPC 圖集裁切當備案） |
+| **P0** | 引路人、議事官、哈特的立繪；督軍揭露；序章與第 1 章標題卡 | 6 | M1（沒有它們功能也能上線，用 NPC 圖集裁切當備案） |
 | **P1** | 輪迴祭司、星門領航員立繪；各章見證者立繪（第 2～10 章）；各章錨守揭露（第 2～10 章）；賽勒斯兩版、終星揭露 | 2＋9＋9＋3 = 23 | 隨章節進度（M2、M3） |
 | **P2** | 章節標題卡（第 2～10 章、終章、回聲）；世界地圖；UI 套組（章節印章 10、任務圖示 4、日誌背景 1） | 11＋1＋15 = 27 | M2～M5 |
 | **P3** | 傳說碎片插圖 30 張（512×512） | 30 | M5 之後，可分批 |
@@ -71,27 +74,32 @@ Single object centered on a perfectly flat solid chroma-key green (#00FF00) back
 ## 3. P0：M1 必要的六張
 
 ### 3.1 引路人（`story_portrait_herald`）
-附圖：`art/npc_raw/plaza/herald_front.png`（Image 1）、`art/npc_raw/plaza/herald_side_ref.png`、`assets/towns/new/plaza/master.webp`（風格）
+> **外觀以定稿為準**（`art/npc_raw/plaza/herald_front.png`）：一位**黑色凌亂短髮的少年**（約 16～18 歲），淺灰色短披肩外套，領口與袖口深藍灰滾邊，胸前橘色閃電圓徽，交叉皮帶與棕色郵差包，腰間鐵製工具袋，左手持掛著橘色提燈的長杖，右手拿著一卷地圖。表情溫和、微微帶笑。
+附圖：`herald_front.png`（Image 1）、`herald_side_ref.png`、`assets/towns/new/plaza/master.webp`（風格）
 ```
 〔前言 A〕
-Character: "the Herald", a lean, weathered guide in his fifties who walks the royal plaza greeting newcomers. Keep exactly the costume and face of Image 1: a patched dark travelling coat, a leather satchel strap across the chest, a small hooded lantern hanging at his belt, a walking staff in his left hand. Greying hair tied back, short stubble, deep-set tired but kind eyes, a faint scar on the left cheek. Calm, steady expression, mouth closed, the look of someone who has seen many people leave and not come back.
-Color: muted brown-grey coat, worn leather, tarnished brass lantern with a small warm amber flame as the only bright accent.
+Character: "the Herald", a young guide, a slim teenage boy of about sixteen to eighteen. KEEP exactly the face, hair and costume of Image 1: messy short black hair, calm friendly eyes and a faint gentle smile; a light grey short-caped tunic with blue-grey trim and a high collar, a round orange lightning emblem on the chest, crossed leather straps, a brown satchel, an iron tool pouch at the belt. In his left hand a long wooden staff with a small hooded lantern glowing warm orange; in his right a rolled map. Do NOT make him older, do NOT add a beard, scars or a different coat.
+Expression: steady and kind, a little too calm for his age, as if he has done this many times before.
+Color: light grey and blue-grey cloth, brown leather, the orange lantern and emblem are the only bright accents.
 ```
 
 ### 3.2 議事官（`story_portrait_steward`）
-附圖：`art/npc_raw/plaza/steward_front.png`（Image 1）、`assets/towns/new/plaza/master.webp`
+> **定稿**（`steward_front.png`）：**女性**，約 40 歲，黑髮盤成髮髻，**右眼戴單片眼鏡**，表情冷峻；黑色高領長外套，橘色盤扣，肩帶與皮帶，胸前橘色閃電徽章；左手夾著金屬包角的厚帳冊，右手持一支黑色羽毛筆。
+附圖：`steward_front.png`（Image 1）、`assets/towns/new/plaza/master.webp`
 ```
 〔前言 A〕
-Character: "the Council Steward", the official voice of the Abyss Council Hall, a precise, formal man in his forties. Keep exactly the costume and face of Image 1. A long dark official robe with a high stiff collar and a silver ring-shaped badge of office, a ledger bound in black leather held against his chest with both hands, a quill tucked behind the ear. Neatly combed dark hair, clean-shaven, narrow sharp eyes, thin lips pressed in a polite, non-committal line. He looks calm and slightly too composed, as if reading from a script.
-Color: charcoal robe, cold silver badge, cream-coloured ledger pages, a faint cold violet-grey ambient tint.
+Character: "the Council Steward", a stern woman of about forty. KEEP exactly the face and costume of Image 1: dark hair in a tight bun, a monocle over one eye, a cold, composed expression with thin pressed lips; a black high-collared long coat with orange frog-button closures, leather shoulder straps and belt, a round orange lightning badge on the chest. She holds a thick ledger with metal-cornered cover against her side in one arm and a black feather quill in the other hand. Do NOT change her gender, age or coat.
+Expression: precise, calm, slightly too composed, as if reading from a script she did not write.
+Color: charcoal black coat, orange buttons and badge as the only warm accents, brown leather, cream ledger edges.
 ```
 
-### 3.3 艾拉·晨哨（`story_portrait_ella`，第 1 章見證者）
-附圖：`art/npc_raw/ch1/`（該章 guard 原圖，Image 1）、`assets/towns/new/ch1/master.webp`
+### 3.3 哈特·晨哨（`story_portrait_hart`，第 1 章見證者）
+> **定稿**（`art/npc_raw/ch1/guard_*.png`）：**中年男性**，戴鉚釘鐵盔與鎖子甲頭巾，留短鬍，臉上有風霜；棕色皮甲、肩甲與護臂，暗橄欖綠破舊披風，背著圓木盾，手持長矛。
+附圖：`art/npc_raw/ch1/guard_side_ref.png`（Image 1）、`assets/towns/new/ch1/master.webp`
 ```
 〔前言 A〕
-Character: "Ella Dawnwatch", a young female sergeant, about twenty-two, the last officer still standing at a frontier outpost. Keep the armor design and color scheme of Image 1 (rough grey-brown steel, oak-brown leather, a moss-green tabard with a faded dawn-sun emblem). Short practical dark-brown hair cut unevenly, a bandage on her forehead, soot smudges on her cheek, tired alert eyes with dark circles, jaw set. She holds the strap of a battered round shield with both hands. Expression: exhausted determination, worried but refusing to show it.
-Color: amber accent only from a small ember glowing in a clay pot hung at her belt; everything else muted stone grey, oak brown, moss green.
+Character: "Hart Dawnwatch", the old sergeant of a frontier outpost, a weathered man of about fifty. KEEP exactly the face and gear of Image 1: a riveted iron helmet with nose guard over a mail coif, a short grizzled beard, tired steady eyes with deep lines; brown leather cuirass with riveted shoulder plates and bracers, a torn dark olive cloak, a round wooden shield on his back, a long spear held upright at his side. Do NOT make him young or female. Expression: exhausted determination, the look of the last man still answering the horn.
+Color: leather brown, olive green, dull iron; amber only from a small ember pot hung at his belt.
 ```
 
 ### 3.4 邊境督軍勞倫·霍克：揭露圖（`story_reveal_ch1`）
@@ -123,17 +131,19 @@ Palette: stone grey-brown #8B7B6B, oak brown #6B4A2B, moss green #5E7A3A, a sing
 
 ## 4. P1：常駐角色與各章人物
 
-> 每張＝前言 A（立繪）或 B（揭露）＋下面的專屬段落。附圖：該角色既有 NPC 原圖（若有）＋該章主圖。
+> **角色外觀一律以 `art/npc_raw/` 的定稿圖為準（它們已經是遊戲裡的 NPC）；本文件提示詞若與定稿不同，以定稿為準。** 每張＝前言 A（立繪）或 B（揭露）＋下面的專屬段落。附圖：該角色既有 NPC 原圖（若有）＋該章主圖。
 
 ### 4.1 常駐角色（立繪，前言 A）
 
 **輪迴祭司**（`story_portrait_seer`；附 `art/npc_raw/plaza/seer_front.png`）
+> **定稿**：**女性**，頭罩下**用灰布蒙住雙眼**，頭後有一圈**細橘色光環**；灰白色長袍藍灰滾邊，破舊下擺，胸前橘色破裂太陽圖騰，寬皮腰帶；左手持頂端有沙漏的長杖，腰間再掛一個小沙漏。
 ```
-Character: "the Reincarnation Priest", an ageless figure in layered dark-violet ritual robes embroidered with worn gold hourglass motifs, a hood pushed back, a small obsidian ring hung at the chest. Pale smooth face with deep calm eyes and faint dark circles, shaved or very short hair, hands folded. His expression is gentle and quietly sorrowful, the look of someone who knows the price of every answer. Palette: deep violet #3B2A55, tarnished gold, bone white skin, a faint violet-white glow reflected in his eyes.
+Character: "the Reincarnation Priest", a woman. KEEP exactly Image 1: a grey cloth blindfold over both eyes under a grey hood, a thin orange halo ring behind the head, a worn grey-white robe with blue-grey trim and tattered hem, a cracked orange sun emblem on the chest, wide leather belt, a long staff topped with an hourglass in one hand and a small hourglass hanging at the waist. Face calm and quietly sorrowful (the eyes stay covered). Do NOT remove the blindfold, do NOT change gender or robe color. Palette: ash grey-white, blue-grey trim, orange halo and emblem as the only bright accents.
 ```
 **星門領航員**（`story_portrait_navigator`；附 `art/npc_raw/plaza/navigator_front.png`）
+> **定稿**：**男性**，頭戴深灰**兜帽**、面容半隱；灰黑破舊披風，**內裡是繁星紫色夜空**；藍灰鉚釘胸甲與護臂，胸前橘色閃電徽章與銅製羅盤項鍊；手持頂端為銅製星盤（渾天儀）的長杖。
 ```
-Character: "the Star-Gate Navigator", a cheerful, sharp-eyed woman in her thirties in a practical dark travelling coat with brass buckles, a rolled star-chart and a small brass sextant on her belt, goggles pushed up into short windblown hair, a faint violet-white glow lighting one side of her face from an unseen portal. Confident half-smile (the only warm expression in the cast), eyebrows slightly raised, one hand resting on a chart tube. Palette: dark teal-grey coat, brass, violet-white portal light accents.
+Character: "the Star-Gate Navigator", a man. KEEP exactly Image 1: a deep grey hood shading the upper face, a worn grey-black cloak whose lining is a purple starry night sky, blue-grey riveted breastplate and bracer, a brass compass medallion on a chain, an orange lightning emblem, many leather belts and pouches, and a long staff topped with a brass armillary sphere. Expression: quiet, reserved, observant, trustworthy. Do NOT make him female, do NOT remove the hood. Palette: ash grey, blue-grey steel, brass, starry violet lining as the main accent.
 ```
 **空座王賽勒斯·曙環：影子版**（`story_portrait_cyrus_shadow`；無既有圖，不附 Image 1）
 ```
@@ -157,7 +167,7 @@ Same character and same crown and cloak as Image 1, but now revealed: an old, ki
 | 7 | `story_portrait_aruwa` | "Aruwa", an old swamp-tribe shaman: weathered dark skin, white clay patterns on the face and arms, a headdress of feathers, reeds and tiny glowing green flies, a necklace of animal teeth and clay beads, a gnarled wooden staff wrapped in moss. Deep wise half-closed eyes, a faint knowing smile. Palette: moss green #2F7D3A, swamp dark green #1F4D3A, voodoo red clay #B45F3B accents, toxic glow #86EFAC. |
 | 8 | `story_portrait_aurora` | "Dr. Aurora", chief scholar of a floating sky-city: a wiry woman in her late thirties with wild windblown dark hair, brass goggles on her forehead, a long lab coat in storm-grey with copper wiring sewn into the sleeves, ink-stained fingers holding a glowing brass measuring dial, lightning arcs reflected in her wide, excited eyes. Mouth half open as if mid-sentence. Palette: white-gold marble #F5F1E6, brass #C9A227, sky blue #38BDF8, arc yellow #FACC15 highlights, slate #334155. |
 | 9 | `story_portrait_margaret` | "Mother Margaret", an abbess who looks forty but is a hundred and ten: pale flawless skin, tired ancient eyes, an ivory-and-wine-red habit with a gold ring pendant, a rosary of tiny rose-shaped beads, a faint dark-red stain at the cuffs, one hand holding a single dark red rose. Serene, kind, unsettling in her calm. Palette: ivory marble #F3EDE2, wine red #7F1D1D, rose pink #E8A0A8, gold #D4A94A. |
-| 10 | `story_portrait_neo` | "Neo", a stargazer in a long deep-indigo robe patterned with tiny silver constellations, a brass armillary sphere on a chain, silver-grey short hair, calm and intensely familiar face. **He must look like the Herald from Image 1 (same face, same scar on the left cheek, same eyes) but younger by about thirty years, cleaner, wearing star-robes instead of a travelling coat.** Warm, patient expression with a hint of old guilt. Palette: night indigo #0F0A2E, star-disc purple #7C3AED, gold #FDE047, star white. |
+| 10 | `story_portrait_neo` | "Neo", a stargazer. **He must be exactly the Herald of `herald_front.png` (Image 1): the same young face of a teenage boy, the same messy black hair, the same calm eyes, NOT older**, but wearing a long deep-indigo star-robe patterned with tiny silver constellations over his grey tunic, a brass armillary sphere on a chain instead of the lantern staff. (Lore: the first Returner never aged in three hundred years.) Warm, patient expression with a hint of old guilt. Palette: night indigo #0F0A2E, star-disc purple #7C3AED, gold #FDE047, star white, keeping the orange lightning emblem small on the chest as the tell. |
 
 ### 4.3 各章錨守揭露圖（前言 B；附該章主圖＋該章首領怪物圖）
 
