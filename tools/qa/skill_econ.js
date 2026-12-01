@@ -34,9 +34,10 @@ const fs = require('fs');
     for (const pre of PRESETS[cid]) {
       await p.evaluate(([cid, pre]) => {
         const sc = window.__G.scene.getScenes(true).find((s) => s.scene.key === 'BattleScene'); const g = window.__IDLE_ARPG_BRIDGE__.getState();
-        g.equippedSkillsByClass = g.equippedSkillsByClass || {}; g.equippedSkillsByClass[cid] = [...pre.skills]; g.skillTree = g.skillTree || {};
-        pre.skills.forEach((s) => { g.skillTree[s] = Math.max(2, g.skillTree[s] || 0); });
-        if (pre.keystone) { g.activeKeystone = g.activeKeystone || {}; g.activeKeystone[cid] = pre.keystone; }
+        // V371：直接按真正的一鍵流派按鈕（含 treeNodeId 等級、職業機制、關鍵被動），不再手寫 skillTree[技能id]
+        const sel = cid === 'mage' ? `.v241-preset-pill[data-preset="${pre.id}"]` : `[data-${cid}-preset="${pre.id}"]`;
+        const btn = document.querySelector(sel); if (btn) btn.click(); else console.log('找不到流派按鈕 ' + sel);
+        g.skillPoints = 99;
         window.__IDLE_ARPG_BRIDGE__.saveNow?.();
         sc.slotCdTimers = sc.slotCdTimers.map(() => 0); sc.playerMp = sc.playerMaxMp; const L = window.__econ; L.casts = []; L.dmg = []; L.mp = []; L.t0 = sc.time.now;
       }, [cid, pre]);
