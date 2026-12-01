@@ -1,17 +1,18 @@
-import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=363';
-import { generateLoot } from './lootGen.js?v=363';
-import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=363';
-import { sanitizeGrowth } from './growth.js?v=363';
-import { sanitizeQuests } from './quests.js?v=363';
-import { sanitizeLogin } from './loginReward.js?v=363';
-import { sanitizeGuide } from './guide.js?v=363';
-import { sanitizeRecords } from './leaderboard.js?v=363';
-import { sanitizeDeath } from './deathLogic.js?v=363';
-import { sanitizeStory } from './story.js?v=363';
-import { sanitizeCodex } from './codex.js?v=363';
-import { sanitizeInstanceStats } from './instances.js?v=363';
-import { BALANCE } from '../data/balance.js?v=363';
-import { ensureRunes } from './runeSystem.js?v=363';
+import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=364';
+import { generateLoot } from './lootGen.js?v=364';
+import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=364';
+import { sanitizeGrowth } from './growth.js?v=364';
+import { sanitizeQuests } from './quests.js?v=364';
+import { sanitizeLogin } from './loginReward.js?v=364';
+import { sanitizeGuide } from './guide.js?v=364';
+import { sanitizeRecords } from './leaderboard.js?v=364';
+import { sanitizeDeath } from './deathLogic.js?v=364';
+import { sanitizeStory } from './story.js?v=364';
+import { sanitizeManual } from './bossPhases.js?v=364';
+import { sanitizeCodex } from './codex.js?v=364';
+import { sanitizeInstanceStats } from './instances.js?v=364';
+import { BALANCE } from '../data/balance.js?v=364';
+import { ensureRunes } from './runeSystem.js?v=364';
 
 const SAVE_KEY = 'desk_diablo_idle_save_v1';
 
@@ -26,7 +27,7 @@ export function createPlayStats() {
   const drops = {};
   for (const r of DROP_RARITIES) drops[r] = 0;
   return { firstPlayedAt: Date.now(), playMs: 0, offlineMs: 0, deaths: 0, bossKills: 0, bossesSinceMythic: 0, totalGold: 0, totalExp: 0, drops, mythicPity: 0, mythicTotal: 0, mythicGaps: [], gearDrops: 0, perfectAffixes: 0, perfectGear: 0, kills: 0, stageClears: 0, enhanceTries: 0, salvaged: 0, questsClaimed: 0, dailyFull: 0, growth: sanitizeGrowth(null), quests: sanitizeQuests(null), login: sanitizeLogin(null), guide: sanitizeGuide(null), records: sanitizeRecords(null), death: sanitizeDeath(null),
-    story: sanitizeStory(null), codex: sanitizeCodex(null), unlocks: {}, weeklyClears: 0, challengeClears: 0, ...sanitizeInstanceStats(null) };
+    story: sanitizeStory(null), manual: sanitizeManual(null), codex: sanitizeCodex(null), unlocks: {}, weeklyClears: 0, challengeClears: 0, ...sanitizeInstanceStats(null) };
 }
 
 export function sanitizePlayStats(ps) {
@@ -43,6 +44,7 @@ export function sanitizePlayStats(ps) {
   out.records = sanitizeRecords(src.records);
   out.death = sanitizeDeath(src.death);
   out.story = sanitizeStory(src.story);
+  out.manual = sanitizeManual(src.manual);
   out.codex = sanitizeCodex(src.codex);
   Object.assign(out, sanitizeInstanceStats(src));
   out.unlocks = {};

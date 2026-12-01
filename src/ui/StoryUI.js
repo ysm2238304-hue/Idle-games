@@ -1,9 +1,9 @@
 // V363：主線的畫面層（全是 DOM）：對白框（打字機、跳過、已看過）、左側追蹤列、任務日誌、完成提示。
 // 狀態全在 logic/story.js；❗／❓標記與巡路由 TownScene（storyMark／guideFind／guideWalkTo）。
-import { ensureStory, advanceStory, talkTo, nextDialogue, ackDialogue, storyFocus, storyList, loreCount, chapterDoneCount, noteEvent } from '../logic/story.js?v=363';
-import { formatStory } from '../logic/storyText.js?v=363';
-import { CHAPTERS, QUEST_BY_ID, LORE, LORE_TOTAL } from '../data/story/index.js?v=363';
-import { STORY_NPCS, npcKeyOf, npcTown } from '../data/story/npcs.js?v=363';
+import { ensureStory, advanceStory, talkTo, nextDialogue, ackDialogue, storyFocus, storyList, loreCount, chapterDoneCount, noteEvent } from '../logic/story.js?v=364';
+import { formatStory } from '../logic/storyText.js?v=364';
+import { CHAPTERS, QUEST_BY_ID, LORE, LORE_TOTAL } from '../data/story/index.js?v=364';
+import { STORY_NPCS, npcKeyOf, npcTown } from '../data/story/npcs.js?v=364';
 
 const CSS = `
 #story-dialog{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:8800;width:min(820px,95vw);display:flex;background:linear-gradient(180deg,rgba(26,20,34,.98),rgba(10,9,16,.99));border:2px solid #c4b5fd;border-radius:16px;box-shadow:0 0 0 3px rgba(0,0,0,.6),0 12px 44px rgba(0,0,0,.75),0 0 36px rgba(167,139,250,.35);color:#ece6f7;font-family:'Noto Sans TC',sans-serif;animation:sdIn .3s ease-out;}

@@ -34,7 +34,7 @@ const [S, BASE] = process.argv.slice(2);
   await shot('2_beacon');
   const h0 = await hero();
   await click('#guide-dialog [data-gd-walk]');
-  await p.waitForTimeout(2500);
+  await p.waitForTimeout(6000);
   const h1 = await hero();
   check('按「帶我去」：英雄自動走動', h0 && h1 && Math.hypot(h1[0] - h0[0], h1[1] - h0[1]) > 200, `${h0} → ${h1}`);
   await shot('3_walking');

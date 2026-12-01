@@ -1,6 +1,8 @@
 // MonsterSkillEngine.js — v278 全107隻怪物 2.5D 遠近戰主動技能＋實戰判定幾何＋動態召喚實體＋菁英詞綴＋首領二階段引擎
 // 設計規範：零震動（Zero Screen Shake）、零音效（Zero Audio）、全局普通怪同時蓄力上限 3 隻（保持戰場可讀性）
 
+import { chapterMech, shieldAmount, NOVA_RADIUS, P3_HP, noteDodge } from '../logic/bossPhases.js?v=364';
+
 const MAP_W = 4096;
 const MAP_H = 2304;
 
@@ -76,6 +78,8 @@ export class MonsterSkillEngine {
     m._skillCycle = 0;
     m._isCastingSkill = false;
     m._bossPhase2 = false;
+    m._bossPhase3 = false;
+    if (m.isBoss) { this.scene._bossDodges = 0; this.scene._bossHits = 0; }   // V364：這場首領戰的閃避／被打中次數（擊殺時結算手動獎勵）
 
     // 菁英 / 稀有怪配發 1~2 個暗黑4 詞綴；首領配發 1 個專屬詞綴
     if (m.isElite || m.isRare || m.isBoss) {
@@ -128,6 +132,9 @@ export class MonsterSkillEngine {
       // 首領二階段 (<50% HP)：召喚深淵小鬼＋連續災變
       if (m.isBoss && !m._bossPhase2 && m.maxHp > 0 && m.hp <= m.maxHp * 0.5) {
         this._enterBossPhase2(m, stats);
+      }
+      if (m.isBoss && !m._bossPhase3 && m.maxHp > 0 && m.hp <= m.maxHp * P3_HP) {
+        this._enterBossPhase3(m, stats);
       }
 
       // 主動技能冷卻
@@ -417,6 +424,7 @@ export class MonsterSkillEngine {
   _skillNecroOrb(m, stats, isRegular) {
     const s = this.scene;
     this._beginCast(m, isRegular);
+    if (m._bossPhase3 && chapterMech(m.stage) === 'nova' && (m._skillCycle || 0) % 4 === 3) { this._bossNova(m, stats); return true; }
     const phase = (m._skillCycle || 0) % 3;
     const sx = m.sprite.x;
     const sy = m.sprite.y;
@@ -473,9 +481,11 @@ export class MonsterSkillEngine {
         this.vfx.playSeq16('seq16_e_boss_cataclysm', tx, ty - 22, { scale: m._bossPhase2 ? 1.55 : 1.35 });
         this.vfx.spawnDebrisBurst(tx, ty, 0xfbbf24, 16);
         if (Math.hypot(s.hero.x - tx, s.hero.y - ty) <= radius) {
+          s._bossHits = (s._bossHits || 0) + 1;
           s.performMonsterAttack(m, stats, m._bossPhase2 ? 1.65 : 1.45, true);
         } else {
           s.spawnFloatingText(s.hero.x, s.hero.y - 72, '✨ 完美閃避！', '#67e8f9', 15);
+          this._countDodge();
         }
       });
       if (tg) this.activeTelegraphs.push(tg);
@@ -502,12 +512,60 @@ export class MonsterSkillEngine {
     return true;
   }
 
+  _countDodge() {
+    const s = this.scene;
+    s._bossDodges = (s._bossDodges || 0) + 1;
+    try { const st = s.getState?.(); if (st && st.playStats) noteDodge(st, 1); } catch { /* 統計失敗不影響戰鬥 */ }
+  }
+
+  /** 章節招牌機制：奇數章護盾、偶數章震波 */
+  _phaseMechanic(m, stats) {
+    const s = this.scene;
+    if (chapterMech(m.stage) === 'shield') {
+      m._shield = (m._shield || 0) + shieldAmount(m);
+      s.spawnFloatingText(m.sprite.x, m.sprite.y - 134, `🛡️ 首領護盾 ${m._shield}！先打破它`, '#93c5fd', 16);
+    } else {
+      this._bossNova(m, stats);
+    }
+  }
+
+  /** 震波：以首領為中心的大圈預警，英雄要跑出圈外 */
+  _bossNova(m, stats) {
+    const s = this.scene;
+    m._isCastingSkill = true;
+    s.spawnFloatingText(m.sprite.x, m.sprite.y - 134, '💢 震波！快離開首領身邊', '#fca5a5', 16);
+    const cx = m.sprite.x, cy = m.sprite.y + 6;
+    const tg = this.vfx.spawnTelegraphCircle(cx, cy, NOVA_RADIUS, 1250, 0xf43f5e, () => {
+      m._isCastingSkill = false;
+      if (!m || m.hp <= 0 || s.isTransitioning) return;
+      this.vfx.playSeq16('seq16_e_boss_cataclysm', cx, cy - 22, { scale: 1.7 });
+      if (Math.hypot(s.hero.x - cx, s.hero.y - cy) <= NOVA_RADIUS) {
+        s._bossHits = (s._bossHits || 0) + 1;
+        s.performMonsterAttack(m, stats, 1.7, true);
+      } else {
+        s.spawnFloatingText(s.hero.x, s.hero.y - 72, '✨ 閃開震波！', '#67e8f9', 15);
+        this._countDodge();
+      }
+    });
+    if (tg) this.activeTelegraphs.push(tg);
+  }
+
+  _enterBossPhase3(m, stats) {
+    m._bossPhase3 = true;
+    m._skillCdMs = Math.min(m._skillCdMs || 3600, 2200);
+    const s = this.scene;
+    s.spawnFloatingText(m.sprite.x, m.sprite.y - 110, '💀 首領狂怒！攻勢加快', '#f87171', 18);
+    this.vfx.playSeq16('seq16_e_boss_cataclysm', m.sprite.x, m.sprite.y - 16, { scale: 1.6, tint: 0xef4444 });
+    if (chapterMech(m.stage) === 'shield') this._phaseMechanic(m, stats);
+  }
+
   _enterBossPhase2(m, stats) {
     m._bossPhase2 = true;
     m._skillCdMs = 2850;
     const s = this.scene;
     s.spawnFloatingText(m.sprite.x, m.sprite.y - 110, '🔥 首領狂暴二階段！召喚深淵小鬼！', '#fbbf24', 18);
     this.vfx.playSeq16('seq16_e_boss_cataclysm', m.sprite.x, m.sprite.y - 16, { scale: 1.45, tint: 0xfbbf24 });
+    this._phaseMechanic(m, stats);
     const count = 2;
     for (let i = 0; i < count; i++) {
       const ang = (Math.PI * 2 * i) / count + 0.5;
