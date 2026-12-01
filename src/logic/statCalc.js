@@ -1,11 +1,11 @@
-import { calcEndgameBonuses } from './endgameSystems.js?v=366';
-import { getActiveKeystone } from './buildEngine.js?v=366';
-import { getClassMechanicStatBonuses } from './classMechanics.js?v=366';
-import { CLASSES } from '../data/classes.js?v=366';
-import { SET_DEFINITIONS } from '../data/items.js?v=366';
-import { BALANCE } from '../data/balance.js?v=366';
-import { calcResists, RES_KEYS } from './resist.js?v=366';
-import { equipEnhanceMult } from './enhanceSystem.js?v=366';
+import { calcEndgameBonuses } from './endgameSystems.js?v=367';
+import { getActiveKeystone } from './buildEngine.js?v=367';
+import { getClassMechanicStatBonuses } from './classMechanics.js?v=367';
+import { CLASSES } from '../data/classes.js?v=367';
+import { SET_DEFINITIONS } from '../data/items.js?v=367';
+import { BALANCE } from '../data/balance.js?v=367';
+import { calcResists, RES_KEYS } from './resist.js?v=367';
+import { equipEnhanceMult } from './enhanceSystem.js?v=367';
 
 export function formatNum(num) {
   const n = Math.floor(num);
