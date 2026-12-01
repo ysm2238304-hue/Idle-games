@@ -19,7 +19,7 @@ async function boot({ S, BASE, seed, browser = 'chromium', viewport = { width: 1
   p.on('pageerror', (e) => { errs.push('PAGEERROR ' + String(e.message).slice(0, 200)); if (process.env.QA_STACK) console.log('STACK', String(e.stack).slice(0, 900)); });
   p.on('console', (m) => { const t = m.text(); if (m.type() === 'error' && !IGNORE.test(t) && !/status of 4\d\d|404/.test(t)) errs.push('console ' + t.slice(0, 200)); });
   p.on('response', (r) => { if (r.status() >= 400 && !/firebase|gstatic|googleapis/.test(r.url())) errs.push('HTTP ' + r.status() + ' ' + r.url().slice(-80)); });
-  await p.route('**/phaser.min.js', (r) => r.fulfill({ path: S + '/ph/package/dist/phaser.min.js', contentType: 'application/javascript' }));
+  if (require('fs').existsSync(S + '/ph/package/dist/phaser.min.js')) await p.route('**/phaser.min.js', (r) => r.fulfill({ path: S + '/ph/package/dist/phaser.min.js', contentType: 'application/javascript' }));   // 有本機副本才攔截（雲端容器沒網路用）；你的電腦有網路就走原本的 CDN
   await p.route(/firebasejs|gstatic|googleapis/, (r) => r.abort());
   await p.addInitScript(() => { let _P; Object.defineProperty(window, 'Phaser', { configurable: true, get() { return _P; }, set(v) { _P = v; const B = v.Game; v.Game = class extends B { constructor(c) { super(c); window.__G = this; } }; } }); });
   await p.addInitScript(([s]) => { try { if (!sessionStorage.getItem('__s')) { sessionStorage.setItem('__s', '1'); localStorage.setItem('desk_diablo_idle_save_v1', JSON.stringify(s)); } } catch (e) {} }, [{ ...seed, lastSavedAt: Date.now() }]);
