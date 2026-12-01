@@ -1,37 +1,37 @@
-import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=370';
-import { CLASSES } from './data/classes.js?v=370';
-import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult, setActiveTier } from './data/monsters.js?v=370';
-import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=370';
-import { RANGER_SKILLS } from './data/rangerSkills.js?v=370';
-import { MAGE_SKILLS } from './data/mageSkills.js?v=370';
-import { PALADIN_SKILLS } from './data/paladinSkills.js?v=370';
-import { NECRO_SKILLS } from './data/necroSkills.js?v=370';
-import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=370';
-import { RARITIES } from './data/items.js?v=370';
-import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=370';
-import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=370';
-import { SKILL_MAX_LEVEL } from './logic/skillLevel.js?v=370';
-import { rollRuneDrop, addRune, runeLabel, runeKey } from './logic/runeSystem.js?v=370';
-import { ensureDropFilter, filterRejects, resolveMythicDrop, defaultRuleSet, RULE_SLOTS, RARITY_RANK } from './logic/lootRules.js?v=370';
-import { tickGrowth } from './logic/growth.js?v=370';
-import { equipCosmetic } from './logic/cosmetics.js?v=370';
-import { buildWeeklyRun, buildChallengeRun, canStartWeekly, canStartChallenge, claimWeeklyClear, claimChallengeClear, ensureInstances } from './logic/instances.js?v=370';
-import { recordMonster, recordGear, recordMythic } from './logic/codex.js?v=370';
-import './ui/LootFx.js?v=370';
-import { ensureQuests, claimQuest, claimQuestBonus, claimableQuestCount } from './logic/quests.js?v=370';
-import { claimLogin, loginClaimable } from './logic/loginReward.js?v=370';
-import { LoginPopup } from './ui/LoginRewardUI.js?v=370';
-import { GuideUI } from './ui/GuideUI.js?v=370';
-import { LeaderboardSync } from './net/lbSync.js?v=370';
-import { recordDeath, resetStreak, clearRetreat, diagnose } from './logic/deathLogic.js?v=370';
-import { DeathUI } from './ui/DeathUI.js?v=370';
-import { settleBossFight } from './logic/bossPhases.js?v=370';
-import { StoryUI } from './ui/StoryUI.js?v=370';
-import { storyNpcsForTown } from './data/story/npcs.js?v=370';
-import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, rerollSingleAffix, reforgeItem, generateBlackMarketItem, setLootTier } from './logic/lootGen.js?v=370';
-import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum, getCrystalShopLevel, getCrystalShopCost, getCrystalShopEffect, getSpendableCrystals } from './logic/statCalc.js?v=370';
-import { BALANCE } from './data/balance.js?v=370';
-import { createInitialState, loadGame, saveGame, calcOfflineProgress, migrateSave, sanitizeTier, compactForCloud, expandFromCloud, estimateSaveBytes, CLOUD_DOC_SOFT_LIMIT_BYTES } from './logic/saveSystem.js?v=370';
+import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=371';
+import { CLASSES } from './data/classes.js?v=371';
+import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult, setActiveTier } from './data/monsters.js?v=371';
+import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=371';
+import { RANGER_SKILLS } from './data/rangerSkills.js?v=371';
+import { MAGE_SKILLS } from './data/mageSkills.js?v=371';
+import { PALADIN_SKILLS } from './data/paladinSkills.js?v=371';
+import { NECRO_SKILLS } from './data/necroSkills.js?v=371';
+import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=371';
+import { RARITIES } from './data/items.js?v=371';
+import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=371';
+import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=371';
+import { SKILL_MAX_LEVEL } from './logic/skillLevel.js?v=371';
+import { rollRuneDrop, addRune, runeLabel, runeKey } from './logic/runeSystem.js?v=371';
+import { ensureDropFilter, filterRejects, resolveMythicDrop, defaultRuleSet, RULE_SLOTS, RARITY_RANK } from './logic/lootRules.js?v=371';
+import { tickGrowth } from './logic/growth.js?v=371';
+import { equipCosmetic } from './logic/cosmetics.js?v=371';
+import { buildWeeklyRun, buildChallengeRun, canStartWeekly, canStartChallenge, claimWeeklyClear, claimChallengeClear, ensureInstances } from './logic/instances.js?v=371';
+import { recordMonster, recordGear, recordMythic } from './logic/codex.js?v=371';
+import './ui/LootFx.js?v=371';
+import { ensureQuests, claimQuest, claimQuestBonus, claimableQuestCount } from './logic/quests.js?v=371';
+import { claimLogin, loginClaimable } from './logic/loginReward.js?v=371';
+import { LoginPopup } from './ui/LoginRewardUI.js?v=371';
+import { GuideUI } from './ui/GuideUI.js?v=371';
+import { LeaderboardSync } from './net/lbSync.js?v=371';
+import { recordDeath, resetStreak, clearRetreat, diagnose } from './logic/deathLogic.js?v=371';
+import { DeathUI } from './ui/DeathUI.js?v=371';
+import { settleBossFight } from './logic/bossPhases.js?v=371';
+import { StoryUI } from './ui/StoryUI.js?v=371';
+import { storyNpcsForTown } from './data/story/npcs.js?v=371';
+import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, rerollSingleAffix, reforgeItem, generateBlackMarketItem, setLootTier } from './logic/lootGen.js?v=371';
+import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum, getCrystalShopLevel, getCrystalShopCost, getCrystalShopEffect, getSpendableCrystals } from './logic/statCalc.js?v=371';
+import { BALANCE } from './data/balance.js?v=371';
+import { createInitialState, loadGame, saveGame, calcOfflineProgress, migrateSave, sanitizeTier, compactForCloud, expandFromCloud, estimateSaveBytes, CLOUD_DOC_SOFT_LIMIT_BYTES } from './logic/saveSystem.js?v=371';
 import {
   initCloudAuth,
   signInWithGoogle,
@@ -44,28 +44,29 @@ import {
   publishPartyListing,
   removePartyListing,
   subscribePartyBoard,
-} from './auth/firebase.js?v=370';
-import { goalLabel } from './net/partyRules.js?v=370';
-import { BattleScene } from './scenes/BattleScene.js?v=370';
-import { TownScene } from './scenes/TownScene.js?v=370';
-import { TOWN_SPLASHES } from './data/towns/splashes.js?v=370';
-import { PLAZA_IDX } from './data/towns/plaza.js?v=370';
-import { DashboardUI } from './ui/DashboardUI.js?v=370';
-import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=370';
-import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=370';
-import { UniversalTooltip } from './ui/UniversalTooltip.js?v=370';
-import { SkillSpecModal } from './ui/SkillSpecModal.js?v=370';
-import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=370';
-import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=370';
-import { EndgameModal } from './ui/EndgameModal.js?v=370';
-import { TownBgmEngine } from './audio/TownBgmEngine.js?v=370';
-import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=370';
-import { HudSettingsManager } from './ui/HudSettingsManager.js?v=370';
-import { ShopModal } from './ui/ShopModal.js?v=370';
-import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=370';
-import { ACHIEVEMENTS, getClaimableAchievementCount } from './data/achievements.js?v=370';
-import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, getRerollAllCost, getRerollOneCost, getReforgeCost, reforgeKeptLevel, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=370';
-import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=370';
+} from './auth/firebase.js?v=371';
+import { goalLabel } from './net/partyRules.js?v=371';
+import { BattleScene } from './scenes/BattleScene.js?v=371';
+import { TownScene } from './scenes/TownScene.js?v=371';
+import { TOWN_SPLASHES } from './data/towns/splashes.js?v=371';
+import { PLAZA_IDX } from './data/towns/plaza.js?v=371';
+import { DashboardUI } from './ui/DashboardUI.js?v=371';
+import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=371';
+import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=371';
+import { UniversalTooltip } from './ui/UniversalTooltip.js?v=371';
+import { SkillSpecModal } from './ui/SkillSpecModal.js?v=371';
+import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=371';
+import { applySchoolSkills } from './logic/respec.js?v=371';
+import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=371';
+import { EndgameModal } from './ui/EndgameModal.js?v=371';
+import { TownBgmEngine } from './audio/TownBgmEngine.js?v=371';
+import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=371';
+import { HudSettingsManager } from './ui/HudSettingsManager.js?v=371';
+import { ShopModal } from './ui/ShopModal.js?v=371';
+import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=371';
+import { ACHIEVEMENTS, getClaimableAchievementCount } from './data/achievements.js?v=371';
+import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, getRerollAllCost, getRerollOneCost, getReforgeCost, reforgeKeptLevel, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=371';
+import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=371';
 
 let gameState = loadGame() || createInitialState('warrior');
 let computedStats = recalcPlayerStats(gameState);
@@ -3275,6 +3276,7 @@ if (typeof window !== 'undefined' && window.__IDLE_ARPG_BRIDGE__) {
 
 // v241/v313: 暗黑 4 全職業快捷流派「一鍵套用 6 招（自動啟蒙至至少 Lv.2）＋職業機制＋關鍵被動」
 if (typeof document !== 'undefined') {
+  const presetsByClass = { mage: MAGE_D4_PRESETS, necro: NECRO_D4_PRESETS, warrior: WARRIOR_D4_PRESETS, ranger: RANGER_D4_PRESETS, assassin: ASSASSIN_D4_PRESETS, paladin: PALADIN_D4_PRESETS };
   const ensurePresetSkillsLv2 = (cid, skillIds) => {
     const bookMap = {
       warrior: WARRIOR_SKILLS,
@@ -3286,13 +3288,11 @@ if (typeof document !== 'undefined') {
     };
     const book = bookMap[cid];
     if (!book || !Array.isArray(skillIds)) return;
-    if (!gameState.skillTree) gameState.skillTree = {};
-    skillIds.forEach((sid) => {
-      const sk = book[sid];
-      if (sk?.treeNodeId) {
-        gameState.skillTree[sk.treeNodeId] = Math.max(2, gameState.skillTree[sk.treeNodeId] || 0);
-      }
-    });
+    // V371：換流派先退還舊流派 6 招的等級，再替新流派補 Lv.2（點數當下結算）
+    const r = applySchoolSkills(gameState, book, cid, skillIds, presetsByClass[cid] || []);
+    if (r.refunded || r.spent || r.unaffordable) {
+      ui.addLog(`🔁 流派換套：退還 ${r.refunded} 點，新流派投入 ${r.spent} 點${r.unaffordable ? `（${r.unaffordable} 招因點數不足停在 Lv.1）` : ''}。`, 'system');
+    }
   };
   const applyMageD4Preset = (presetId) => {
     const preset = MAGE_D4_PRESETS.find((p) => p.id === presetId);
@@ -3302,8 +3302,8 @@ if (typeof document !== 'undefined') {
       return;
     }
     if (!gameState.equippedSkillsByClass) gameState.equippedSkillsByClass = {};
-    gameState.equippedSkillsByClass.mage = [...preset.skills];
     ensurePresetSkillsLv2('mage', preset.skills);
+    gameState.equippedSkillsByClass.mage = [...preset.skills];
     if (!gameState.classMechanic) gameState.classMechanic = {};
     if (!gameState.classMechanic.mage) gameState.classMechanic.mage = { enchants: [] };
     gameState.classMechanic.mage.enchants = [...preset.enchants];
@@ -3326,8 +3326,8 @@ if (typeof document !== 'undefined') {
       return;
     }
     if (!gameState.equippedSkillsByClass) gameState.equippedSkillsByClass = {};
-    gameState.equippedSkillsByClass.necro = [...preset.skills];
     ensurePresetSkillsLv2('necro', preset.skills);
+    gameState.equippedSkillsByClass.necro = [...preset.skills];
     if (!gameState.classMechanic) gameState.classMechanic = {};
     gameState.classMechanic.necro = { ...(gameState.classMechanic.necro || {}), ...preset.book };
     if (!gameState.activeKeystone) gameState.activeKeystone = {};
@@ -3348,8 +3348,8 @@ if (typeof document !== 'undefined') {
       return;
     }
     if (!gameState.equippedSkillsByClass) gameState.equippedSkillsByClass = {};
-    gameState.equippedSkillsByClass.warrior = [...preset.skills];
     ensurePresetSkillsLv2('warrior', preset.skills);
+    gameState.equippedSkillsByClass.warrior = [...preset.skills];
     if (!gameState.classMechanic) gameState.classMechanic = {};
     gameState.classMechanic.warrior = { ...(gameState.classMechanic.warrior || {}), arsenal: preset.arsenal };
     if (!gameState.activeKeystone) gameState.activeKeystone = {};
@@ -3370,8 +3370,8 @@ if (typeof document !== 'undefined') {
       return;
     }
     if (!gameState.equippedSkillsByClass) gameState.equippedSkillsByClass = {};
-    gameState.equippedSkillsByClass.ranger = [...preset.skills];
     ensurePresetSkillsLv2('ranger', preset.skills);
+    gameState.equippedSkillsByClass.ranger = [...preset.skills];
     if (!gameState.classMechanic) gameState.classMechanic = {};
     gameState.classMechanic.ranger = { ...(gameState.classMechanic.ranger || {}), specialization: preset.specialization };
     if (!gameState.activeKeystone) gameState.activeKeystone = {};
@@ -3392,8 +3392,8 @@ if (typeof document !== 'undefined') {
       return;
     }
     if (!gameState.equippedSkillsByClass) gameState.equippedSkillsByClass = {};
-    gameState.equippedSkillsByClass.assassin = [...preset.skills];
     ensurePresetSkillsLv2('assassin', preset.skills);
+    gameState.equippedSkillsByClass.assassin = [...preset.skills];
     if (!gameState.classMechanic) gameState.classMechanic = {};
     gameState.classMechanic.assassin = { ...(gameState.classMechanic.assassin || {}), ...preset.venom };
     if (!gameState.activeKeystone) gameState.activeKeystone = {};
@@ -3414,8 +3414,8 @@ if (typeof document !== 'undefined') {
       return;
     }
     if (!gameState.equippedSkillsByClass) gameState.equippedSkillsByClass = {};
-    gameState.equippedSkillsByClass.paladin = [...preset.skills];
     ensurePresetSkillsLv2('paladin', preset.skills);
+    gameState.equippedSkillsByClass.paladin = [...preset.skills];
     if (!gameState.classMechanic) gameState.classMechanic = {};
     gameState.classMechanic.paladin = { ...(gameState.classMechanic.paladin || {}), oath: preset.oath };
     if (!gameState.activeKeystone) gameState.activeKeystone = {};
