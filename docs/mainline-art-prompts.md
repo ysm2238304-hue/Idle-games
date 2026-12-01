@@ -251,3 +251,97 @@ Palette: aged parchment brown, dark iron-gall ink, a few small accents of each r
 2. 全幅圖：轉 webp（q=85）、1920×1080；標題卡下 25% 的亮度檢查（文字可讀）。
 3. 風格：用 `tools/town/style_check.py` 的亮度、平坦區塊、飽和度門檻抽查（立繪另設門檻）。
 4. 命名與路徑：放進 `assets/story/`，由 `src/data/story/npcs.js` 與各章資料引用；缺圖時程式走備案（NPC 圖集裁切／純色卡）。
+
+---
+
+## 8. P0 六張：已展開、可整段直接複製（自動由第 1、3 節組合，改了前言或專屬段落後請重新組合）
+
+### 引路人（`story_portrait_herald`）
+附圖：`herald_front.png`（Image 1）、`herald_side_ref.png`、`assets/towns/new/plaza/master.webp`（風格）
+
+```
+Use the attached image(s) as references. Image 1 shows this character's existing in-game look: KEEP the same face shape, hair, costume design, materials and color scheme, but repaint it as a detailed half-body portrait. The remaining images are STYLE references from the same game: copy only the painting style, lighting and material rendering, not their composition.
+
+Photographic-quality dark fantasy character portrait, painted like concept art of a dark realistic action RPG (Diablo IV, Path of Exile). It must NOT look like a cartoon, anime, chibi, vector illustration or mobile-game asset: NO black ink outlines, NO cel shading, NO smooth clean gradients; visible brush grain, skin pores, fabric weave, metal scratches, dirt and subtle color variation.
+Framing: half-body (head to waist), the character faces slightly to the right (three-quarter view), neutral standing pose, hands relaxed or holding one signature prop. 3:4 portrait aspect ratio, the head is in the upper third of the frame with a little space above it.
+Lighting: low-key. One warm key light from the upper left, a faint cool rim light from the right, deep soft shadows. Expression is restrained: dark fantasy characters rarely smile.
+Background: a perfectly flat solid chroma-key green (#00FF00) with no gradient, no shadow on the background, no floor line, no glow spilling onto it. Keep hair, cloth edges and props crisp against the green. No green anywhere on the character itself.
+No text, no letters, no UI, no watermark, no frame, no signature.
+Character: "the Herald", a young guide, a slim teenage boy of about sixteen to eighteen. KEEP exactly the face, hair and costume of Image 1: messy short black hair, calm friendly eyes and a faint gentle smile; a light grey short-caped tunic with blue-grey trim and a high collar, a round orange lightning emblem on the chest, crossed leather straps, a brown satchel, an iron tool pouch at the belt. In his left hand a long wooden staff with a small hooded lantern glowing warm orange; in his right a rolled map. Do NOT make him older, do NOT add a beard, scars or a different coat.
+Expression: steady and kind, a little too calm for his age, as if he has done this many times before.
+Color: light grey and blue-grey cloth, brown leather, the orange lantern and emblem are the only bright accents.
+```
+
+### 議事官（`story_portrait_steward`）
+附圖：`steward_front.png`（Image 1）、`assets/towns/new/plaza/master.webp`
+
+```
+Use the attached image(s) as references. Image 1 shows this character's existing in-game look: KEEP the same face shape, hair, costume design, materials and color scheme, but repaint it as a detailed half-body portrait. The remaining images are STYLE references from the same game: copy only the painting style, lighting and material rendering, not their composition.
+
+Photographic-quality dark fantasy character portrait, painted like concept art of a dark realistic action RPG (Diablo IV, Path of Exile). It must NOT look like a cartoon, anime, chibi, vector illustration or mobile-game asset: NO black ink outlines, NO cel shading, NO smooth clean gradients; visible brush grain, skin pores, fabric weave, metal scratches, dirt and subtle color variation.
+Framing: half-body (head to waist), the character faces slightly to the right (three-quarter view), neutral standing pose, hands relaxed or holding one signature prop. 3:4 portrait aspect ratio, the head is in the upper third of the frame with a little space above it.
+Lighting: low-key. One warm key light from the upper left, a faint cool rim light from the right, deep soft shadows. Expression is restrained: dark fantasy characters rarely smile.
+Background: a perfectly flat solid chroma-key green (#00FF00) with no gradient, no shadow on the background, no floor line, no glow spilling onto it. Keep hair, cloth edges and props crisp against the green. No green anywhere on the character itself.
+No text, no letters, no UI, no watermark, no frame, no signature.
+Character: "the Council Steward", a stern woman of about forty. KEEP exactly the face and costume of Image 1: dark hair in a tight bun, a monocle over one eye, a cold, composed expression with thin pressed lips; a black high-collared long coat with orange frog-button closures, leather shoulder straps and belt, a round orange lightning badge on the chest. She holds a thick ledger with metal-cornered cover against her side in one arm and a black feather quill in the other hand. Do NOT change her gender, age or coat.
+Expression: precise, calm, slightly too composed, as if reading from a script she did not write.
+Color: charcoal black coat, orange buttons and badge as the only warm accents, brown leather, cream ledger edges.
+```
+
+### 哈特·晨哨（`story_portrait_hart`，第 1 章見證者）
+附圖：`art/npc_raw/ch1/guard_side_ref.png`（Image 1）、`assets/towns/new/ch1/master.webp`
+
+```
+Use the attached image(s) as references. Image 1 shows this character's existing in-game look: KEEP the same face shape, hair, costume design, materials and color scheme, but repaint it as a detailed half-body portrait. The remaining images are STYLE references from the same game: copy only the painting style, lighting and material rendering, not their composition.
+
+Photographic-quality dark fantasy character portrait, painted like concept art of a dark realistic action RPG (Diablo IV, Path of Exile). It must NOT look like a cartoon, anime, chibi, vector illustration or mobile-game asset: NO black ink outlines, NO cel shading, NO smooth clean gradients; visible brush grain, skin pores, fabric weave, metal scratches, dirt and subtle color variation.
+Framing: half-body (head to waist), the character faces slightly to the right (three-quarter view), neutral standing pose, hands relaxed or holding one signature prop. 3:4 portrait aspect ratio, the head is in the upper third of the frame with a little space above it.
+Lighting: low-key. One warm key light from the upper left, a faint cool rim light from the right, deep soft shadows. Expression is restrained: dark fantasy characters rarely smile.
+Background: a perfectly flat solid chroma-key green (#00FF00) with no gradient, no shadow on the background, no floor line, no glow spilling onto it. Keep hair, cloth edges and props crisp against the green. No green anywhere on the character itself.
+No text, no letters, no UI, no watermark, no frame, no signature.
+Character: "Hart Dawnwatch", the old sergeant of a frontier outpost, a weathered man of about fifty. KEEP exactly the face and gear of Image 1: a riveted iron helmet with nose guard over a mail coif, a short grizzled beard, tired steady eyes with deep lines; brown leather cuirass with riveted shoulder plates and bracers, a torn dark olive cloak, a round wooden shield on his back, a long spear held upright at his side. Do NOT make him young or female. Expression: exhausted determination, the look of the last man still answering the horn.
+Color: leather brown, olive green, dull iron; amber only from a small ember pot hung at his belt.
+```
+
+### 邊境督軍勞倫·霍克：揭露圖（`story_reveal_ch1`）
+附圖：怪物圖（裁出 `mob_ch1_warlord_walk_0`，Image 1）、`assets/towns/new/ch1/master.webp`（色盤與光線）
+
+```
+Use the attached image(s) as STYLE references from the same game: copy the painting style, color palette, lighting and material rendering, not the composition.
+
+Cinematic dark fantasy key art, painted like a screenshot-quality matte painting for a dark realistic action RPG (Diablo IV, Path of Exile). It must NOT look like a cartoon, anime, vector illustration, isometric asset sheet or mobile-game asset: NO black ink outlines, NO cel shading, NO flat color areas; visible brush grain, atmospheric haze, dirt, soot and subtle color variation.
+16:9 wide aspect ratio. Low-key lighting: overall dark (average brightness about 15 percent), with one strong motivated light source and a few small warm or colored accents; deep shadows, volumetric fog, drifting particles.
+Composition: a clear focal point in the center-left or center-right third, the rest of the image calm enough that a title can be placed over the lower third later. Leave the bottom 25 percent of the image visually quiet.
+No text, no letters, no numbers, no UI, no logo, no watermark, no frame, no border.
+Scene: the final reveal of the corrupted frontier warlord Laurent Hawke. Image 1 is the in-game monster: KEEP his design: a tall figure in dark crimson-black full plate armor with a closed helm, carrying an enormous heavy slab sword on his shoulder with both hands, faint red corruption light leaking through the armor seams. He stands alone at the top of a ruined stone beacon tower in the cold grey pre-dawn, the iron brazier beside him cold and unlit, thin amber line on the horizon, dying embers drifting up. Below, an empty frontier fortress in fog.
+Mood: tragic, not monstrous: a loyal soldier who burned himself out keeping a light alive for three hundred years. Subject center-right, quiet fog in the lower third.
+Palette: dark crimson-black armor, stone grey-brown #8B7B6B, cold blue-grey sky, a single thin amber #F59E0B line on the horizon.
+```
+
+### 標題卡：序章「環都的第一天」（`story_card_prologue`）
+附圖：`assets/towns/new/plaza/master.webp`
+
+```
+Use the attached image(s) as STYLE references from the same game: copy the painting style, color palette, lighting and material rendering, not the composition.
+
+Cinematic dark fantasy key art, painted like a screenshot-quality matte painting for a dark realistic action RPG (Diablo IV, Path of Exile). It must NOT look like a cartoon, anime, vector illustration, isometric asset sheet or mobile-game asset: NO black ink outlines, NO cel shading, NO flat color areas; visible brush grain, atmospheric haze, dirt, soot and subtle color variation.
+16:9 wide aspect ratio. Low-key lighting: overall dark (average brightness about 15 percent), with one strong motivated light source and a few small warm or colored accents; deep shadows, volumetric fog, drifting particles.
+Composition: a clear focal point in the center-left or center-right third, the rest of the image calm enough that a title can be placed over the lower third later. Leave the bottom 25 percent of the image visually quiet.
+No text, no letters, no numbers, no UI, no logo, no watermark, no frame, no border.
+Scene: the royal plaza seen from its edge at night: a vast ring-shaped plaza of dark cobblestone, ten tall gates standing around the rim like teeth, small warm brazier lights around the buildings. The center of the plaza is a huge, completely empty round floor, bare dark stone with a single faint circular worn track in it, like an empty seat waiting for someone; it is the visual focus. A tiny lone figure with a lantern stands far away at the center-left edge, giving the scale. Storm-grey violet sky, low fog hugging the stones, a few embers. Quiet, expectant and slightly ominous.
+Palette: dark slate blue-grey stone, warm amber brazier points, cold violet-grey sky, a very faint pale glow in the empty center.
+```
+
+### 標題卡：第 1 章「曙光哨站堡壘」（`story_card_ch1`）
+附圖：`assets/towns/new/ch1/master.webp`
+
+```
+Use the attached image(s) as STYLE references from the same game: copy the painting style, color palette, lighting and material rendering, not the composition.
+
+Cinematic dark fantasy key art, painted like a screenshot-quality matte painting for a dark realistic action RPG (Diablo IV, Path of Exile). It must NOT look like a cartoon, anime, vector illustration, isometric asset sheet or mobile-game asset: NO black ink outlines, NO cel shading, NO flat color areas; visible brush grain, atmospheric haze, dirt, soot and subtle color variation.
+16:9 wide aspect ratio. Low-key lighting: overall dark (average brightness about 15 percent), with one strong motivated light source and a few small warm or colored accents; deep shadows, volumetric fog, drifting particles.
+Composition: a clear focal point in the center-left or center-right third, the rest of the image calm enough that a title can be placed over the lower third later. Leave the bottom 25 percent of the image visually quiet.
+No text, no letters, no numbers, no UI, no logo, no watermark, no frame, no border.
+Scene: a frontier stone fortress on a grey moor just before dawn, seen from the approach road. A tall stone beacon tower rises at the right, its iron brazier cold and dark, a thin line of smoke still rising from it. Thick rough grey stone walls, oak-timber roofs, torn moss-green banners hanging motionless, a narrow muddy road with wolf tracks leading to a half-open gate. Faint amber on the horizon, the rest of the sky a cold grey-blue; fog on the ground, a few crows. Feels abandoned but not destroyed: as if everyone just stopped answering.
+Palette: stone grey-brown #8B7B6B, oak brown #6B4A2B, moss green #5E7A3A, a single thin dawn amber #F59E0B line.
+```
