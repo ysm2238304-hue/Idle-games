@@ -89,6 +89,10 @@ export const BALANCE = {
     equipPerLv: 0.12, petPerLv: 0.18,
   },
   // 技能等級（V334）：上限 10 → 20；+10 之前的強度與舊版相同，之後每級只算 slope 級的基礎傷害，另有里程碑加成
+  // 魔力（V371）：技能／普攻回魔的職業倍率；1＝與舊版相同。調低 → 大招更常因魔力不足而等待
+  mp: {
+    gainMult: { warrior: 0.5, ranger: 0.5, mage: 0.4, paladin: 1, necro: 0.4, assassin: 0.5 },
+  },
   skill: {
     maxLevel: 20,
     softLevel: 10,

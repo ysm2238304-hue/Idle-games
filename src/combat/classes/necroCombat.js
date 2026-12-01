@@ -211,7 +211,7 @@ export const necroCombatMethods = {
           orb.sprite.destroy();
           this.necroBloodOrbs.splice(i, 1);
           this.healHero(Math.round(this.playerMaxHp * 0.08));
-          this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 10);
+          this.gainMp(10);
           this.necroBloodOrbStacks = Math.min(5, (this.necroBloodOrbStacks || 0) + 1);
           this.necroVfx?.spawnDebrisBurst(this.hero.x, this.hero.y - 8, 'blood', 4);
         }
@@ -394,7 +394,7 @@ export const necroCombatMethods = {
       const sy = _hy + Math.sin(_ang) * 95;
       nv?.playSeq16('seq16_n_soul_rift', sx, sy - 8, 0.78, 22, 14);
       nv?.spawnDebrisBurst(sx, sy, 'shadow', 6);
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 20);
+      this.gainMp(20);
       const hits = _cone(_hx, _hy, _ang, 1.09, 235, (1.48 + skillLvl * 0.22), '#5eead4', '💀收割 ', ['curse'], { shadow: true });
       if (hits > 0 || nearest) this.spawnNecroCorpse(_tx, _ty);
       return;
@@ -402,7 +402,7 @@ export const necroCombatMethods = {
 
     if (skillId === 'n_bone_splinters') {
       // 125° 扇形三枚碎骨貫穿飛矛
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 18);
+      this.gainMp(18);
       [-0.24, 0, 0.24].forEach((off) => {
         const a = _ang + off;
         const ex = _hx + Math.cos(a) * 340;
@@ -417,7 +417,7 @@ export const necroCombatMethods = {
 
     if (skillId === 'n_hemorrhage') {
       // 單體鎖定鮮血汲取＋50% 機率掉落磁吸鮮血球
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 18);
+      this.gainMp(18);
       const target = nearest;
       const bx = target ? target.sprite.x : _tx;
       const by = target ? target.sprite.y : _ty;
@@ -432,7 +432,7 @@ export const necroCombatMethods = {
 
     if (skillId === 'n_decompose') {
       // 單體腐化鎖定（2 段持續傷害＋必生屍體＋觸發暗影枯萎）
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 22);
+      this.gainMp(22);
       const target = nearest;
       const dx = target ? target.sprite.x : _tx;
       const dy = target ? target.sprite.y : _ty;
@@ -585,7 +585,7 @@ export const necroCombatMethods = {
       // 衰老詛咒法陣（320px 減速＋易傷＋每命中減冷卻）
       nv?.playSeq16('seq16_n_blight_pool', _tx, _ty - 6, 1.25, 16, 14);
       nv?.spawnGroundDecal('plague', _tx, _ty, 1.05, 2200);
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 18);
+      this.gainMp(18);
       const hits = _aoe(_tx, _ty, 320, (1.45 + skillLvl * 0.24), '#a78bfa', '🔮衰老 ', ['curse', 'chill'], { shadow: true });
       if (hits > 0) {
         const cdrMs = Math.min(2400, hits * 420);
@@ -599,7 +599,7 @@ export const necroCombatMethods = {
       nv?.playSeq16('seq16_n_blood_surge', _tx, _ty - 6, 1.12, 18, 14);
       nv?.spawnGroundDecal('blood', _tx, _ty, 0.98, 2200);
       const hits = _aoe(_tx, _ty, 320, (1.65 + skillLvl * 0.26), '#fda4af', '🩸鐵處女 ', ['curse', 'bleed']);
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + Math.min(36, 12 + hits * 6));
+      this.gainMp(Math.min(36, 12 + hits * 6));
       return;
     }
 
@@ -644,7 +644,7 @@ export const necroCombatMethods = {
       if (this.spawnNecroMinion('mage', _hx + Phaser.Math.Between(-90, 90), _hy + Phaser.Math.Between(-60, 60), skillLvl, 22000)) spawned += 1;
       if (spawned === 0) {
         nv?.playSeq16('seq16_n_bone_burst', _hx, _hy - 8, 1.18, 20, 16);
-        this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 26);
+        this.gainMp(26);
         _aoe(_hx, _hy, 270, (2.10 + skillLvl * 0.30) * boneMult, '#e2e8f0', '🦴獻祭骨爆 ', ['vulnerable']);
       } else {
         this.spawnFloatingText(_hx, _hy - 78, `💀 亡靈喚醒 +${spawned}`, '#5eead4', 13);
@@ -666,7 +666,7 @@ export const necroCombatMethods = {
     if (skillId === 'undead_frenzy') {
       // 亡靈狂熱（全軍團 6 秒攻速＋50%、續命＋5 秒、英雄回血回魂能）
       this.necroFrenzyUntil = this.time.now + 6000;
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 26);
+      this.gainMp(26);
       this.healHero(Math.round(this.playerMaxHp * 0.14));
       nv?.playSeq16('seq16_n_soul_rift', _hx, _hy - 10, 1.12, 18, 16);
       (this.necroMinions || []).forEach((mn) => { mn.expiresAt += 5000; });
@@ -757,7 +757,7 @@ export const necroCombatMethods = {
           if (this.isTransitioning) return;
           nv?.playSeq16('seq16_n_soul_rift', _tx, _ty - 10, 1.36, 16, 18);
           nv?.spawnDebrisBurst(_tx, _ty, 'shadow', 7);
-          this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 12);
+          this.gainMp(12);
           _aoe(_tx, _ty, 330, (1.95 + skillLvl * 0.32), '#2dd4bf', '🔮靈魂裂隙 ', ['curse', 'vulnerable'], { forceCrit: w === 3, shadow: true });
         });
       }

@@ -114,7 +114,7 @@ export const rangerCombatMethods = {
         if (dist <= 44) {
           orb.sprite.destroy();
           this.rangerComboOrbs.splice(i, 1);
-          this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 12);
+          this.gainMp(12);
           this.rangerComboStars = Math.min(3, (this.rangerComboStars || 0) + 1);
           this.rangerVfx?.spawnDebrisBurst(this.hero.x, this.hero.y - 8, 'venom', 4);
         }
@@ -339,7 +339,7 @@ export const rangerCombatMethods = {
 
     // ===================== [1] 基礎產能（0 耗精力＋連擊星） =====================
     if (skillId === 'r_shadow_imbue') {
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 15);
+      this.gainMp(15);
       this.rangerComboStars = Math.min(3, (this.rangerComboStars || 0) + 1);
       rv?.launchArrow('proj_r_shadow_arrow', _hx, _hy - 12, _tx, _ty - 8, 0.56, 175, 'shadow', () => {
         rv?.playSeq16('seq16_r_shadow_boom', _tx, _ty - 6, 0.88, 22, 16);
@@ -350,7 +350,7 @@ export const rangerCombatMethods = {
     }
 
     if (skillId === 'r_puncture') {
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 14);
+      this.gainMp(14);
       this.rangerComboStars = Math.min(3, (this.rangerComboStars || 0) + 1);
       [-0.28, 0, 0.28].forEach((off) => {
         const a = _ang + off;
@@ -361,7 +361,7 @@ export const rangerCombatMethods = {
     }
 
     if (skillId === 'r_heartseeker') {
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 14);
+      this.gainMp(14);
       this.rangerComboStars = Math.min(3, (this.rangerComboStars || 0) + 1);
       const tgt = nearest;
       const hx2 = tgt ? tgt.sprite.x : _tx, hy2 = tgt ? tgt.sprite.y : _ty;
@@ -380,7 +380,7 @@ export const rangerCombatMethods = {
     }
 
     if (skillId === 'r_forceful_arrow') {
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 15);
+      this.gainMp(15);
       this.rangerComboStars = Math.min(3, (this.rangerComboStars || 0) + 1);
       this.rangerForcefulCount = (this.rangerForcefulCount || 0) + 1;
       const knock = this.rangerForcefulCount % 3 === 0;
@@ -441,7 +441,7 @@ export const rangerCombatMethods = {
           rv?.launchArrow('proj_r_shadow_arrow', this.hero.x, this.hero.y - 12, tx2, ty2 - 8, 0.54, 130, 'shadow', () => {
             if (tgt && tgt.hp > 0) {
               _hitOne(tgt, (0.78 + skillLvl * 0.13), '#c084fc', '🏹連珠 ', ['vulnerable'], { bonusCrit: 15 });
-              if (Math.random() < 0.45) this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 4);
+              if (Math.random() < 0.45) this.gainMp(4);
             } else {
               _aoe(tx2, ty2, 110, (0.78 + skillLvl * 0.13), '#c084fc', '🏹連珠 ', ['vulnerable']);
             }
@@ -471,7 +471,7 @@ export const rangerCombatMethods = {
     if (skillId === 'windwalk') {
       this.rangerWindwalkUntil = Math.max(this.rangerWindwalkUntil || 0, now + 5000);
       this.dodgeBuffUntil = Math.max(this.dodgeBuffUntil || 0, now + 4500);
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 22);
+      this.gainMp(22);
       this.healHero(Math.round(this.playerMaxHp * 0.12));
       rv?.playSeq16('seq16_r_smoke_bomb', _hx, _hy - 6, 0.96, 18, 14);
       this.spawnRangerComboOrb(_hx + 30, _hy);

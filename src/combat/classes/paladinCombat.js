@@ -93,7 +93,7 @@ export const paladinCombatMethods = {
           this._paladinLightOrbs.splice(i, 1);
           const mpGain = ks === 'pk_radiant_grace' ? 12 : 6;
           const hpGain = Math.round(this.playerMaxHp * (ks === 'pk_radiant_grace' ? 0.06 : 0.025));
-          this.playerMp = Math.min(this.playerMaxMp, this.playerMp + mpGain);
+          this.gainMp(mpGain);
           this.healHero(hpGain);
           if (ks === 'pk_radiant_grace') {
             this._paladinGraceUntil = now + 4000;
@@ -341,7 +341,7 @@ export const paladinCombatMethods = {
     if (skillId === 'p_smite_lash') {
       pv?.playSeq16('seq16_p_holy_slash', _hx + Math.cos(baseAng) * 58, _hy + Math.sin(baseAng) * 44, 0.92, 24, 16, baseAng);
       pv?.spawnDebrisBurst(_tx, _ty, 'holy', 5);
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 18);
+      this.gainMp(18);
       _cone(_hx, _hy, baseAng, 210, Phaser.Math.DegToRad(58), (148 + skillLvl * 22) / 100, '#fde047', '✨', ['conviction']);
       addHolyMark(1, _tx, _ty);
       return;
@@ -354,7 +354,7 @@ export const paladinCombatMethods = {
           const a = baseAng + (s - 1) * 0.28;
           pv?.playSeq16('seq16_p_holy_slash', this.hero.x + Math.cos(a) * 52, this.hero.y + Math.sin(a) * 38, 0.80, 26, 16, a);
           _cone(this.hero.x, this.hero.y, a, 165, Phaser.Math.DegToRad(55), segMult, '#fef08a', '⚔️狂熱 ', ['conviction']);
-          this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 7);
+          this.gainMp(7);
           addHolyMark(1, _tx, _ty);
         });
       }
@@ -362,7 +362,7 @@ export const paladinCombatMethods = {
     }
     if (skillId === 'p_holy_bolt') {
       const ex = _hx + Math.cos(baseAng) * 500, ey = _hy + Math.sin(baseAng) * 500;
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 16);
+      this.gainMp(16);
       pv?.launchProjectile('proj_p_holy_bolt', _hx, _hy, ex, ey, 0.52, 210, false, 'holy', () => {
         const hits = _rect(_hx, _hy, baseAng, 520, 48, (138 + skillLvl * 20) / 100, '#fef08a', '🏹聖箭 ', ['conviction']);
         if (hits > 0) this.healHero(Math.round(this.playerMaxHp * 0.03));
@@ -371,7 +371,7 @@ export const paladinCombatMethods = {
       return;
     }
     if (skillId === 'p_justice_hammer') {
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 18);
+      this.gainMp(18);
       pv?.launchProjectile('proj_p_justice_hammer', _hx, _hy, _tx, _ty, 0.44, 210, true, 'holy', () => {
         _aoe(_tx, _ty, 130, (132 + skillLvl * 18) / 100, '#fde047', '🔨正義 ', ['conviction']);
         for (const offset of [-0.45, 0.45]) {
@@ -436,7 +436,7 @@ export const paladinCombatMethods = {
       const hits = _aoe(_hx, _hy, 260, (182 + skillLvl * 32) / 100, '#fde047', '🌟風暴 ', ['conviction']);
       if (hits > 0) {
         this.healHero(Math.round(this.playerMaxHp * Math.min(0.24, hits * 0.03)));
-        this.playerMp = Math.min(this.playerMaxMp, this.playerMp + hits * 3);
+        this.gainMp(hits * 3);
       }
       addHolyMark(1, _hx, _hy);
       return;
@@ -508,7 +508,7 @@ export const paladinCombatMethods = {
       pv?.spawnGroundDecal('crater', _tx, _ty, 0.96, 2200);
       pv?.spawnDebrisBurst(_tx, _ty, 'solar', 10);
       const hits = _aoe(_tx, _ty, 215, (240 + skillLvl * 42) / 100, '#fde047', '✝️審判 ', ['conviction'], false, 0, 1500);
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + hits * 4);
+      this.gainMp(hits * 4);
       addHolyMark(2, _tx, _ty);
       return;
     }
@@ -563,7 +563,7 @@ export const paladinCombatMethods = {
     if (skillId === 'radiant_aura') {
       pv?.playSeq16('seq16_p_divine_storm', _hx, _hy - 8, 1.15, 22, 14);
       pv?.spawnDebrisBurst(_hx, _hy, 'holy', 9);
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 28);
+      this.gainMp(28);
       this._paladinRadiantUntil = now + 4500;
       _aoe(_hx, _hy, 240, (138 + skillLvl * 24) / 100, '#fef08a', '☀️懲戒 ', ['conviction']);
       return;

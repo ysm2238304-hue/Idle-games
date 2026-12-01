@@ -124,7 +124,7 @@ export const assassinCombatMethods = {
         if (dist <= 44) {
           orb.sprite.destroy();
           this.assassinStarOrbs.splice(i, 1);
-          this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 12);
+          this.gainMp(12);
           this.healHero(Math.round(this.playerMaxHp * 0.05));
           this.addAssassinShadowStars(1, 1);
           this.assassinVfx?.spawnDebrisBurst(this.hero.x, this.hero.y - 8, 'shadow', 4);
@@ -259,7 +259,7 @@ export const assassinCombatMethods = {
       });
       this.damageMonster(m, d, isC, false, col, pre);
       if (ks === 'ak_blood_moon' && m.hp <= 0) {
-        this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 12);
+        this.gainMp(12);
         this.healHero(Math.round(this.playerMaxHp * 0.08));
         this.slotCdTimers[2] = (this.slotCdTimers[2] || 0) + 4500;
       }
@@ -308,7 +308,7 @@ export const assassinCombatMethods = {
 
     // ===================== [1] 基礎產影能（0 耗影能＋暗影星） =====================
     if (skillId === 'a_twin_fang') {
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 15);
+      this.gainMp(15);
       this.addAssassinShadowStars(2, skillLvl);
       const tgt = nearest;
       const fx = tgt ? tgt.sprite.x : _tx, fy = tgt ? tgt.sprite.y : _ty;
@@ -318,7 +318,7 @@ export const assassinCombatMethods = {
     }
 
     if (skillId === 'a_blade_shift') {
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 14);
+      this.gainMp(14);
       this.addAssassinShadowStars(1, skillLvl);
       this.dodgeBuffUntil = Math.max(this.dodgeBuffUntil || 0, now + 2500);
       const nx = Phaser.Math.Clamp(_hx + Math.cos(_ang) * 175, 85, MAP_W - 85);
@@ -330,7 +330,7 @@ export const assassinCombatMethods = {
     }
 
     if (skillId === 'a_venom_slash') {
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 15);
+      this.gainMp(15);
       this.addAssassinShadowStars(1, skillLvl);
       const sx = _hx + Math.cos(_ang) * 90, sy = _hy + Math.sin(_ang) * 90;
       av?.playSeq16('seq16_a_venom_nova', sx, sy - 6, 0.80, 22, 14);
@@ -339,7 +339,7 @@ export const assassinCombatMethods = {
     }
 
     if (skillId === 'a_shuriken_fan') {
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 14);
+      this.gainMp(14);
       this.addAssassinShadowStars(1, skillLvl);
       [-0.28, 0, 0.28].forEach((off) => {
         const a = _ang + off;
@@ -367,7 +367,7 @@ export const assassinCombatMethods = {
           if (!this.hero?.active || this.isTransitioning) return;
           av?.playSeq16('seq16_a_blade_flurry', this.hero.x, this.hero.y - 8, 1.15, 22, 16);
           const hits = _aoe(this.hero.x, this.hero.y, 245, (0.92 + skillLvl * 0.16), '#f43f5e', '🌪️刃亂舞 ', ['bleed']);
-          if (hits > 0) this.playerMp = Math.min(this.playerMaxMp, this.playerMp + Math.min(9, hits * 2));
+          if (hits > 0) this.gainMp(Math.min(9, hits * 2));
         });
       }
       return;
@@ -427,7 +427,7 @@ export const assassinCombatMethods = {
     if (skillId === 'smoke_veil') {
       this.heroInvulnUntil = Math.max(this.heroInvulnUntil || 0, now + 1800);
       this.dodgeBuffUntil = Math.max(this.dodgeBuffUntil || 0, now + 3800);
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 24);
+      this.gainMp(24);
       av?.playSeq16('seq16_a_smoke_veil', _hx, _hy - 8, 1.24, 16, 16);
       this.spawnFloatingText(_hx, _hy - 80, '🌫️ 煙霧隱遁無敵 1.8s', '#c084fc', 14);
       _aoe(_hx, _hy, 270, (1.25 + skillLvl * 0.18), '#a855f7', '🌫️隱遁毒霧 ', ['chill', 'poison']);
@@ -506,7 +506,7 @@ export const assassinCombatMethods = {
 
     if (skillId === 'a_venom_imbue') {
       this.assassinVenomOverloadUntil = Math.max(this.assassinVenomOverloadUntil || 0, now + 6000);
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 20);
+      this.gainMp(20);
       av?.playSeq16('seq16_a_venom_nova', _hx, _hy - 8, 1.22, 20, 16);
       av?.spawnGroundDecal('venom', _hx, _hy, 1.0, 2200);
       this.spawnFloatingText(_hx, _hy - 84, '☠️ 雙毒過載 6s！', '#4ade80', 14);

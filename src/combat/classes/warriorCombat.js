@@ -134,7 +134,7 @@ export const warriorCombatMethods = {
           orb.sprite.destroy();
           this.warriorRageOrbs.splice(i, 1);
           const rallyMult = now < (this.warriorRallyUntil || 0) ? 1.65 : 1.0;
-          this.playerMp = Math.min(this.playerMaxMp, this.playerMp + Math.round(12 * rallyMult));
+          this.gainMp(Math.round(12 * rallyMult));
           this.healHero(Math.round(this.playerMaxHp * 0.06));
           this.warriorVfx?.spawnDebrisBurst(this.hero.x, this.hero.y - 8, 'fire', 4);
         }
@@ -255,7 +255,7 @@ export const warriorCombatMethods = {
     const liveMult = (stats.skillDmgMult || 1) * this.getWarriorD4LiveMult();
     const rallyMult = now < (this.warriorRallyUntil || 0) ? 1.65 : 1.0;
     const gainRage = (amt) => {
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + Math.round(amt * rallyMult));
+      this.gainMp(Math.round(amt * rallyMult));
     };
 
     const _hitOne = (m, mult, col, pre, stList = [], opts = {}) => {
@@ -470,7 +470,7 @@ export const warriorCombatMethods = {
 
     if (skillId === 'w_rallying_cry') {
       this.warriorRallyUntil = Math.max(this.warriorRallyUntil || 0, now + 6000);
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 24);
+      this.gainMp(24);
       this.healHero(Math.round(this.playerMaxHp * 0.15));
       (this.warriorEntities || []).forEach((e) => { e.expiresAt += 4000; });
       wv?.playSeq16('seq16_w_warcry', _hx, _hy - 8, 1.22, 18, 16);

@@ -157,7 +157,7 @@ export const mageCombatMethods = {
         mv.playSeq16('seq16_m_fireball_blast', ex, ey - 8, 0.65, 24, 14);
         _singleD4(tgt, (175 + skillLvl * 26) / 100, '#fb923c', '🔥', ['burn']);
       });
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 22);
+      this.gainMp(22);
       return;
     }
     if (skillId === 'm_frost_bolt') {
@@ -168,7 +168,7 @@ export const mageCombatMethods = {
         mv.playSeq16('seq16_m_frost_nova', ex, ey - 8, 0.62, 24, 14);
         _singleD4(tgt, (168 + skillLvl * 25) / 100, '#7dd3fc', '❄️', ['freeze']);
       });
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 22);
+      this.gainMp(22);
       return;
     }
     if (skillId === 'm_arc_lash') {
@@ -178,7 +178,7 @@ export const mageCombatMethods = {
       mv.playChainArc(_hx, _hy - 12, cx + Math.cos(dirAng + 0.6) * 75, cy + Math.sin(dirAng + 0.6) * 55, 0.44, 210);
       mv.playChainArc(_hx, _hy - 12, cx + Math.cos(dirAng - 0.6) * 75, cy + Math.sin(dirAng - 0.6) * 55, 0.44, 210);
       mv.playSeq16('seq16_m_lightning_strike', cx, cy - 10, 0.85, 24, 16);
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 20);
+      this.gainMp(20);
       this.slotCdTimers = this.slotCdTimers.map((t) => t + 420);
       _coneD4(_hx, _hy, dirAng, 235, 1.15, (168 + skillLvl * 25) / 100, '#c084fc', '⚡電弧鞭 ', ['shock']);
       if (Math.random() < 0.45) this.spawnCracklingOrb(cx, cy);
@@ -186,7 +186,7 @@ export const mageCombatMethods = {
     }
     if (skillId === 'm_spark') {
       this.registerEnlightenment('shock');
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 20);
+      this.gainMp(20);
       _chainD4(3, (118 + skillLvl * 18) / 100, '#60a5fa', '✦電花 ', ['shock']);
       if (Math.random() < 0.65) this.spawnCracklingOrb(_tx, _ty);
       return;
@@ -258,7 +258,7 @@ export const mageCombatMethods = {
       mv.spawnGroundDecal('frost', _hx, _hy, 0.72, 1400);
       mv.playSeq16('seq16_m_frost_nova', _hx, _hy - 8, 1.02, 20, 16);
       this.healHero(Math.round(this.playerMaxHp * ((24 + skillLvl * 2) / 100)));
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 30);
+      this.gainMp(30);
       _aoeD4(_hx, _hy, 230, (158 + skillLvl * 24) / 100, '#38bdf8', '🧊寒冰護甲 ', ['freeze']);
       return;
     }
@@ -874,7 +874,7 @@ export const mageCombatMethods = {
         if (dist <= 44) {
           orb.sprite.destroy();
           this.cracklingOrbs.splice(i, 1);
-          this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 18);
+          this.gainMp(18);
           this.slotCdTimers = this.slotCdTimers.map((t) => t + 600);
           const near = this.findNearestMonster(this.hero.x, this.hero.y, 420);
           if (near && near.sprite && near.hp > 0) {

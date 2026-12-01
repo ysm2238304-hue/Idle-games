@@ -3,6 +3,7 @@ import { computeSkillBuildMods, checkCompoundReaction, getSmartAutoSlotOrder } f
 import { absorbShield } from '../logic/bossPhases.js?v=371';
 import { monsterElem, elemDamage, ELEM_META, ELEM_ASSAULT_MULT } from '../logic/resist.js?v=371';
 import { CLASSES } from '../data/classes.js?v=371';
+import { BALANCE } from '../data/balance.js?v=371';
 import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=371';
 import { RANGER_SKILLS } from '../data/rangerSkills.js?v=371';
 import { MAGE_SKILLS } from '../data/mageSkills.js?v=371';
@@ -2124,7 +2125,7 @@ export class BattleScene extends Phaser.Scene {
     this.triggerHeroAttackAnim(getActionAnimDurationMs(atkAction), atkAction);
     this.lungeHeroJuice(isHeavyStep ? 1.11 : 1.07, isHeavyStep ? 0.91 : 0.94);
     const mpGain = classId === 'warrior' ? 8 : (classId === 'assassin' || classId === 'paladin' ? 6 : (classId === 'ranger' || classId === 'necro' ? 5 : 4));
-    this.playerMp = Math.min(this.playerMaxMp, this.playerMp + mpGain);
+    this.gainMp(mpGain);
     const baseAngle = Math.atan2(target.sprite.y - this.hero.y, target.sprite.x - this.hero.x);
 
     const calcRollDmg = (mob, mult = 1, bonusCrit = 0) => {
@@ -2469,7 +2470,7 @@ export class BattleScene extends Phaser.Scene {
       this.healHero(Math.max(1, Math.round(dmg * (totalLS / 100))));
     }
     if (this.time.now < this.windwalkUntil && (tree.r_mod_gale || 0) > 0) {
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 5);
+      this.gainMp(5);
     }
     if (isCrit && cid === 'ranger' && (tree.r_key_gale || 0) > 0 && Math.random() < 0.45 && this.projectiles.length < 36) {
       const bang = Math.atan2(mob.sprite.y - this.hero.y, mob.sprite.x - this.hero.x);
@@ -2645,10 +2646,10 @@ export class BattleScene extends Phaser.Scene {
     if (Math.random() * 100 < totalDodge) {
       this.spawnFloatingText(this.hero.x, this.hero.y - 68, 'MISS', '#94a3b8', 14);
       if ((stats.dodgeHealPct || 0) > 0) this.healHero(Math.max(1, Math.round(this.playerMaxHp * (stats.dodgeHealPct / 100))));
-      if ((stats.dodgeShadow || 0) > 0) this.playerMp = Math.min(this.playerMaxMp, this.playerMp + stats.dodgeShadow);
+      if ((stats.dodgeShadow || 0) > 0) this.gainMp(stats.dodgeShadow, true);
       const dTree = this.getState().skillTree || {};
       if (this.getState().classId === 'assassin' && (dTree.a_key_dancer || 0) > 0 && m && m.hp > 0) {
-        this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 6);
+        this.gainMp(6);
         this.playFxSprite('afx_slash', m.sprite.x, m.sprite.y - 8, 0.85, Math.random() * Math.PI, 240);
         this.damageMonster(m, Math.max(1, Math.round(stats.atk * 1.5)), true, false, '#d8b4fe', '⚡閃反 ');
       }
@@ -2673,7 +2674,7 @@ export class BattleScene extends Phaser.Scene {
     const underLvThreat = (mLvIn - hLvIn) > 3 ? Math.min(2.25, 1 + ((mLvIn - hLvIn) - 3) * 0.08) : 1.0;
     let dmg = Math.max(1, Math.round(m.atk * atkMult * underLvThreat * (1 - mitigation) * (1 - guardBonus) * (1 - thornsDr) * (1 - curseDr)));
     if (this.getState()?.classId === 'warrior') {
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 6);
+      this.gainMp(6);
     }
     if (this.mageShieldHp > 0) {
       const absorbed = Math.min(this.mageShieldHp, dmg);
@@ -3024,7 +3025,7 @@ export class BattleScene extends Phaser.Scene {
           m._statuses.bleed = Math.max(m._statuses.bleed || 0, nowT + 4500);
           m.bleedUntil = Math.max(m.bleedUntil || 0, nowT + 4500);
         } else if (_mCfg.arsenal === 'dual_axes' && isCrit) {
-          this.playerMp = Math.min(this.playerMaxMp, this.playerMp + 6);
+          this.gainMp(6);
         } else if (_mCfg.arsenal === 'warhammer') {
           m._statuses.vulnerable = Math.max(m._statuses.vulnerable || 0, nowT + 4500);
         }
@@ -3189,7 +3190,7 @@ export class BattleScene extends Phaser.Scene {
       if (lkChance > 0 && Math.random() < lkChance) {
         this.playAdditiveVfx('vfx_proc_luckyhit', m.sprite.x, m.sprite.y - 18, 0.56, 340);
         const eff = activeMods?.luckyEffect;
-        if (eff?.mpRefund) this.playerMp = Math.min(this.playerMaxMp, this.playerMp + eff.mpRefund);
+        if (eff?.mpRefund) this.gainMp(eff.mpRefund);
         if (eff?.cdRefundMs && (this.time?.now || 0) >= (this._lastLuckyCdRefundAt || 0) + 1500) {
           this._lastLuckyCdRefundAt = this.time?.now || 0;
           for (let ci = 0; ci < 6; ci++) {
@@ -3267,7 +3268,7 @@ export class BattleScene extends Phaser.Scene {
 
     const kStats = this.getStats();
     if ((kStats.killEssence || 0) > 0) {
-      this.playerMp = Math.min(this.playerMaxMp, this.playerMp + kStats.killEssence);
+      this.gainMp(kStats.killEssence, true);
     }
     if (this.getState().classId === 'assassin' && Math.random() < 0.28) {
       this.spawnAssassinStarOrb(mx, my);
@@ -3374,9 +3375,17 @@ export class BattleScene extends Phaser.Scene {
     this.potionCharges = Math.min(this.potionMaxCharges, (this.potionCharges || 0) + cnt);
   }
 
+  // V371：技能／普攻的回魔統一從這裡走，依職業倍率縮放（裝備詞綴與藥水 raw=true 不縮放）
+  gainMp(amount, raw = false) {
+    const a = Number(amount) || 0;
+    if (a <= 0) return;
+    const mult = raw ? 1 : (BALANCE.mp?.gainMult?.[this.getState?.()?.classId] ?? 1);
+    this.playerMp = Math.min(this.playerMaxMp, this.playerMp + a * mult);
+  }
+
   restoreMana(amount) {
     if (amount <= 0) return;
-    this.playerMp = Math.min(this.playerMaxMp, this.playerMp + amount);
+    this.gainMp(amount);
   }
 
   updateHeroHpBar() {
