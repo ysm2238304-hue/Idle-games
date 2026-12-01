@@ -26,6 +26,7 @@ const IGNORE = /Firebase SDK|GL Driver|ERR_FAILED|ERR_TUNNEL|gstatic|firebasejs|
     await p.waitForTimeout(7000);
     await p.keyboard.press('KeyG');
     await p.waitForTimeout(4000);
+    for (let k = 0; k < 20; k++) { const has = await p.evaluate(() => { const g = window.__G; return !!(g && g.scene.getScenes(true).length); }).catch(() => false); if (has) break; await p.waitForTimeout(500); }   // V368：場景切換瞬間會是空的，最多再等 10 秒
     const info = await p.evaluate(() => {
       const g = window.__G; const st = window.__IDLE_ARPG_BRIDGE__?.getState?.() || {};
       return { scenes: g ? g.scene.getScenes(true).map((s) => s.scene.key).join(',') : 'noGame', stage: st.stage, level: st.level };
