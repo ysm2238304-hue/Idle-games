@@ -3,28 +3,28 @@
 > 原則：**程式不等美術**。每一項都有備案，美術放到指定路徑、填上資料欄位就會自動換掉。提示詞見 `mainline-art-prompts.md`。
 > 本檔隨每個階段更新；`tools/story/validate.mjs` 會把尚未提供的立繪列成警告。
 
-## 主線（R2 / V363 起）
+## 已接上的美術（V368）
 
-| 項目 | 目前備案 | 要放的位置／要改的欄位 | 優先 | 提示詞 |
-|---|---|---|---|---|
-| 引路人立繪 | 廣場 NPC 圖集待機第 0 幀裁切 | `src/data/story/npcs.js` → `herald.portrait`（圖放 `assets/story/portraits/herald.webp`） | P0 | `mainline-art-prompts.md` §8 |
-| 議事官立繪 | 同上（`plaza_npc_steward_idle_0`） | `steward.portrait` | P0 | 同上 |
-| 哈特·晨哨立繪 | 第 1 章 NPC 圖集 `ch1_npc_guard_idle_0` | `hart.portrait` | P0 | 同上 |
-| 邊境督軍（遺言用） | 🔥 符號 | `lauren.portrait`（對應第 1 章首領揭露圖） | P1 | 見「錨守揭露」 |
-| 章節標題卡（序章、第 1 章） | 尚未做（R3 之後才有標題卡演出；現用提示條與對白） | `assets/story/cards/ch0.webp`、`ch1.webp` | P2 | §標題卡 |
-| 傳說碎片插圖（第 1 章 3 張） | 無圖，只顯示文字 | 碎片資料 `art` 欄位 | P3 | §碎片 |
-| ❗／❓標記 | 文字表情符號 | 可換成 `assets/story/ui/mark_quest.png`／`mark_turnin.png` | P2 | §UI 套組 |
+你提供的 72 張（`art/story/`，原圖）已用 `python3 tools/story/pack_art.py` 縮成 `assets/story/*.webp` 並接上：
+- **專屬立繪**：奧倫、伊札克、席格瓦、阿魯瓦、瑪格麗特嬤嬤、尼奧（對白框改用專屬立繪）
+- **章節標題卡**：第 2～10 章、終章、回聲篇（每章第一次開場對白前全螢幕播放，只播一次，點擊／空白鍵可略過，4 秒自動關）
+- **錨守揭露圖**：第 2～10 章（首領揭露對白期間當背景）
+- **傳說碎片插圖** 30 張（世界之書）、**章節印章** 10 張、**圖示** 4 張（職業篇／回聲篇／世界之書）、日誌背景、世界之書地圖
+- 啟用清單在 `src/data/story/art.js`；之後補圖只要放進 `art/story/` → 執行 pack_art.py → 把 id 加進 `art.js`
 
-## 主線第 2～10 章與終章（R4 / V364）
+## 還缺（程式已留好備案，補圖就換）
 
-| 項目 | 目前備案 | 要放的位置／要改的欄位 | 優先 |
+| 項目 | 目前備案 | 要放的位置 | 優先 |
 |---|---|---|---|
-| 九位見證者立繪（奇普、瑪蒂爾達、布隆、伊札克、席格瓦、阿魯瓦、奧倫、瑪格麗特、尼奧） | 各章 NPC 圖集待機第 0 幀裁切（`ch2_npc_miner`、`ch3_npc_chronicler`、`ch4_npc_forgemaster`、`ch5_npc_contractor`、`ch6_npc_shaman`、`ch7_npc_witchdoctor`、`ch8_npc_engineer`、`ch9_npc_nun`、`ch10_npc_scholar`） | `src/data/story/npcs.js` 各自 `portrait` | P1 |
-| 九位錨守＋終星＋賽勒斯（對白頭像） | 符號（💰💀🔥😈❄️🐍⚡🌹⭐👁️） | 同上 | P1 |
-| 輪迴祭司／星門領航員／六位設施 NPC 立繪 | 廣場 NPC 圖集裁切 | 同上 | P2 |
-| 虛位之環／虛位之證外框 | 純色光環與外框（`cosmetics.js`：`aura_voidseat`、`frame_voidseat`） | 換成專屬圖 | P2 |
-| 章節標題卡、首領揭露圖 | 尚未做演出（現為對白） | `assets/story/cards/` | P2 |
-| 傳說碎片插圖（30 張） | 無圖，只有文字 | 碎片資料 `art` 欄位 | P3 |
+| 引路人立繪 | 廣場 NPC 圖集裁切 | `art/story/portraits/story_portrait_herald.png`；然後 `npcs.js` 的 `herald.portrait` 填 `./assets/story/portraits/herald.webp` | P0 |
+| 議事官立繪 | 同上 | `story_portrait_steward.png` → `steward.portrait` | P0 |
+| 哈特·晨哨立繪 | 第 1 章 NPC 圖集 | `story_portrait_hart.png` → `hart.portrait` | P0 |
+| 督軍揭露圖（第 1 章） | 只有對白 | `art/story/reveals/story_reveal_ch1.png`，`art.js` 的 `reveals` 加 `'ch1'` | P1 |
+| 序章標題卡 | 直接進對白 | `art/story/cards/story_card_prologue.png`，`art.js` 的 `cards` 加 `'prologue'`（還要在 `StoryUI._cardFor` 加序章對應） | P1 |
+| 第 1 章標題卡 | 直接進對白 | `story_card_ch1.png`，`cards` 加 `'ch1'` | P1 |
+| 其餘 NPC／錨守／賽勒斯／輪迴祭司／領航員／設施 NPC 立繪、賽勒斯揭露 | 圖集裁切或符號 | `npcs.js` 各 `portrait` | P2 |
+| 外觀：虛位之環／證外框、職業篇光環與外框、回聲外觀 | 純色 | `cosmetics.js` | P2 |
+| 四元素圖示（火／冰／雷／毒） | 表情符號 | `resist.js` `ELEM_META` | P2 |
 
 ## 元素抗性與階級詞綴（R6 / V365）
 

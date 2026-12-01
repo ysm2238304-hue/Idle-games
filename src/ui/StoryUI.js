@@ -1,9 +1,10 @@
 // V363：主線的畫面層（全是 DOM）：對白框（打字機、跳過、已看過）、左側追蹤列、任務日誌、完成提示。
 // 狀態全在 logic/story.js；❗／❓標記與巡路由 TownScene（storyMark／guideFind／guideWalkTo）。
-import { ensureStory, advanceStory, talkTo, nextDialogue, ackDialogue, storyFocus, storyList, loreCount, chapterDoneCount, noteEvent } from '../logic/story.js?v=367';
-import { formatStory } from '../logic/storyText.js?v=367';
-import { CHAPTERS, QUEST_BY_ID, LORE, LORE_TOTAL } from '../data/story/index.js?v=367';
-import { STORY_NPCS, npcKeyOf, npcTown } from '../data/story/npcs.js?v=367';
+import { ensureStory, advanceStory, talkTo, nextDialogue, ackDialogue, storyFocus, storyList, loreCount, chapterDoneCount, noteEvent } from '../logic/story.js?v=368';
+import { formatStory } from '../logic/storyText.js?v=368';
+import { CHAPTERS, QUEST_BY_ID, LORE, LORE_TOTAL } from '../data/story/index.js?v=368';
+import { STORY_NPCS, npcKeyOf, npcTown } from '../data/story/npcs.js?v=368';
+import { ART, artUrl } from '../data/story/art.js?v=368';
 
 const CSS = `
 #story-dialog{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:8800;width:min(820px,95vw);display:flex;background:linear-gradient(180deg,rgba(26,20,34,.98),rgba(10,9,16,.99));border:2px solid #c4b5fd;border-radius:16px;box-shadow:0 0 0 3px rgba(0,0,0,.6),0 12px 44px rgba(0,0,0,.75),0 0 36px rgba(167,139,250,.35);color:#ece6f7;font-family:'Noto Sans TC',sans-serif;animation:sdIn .3s ease-out;}
@@ -27,6 +28,19 @@ const CSS = `
 #story-dialog .sd-ch{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
 #story-tracker{position:fixed;left:16px;top:164px;z-index:7000;width:252px;font-family:'Noto Sans TC',sans-serif;background:linear-gradient(180deg,rgba(40,28,10,.9),rgba(14,11,18,.92));border:1.5px solid #fbbf24;border-radius:12px;padding:7px 10px;color:#f5ecd9;box-shadow:0 4px 16px rgba(0,0,0,.55);}
 #story-tracker.hidden{display:none;}
+#story-card{position:fixed;inset:0;z-index:8900;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:scIn .9s ease;}
+#story-card img{width:100%;height:100%;object-fit:cover;}
+#story-card .sc-t{position:absolute;left:0;right:0;bottom:12%;text-align:center;color:#fff7e0;text-shadow:0 2px 14px #000,0 0 30px #000;font-family:'Noto Serif TC','Noto Sans TC',serif;}
+#story-card .sc-t b{display:block;font-size:clamp(26px,4.2vw,52px);letter-spacing:.12em;}
+#story-card .sc-t span{display:block;margin-top:6px;font-size:clamp(14px,1.8vw,22px);letter-spacing:.2em;color:#fde68a;}
+#story-card .sc-h{position:absolute;right:18px;bottom:12px;font-size:12px;color:#cbd5e1;opacity:.8;}
+@keyframes scIn{from{opacity:0;}to{opacity:1;}}
+#story-reveal{position:fixed;inset:0;z-index:8790;background:#000;animation:scIn .8s ease;pointer-events:none;}
+#story-reveal img{width:100%;height:100%;object-fit:cover;opacity:.92;}
+#story-journal .sj-ico{width:26px;height:26px;vertical-align:middle;margin-right:6px;}
+#story-journal .sj-lore .fr{float:left;width:84px;height:84px;object-fit:cover;border-radius:8px;margin:0 10px 4px 0;border:1px solid rgba(251,191,36,.4);}
+#story-journal .sj-lore::after{content:'';display:block;clear:both;}
+#story-journal .sj-map{height:120px;border-radius:10px;background-size:cover;background-position:center;opacity:.9;margin:6px 0;border:1px solid rgba(251,191,36,.3);}
 #story-tracker .st-h{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;color:#1c1004;}
 #story-tracker .st-tag{background:#fbbf24;border-radius:999px;padding:1px 8px;}
 #story-tracker .st-sp{flex:1;}
@@ -41,7 +55,7 @@ const CSS = `
 #story-toast{position:fixed;left:50%;top:112px;transform:translateX(-50%);z-index:8650;max-width:min(560px,92vw);background:linear-gradient(180deg,rgba(40,28,10,.97),rgba(18,13,22,.98));border:1.5px solid #fbbf24;color:#fde68a;font:800 14.5px 'Noto Sans TC',sans-serif;padding:8px 20px;border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.6);pointer-events:none;animation:sdIn .3s ease-out;text-align:center;line-height:1.6;}
 #story-journal{position:fixed;inset:0;z-index:8300;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font-family:'Noto Sans TC',sans-serif;}
 #story-journal.hidden{display:none;}
-#story-journal .sj{width:min(760px,94vw);max-height:84vh;overflow:auto;background:linear-gradient(180deg,#1d1710,#0e0c12);border:2px solid #fbbf24;border-radius:16px;padding:14px 18px;color:#f0e6d0;box-shadow:0 12px 44px rgba(0,0,0,.8);}
+#story-journal .sj{width:min(760px,94vw);max-height:84vh;overflow:auto;background:linear-gradient(180deg,rgba(29,23,16,.93),rgba(14,12,18,.95)),var(--sjbg,none);background-size:cover;border:2px solid #fbbf24;border-radius:16px;padding:14px 18px;color:#f0e6d0;box-shadow:0 12px 44px rgba(0,0,0,.8);}
 #story-journal h2{margin:0 0 8px;font-size:20px;color:#fde047;display:flex;align-items:center;}
 #story-journal h2 span{flex:1;}
 #story-journal h3{margin:14px 0 6px;font-size:15px;color:#fbbf24;border-bottom:1px solid rgba(251,191,36,.3);padding-bottom:3px;}
@@ -132,17 +146,56 @@ export class StoryUI {
     const st = this.host.getState(); const d = st && nextDialogue(st);
     if (!d) { this.close(); return; }
     this.cur = d; this.lineIdx = 0; window.__IDLE_STORY_BUSY__ = true;
+    const cid = this._cardFor(d.id), seen = st.playStats.story.seen;
+    if (cid && !seen[`card_${cid}`]) { seen[`card_${cid}`] = 1; this.host.save?.(); this._showCard(cid, () => this._startDialog(d)); return; }
+    this._startDialog(d);
+  }
+
+  _startDialog(d) {
+    if (this.cur !== d) return;
+    this._hideReveal();
+    const m = /^d_m(\d+)_4_d$/.exec(d.id);
+    if (m && ART.reveals.includes(`ch${m[1]}`)) this._showReveal(`ch${m[1]}`);
     this.dlg.classList.remove('hidden');
     this._showLine();
   }
 
-  close() { this.cur = null; this._stopType(); this.dlg.classList.add('hidden'); window.__IDLE_STORY_BUSY__ = false; }
+  /** 對白對應的章節標題卡：每章第一段開場對白、終章開場、回聲篇 T1 殘影 */
+  _cardFor(did) {
+    let m = /^d_m(\d+)_1_s$/.exec(did);
+    const id = m ? (Number(m[1]) === 11 ? 'finale' : `ch${m[1]}`) : (did === 'd_e1_A_s' ? 'echo' : null);
+    return id && ART.cards.includes(id) ? id : null;
+  }
+
+  _showCard(id, done) {
+    this._card?.remove();
+    const names = { finale: ['終章', '虛位'], echo: ['回聲篇', '前輩們的殘影'] };
+    const ch = CHAPTERS.find((c) => `ch${c.chapter}` === id);
+    const [t1, t2] = names[id] || [ch ? ch.name : '', ch ? ch.subtitle : ''];
+    const el = document.createElement('div'); el.id = 'story-card';
+    el.innerHTML = `<img alt="" src="${artUrl('cards', id)}"><div class="sc-t"><b>${esc(t1)}</b><span>${esc(t2)}</span></div><div class="sc-h">點擊或按空白鍵繼續</div>`;
+    document.body.appendChild(el); this._card = el;
+    let closed = false;
+    const end = () => { if (closed) return; closed = true; clearTimeout(tm); window.removeEventListener('keydown', onKey, true); el.remove(); if (this._card === el) this._card = null; done(); };
+    const onKey = (e) => { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(); } };
+    window.addEventListener('keydown', onKey, true);
+    el.onclick = end; const tm = setTimeout(end, 4200);
+  }
+
+  _showReveal(id) {
+    this._hideReveal();
+    const el = document.createElement('div'); el.id = 'story-reveal'; el.innerHTML = `<img alt="" src="${artUrl('reveals', id)}">`;
+    document.body.appendChild(el); this._reveal = el;
+  }
+  _hideReveal() { if (this._reveal) { this._reveal.remove(); this._reveal = null; } }
+
+  close() { this.cur = null; this._stopType(); this._hideReveal(); this.dlg.classList.add('hidden'); window.__IDLE_STORY_BUSY__ = false; }
 
   _who(sp) {
     const st = this.host.getState();
     if (sp === 'me') return { name: st.nickname || '歸來者', title: '', icon: '🗡️', npc: null, me: true };
     const n = STORY_NPCS[sp] || {};
-    return { name: n.name || '', title: n.title || '', icon: n.icon || '', npc: n.atlas ? n : null, sys: sp === 'sys' };
+    return { name: n.name || '', title: n.title || '', icon: n.icon || '', npc: (n.atlas || n.portrait) ? n : null, sys: sp === 'sys' };
   }
 
   async _atlas(path) {
@@ -153,6 +206,7 @@ export class StoryUI {
 
   async _portrait(npc) {
     if (!npc) return '';
+    if (npc.portrait) return `background-image:url('${npc.portrait}?v=368');background-size:cover;background-position:50% 6%;`;   // V368：專屬立繪
     const j = await this._atlas(npc.atlas); const f = j && j.frames && j.frames[npc.frame] && j.frames[npc.frame].frame; const sz = j && j.meta && j.meta.size;
     if (!f || !sz) return '';
     const h = 176, s = h / f.h;
@@ -329,7 +383,9 @@ export class StoryUI {
       const items = list.filter((x) => x.q.chapter === c.chapter && !(x.q.requires && x.q.requires.class && x.q.requires.class !== st.classId && x.status !== 'done'));   // 其他職業的個人篇不顯示
       if (!items.length) return '';
       const done = items.filter((x) => x.status === 'done').length;
-      return `<h3>${esc(c.name)}　${esc(c.subtitle)}　<small>${done} / ${items.length}</small></h3>` + items.map((x) => {
+      const ico = c.chapter >= 1 && c.chapter <= 10 && ART.stamps.includes(`ch${c.chapter}`) ? `<img class="sj-ico" alt="" src="${artUrl('ui', `stamp_ch${c.chapter}`)}">`
+        : (c.chapter >= 301 && c.chapter <= 306 ? `<img class="sj-ico" alt="" src="${artUrl('ui', 'icon_class')}">` : (c.chapter >= 401 ? `<img class="sj-ico" alt="" src="${artUrl('ui', 'icon_echo')}">` : ''));
+      return `<h3>${ico}${esc(c.name)}　${esc(c.subtitle)}　<small>${done} / ${items.length}</small></h3>` + items.map((x) => {
         const hidden = x.status === 'locked';
         const prog = x.progress.length ? x.progress.map((p) => (p.goal > 1 ? `${esc(p.text)} ${p.cur}/${p.goal}` : esc(p.text))).join('；') : '';
         return `<div class="sj-q ${x.status}"><span>${STATUS_ICON[x.status]}</span><b>${hidden ? '？？？' : esc(x.q.title)}</b><em>${hidden ? '（尚未解鎖）' : esc(x.status === 'done' ? x.q.journal : (prog || x.q.journal))}</em></div>`;
@@ -337,11 +393,12 @@ export class StoryUI {
     };
     const s = st.playStats.story;
     const lore = Object.keys(s.lore).map((id) => LORE[id]).filter(Boolean);
-    this.jr.innerHTML = `<div class="sj"><h2><span>📜 主線日誌</span><button type="button" class="sj-x" data-sj-x>關閉（Esc）</button></h2>
+    this.jr.innerHTML = `<div class="sj" style="--sjbg:url('./assets/story/ui/journal_bg.webp?v=368')"><h2><span>📜 主線日誌</span><button type="button" class="sj-x" data-sj-x>關閉（Esc）</button></h2>
       ${s.titles.length ? `<div style="font-size:13px;color:#d7cdb6;">稱號：${s.titles.map((t) => `【${esc(t)}】`).join(' ')}</div>` : ''}
       ${CHAPTERS.map(chap).join('')}
-      <h3>世界之書　<small>${loreCount(st)} / ${LORE_TOTAL}</small></h3>
-      ${lore.length ? lore.map((l) => `<div class="sj-lore"><b>〈${esc(l.title)}〉</b><br>${esc(l.text)}</div>`).join('') : '<div style="font-size:13px;color:#9a8f78;">還沒有找到任何碎片。完成主線任務會得到傳說碎片。</div>'}
+      <h3><img class="sj-ico" alt="" src="${artUrl('ui', 'icon_lore')}">世界之書　<small>${loreCount(st)} / ${LORE_TOTAL}</small></h3>
+      <div class="sj-map" style="background-image:url('./assets/story/map/ring.webp?v=368')"></div>
+      ${lore.length ? lore.map((l) => { const m = /^frag_ch(\d+)_([abc])$/.exec(l.id), fid = m ? `ch${m[1]}_${'abc'.indexOf(m[2]) + 1}` : ''; return `<div class="sj-lore">${fid && ART.frags.includes(fid) ? `<img class="fr" alt="" src="${artUrl('fragments', fid)}">` : ''}<b>〈${esc(l.title)}〉</b><br>${esc(l.text)}</div>`; }).join('') : '<div style="font-size:13px;color:#9a8f78;">還沒有找到任何碎片。完成主線任務會得到傳說碎片。</div>'}
     </div>`;
     this.jr.classList.remove('hidden');
     this.jr.querySelector('[data-sj-x]').onclick = () => this.closeJournal();

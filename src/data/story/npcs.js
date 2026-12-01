@@ -32,32 +32,32 @@ export const STORY_NPCS = {
     place: { town: 'town_ch4', frame: 'ch4_npc_forgemaster', x: 2082, y: 2079, scale: 0.66, greeting: '……過來。給你看個東西。' }, idle: ['……過來。給你看個東西。'],
   },
   izak: {
-    name: '伊札克', title: '叛逃書記官', atlas: './assets/towns/atlas_town_npc_ch5', frame: 'ch5_npc_contractor_idle_0', portrait: null,
+    name: '伊札克', title: '叛逃書記官', atlas: './assets/towns/atlas_town_npc_ch5', frame: 'ch5_npc_contractor_idle_0', portrait: './assets/story/portraits/izak.webp',
     match: { town: 'town_ch5', names: ['伊札克'] },
     place: { town: 'town_ch5', frame: 'ch5_npc_contractor', x: 1898, y: 2140, scale: 0.66, greeting: '契約我替你留著，沒人敢碰。' }, idle: ['契約我替你留著，沒人敢碰。'],
   },
   sigva: {
-    name: '席格瓦', title: '極光薩滿', atlas: './assets/towns/atlas_town_npc_ch6', frame: 'ch6_npc_shaman_idle_0', portrait: null,
+    name: '席格瓦', title: '極光薩滿', atlas: './assets/towns/atlas_town_npc_ch6', frame: 'ch6_npc_shaman_idle_0', portrait: './assets/story/portraits/sigva.webp',
     match: { town: 'town_ch6', names: ['席格瓦'] },
     place: { town: 'town_ch6', frame: 'ch6_npc_shaman', x: 1560, y: 2099, scale: 0.66, greeting: '光在唱歌，你聽見了嗎？' }, idle: ['光在唱歌，你聽見了嗎？'],
   },
   aruva: {
-    name: '阿魯瓦', title: '沼澤薩滿', atlas: './assets/towns/atlas_town_npc_ch7', frame: 'ch7_npc_witchdoctor_idle_0', portrait: null,
+    name: '阿魯瓦', title: '沼澤薩滿', atlas: './assets/towns/atlas_town_npc_ch7', frame: 'ch7_npc_witchdoctor_idle_0', portrait: './assets/story/portraits/aruva.webp',
     match: { town: 'town_ch7', names: ['阿魯瓦'] },
     place: { town: 'town_ch7', frame: 'ch7_npc_witchdoctor', x: 1898, y: 2253, scale: 0.66, greeting: '你們叫它重生，我們叫它借貸。' }, idle: ['你們叫它重生，我們叫它借貸。'],
   },
   oren: {
-    name: '奧倫博士', title: '浮空城首席工程師', atlas: './assets/towns/atlas_town_npc_ch8', frame: 'ch8_npc_engineer_idle_0', portrait: null,
+    name: '奧倫博士', title: '浮空城首席工程師', atlas: './assets/towns/atlas_town_npc_ch8', frame: 'ch8_npc_engineer_idle_0', portrait: './assets/story/portraits/oren.webp',
     match: { town: 'town_ch8', names: ['奧倫博士'] },
     place: { town: 'town_ch8', frame: 'ch8_npc_engineer', x: 1959, y: 1509, scale: 0.66, greeting: '快來快來！儀器剛校準好！' }, idle: ['快來快來！儀器剛校準好！'],
   },
   margaret: {
-    name: '瑪格麗特嬤嬤', title: '修道院長', atlas: './assets/towns/atlas_town_npc_ch9', frame: 'ch9_npc_nun_idle_0', portrait: null,
+    name: '瑪格麗特嬤嬤', title: '修道院長', atlas: './assets/towns/atlas_town_npc_ch9', frame: 'ch9_npc_nun_idle_0', portrait: './assets/story/portraits/margaret.webp',
     match: { town: 'town_ch9', names: ['瑪格麗特嬤嬤'] },
     place: { town: 'town_ch9', frame: 'ch9_npc_nun', x: 1918, y: 2243, scale: 0.66, greeting: '孩子，先來看看花園吧。' }, idle: ['孩子，先來看看花園吧。'],
   },
   neo: {
-    name: '尼奧', title: '觀星者', atlas: './assets/towns/atlas_town_npc_ch10', frame: 'ch10_npc_scholar_idle_0', portrait: null,
+    name: '尼奧', title: '觀星者', atlas: './assets/towns/atlas_town_npc_ch10', frame: 'ch10_npc_scholar_idle_0', portrait: './assets/story/portraits/neo.webp',
     match: { town: 'town_ch10', names: ['尼奧'] },
     place: { town: 'town_ch10', frame: 'ch10_npc_scholar', x: 1898, y: 1679, scale: 0.66, greeting: '星象儀的正中央，是空的。' }, idle: ['星象儀的正中央，是空的。'],
   },

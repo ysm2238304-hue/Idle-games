@@ -51,6 +51,7 @@
 | `resist_ui.js S BASE seedgear.json` | V365 真實瀏覽器：T8 菁英／稀有配發詞綴、護盾吸收、狂暴／再生、元素傷害吃抗性（0／50／75%）、元素強襲、T0 完全不變 |
 | `story_r7.mjs 專案根 版本號` | V366 職業個人篇（六職業各走完）＋回聲篇：職業門檻、先決章節、換職業、T1～T16 依序完成、外觀旗標、存檔往返、壞 id 清除（42 項） |
 | `story_ui3.js S BASE` | V366 真實瀏覽器：日誌只顯示自己職業的個人篇與兩個回聲篇、解鎖 T1 後殘影對白在城裡自動播放、A 完成 B 開放 |
+| `story_ui4.js S BASE` | V368 劇情美術：第 1 章無標題卡直接進對白、第 2 章標題卡（只播一次）、揭露圖背景、奧倫專屬立繪、日誌圖片全部載入 |
 | `plaza_edge.js S BASE seedgear.json [點數]` | V367 沿廣場可走區邊界逐段截圖（輸出 `S/edge/NN.png`），檢查英雄站得穩、無錯誤；人工看拼圖找黑洞／穿模 |
 | `plaza_soak.js S BASE seedgear.json 分鐘` | V367 廣場長掛機：隨機走位＋開關設施，取樣記憶體／物件／補間／計時器／紋理／DOM 趨勢與錯誤 |
 | `oldsave_boot.js S BASE variants.json` | 把上述每種存檔實際載入遊戲，不得有 pageerror／console 錯誤，且能進入主城或戰鬥 |
