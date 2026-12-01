@@ -1,0 +1,20 @@
+// 技能檔位與冷卻公式純函式測試：node tools/qa/skilltier.mjs <repoRoot> <v>
+import { pathToFileURL } from 'url'; import path from 'path';
+const [root = '.', v = '371'] = process.argv.slice(2);
+const imp = (p) => import(pathToFileURL(path.resolve(root, p)).href + '?v=' + v);
+const { classifySkillTier, effectiveCooldownMs, TIER_LABEL } = await imp('src/logic/skillTier.js');
+const { BALANCE } = await imp('src/data/balance.js');
+let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } };
+ok(classifySkillTier('zzz_unknown', 0) === 'core', '未知技能槽0=core');
+ok(classifySkillTier('zzz_unknown', 5) === 'ultimate', '槽5=大招');
+ok(classifySkillTier('zzz_unknown', 4) === 'heavy', '槽4=重型');
+ok(classifySkillTier('zzz_unknown', 2) === 'utility', '槽2=輔助');
+ok(classifySkillTier('zzz_unknown', -1) === 'core', '槽-1(圖鑑)=core');
+for (const t of ['primer','core','utility','heavy','ultimate']) ok(TIER_LABEL[t], '標籤 ' + t);
+ok(effectiveCooldownMs(8000, 'core', 'warrior', 1, BALANCE.cd) === 10000, '核心 +2s');
+ok(effectiveCooldownMs(8000, 'core', 'paladin', 1, BALANCE.cd) === 9500, '聖騎少加0.5s');
+ok(effectiveCooldownMs(8000, 'primer', 'paladin', 1, BALANCE.cd) === 8500, '聖騎起手不少加');
+ok(effectiveCooldownMs(8000, 'ultimate', 'mage', 0.8, BALANCE.cd) === 8800, '大招 +3s 再乘0.8');
+ok(effectiveCooldownMs(8000, 'core', null, 1, undefined) === 8000, '缺設定回退');
+console.log(fail ? `❌ ${fail} 失敗` : '✅ skilltier 全部通過');
+process.exit(fail ? 1 : 0);

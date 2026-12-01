@@ -1,4 +1,5 @@
 import { effSkillLevel, skillMilestoneBonus, SKILL_MAX_LEVEL } from '../logic/skillLevel.js?v=371';
+import { classifySkillTier, effectiveCooldownMs, TIER_LABEL } from '../logic/skillTier.js?v=371';
 /**
  * UniversalTooltip.js (v232)
  * 全域暗黑奇幻懸停詳情引擎：
@@ -341,7 +342,10 @@ class UniversalTooltipEngine {
     const el = this.ensureEl();
     const lv = Math.max(1, Number(level) || 1);
     const cdMs = skill.cooldownMs || skill.cdMs || 0;
-    const cd = cdMs ? `${(cdMs / 1000).toFixed(1)} 秒` : (skill.cd ? `${skill.cd} 秒` : '被動／無冷卻');
+    // V371：顯示含檔位加值的冷卻（與實戰一致；冷卻縮減屬性另計，故標示「未計縮減」）
+    const _tier = skill.id ? classifySkillTier(skill.id, -1) : 'core';
+    const _cdEff = cdMs ? effectiveCooldownMs(cdMs, _tier, null, 1, BALANCE.cd) : 0;
+    const cd = cdMs ? `${(_cdEff / 1000).toFixed(1)} 秒（${TIER_LABEL[_tier]}・未計冷卻縮減）` : (skill.cd ? `${skill.cd} 秒` : '被動／無冷卻');
     const mp = skill.mpCost ? `${skill.mpCost}` : '18';
     const spec = SKILL_BUILD_SPECS[skill.id];
     const tagsHtml = spec ? [

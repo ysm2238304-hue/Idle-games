@@ -23,12 +23,13 @@ import { RUNES, RUNE_TIER_COLORS, RUNE_MAX_TIER } from '../data/runes.js?v=371';
 import { ensureRunes, parseRuneKey, runeFitsRole, runeEffect, runeLabel, equipRune, fuseRune, RUNE_FUSE_COST } from '../logic/runeSystem.js?v=371';
 import { AUTOCAST_CONDS, AUTOCAST_PRIOS, getAutoCastRules, setAutoCastRule } from '../logic/autoCast.js?v=371';
 import { SKILL_MAX_LEVEL, effSkillLevel } from '../logic/skillLevel.js?v=371';
+import { classifySkillTier, effectiveCooldownMs, TIER_LABEL } from '../logic/skillTier.js?v=371';
+import { BALANCE } from '../data/balance.js?v=371';
 import { getEnhanceRate, getEffectiveEnhanceRate, equipEnhanceMult, petEnhanceMult, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=371';
 import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=371';
 import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=371';
 import { calcItemPower, getSalvageReward } from '../logic/lootGen.js?v=371';
 import { formatNum, getExpToNext, getUpgradeCost, calcRebirthCrystals, crystalPowerMult, crystalFindBonus, getCrystalShopLevel, getCrystalShopCost, getSpendableCrystals } from '../logic/statCalc.js?v=371';
-import { BALANCE } from '../data/balance.js?v=371';
 
 const STAT_LABELS = {
   atkFlat: '攻擊力',
@@ -1501,7 +1502,7 @@ export class DashboardUI {
             <div class="sk-lib-head">
               <strong>${sk.name}</strong>
               <span style="color:${unlocked ? '#fde047' : '#64748b'};font-size:12px;">
-                ${unlocked ? `等級 ${lvl} • 冷卻 ${(sk.cooldownMs / 1000).toFixed(1)}s` : '尚未解鎖'}
+                ${unlocked ? `等級 ${lvl} • ${TIER_LABEL[classifySkillTier(sk.id, -1)]} • 冷卻 ${(effectiveCooldownMs(sk.cooldownMs, classifySkillTier(sk.id, -1), null, 1, BALANCE.cd) / 1000).toFixed(1)}s` : '尚未解鎖'}
               </span>
             </div>
             <div class="sk-lib-desc">${sk.desc}</div>

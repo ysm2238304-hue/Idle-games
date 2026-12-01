@@ -4,6 +4,7 @@ import { absorbShield } from '../logic/bossPhases.js?v=371';
 import { monsterElem, elemDamage, ELEM_META, ELEM_ASSAULT_MULT } from '../logic/resist.js?v=371';
 import { CLASSES } from '../data/classes.js?v=371';
 import { BALANCE } from '../data/balance.js?v=371';
+import { classifySkillTier, effectiveCooldownMs } from '../logic/skillTier.js?v=371';
 import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=371';
 import { RANGER_SKILLS } from '../data/rangerSkills.js?v=371';
 import { MAGE_SKILLS } from '../data/mageSkills.js?v=371';
@@ -966,37 +967,11 @@ export class BattleScene extends Phaser.Scene {
   getSkillResourcePlan(sid, skillLvl, stats, slotIdx = 0) {
     const heroLv = Math.max(1, stats?.heroLevel || this.getState()?.level || 1);
     const costMult = stats?.resourceCostMult || 1.0;
-    const isBasicPrimer = [
-      // 秘法師／死靈法師基礎產能招
-      'm_fire_bolt', 'm_frost_bolt', 'm_arc_lash', 'm_spark',
-      'n_reap_scythe', 'n_bone_splinters', 'n_hemorrhage', 'n_decompose',
-      // 戰士／遊俠／聖騎／刺客基礎產能與 0 耗回能招
-      'w_rend_slash', 'w_lunging_strike', 'w_frenzy_flurry', 'w_bash_crush', 'w_cleave', 'w_frenzy', 'w_bash',
-      'r_shadow_imbue', 'r_puncture', 'r_heartseeker', 'r_forceful_arrow', 'r_quick_shot',
-      'p_smite', 'p_zeal', 'p_smite_lash', 'p_zeal_strike', 'p_holy_bolt', 'p_justice_hammer',
-      'a_twin_fang', 'a_blade_shift', 'a_venom_slash', 'a_shuriken_fan', 'a_quick_stab', 'a_invigorating',
-      'mana_overload', 'undead_frenzy',
-    ].includes(sid);
-
-    const isUltimate = [
-      'm_inferno', 'm_deep_freeze', 'm_unstable_currents', 'm_supernova',
-      'n_army_scourge', 'n_blood_wave', 'n_bone_storm', 'n_soul_rift',
-      'bladestorm', 'phantombow', 'void_beam', 'judgment', 'shadow_execute',
-      'w_call_ancients', 'w_wrath_berserker', 'execute_cleave', 'w_iron_maelstrom', 'phantombow', 'r_abyss_barrage', 'r_void_hunter', 'r_death_trap', 'w_cataclysm', 'r_rain_arrows', 'p_seraph_verdict', 'p_seraph_descent', 'p_heavens_verdict', 'p_valkyrie_avatar', 'p_akarats_wrath', 'a_death_trap',
-    ].includes(sid);
-
-    const isSummonOrHeavy = [
-      'm_hydra', 'm_ice_blades', 'm_lightning_spear', 'm_familiar', 'm_meteor', 'm_blizzard',
-      'raise_skeleton', 'blood_golem', 'wraith_army', 'bone_prison',
-      'execute_cleave', 'earth_stomp', 'shadow_clones', 'death_mark', 'black_hole',
-      'consecration', 'holy_aegis', 'venom_burst', 'lethal_fangs',
-    ].includes(sid);
-
-    const isDefensiveUtility = [
-      'm_flame_shield', 'm_ice_armor', 'm_teleport', 'm_frost_nova',
-      'n_blood_mist', 'n_bone_shield', 'decrepify', 'n_iron_maiden', 'n_corpse_tendrils',
-      'shadow_blitz', 'a_shadow_backstab', 'smoke_veil', 'a_blood_cloak', 'venom_burst', 'a_crimson_mist', 'a_garrote_bind', 'a_shadow_decoy_bomb', 'shadowstep', 'windwalk', 'r_smoke_decoy', 'r_dark_shroud', 'caltrops', 'r_razor_snare', 'r_poison_trap', 'r_smoke_grenade', 'frost_nova', 'w_iron_skin', 'warcry', 'w_challenging_shout', 'w_rallying_cry', 'w_leap_slam', 'w_chain_grasp', 'earth_stomp', 'bloodcharge', 'holy_aegis', 'p_redemption_prayer', 'shield_bash', 'p_sanctuary_ward', 'p_condemn_pull', 'p_falling_sword', 'p_crusader_charge',
-    ].includes(sid);
+    const _tier = classifySkillTier(sid, slotIdx);
+    const isBasicPrimer = _tier === 'primer';
+    const isUltimate = _tier === 'ultimate';
+    const isSummonOrHeavy = _tier === 'heavy';
+    const isDefensiveUtility = _tier === 'utility';
 
     // 鮮血系與狂戰血契生命消耗（高風險高報酬，不會自殺，最少保留 1 HP）
     let hpCostPct = 0;
@@ -1040,10 +1015,8 @@ export class BattleScene extends Phaser.Scene {
       if (lvl <= 0) return null;
       const stInfo = this.getStats();
       const plan = this.getSkillResourcePlan(sid, lvl, stInfo, slotIdx);
-      // V371：冷卻 ＝（基礎冷卻＋檔位加值）× 冷卻縮減；聖騎非起手技少加一點（它的魔力本來就最緊）
-      const cdCfg = BALANCE.cd?.addMs || {};
-      const add = (cdCfg[plan.tier] || 0) - (cid === 'paladin' && plan.tier !== 'primer' ? (BALANCE.cd?.paladinLess || 0) : 0);
-      const cd = Math.round((sk.cooldownMs + add) * (stInfo.cdrMult || 1));
+      // V371：冷卻 ＝（基礎冷卻＋檔位加值）× 冷卻縮減（公式見 logic/skillTier.js，介面顯示共用）
+      const cd = effectiveCooldownMs(sk.cooldownMs, plan.tier, cid, stInfo.cdrMult || 1, BALANCE.cd);
       return { id: sid, name: sk.name, cooldownMs: cd, level: lvl, effLevel: effSkillLevel(lvl), cid, mpCost: plan.mpCost, hpCostPct: plan.hpCostPct, tier: plan.tier };
     }
     if (slotIdx > 0) return null;
