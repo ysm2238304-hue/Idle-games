@@ -71,7 +71,7 @@ const [S, BASE] = process.argv.slice(2);
   check('主線完成：追蹤列不再顯示主線（只剩支線或收起）', !/新的刻度|站上去|賽勒斯/.test(await trk() || ''));
   await p.evaluate(() => window.__IDLE_STORY__.openJournal());
   const jr = await p.evaluate(() => ({ done: document.querySelectorAll('#story-journal .sj-q.done').length, h: [...document.querySelectorAll('#story-journal h3')].map((x) => x.textContent.slice(0, 18)) }));
-  check('日誌：12 個主線區塊＋11 個支線區塊＋世界之書', jr.h.length === 24 && jr.done >= 56, JSON.stringify(jr));
+  check('日誌：12 主線＋11 支線＋職業篇 1＋回聲 2＋世界之書', jr.h.length === 27 && jr.done >= 56, JSON.stringify(jr));
   await p.screenshot({ path: S + '/story2_journal.png' });
   check('頁面沒有錯誤', errs.length === 0, errs.slice(0, 4).join(' | '));
   console.log(out.join('\n')); console.log(fail ? `失敗 ${fail} 項` : '全部通過');
