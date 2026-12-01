@@ -45,7 +45,7 @@ function reward(i, n, titleName) {
   return r;
 }
 
-import { codexPct } from '../logic/codex.js?v=359';
+import { codexPct } from '../logic/codex.js?v=360';
 
 // 每個數列：{ cat, key, goals, names, desc(goal), val, titles: {索引: 稱號} }
 const SERIES = [
@@ -100,6 +100,11 @@ const SERIES = [
     names: ['完成首項', '十項達人', '五十項', '百項勤勞', '二百五十項', '五百項'], desc: (g) => `累計領取 ${g} 項每日／每週任務`, val: (s) => ps(s).questsClaimed || 0, titles: { 3: '勤勞冒險者' } },
   { cat: '每日任務', key: 'full', goals: [1, 7, 30, 100],
     names: ['全勤一日', '全勤一週', '全勤一月', '全勤百日'], desc: (g) => `累計 ${g} 次領取每日全勤獎勵`, val: (s) => ps(s).dailyFull || 0, titles: { 2: '月月不缺', 3: '百日不輟' } },
+  // V360 每日簽到：累計領取次數與歷史最長連續天數
+  { cat: '每日簽到', key: 'login_total', goals: [1, 7, 30, 100, 365],
+    names: ['初次簽到', '七日同行', '三十日相伴', '百日相守', '歲月守望'], desc: (g) => `累計簽到 ${g} 天`, val: (s) => (ps(s).login && ps(s).login.total) || 0, titles: { 3: '百日相守者', 4: '歲月守望者' } },
+  { cat: '每日簽到', key: 'login_streak', goals: [7, 30, 100, 365],
+    names: ['連簽七日', '連簽三十日', '連簽百日', '連簽一年'], desc: (g) => `連續簽到 ${g} 天（歷史最長）`, val: (s) => (ps(s).login && ps(s).login.best) || 0, titles: { 1: '月月簽到', 2: '風雨無阻', 3: '年年如一' } },
   // V342 圖鑑：每本 25／50／75／100%，滿冊有稱號（val = 完成百分比）
   { cat: '圖鑑收藏', key: 'cdx_monster', goals: [25, 50, 75, 100], names: ['怪物初識', '怪物通曉', '怪物專家', '怪物博士'], desc: (g) => `怪物圖鑑完成 ${g}%`, val: (s) => codexPct(s, 'monster'), titles: { 3: '怪物博士' } },
   { cat: '圖鑑收藏', key: 'cdx_gear', goals: [25, 50, 75, 100], names: ['裝備初識', '裝備通曉', '裝備專家', '鑑寶宗師'], desc: (g) => `裝備圖鑑完成 ${g}%`, val: (s) => codexPct(s, 'gear'), titles: { 3: '鑑寶宗師' } },

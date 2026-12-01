@@ -1,7 +1,8 @@
 // V340 階段 6.1／6.2：成長面板與每日／每週任務分頁（由 AchievementTowerModal 呼叫）
-import { growthReport, fmtDuration } from '../logic/growth.js?v=359';
-import { ensureQuests, questProgress, questDone } from '../logic/quests.js?v=359';
-import { QUEST_METRIC_LABEL, DAILY_SLOTS, WEEKLY_SLOTS, DAILY_BONUS, WEEKLY_BONUS } from '../data/questPool.js?v=359';
+import { growthReport, fmtDuration } from '../logic/growth.js?v=360';
+import { ensureQuests, questProgress, questDone } from '../logic/quests.js?v=360';
+import { QUEST_METRIC_LABEL, DAILY_SLOTS, WEEKLY_SLOTS, DAILY_BONUS, WEEKLY_BONUS } from '../data/questPool.js?v=360';
+import { renderLoginPanel } from './LoginRewardUI.js?v=360';
 
 const num = (n) => {
   n = Math.round(Number(n) || 0);
@@ -102,15 +103,16 @@ export function renderQuestsTab(body, st, h) {
         </div>
       </div>`;
   };
-  body.innerHTML = section('daily', '📅 每日任務', q.daily, DAILY_BONUS, `${q.dayKey} 換日`) + section('weekly', '🗓️ 每週任務', q.weekly, WEEKLY_BONUS, `${q.weekKey} 起一週`)
+  body.innerHTML = '<div id="login-slot" style="margin-bottom:14px;"></div>' + section('daily', '📅 每日任務', q.daily, DAILY_BONUS, `${q.dayKey} 換日`) + section('weekly', '🗓️ 每週任務', q.weekly, WEEKLY_BONUS, `${q.weekKey} 起一週`)
     + '<div style="font-size:11.5px;color:#94a3b8;line-height:1.7;">任務進度以建立當下的累計值為基準，在線與離線領取的擊殺、掉落都會累計。換日／換週以本地時間為準；已領取不會重複，系統時鐘往回調不會重置任務。</div>';
+  renderLoginPanel(body.querySelector('#login-slot'), st, { onClaim: h.onClaimLogin, rerender: h.rerender });
   body.querySelectorAll('[data-qclaim]').forEach((b) => { b.onclick = () => { const [kind, id] = b.dataset.qclaim.split(':'); h.onClaimQuest?.(kind, id); h.rerender?.(); }; });
   body.querySelectorAll('[data-qbonus]').forEach((b) => { b.onclick = () => { h.onClaimQuestBonus?.(b.dataset.qbonus); h.rerender?.(); }; });
 }
 
 // V342 階段 7.1：圖鑑分頁
-import { CODEX_BOOKS, codexCount, codexEntries } from '../logic/codex.js?v=359';
-import { ACHIEVEMENTS } from '../data/achievements.js?v=359';
+import { CODEX_BOOKS, codexCount, codexEntries } from '../logic/codex.js?v=360';
+import { ACHIEVEMENTS } from '../data/achievements.js?v=360';
 
 export function renderCodexTab(body, st, h) {
   const book = h.book || 'monster';
@@ -150,7 +152,7 @@ export function renderCodexTab(body, st, h) {
 }
 
 // V342 階段 7.4：外觀分頁（光環、名片外框、稱號顯示於名片）
-import { listCosmetics } from '../logic/cosmetics.js?v=359';
+import { listCosmetics } from '../logic/cosmetics.js?v=360';
 
 export function renderCosmeticTab(body, st, h) {
   const { auras, frames } = listCosmetics(st);
@@ -171,9 +173,9 @@ export function renderCosmeticTab(body, st, h) {
 }
 
 // V342 階段 7.2／7.3：週首領與限時挑戰分頁
-import { currentWeekly, canStartWeekly, canStartChallenge } from '../logic/instances.js?v=359';
-import { WEEKLY, CHALLENGES, CHALLENGE_REWARD } from '../data/instances.js?v=359';
-import { MYTHIC_UNIQUES } from '../data/items.js?v=359';
+import { currentWeekly, canStartWeekly, canStartChallenge } from '../logic/instances.js?v=360';
+import { WEEKLY, CHALLENGES, CHALLENGE_REWARD } from '../data/instances.js?v=360';
+import { MYTHIC_UNIQUES } from '../data/items.js?v=360';
 
 export function renderInstanceTab(body, st, h) {
   const cw = currentWeekly(st);

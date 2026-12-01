@@ -2,7 +2,15 @@
 const pw = require('playwright');
 const IGNORE = /Firebase SDK|GL Driver|ERR_FAILED|ERR_TUNNEL|gstatic|firebasejs|net::ERR|Failed to create WebGL|WebglAllowWindowsNativeGl/;
 // plaza=true：開機落在王都廣場（遊戲預設）；預設 false → 網址加 ?plaza=0，維持「依關卡章節進主城」，舊的章節主城測試不受影響
-async function boot({ S, BASE, seed, browser = 'chromium', viewport = { width: 1440, height: 900 }, startBattle = false, waitAfterStart = 9000, plaza = false }) {
+async function boot({ S, BASE, seed, browser = 'chromium', viewport = { width: 1440, height: 900 }, startBattle = false, waitAfterStart = 9000, plaza = false, fresh = false }) {
+  // V360：預設把「今天已簽到」「新手引導已結束」寫進種子存檔，免得簽到彈窗／引導對話框蓋住舊測試的點擊（簽到與引導自己的測試傳 fresh: true）
+  if (!fresh) {
+    const d = new Date(), pad = (n) => String(n).padStart(2, '0');
+    const ps = { ...(seed.playStats || {}) };
+    ps.login = { lastKey: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, streak: 1, best: 1, total: 1, graceAt: -1, done: {} };
+    ps.guide = { inited: true, finished: true, legacy: true, rewarded: true };
+    seed = { ...seed, playStats: ps };
+  }
   const b = await pw[browser].launch();
   const ctx = await b.newContext({ viewport });
   const p = await ctx.newPage();

@@ -1,9 +1,10 @@
 // 成就里程碑稱號 ＋ 無盡深淵爬塔限時副本介面模組 (v97)
-import { ACHIEVEMENTS } from '../data/achievements.js?v=359';
-import { renderGrowthTab, renderQuestsTab, renderCodexTab, renderCosmeticTab, renderInstanceTab } from './GrowthTabs.js?v=359';
+import { ACHIEVEMENTS } from '../data/achievements.js?v=360';
+import { renderGrowthTab, renderQuestsTab, renderCodexTab, renderCosmeticTab, renderInstanceTab } from './GrowthTabs.js?v=360';
+import { renderRankTab } from './RankTab.js?v=360';
 
 export class AchievementTowerModal {
-  constructor({ getState, getDps, onClaimAchievement, onClaimAllAchievements, onClaimQuest, onClaimQuestBonus, onEquipCosmetic, onStartInstance, onEquipTitle, onStartTower } = {}) {
+  constructor({ getState, getDps, onClaimAchievement, onClaimAllAchievements, onClaimQuest, onClaimQuestBonus, onClaimLogin, onEquipCosmetic, onStartInstance, onEquipTitle, onStartTower } = {}) {
     this.onStartInstance = onStartInstance;
     this.onEquipCosmetic = onEquipCosmetic;
     this.getState = getState;
@@ -11,6 +12,7 @@ export class AchievementTowerModal {
     this.onClaimAllAchievements = onClaimAllAchievements;
     this.onClaimQuest = onClaimQuest;
     this.onClaimQuestBonus = onClaimQuestBonus;
+    this.onClaimLogin = onClaimLogin;
     this.achCat = '';
     this.codexBook = 'monster';
     this.codexHide = false;
@@ -60,7 +62,7 @@ export class AchievementTowerModal {
 
     if (this.activeTab === 'growth') { renderGrowthTab(body, st, this.getDps ? this.getDps() : 0); return; }
     if (this.activeTab === 'quest') {
-      renderQuestsTab(body, st, { onClaimQuest: this.onClaimQuest, onClaimQuestBonus: this.onClaimQuestBonus, rerender: () => this.render() });
+      renderQuestsTab(body, st, { onClaimQuest: this.onClaimQuest, onClaimQuestBonus: this.onClaimQuestBonus, onClaimLogin: this.onClaimLogin, rerender: () => this.render() });
       return;
     }
     if (this.activeTab === 'codex') {
@@ -68,6 +70,7 @@ export class AchievementTowerModal {
       return;
     }
     if (this.activeTab === 'instance') { renderInstanceTab(body, st, { onStart: (k, id) => { if (this.onStartInstance?.(k, id)) this.close(); }, rerender: () => this.render() }); return; }
+    if (this.activeTab === 'rank') { renderRankTab(body, st, { rerender: () => this.render() }); return; }
     if (this.activeTab === 'cosmetic') { renderCosmeticTab(body, st, { onEquipCosmetic: this.onEquipCosmetic, rerender: () => this.render() }); return; }
     if (this.activeTab === 'tower') {
       const maxF = st.maxTowerFloor || 0;

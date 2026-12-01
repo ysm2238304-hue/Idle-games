@@ -24,6 +24,8 @@ export const FRAMES = [
   { id: 'frame_mythic', name: '神話收藏外框', css: '#fb7185', unlock: { ach: 'x_mythic_owned_7' }, hint: '集齊 32 種神話暗金', glow: true },
   { id: 'frame_codex',  name: '圖鑑達人外框', css: '#38bdf8', unlock: { ach: 'x_cdx_monster_3' }, hint: '怪物圖鑑 100%', glow: false },
   { id: 'frame_weekly', name: '週王討伐外框', css: '#22d3ee', unlock: { flag: 'weekly_any' }, hint: '擊敗任一週首領', glow: true },
+  { id: 'frame_login30',  name: '三十日簽到外框', css: '#fbbf24', unlock: { ach: 'x_login_streak_1' }, hint: '連續簽到 30 天', glow: true },
+  { id: 'frame_login100', name: '百日不輟外框', css: '#f97316', unlock: { ach: 'x_login_streak_2' }, hint: '連續簽到 100 天', glow: true },
   { id: 'frame_chal',   name: '試煉者外框',   css: '#4ade80', unlock: { flag: 'challenge_any' }, hint: '通關任一限時挑戰', glow: true },
 ];
 

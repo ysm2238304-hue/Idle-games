@@ -1,12 +1,15 @@
-import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=359';
-import { generateLoot } from './lootGen.js?v=359';
-import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=359';
-import { sanitizeGrowth } from './growth.js?v=359';
-import { sanitizeQuests } from './quests.js?v=359';
-import { sanitizeCodex } from './codex.js?v=359';
-import { sanitizeInstanceStats } from './instances.js?v=359';
-import { BALANCE } from '../data/balance.js?v=359';
-import { ensureRunes } from './runeSystem.js?v=359';
+import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=360';
+import { generateLoot } from './lootGen.js?v=360';
+import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=360';
+import { sanitizeGrowth } from './growth.js?v=360';
+import { sanitizeQuests } from './quests.js?v=360';
+import { sanitizeLogin } from './loginReward.js?v=360';
+import { sanitizeGuide } from './guide.js?v=360';
+import { sanitizeRecords } from './leaderboard.js?v=360';
+import { sanitizeCodex } from './codex.js?v=360';
+import { sanitizeInstanceStats } from './instances.js?v=360';
+import { BALANCE } from '../data/balance.js?v=360';
+import { ensureRunes } from './runeSystem.js?v=360';
 
 const SAVE_KEY = 'desk_diablo_idle_save_v1';
 
@@ -20,7 +23,7 @@ const DROP_RARITIES = ['common', 'magic', 'rare', 'legendary', 'set', 'mythic', 
 export function createPlayStats() {
   const drops = {};
   for (const r of DROP_RARITIES) drops[r] = 0;
-  return { firstPlayedAt: Date.now(), playMs: 0, offlineMs: 0, deaths: 0, bossKills: 0, bossesSinceMythic: 0, totalGold: 0, totalExp: 0, drops, mythicPity: 0, mythicTotal: 0, mythicGaps: [], gearDrops: 0, perfectAffixes: 0, perfectGear: 0, kills: 0, stageClears: 0, enhanceTries: 0, salvaged: 0, questsClaimed: 0, dailyFull: 0, growth: sanitizeGrowth(null), quests: sanitizeQuests(null), codex: sanitizeCodex(null), unlocks: {}, weeklyClears: 0, challengeClears: 0, ...sanitizeInstanceStats(null) };
+  return { firstPlayedAt: Date.now(), playMs: 0, offlineMs: 0, deaths: 0, bossKills: 0, bossesSinceMythic: 0, totalGold: 0, totalExp: 0, drops, mythicPity: 0, mythicTotal: 0, mythicGaps: [], gearDrops: 0, perfectAffixes: 0, perfectGear: 0, kills: 0, stageClears: 0, enhanceTries: 0, salvaged: 0, questsClaimed: 0, dailyFull: 0, growth: sanitizeGrowth(null), quests: sanitizeQuests(null), login: sanitizeLogin(null), guide: sanitizeGuide(null), records: sanitizeRecords(null), codex: sanitizeCodex(null), unlocks: {}, weeklyClears: 0, challengeClears: 0, ...sanitizeInstanceStats(null) };
 }
 
 export function sanitizePlayStats(ps) {
@@ -32,6 +35,9 @@ export function sanitizePlayStats(ps) {
   for (const k of ['playMs', 'offlineMs', 'deaths', 'bossKills', 'bossesSinceMythic', 'totalGold', 'totalExp', 'mythicPity', 'mythicTotal', 'gearDrops', 'perfectAffixes', 'perfectGear', 'kills', 'stageClears', 'enhanceTries', 'salvaged', 'questsClaimed', 'dailyFull', 'weeklyClears', 'challengeClears']) out[k] = num(src[k], 0);
   out.growth = sanitizeGrowth(src.growth);
   out.quests = sanitizeQuests(src.quests);
+  out.login = sanitizeLogin(src.login);
+  out.guide = sanitizeGuide(src.guide);
+  out.records = sanitizeRecords(src.records);
   out.codex = sanitizeCodex(src.codex);
   Object.assign(out, sanitizeInstanceStats(src));
   out.unlocks = {};

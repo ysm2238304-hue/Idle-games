@@ -1,9 +1,9 @@
 // V340 階段 6.2：每日（5 項）／每週（5 項）任務。帳號層級，存放在 playStats.quests。
 // 進度 = 目前累計值 − 建立任務當下的基準值（計數器只增不減）；在線與離線領取的擊殺／掉落都會累計進計數器。
-import { localDayKey, localWeekKey } from './growth.js?v=359';
-import { addRune } from './runeSystem.js?v=359';
-import { RUNE_IDS } from '../data/runes.js?v=359';
-import { DAILY_SLOTS, WEEKLY_SLOTS, DAILY_REWARD, DAILY_BONUS, WEEKLY_REWARD, WEEKLY_BONUS } from '../data/questPool.js?v=359';
+import { localDayKey, localWeekKey } from './growth.js?v=360';
+import { addRune } from './runeSystem.js?v=360';
+import { RUNE_IDS } from '../data/runes.js?v=360';
+import { DAILY_SLOTS, WEEKLY_SLOTS, DAILY_REWARD, DAILY_BONUS, WEEKLY_REWARD, WEEKLY_BONUS } from '../data/questPool.js?v=360';
 
 /** 各指標取值（playStats 計數器） */
 export const METRICS = {
@@ -74,7 +74,7 @@ export function questProgress(state, q) {
 
 export function questDone(state, q) { return questProgress(state, q) >= q.goal; }
 
-function giveReward(state, r, rng = Math.random) {
+export function giveReward(state, r, rng = Math.random) {
   const out = [];
   if (r.crystals) { state.soulCrystals = (state.soulCrystals || 0) + r.crystals; out.push(`🔮魂晶 ×${r.crystals}`); }
   if (r.protectStones) { state.protectStones = (state.protectStones || 0) + r.protectStones; out.push(`🛡️保護石 ×${r.protectStones}`); }

@@ -8,13 +8,14 @@
  * 5. modal_trainer 補回目前裝備技能與暴擊率顯示
  */
 
-import { NpcStageEngine } from './NpcStageEngine.js?v=359';
-import { ANNOUNCEMENTS, ANNOUNCE_TAG_COLORS } from '../data/announcements.js?v=359';
-import { PARTY_GOALS, goalLabel, buildListing, visibleListings, ageText, remainText, postCooldownLeft, PARTY_MAX_NOTE } from '../net/partyRules.js?v=359';
-import { RARITIES } from '../data/items.js?v=359';
-import { calcItemPower } from '../logic/lootGen.js?v=359';
-import { UniversalTooltip, resolveItemIconUniversal } from './UniversalTooltip.js?v=359';
-import { renderDeepBlacksmithHTML, bindDeepBlacksmithEvents, renderDeepAlchemyHTML, bindDeepAlchemyEvents, renderDeepMarketHTML, bindDeepMarketEvents } from './TownDeepPanels.js?v=359';
+import { NpcStageEngine } from './NpcStageEngine.js?v=360';
+import { ANNOUNCEMENTS, ANNOUNCE_TAG_COLORS } from '../data/announcements.js?v=360';
+import { renderRankTab } from './RankTab.js?v=360';
+import { PARTY_GOALS, goalLabel, buildListing, visibleListings, ageText, remainText, postCooldownLeft, PARTY_MAX_NOTE } from '../net/partyRules.js?v=360';
+import { RARITIES } from '../data/items.js?v=360';
+import { calcItemPower } from '../logic/lootGen.js?v=360';
+import { UniversalTooltip, resolveItemIconUniversal } from './UniversalTooltip.js?v=360';
+import { renderDeepBlacksmithHTML, bindDeepBlacksmithEvents, renderDeepAlchemyHTML, bindDeepAlchemyEvents, renderDeepMarketHTML, bindDeepMarketEvents } from './TownDeepPanels.js?v=360';
 
 let activeStageEngine = null;
 let activeDummyTimer = null;
@@ -332,6 +333,7 @@ function buildWorkspaceHtml(ui, action, data, ctx, deps, st, chIdx, chapter) {
       <div class="v223-tab-row" id="council-tabs">
         <button type="button" class="v223-tab-btn ${activeCouncilTab === 'notice' ? 'is-active' : ''}" data-council-tab="notice">📜 公告</button>
         <button type="button" class="v223-tab-btn ${activeCouncilTab === 'party' ? 'is-active' : ''}" data-council-tab="party">🤝 組隊布告欄</button>
+        <button type="button" class="v223-tab-btn ${activeCouncilTab === 'rank' ? 'is-active' : ''}" data-council-tab="rank">🏆 榜單</button>
       </div>
       <div id="council-body" style="margin-top:10px;max-height:430px;overflow-y:auto;padding-right:4px;"></div>
     `;
@@ -837,7 +839,9 @@ function bindCouncilEvents(bodyEl, ctx, say) {
 
   const show = () => {
     bodyEl.querySelectorAll('button[data-council-tab]').forEach((b) => b.classList.toggle('is-active', b.dataset.councilTab === activeCouncilTab));
-    if (activeCouncilTab === 'party') { buildPartySkeleton(); startParty(); updateParty(); } else { state.built = false; renderNotice(); }
+    if (activeCouncilTab === 'party') { buildPartySkeleton(); startParty(); updateParty(); }
+    else if (activeCouncilTab === 'rank') { state.built = false; const showRank = () => { if (!destroyed && activeCouncilTab === 'rank') renderRankTab(box, window.__IDLE_ARPG_BRIDGE__?.getState?.() || {}, { rerender: showRank }); }; showRank(); }
+    else { state.built = false; renderNotice(); }
   };
   bodyEl.querySelectorAll('button[data-council-tab]').forEach((b) => b.addEventListener('click', () => { activeCouncilTab = b.dataset.councilTab; show(); }));
   show();

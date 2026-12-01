@@ -1,0 +1,242 @@
+# 主線任務美術：清單與 Gemini 提示詞（規劃，尚未出圖）
+
+> 對應：`docs/mainline-worldview-plan.md`（人物與場景設定）、`docs/mainline-architecture.md`（用在哪裡）。
+> 風格：與全遊戲同一調性——**暗黑寫實、低調光、沒有黑描邊、沒有卡通平塗**（見 `docs/town-style-bible.md` 第零節）。
+> 格式沿用 `docs/plaza-prompts-ready.md`：每張一段可整段複製的英文提示詞，開頭兩段是**共用前言**，貼在每張提示詞最前面。
+
+## 0. 使用方法
+
+1. **每一張提示詞 = 〔共用前言 A 或 B 或 C〕＋〔該張專屬段落〕**。共用前言在第 1 節，複製貼上即可。
+2. **一定要附參考圖**（Gemini 才會抓到同一個畫風與同一個角色）：
+   - 立繪：附該角色既有的 NPC 原圖（`art/npc_raw/plaza/<角色>_front.png`、`art/npc_raw/chN/…`），提示詞裡寫「保持同樣的臉、服裝、配色」。
+   - 章節相關的圖：另附該章主城主圖 `assets/towns/new/chN/master.webp`（只學色盤與光線，不學構圖）。
+3. **綠幕**：立繪一律出在純綠背景（`#00FF00`），後處理用既有的 `key_out(…, 'green')` 去背（與 NPC 圖同一條線）。標題卡、揭露圖是全幅畫面，不去背。
+4. **同一章的圖一起出**（見證者、錨守揭露、標題卡），一次附同一組參考圖，色調才會一致。
+5. 出完圖放 `art/story/<檔名>.png`（原圖，不進遊戲）→ 轉 webp 放 `assets/story/`。**檔名固定**（程式用 key 找圖）。
+
+## 1. 共用前言（每張都要貼在最前面）
+
+### 前言 A：立繪（對話框頭像）
+```
+Use the attached image(s) as references. Image 1 shows this character's existing in-game look: KEEP the same face shape, hair, costume design, materials and color scheme, but repaint it as a detailed half-body portrait. The remaining images are STYLE references from the same game: copy only the painting style, lighting and material rendering, not their composition.
+
+Photographic-quality dark fantasy character portrait, painted like concept art of a dark realistic action RPG (Diablo IV, Path of Exile). It must NOT look like a cartoon, anime, chibi, vector illustration or mobile-game asset: NO black ink outlines, NO cel shading, NO smooth clean gradients; visible brush grain, skin pores, fabric weave, metal scratches, dirt and subtle color variation.
+Framing: half-body (head to waist), the character faces slightly to the right (three-quarter view), neutral standing pose, hands relaxed or holding one signature prop. 3:4 portrait aspect ratio, the head is in the upper third of the frame with a little space above it.
+Lighting: low-key. One warm key light from the upper left, a faint cool rim light from the right, deep soft shadows. Expression is restrained: dark fantasy characters rarely smile.
+Background: a perfectly flat solid chroma-key green (#00FF00) with no gradient, no shadow on the background, no floor line, no glow spilling onto it. Keep hair, cloth edges and props crisp against the green. No green anywhere on the character itself.
+No text, no letters, no UI, no watermark, no frame, no signature.
+```
+
+### 前言 B：全幅畫面（標題卡、首領揭露、地圖）
+```
+Use the attached image(s) as STYLE references from the same game: copy the painting style, color palette, lighting and material rendering, not the composition.
+
+Cinematic dark fantasy key art, painted like a screenshot-quality matte painting for a dark realistic action RPG (Diablo IV, Path of Exile). It must NOT look like a cartoon, anime, vector illustration, isometric asset sheet or mobile-game asset: NO black ink outlines, NO cel shading, NO flat color areas; visible brush grain, atmospheric haze, dirt, soot and subtle color variation.
+16:9 wide aspect ratio. Low-key lighting: overall dark (average brightness about 15 percent), with one strong motivated light source and a few small warm or colored accents; deep shadows, volumetric fog, drifting particles.
+Composition: a clear focal point in the center-left or center-right third, the rest of the image calm enough that a title can be placed over the lower third later. Leave the bottom 25 percent of the image visually quiet.
+No text, no letters, no numbers, no UI, no logo, no watermark, no frame, no border.
+```
+
+### 前言 C：UI 小圖（印章、圖示）
+```
+Dark fantasy game UI icon, painted in the style of a dark realistic action RPG (Diablo IV, Path of Exile): aged gold and dark iron, engraved details, slight wear and soot, soft inner shadow. NOT flat vector, NOT cartoon, NO black ink outline, NOT glossy plastic.
+Single object centered on a perfectly flat solid chroma-key green (#00FF00) background with no shadow on the background and no green on the object. Square 1:1, the object fills about 80 percent of the frame. No text, no letters, no numbers, no watermark.
+```
+
+---
+
+## 2. 優先序與清單
+
+| 級 | 內容 | 張數 | 何時需要 |
+|---|---|---|---|
+| **P0** | 引路人、議事官、艾拉的立繪；督軍揭露；序章與第 1 章標題卡 | 6 | M1（沒有它們功能也能上線，用 NPC 圖集裁切當備案） |
+| **P1** | 輪迴祭司、星門領航員立繪；各章見證者立繪（第 2～10 章）；各章錨守揭露（第 2～10 章）；賽勒斯兩版、終星揭露 | 2＋9＋9＋3 = 23 | 隨章節進度（M2、M3） |
+| **P2** | 章節標題卡（第 2～10 章、終章、回聲）；世界地圖；UI 套組（章節印章 10、任務圖示 4、日誌背景 1） | 11＋1＋15 = 27 | M2～M5 |
+| **P3** | 傳說碎片插圖 30 張（512×512） | 30 | M5 之後，可分批 |
+
+**檔名與尺寸**
+
+| 類 | 檔名 | 出圖尺寸 | 遊戲內尺寸 |
+|---|---|---|---|
+| 立繪 | `story_portrait_<npc>.png` | 768×1024（綠幕） | 對話框 160×220（縮小後仍清楚） |
+| 錨守揭露 | `story_reveal_ch<N>.png` | 1920×1080 | 全螢幕 |
+| 標題卡 | `story_card_<prologue｜chN｜finale｜echo>.png` | 1920×1080 | 全螢幕 |
+| 地圖 | `story_map_ring.png` | 2048×1280 | 日誌／世界之書背景 |
+| 印章 | `story_stamp_ch<N>.png` | 256×256（綠幕） | 64×64 |
+| 圖示 | `story_icon_<main｜class｜echo｜lore>.png` | 256×256（綠幕） | 32×32 |
+| 碎片 | `story_frag_<id>.png` | 512×512 | 120×120 縮圖 |
+
+---
+
+## 3. P0：M1 必要的六張
+
+### 3.1 引路人（`story_portrait_herald`）
+附圖：`art/npc_raw/plaza/herald_front.png`（Image 1）、`art/npc_raw/plaza/herald_side_ref.png`、`assets/towns/new/plaza/master.webp`（風格）
+```
+〔前言 A〕
+Character: "the Herald", a lean, weathered guide in his fifties who walks the royal plaza greeting newcomers. Keep exactly the costume and face of Image 1: a patched dark travelling coat, a leather satchel strap across the chest, a small hooded lantern hanging at his belt, a walking staff in his left hand. Greying hair tied back, short stubble, deep-set tired but kind eyes, a faint scar on the left cheek. Calm, steady expression, mouth closed, the look of someone who has seen many people leave and not come back.
+Color: muted brown-grey coat, worn leather, tarnished brass lantern with a small warm amber flame as the only bright accent.
+```
+
+### 3.2 議事官（`story_portrait_steward`）
+附圖：`art/npc_raw/plaza/steward_front.png`（Image 1）、`assets/towns/new/plaza/master.webp`
+```
+〔前言 A〕
+Character: "the Council Steward", the official voice of the Abyss Council Hall, a precise, formal man in his forties. Keep exactly the costume and face of Image 1. A long dark official robe with a high stiff collar and a silver ring-shaped badge of office, a ledger bound in black leather held against his chest with both hands, a quill tucked behind the ear. Neatly combed dark hair, clean-shaven, narrow sharp eyes, thin lips pressed in a polite, non-committal line. He looks calm and slightly too composed, as if reading from a script.
+Color: charcoal robe, cold silver badge, cream-coloured ledger pages, a faint cold violet-grey ambient tint.
+```
+
+### 3.3 艾拉·晨哨（`story_portrait_ella`，第 1 章見證者）
+附圖：`art/npc_raw/ch1/`（該章 guard 原圖，Image 1）、`assets/towns/new/ch1/master.webp`
+```
+〔前言 A〕
+Character: "Ella Dawnwatch", a young female sergeant, about twenty-two, the last officer still standing at a frontier outpost. Keep the armor design and color scheme of Image 1 (rough grey-brown steel, oak-brown leather, a moss-green tabard with a faded dawn-sun emblem). Short practical dark-brown hair cut unevenly, a bandage on her forehead, soot smudges on her cheek, tired alert eyes with dark circles, jaw set. She holds the strap of a battered round shield with both hands. Expression: exhausted determination, worried but refusing to show it.
+Color: amber accent only from a small ember glowing in a clay pot hung at her belt; everything else muted stone grey, oak brown, moss green.
+```
+
+### 3.4 邊境督軍勞倫·霍克：揭露圖（`story_reveal_ch1`）
+附圖：`assets/towns/new/ch1/master.webp`（風格與色盤）、現有第 1 章首領怪物圖（`assets/monsters/` 的 ch1_warlord，Image 1）
+```
+〔前言 B〕
+Scene: the final reveal of the corrupted frontier warlord Laurent Hawke, the first of ten Anchor Wardens. Image 1 is the in-game monster look: keep his armor and silhouette. He stands alone at the top of a ruined stone beacon tower at dusk before dawn, tall, in cracked rough-steel plate armor with a moss-green torn cloak, his body half-consumed by dark veined corruption crawling up his arms and neck, one eye glowing a dim amber like a dying ember. In his gauntlet he still grips the iron handle of the beacon brazier, which is cold and unlit. Cold grey-blue pre-dawn sky, the only warm light is a thin amber line on the horizon and a few dying embers drifting up. Below him, an empty frontier fortress and a dead wolf pack in the fog.
+Mood: tragic, not monstrous: a loyal soldier who burned himself out keeping a light alive for three hundred years. Subject placed center-right, empty quiet fog in the lower third.
+Palette: dawn amber #F59E0B only as accents, stone grey-brown #8B7B6B, oak brown #6B4A2B, moss green #5E7A3A, deep blue-grey sky.
+```
+
+### 3.5 標題卡：序章「環都的第一天」（`story_card_prologue`）
+附圖：`assets/towns/new/plaza/master.webp`
+```
+〔前言 B〕
+Scene: the royal plaza seen from its edge at night: a vast ring-shaped plaza of dark cobblestone, ten tall gates standing around the rim like teeth, small warm brazier lights around the buildings. The center of the plaza is a huge, completely empty round floor, bare dark stone with a single faint circular worn track in it, like an empty seat waiting for someone; it is the visual focus. A tiny lone figure with a lantern stands far away at the center-left edge, giving the scale. Storm-grey violet sky, low fog hugging the stones, a few embers. Quiet, expectant and slightly ominous.
+Palette: dark slate blue-grey stone, warm amber brazier points, cold violet-grey sky, a very faint pale glow in the empty center.
+```
+
+### 3.6 標題卡：第 1 章「曙光哨站堡壘」（`story_card_ch1`）
+附圖：`assets/towns/new/ch1/master.webp`
+```
+〔前言 B〕
+Scene: a frontier stone fortress on a grey moor just before dawn, seen from the approach road. A tall stone beacon tower rises at the right, its iron brazier cold and dark, a thin line of smoke still rising from it. Thick rough grey stone walls, oak-timber roofs, torn moss-green banners hanging motionless, a narrow muddy road with wolf tracks leading to a half-open gate. Faint amber on the horizon, the rest of the sky a cold grey-blue; fog on the ground, a few crows. Feels abandoned but not destroyed: as if everyone just stopped answering.
+Palette: stone grey-brown #8B7B6B, oak brown #6B4A2B, moss green #5E7A3A, a single thin dawn amber #F59E0B line.
+```
+
+---
+
+## 4. P1：常駐角色與各章人物
+
+> 每張＝前言 A（立繪）或 B（揭露）＋下面的專屬段落。附圖：該角色既有 NPC 原圖（若有）＋該章主圖。
+
+### 4.1 常駐角色（立繪，前言 A）
+
+**輪迴祭司**（`story_portrait_seer`；附 `art/npc_raw/plaza/seer_front.png`）
+```
+Character: "the Reincarnation Priest", an ageless figure in layered dark-violet ritual robes embroidered with worn gold hourglass motifs, a hood pushed back, a small obsidian ring hung at the chest. Pale smooth face with deep calm eyes and faint dark circles, shaved or very short hair, hands folded. His expression is gentle and quietly sorrowful, the look of someone who knows the price of every answer. Palette: deep violet #3B2A55, tarnished gold, bone white skin, a faint violet-white glow reflected in his eyes.
+```
+**星門領航員**（`story_portrait_navigator`；附 `art/npc_raw/plaza/navigator_front.png`）
+```
+Character: "the Star-Gate Navigator", a cheerful, sharp-eyed woman in her thirties in a practical dark travelling coat with brass buckles, a rolled star-chart and a small brass sextant on her belt, goggles pushed up into short windblown hair, a faint violet-white glow lighting one side of her face from an unseen portal. Confident half-smile (the only warm expression in the cast), eyebrows slightly raised, one hand resting on a chart tube. Palette: dark teal-grey coat, brass, violet-white portal light accents.
+```
+**空座王賽勒斯·曙環：影子版**（`story_portrait_cyrus_shadow`；無既有圖，不附 Image 1）
+```
+Character: "King Cyrus Dawnring", seen only as a silhouette: a tall crowned figure in a heavy long cloak, seen from the front, but his face and body are almost entirely a dark void with faint pale-gold outlines of an ancient ornate crown and cloak edges. Two faint pale-gold points of light where the eyes would be. A faint ring-shaped halo of dust floats behind his head. He stands very still, arms at his sides, as if waiting. Palette: near-black, pale ash gold, a hint of cold violet.
+(Note: on the green background this figure must stay dark with crisp pale-gold edges so that keying works.)
+```
+**空座王賽勒斯·曙環：揭露版**（`story_portrait_cyrus`；附上一張當 Image 1）
+```
+Same character and same crown and cloak as Image 1, but now revealed: an old, kind, extremely tired man in his sixties, face drawn, grey beard, deep lines, eyes warm and ancient and full of apology. The cloak is the same heavy dark cloak with a worn gold ring-shaped clasp. A faint pale-gold ring of light floats behind his head like a halo made of dust. Expression: gentle, regretful, the face of a man who has been waiting for three hundred years to say sorry. Palette: aged gold, ash grey, cream skin, deep shadow.
+```
+
+### 4.2 各章見證者（立繪，前言 A；各章附該章主圖與既有 NPC 原圖）
+
+| 章 | 檔名 | 角色專屬段落 |
+|---|---|---|
+| 2 | `story_portrait_chip` | "Chip", a goblin broker, about waist-high in the scene but drawn as a half-body portrait: green-grey leathery skin, huge ears with copper rings, one cracked monocle, a patched velvet waistcoat with a dozen pockets, a small cap with a glowing mushroom stuck on it, a crooked grin showing small sharp teeth, clever amused eyes. A ledger and a pair of tiny brass scales in his hands. Palette: deep brown-purple #2A1F2E, bioluminescent teal #34D399 glow on one side, copper-rust orange #C2763A. |
+| 3 | `story_portrait_mathilda` | "Sister Mathilda", a gentle nun in her fifties, the Night Watch's record-keeper: pale cold face, soft tired eyes, a dark indigo habit with a bone-white collar and a hood, a heavy ledger of names held open in both arms, a thin chain with a small bone charm. Voice-like softness in the expression, as if reading a list of the dead. Palette: midnight indigo #1B2340, cold bone white #D6DCE5, a faint ghostly blue flame #38BDF8 glow on the page. |
+| 4 | `story_portrait_bron` | "Bron Anvil", a dwarf forge-master: broad, short, heavily built, braided iron-grey beard with metal rings, scarred forearms, a soot-black leather apron over riveted dark plate, welding goggles pushed up on a bald head, a huge hammer resting on the shoulder. Few words, grim, direct stare. Palette: basalt black #1C1917, molten orange #F97316 glow on one side, brass #B45309, ash grey. |
+| 5 | `story_portrait_yvette` | "Yvette", a defected demon clerk: elegant female demon with small curved horns, dark crimson skin, a high-collared black-and-gold clerk's coat, round spectacles, hair in a tight bun, one hand holding a scroll sealed with black wax that is burning but never turns to ash. Tense, wary eyes, as if about to be caught. Palette: crimson #B91C3C, obsidian #0F0A14, gold trim #D4A017, magic purple #E879F9 glow from the scroll. |
+| 6 | `story_portrait_sigrid` | "Sigrid", a Norse-style shaman woman in her sixties: long white braided hair with small bone and ice charms, face painted with a pale blue stripe across the eyes, a heavy fur mantle over a deep-sea-blue wool dress, a carved staff topped with a small aurora-green crystal. Calm, singing-quiet expression, eyes looking slightly past the viewer. Palette: ice blue-white #E0F2FE, aurora green #34D399 glow, deep sea blue #0C4A6E, fur cream #D9C7A5. |
+| 7 | `story_portrait_aruwa` | "Aruwa", an old swamp-tribe shaman: weathered dark skin, white clay patterns on the face and arms, a headdress of feathers, reeds and tiny glowing green flies, a necklace of animal teeth and clay beads, a gnarled wooden staff wrapped in moss. Deep wise half-closed eyes, a faint knowing smile. Palette: moss green #2F7D3A, swamp dark green #1F4D3A, voodoo red clay #B45F3B accents, toxic glow #86EFAC. |
+| 8 | `story_portrait_aurora` | "Dr. Aurora", chief scholar of a floating sky-city: a wiry woman in her late thirties with wild windblown dark hair, brass goggles on her forehead, a long lab coat in storm-grey with copper wiring sewn into the sleeves, ink-stained fingers holding a glowing brass measuring dial, lightning arcs reflected in her wide, excited eyes. Mouth half open as if mid-sentence. Palette: white-gold marble #F5F1E6, brass #C9A227, sky blue #38BDF8, arc yellow #FACC15 highlights, slate #334155. |
+| 9 | `story_portrait_margaret` | "Mother Margaret", an abbess who looks forty but is a hundred and ten: pale flawless skin, tired ancient eyes, an ivory-and-wine-red habit with a gold ring pendant, a rosary of tiny rose-shaped beads, a faint dark-red stain at the cuffs, one hand holding a single dark red rose. Serene, kind, unsettling in her calm. Palette: ivory marble #F3EDE2, wine red #7F1D1D, rose pink #E8A0A8, gold #D4A94A. |
+| 10 | `story_portrait_neo` | "Neo", a stargazer in a long deep-indigo robe patterned with tiny silver constellations, a brass armillary sphere on a chain, silver-grey short hair, calm and intensely familiar face. **He must look like the Herald from Image 1 (same face, same scar on the left cheek, same eyes) but younger by about thirty years, cleaner, wearing star-robes instead of a travelling coat.** Warm, patient expression with a hint of old guilt. Palette: night indigo #0F0A2E, star-disc purple #7C3AED, gold #FDE047, star white. |
+
+### 4.3 各章錨守揭露圖（前言 B；附該章主圖＋該章首領怪物圖）
+
+> 統一構圖：**錨守本人是悲劇的中心**，周圍是他守護了三百年的東西；畫面下方 25% 留空放標題。
+
+| 章 | 檔名 | 場景專屬段落 |
+|---|---|---|
+| 2 | `story_reveal_ch2` | The goblin chieftain Gurugah Rustcopper on a throne made of stacked brass-bound ledgers and glowing crystal shards in a vast underground mushroom cavern market, huge crown of copper pipes, fat, tired, clutching a leaking sack of glowing soul-crystal shards. Teal bioluminescent river below, hundreds of tiny goblin stalls blurred in the background. Tragic-comic: the king of a market that never closes. Palette: brown-purple #2A1F2E, teal #34D399, mushroom purple #A855F7. |
+| 3 | `story_reveal_ch3` | The skeletal Night Watch captain Morris Longnight standing guard in an endless gothic cathedral crypt, tall bone armor with a long tattered indigo cloak, an enormous open ledger floating beside him with names slowly vanishing from its pages, ghostly blue flames in the sconces, a thousand empty candle stands. A lone sentinel who never sleeps. Palette: midnight indigo #1B2340, bone white #D6DCE5, ghost-blue flame #38BDF8. |
+| 4 | `story_reveal_ch4` | The fire spirit Kardan Moltencore, a towering efreet of black volcanic glass and molten orange cracks, chained into the heart of a colossal dwarven forge that is also a giant ring-shaped machine of gears, with an empty circular socket visible in the machine behind him. Lava rivers, glowing chains, sparks. Overloaded and straining, one hand reaching out of the chains. Palette: basalt black #1C1917, lava orange #F97316, rust red #9A3412, brass #B45309. |
+| 5 | `story_reveal_ch5` | The fallen archdemon Seresthia, elegant, tall, in a gown-like armor of black obsidian and gold, huge broken wings, seated on a ruined baroque blood-court throne beneath a cracked chandelier, holding a long scroll whose last line has been scratched out in black ink. Crimson light, floating embers, a faint violet glow from the scroll. Regal, proud, ashamed. Palette: crimson #B91C3C, obsidian #0F0A14, gold #D4A017, violet #E879F9. |
+| 6 | `story_reveal_ch6` | The frost giant Ur Frostcrown, frozen solid mid-stride inside a great pillar of blue ice at the heart of a Norse ice fortress, towering, bearded, a crown of icicles, hand raised in a gesture of "stop" toward the viewer. Green aurora ribbons pouring across a black-blue sky above, cracks of pale light running through the ice. Silent, protective, immense. Palette: ice blue-white #E0F2FE, aurora green #34D399, deep sea blue #0C4A6E. |
+| 7 | `story_reveal_ch7` | The nine-headed hydra matriarch Naga rising out of a glowing toxic swamp among giant tree-top stilt houses, nine long serpent necks each with a different calm expression, scales moss green with toxic bioluminescent veins, rope bridges and tribal lanterns in the canopy, fireflies. Ancient, maternal, overgrown. Palette: moss green #2F7D3A, swamp green #1F4D3A, toxic glow #86EFAC, clay red #B45F3B. |
+| 8 | `story_reveal_ch8` | The thunder titan Teska Thundercore, a colossal figure of white-gold marble and brass with a glowing lightning core in his chest, standing on the edge of a floating sky-city platform in a storm, arcs of lightning leaping between lightning rods, cloud sea far below. A tool that became a god and does not know how to stop. Palette: white-gold marble #F5F1E6, brass #C9A227, arc yellow #FACC15, storm slate #334155. |
+| 9 | `story_reveal_ch9` | The vampire lord Count Cyranos Rose, in a candlelit marble cloister at night, tall, pale, elegant, wearing an ivory-and-wine robe, standing beside a blood-red fountain, a single enormous black rose vine climbing the marble columns behind him, rose petals drifting. He looks directly at the viewer with tired, grateful, ancient eyes: a volunteer who stayed too long. Palette: ivory marble #F3EDE2, wine red #7F1D1D, rose pink #E8A0A8, gold candle light. |
+| 10 | `story_reveal_ch10` | "The Last Star": a colossal formless star-titan made of dark violet sky, drifting constellations and slow white-gold light, shaped vaguely like a seated giant around an enormous glowing orrery, its center a hungry black emptiness the exact shape of a circular seat. Tiny lone figure (the player's silhouette) standing at the bottom center. Awe and hunger, not evil. Palette: deep indigo #0F0A2E, star-disc purple #7C3AED, gold #FDE047, star white. |
+
+---
+
+## 5. P2：標題卡、地圖、UI 套組
+
+### 5.1 章節標題卡 2～10 章（前言 B；附該章主圖）
+每章同一格式：**該章主城的全景遠眺，黎明／黃昏／夜晚各有不同，焦點是「該章最特別的東西」，下方留白放章名**。
+
+| 章 | 檔名 | 焦點 |
+|---|---|---|
+| 2 | `story_card_ch2` | Vast underground mushroom cavern, a bioluminescent teal river, hundreds of tiny market lanterns and stalls, giant glowing mushroom caps like umbrellas, copper pipes and steam. |
+| 3 | `story_card_ch3` | An endless gothic cathedral graveyard under a pale moon, tall cold-blue candle flames, rows of weathered tombstones into fog, one lit window in the cathedral. |
+| 4 | `story_card_ch4` | A volcanic dwarven fortress carved into a basalt cliff, rivers of lava, giant chimneys and gears, one enormous ring-shaped machine with an empty socket glowing in the center. |
+| 5 | `story_card_ch5` | A baroque blood-court palace of black stone and gold, symmetrical crimson halls, crystal chandeliers, violet magic circles on the floor, towering red banners. |
+| 6 | `story_card_ch6` | A Norse longhouse village and an ice fortress under a green aurora in a black-blue polar night, smoke from chimneys, a frozen fjord. |
+| 7 | `story_card_ch7` | A swamp archipelago of stilt tree-houses connected by rope bridges, toxic glowing waterfalls, fireflies, mist, giant roots. |
+| 8 | `story_card_ch8` | A floating sky-city of white-gold marble and brass in a thunderstorm, lightning rods firing arcs, cloud sea below. |
+| 9 | `story_card_ch9` | A Renaissance marble monastery cloister at night, candles in every arch, stained glass light, a garden of dark red roses. |
+| 10 | `story_card_ch10` | A floating sanctuary shaped like a giant orrery in a violet-indigo starfield, golden rings turning, a circular empty seat in the center. |
+| 終章 | `story_card_finale` | The empty center of the royal plaza from the prologue card, but now a single pale-gold ring of light lies on the bare stone and the ten gates around the rim are all lit; the tiny lantern figure stands at the exact center. Quiet and sacred. |
+| 回聲 | `story_card_echo` | The same empty plaza center, translucent ghostly after-images of many different people standing in a circle looking inward, each faintly different in clothing and era, all fading. |
+
+### 5.2 世界地圖：十道錨門（`story_map_ring`；前言 B，不附章節圖，附 `assets/towns/new/plaza/master.webp`）
+```
+〔前言 B〕
+Scene: an old, stained parchment map in a dark fantasy style, top-down: a large perfect ring in the center (the royal plaza) with a completely empty circle in the middle, and ten gate markers evenly placed around the ring, each connected by a faint road to a small illustrated region outside the ring: 1 a stone outpost with a beacon tower, 2 an underground cave with mushrooms, 3 a gothic cathedral and graveyard, 4 a volcano forge, 5 a baroque red palace, 6 an ice fortress under aurora, 7 a swamp with stilt houses, 8 a floating sky-city, 9 a marble monastery with roses, 10 a star-shaped orrery. Ink and wash illustration on aged paper with burnt edges, tiny hand-drawn symbols, compass rose, no text labels at all, no letters, no numbers.
+Palette: aged parchment brown, dark iron-gall ink, a few small accents of each region's color (amber, teal, indigo, orange, crimson, ice blue, green, gold, rose, violet).
+```
+
+### 5.3 UI 套組（前言 C）
+| 檔名 | 提示詞專屬段落 |
+|---|---|
+| `story_stamp_ch1` … `story_stamp_ch10` | A round wax-seal stamp in aged gold on dark iron, with the engraved emblem of chapter N: 1 beacon tower, 2 mushroom, 3 bone cross and candle, 4 anvil and flame, 5 horned crown, 6 snowflake and aurora, 7 hydra head, 8 lightning bolt, 9 rose, 10 star. A ring border of fine engraved lines. (one prompt per chapter) |
+| `story_icon_main` | A gold-bordered dark iron shield with an engraved ring emblem and a small flame (main quest icon). |
+| `story_icon_class` | A crossed dagger and quill on a dark iron round plate with gold rim (class story icon). |
+| `story_icon_echo` | A translucent pale-gold ring with ripples spreading from it on a dark iron round plate (echo story icon). |
+| `story_icon_lore` | An open ancient book with a faint pale-gold glow on its pages, dark leather cover with gold corners (lore fragment icon). |
+| `story_journal_bg` | (前言 B 改直式 3:4) A dark, softly stained parchment texture with faint engraved gold ring watermark in the center and subtle burnt corners, very low contrast so text can be read on top, no text, no pictures, no border. |
+
+---
+
+## 6. P3：傳說碎片插圖（30 張，512×512，前言 B 改為 1:1）
+
+> 每章 3 片，**小插圖風格**：像舊書裡的銅版畫上色，單一物件或小場景，邊緣自然暈開（不要邊框），顏色克制。
+> 共用句（貼在每張專屬描述之前）：`Small dark fantasy book illustration, painted like an aged engraving with muted colors, 1:1 square, a single object or tiny scene centered, edges fading softly into dark parchment, no text, no border, no outlines on the main object.`
+
+| 章 | 碎片 | 圖 |
+|---|---|---|
+| 1 | 烽火的燃料／督軍的最後一份日誌／第一道錨門 | a cold iron beacon brazier with one tiny ember／a worn leather journal with a burnt edge／a stone gate with a faint ring etched into the arch |
+| 2 | 利息／黑市的規矩／哥布林的契約 | a small pile of glowing crystal shards in a goblin's palm／a brass scale weighing a glowing shard against a coin／a rolled contract sealed with a copper stamp |
+| 3 | 名冊／長夜／不眠者的誓言 | an open ledger of names with one blank last line／a lit candle among thousands of unlit candles／a skeletal hand holding a candle |
+| 4 | 設計圖／熔心／插槽 | a blueprint of a large ring with ten nodes and an empty center／a glowing molten core in chains／an empty circular socket in a machine |
+| 5 | 契約／塗掉的一頁／十一 | a black-wax-sealed scroll burning without ash／a page with one line scratched out in ink／a single drop of blood forming the number eleven |
+| 6 | 極光／凍結的守夜／學你走路 | aurora ribbons above a frozen fjord／a giant figure frozen in ice with a raised hand／a line of footprints in snow that stops at a black crack |
+| 7 | 借貸／九個頭／死亡的位置 | a clay bowl holding glowing green water and a tally of notches／nine serpent heads rising from dark water／a marked empty spot on a swamp altar |
+| 8 | 刻度／神與工具／加固的代價 | a brass dial with many ticks and one needle at zero／a titan statue with a lightning bolt in its chest and tools at its feet／a tightening iron ring with a hairline crack |
+| 9 | 血薔薇／教育／最後的志願者 | a dark red rose growing from a white marble stone／rows of children's small white habits hanging in a cloister／an open stone doorway with a single candle |
+| 10 | 星象儀／第一位歸來者／十一 | an armillary sphere with a missing ring／a lantern and a walking staff leaning on an empty throne／a ring with eleven marks, the last one glowing |
+
+---
+
+## 7. 出圖後的檢查清單（我會用工具做的部分）
+1. 立繪：去綠幕（`key_out`）→ 檢查邊緣白邊（`white_fringe`）→ 縮到 384×512 與 160×220 兩個尺寸 → 打包成 `atlas_story_portraits`（單一圖集，一次載入）。
+2. 全幅圖：轉 webp（q=85）、1920×1080；標題卡下 25% 的亮度檢查（文字可讀）。
+3. 風格：用 `tools/town/style_check.py` 的亮度、平坦區塊、飽和度門檻抽查（立繪另設門檻）。
+4. 命名與路徑：放進 `assets/story/`，由 `src/data/story/npcs.js` 與各章資料引用；缺圖時程式走備案（NPC 圖集裁切／純色卡）。

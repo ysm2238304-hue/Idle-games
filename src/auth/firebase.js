@@ -502,3 +502,87 @@ export async function subscribePartyBoard(onList, onError) {
     return () => {};
   }
 }
+
+// ===================== V360: 榜單（Firestore lb_<board>/<uid>；規則見 tools/qa/fbemu/firestore.rules.proposed） =====================
+// 每個榜一個集合、文件 id = 自己的 uid（每人每榜一筆）。只送「個人最佳」；規則限制只增不減、成長速度與上限（軟防作弊）。
+// 站長可在 lb_ban 集合新增一筆文件（id = 作弊者 uid）：規則擋寫入，客戶端也不顯示。
+const LB_IDS = ['tower', 'tier', 'level', 'rebirth', 'mythic'];
+let lbDisabled = false;
+
+export function leaderboardState() { return { disabled: lbDisabled, signedIn: !!currentUser?.uid, uid: currentUser?.uid || null }; }
+
+const lbDenied = (e) => e?.code === 'permission-denied' || String(e?.message || '').includes('permissions');
+
+/** 送出（或更新）自己在某個榜的最佳值 */
+export async function publishLeaderboardValue(board, value, profile = {}) {
+  if (!LB_IDS.includes(board)) return { ok: false, reason: 'bad-board' };
+  if (lbDisabled) return { ok: false, reason: 'permission-denied' };
+  if (!currentUser?.uid) return { ok: false, reason: 'guest' };
+  const ctx = await ensureFirebase();
+  if (!ctx) return { ok: false, reason: 'no-firebase' };
+  try {
+    const { doc, setDoc, serverTimestamp } = ctx.fsMod;
+    await setDoc(doc(ctx.db, 'lb_' + board, currentUser.uid), {
+      uid: currentUser.uid,
+      name: String(profile.name || '冒險者').slice(0, 18),
+      classId: String(profile.classId || 'warrior').slice(0, 12),
+      level: Math.max(1, Math.min(400, Math.floor(Number(profile.level) || 1))),
+      value: Math.floor(Number(value) || 0),
+      updatedAt: serverTimestamp(),
+    });
+    return { ok: true };
+  } catch (e) {
+    if (lbDenied(e)) {
+      // 規則還沒開通、或這筆被規則擋掉（暴衝／倒退／太頻繁）：只有「集合整個不存在規則」才停用；其餘回報原因給呼叫端
+      return { ok: false, reason: 'permission-denied' };
+    }
+    return { ok: false, reason: String(e?.message || 'error') };
+  }
+}
+
+/** 讀某個榜前 n 名。回傳 { ok, list:[{uid,name,classId,level,value,updatedAtMs}], bans:[uid] } */
+export async function fetchLeaderboard(board, n = 50) {
+  if (!LB_IDS.includes(board)) return { ok: false, reason: 'bad-board' };
+  if (!currentUser?.uid) return { ok: false, reason: 'guest' };
+  const ctx = await ensureFirebase();
+  if (!ctx) return { ok: false, reason: 'no-firebase' };
+  try {
+    const { collection, query, orderBy, limit, getDocs } = ctx.fsMod;
+    const snap = await getDocs(query(collection(ctx.db, 'lb_' + board), orderBy('value', 'desc'), limit(Math.max(1, Math.min(100, n)))));
+    const list = [];
+    snap.forEach((d) => {
+      const v = d.data();
+      if (!v) return;
+      list.push({ uid: String(v.uid || d.id), name: String(v.name || '冒險者'), classId: String(v.classId || 'warrior'), level: Number(v.level) || 1, value: Number(v.value) || 0, updatedAtMs: v.updatedAt?.toMillis ? v.updatedAt.toMillis() : 0 });
+    });
+    let bans = [];
+    try { const bs = await getDocs(collection(ctx.db, 'lb_ban')); bs.forEach((d) => bans.push(d.id)); } catch { bans = []; }
+    return { ok: true, list, bans };
+  } catch (e) {
+    if (lbDenied(e)) { lbDisabled = true; return { ok: false, reason: 'permission-denied' }; }
+    return { ok: false, reason: String(e?.message || 'error') };
+  }
+}
+
+/** 自己在某榜的名次（比我高分的人數 + 1）；失敗回 null */
+export async function fetchMyRank(board, value) {
+  if (!LB_IDS.includes(board) || !currentUser?.uid) return null;
+  const ctx = await ensureFirebase();
+  if (!ctx) return null;
+  try {
+    const { collection, query, where, getCountFromServer } = ctx.fsMod;
+    const snap = await getCountFromServer(query(collection(ctx.db, 'lb_' + board), where('value', '>', Number(value) || 0)));
+    return (snap.data().count || 0) + 1;
+  } catch { return null; }
+}
+
+/** 刪掉自己在所有榜單上的紀錄（退出榜單） */
+export async function removeMyLeaderboard() {
+  if (!currentUser?.uid) return { ok: false, reason: 'guest' };
+  const ctx = await ensureFirebase();
+  if (!ctx) return { ok: false, reason: 'no-firebase' };
+  let fail = 0;
+  const { doc, deleteDoc } = ctx.fsMod;
+  for (const b of LB_IDS) { try { await deleteDoc(doc(ctx.db, 'lb_' + b, currentUser.uid)); } catch { fail++; } }
+  return { ok: fail === 0, failed: fail };
+}

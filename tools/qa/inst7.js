@@ -16,7 +16,7 @@ let __out = null;
   // ---- 分頁 ----
   await p.keyboard.press('KeyJ'); await W(700);
   const tabs = await p.evaluate(() => [...document.querySelectorAll('.acht-tab-btn')].map((x) => x.dataset.achtab));
-  rec('成就視窗有 7 個分頁', JSON.stringify(tabs) === '["ach","quest","growth","codex","cosmetic","instance","tower"]', JSON.stringify(tabs));
+  rec('成就視窗有 8 個分頁（含 V360 榜單）', JSON.stringify(tabs) === '["ach","quest","growth","codex","cosmetic","instance","rank","tower"]', JSON.stringify(tabs));
 
   // ---- 圖鑑 ----
   await openTab('codex');

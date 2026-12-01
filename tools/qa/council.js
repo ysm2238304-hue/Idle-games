@@ -14,7 +14,7 @@ const [S, BASE, SEEDF, SHOTS] = process.argv.slice(2);
   await p.waitForTimeout(1200);
   const m1 = await p.evaluate(() => { const m = document.getElementById('modal-town-facility'); return { open: m && !m.classList.contains('hidden'), title: document.getElementById('town-modal-title')?.textContent.trim(), cards: document.querySelectorAll('#council-body .npc-card').length, tabs: [...document.querySelectorAll('button[data-council-tab]')].map((b) => b.textContent.trim()), firstTitle: document.querySelector('#council-body .npc-card-title')?.textContent.trim(), npc: document.querySelector('.npc-nameplate strong')?.textContent }; });
   check('點議事廳 → 視窗開啟，標題是議事廳', m1.open && /議事廳/.test(m1.title || ''), JSON.stringify({ title: m1.title, npc: m1.npc }));
-  check('公告頁有 5 則公告、兩個頁籤', m1.cards === 5 && m1.tabs.length === 2, JSON.stringify({ cards: m1.cards, tabs: m1.tabs, first: m1.firstTitle }));
+  check('公告頁有 6 則公告、三個頁籤（公告／組隊／榜單）', m1.cards === 6 && m1.tabs.length === 3, JSON.stringify({ cards: m1.cards, tabs: m1.tabs, first: m1.firstTitle }));
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/council_notice.png` });
   await p.click('button[data-council-tab="party"]');
   await p.waitForTimeout(1500);
@@ -29,7 +29,7 @@ const [S, BASE, SEEDF, SHOTS] = process.argv.slice(2);
   await p.click('button[data-council-tab="notice"]');
   await p.waitForTimeout(400);
   const m3 = await p.evaluate(() => document.querySelectorAll('#council-body .npc-card').length);
-  check('切回公告頁', m3 === 5, String(m3));
+  check('切回公告頁', m3 === 6, String(m3));
   // 星星標記不該被視窗吃掉、關閉視窗不拋錯
   await p.click('#btn-close-town-modal', { force: true }).catch(() => {});
   await p.waitForTimeout(500);

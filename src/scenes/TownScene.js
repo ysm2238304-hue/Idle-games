@@ -1,30 +1,31 @@
-import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=359';
-import { CameraZoomHelper } from './CameraZoomHelper.js?v=359';
-import { TOWN_CH1 } from '../data/towns/ch1.js?v=359';
-import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=359';
-import { npcGaitStep } from '../town/npcGait.js?v=359';
-import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=359';
-import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=359';
-import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=359';
-import { TOWN_CH2 } from '../data/towns/ch2.js?v=359';
-import { TOWN_CH3 } from '../data/towns/ch3.js?v=359';
-import { TOWN_CH4 } from '../data/towns/ch4.js?v=359';
-import { TOWN_CH5 } from '../data/towns/ch5.js?v=359';
-import { TOWN_CH6 } from '../data/towns/ch6.js?v=359';
-import { TOWN_CH7 } from '../data/towns/ch7.js?v=359';
-import { TOWN_CH8 } from '../data/towns/ch8.js?v=359';
-import { TOWN_CH9 } from '../data/towns/ch9.js?v=359';
-import { TOWN_CH10 } from '../data/towns/ch10.js?v=359';
-import { TOWN_PLAZA } from '../data/towns/plaza.js?v=359';
-import { TileGround } from '../town/TileGround.js?v=359';
-import { SelfMarker } from '../town/SelfMarker.js?v=359';
-import { formatNum } from '../logic/statCalc.js?v=359';
-import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=359';
-import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=359';
-import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=359';
-import { buildCollision, validateLayout } from '../logic/townLayout.js?v=359';
-import { TownDebug } from '../town/TownDebug.js?v=359';
-import { PET_CATALOG, getPetDef, getPetRarityMeta } from '../data/pets.js?v=359';
+import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=360';
+import { CameraZoomHelper } from './CameraZoomHelper.js?v=360';
+import { TOWN_CH1 } from '../data/towns/ch1.js?v=360';
+import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=360';
+import { npcGaitStep } from '../town/npcGait.js?v=360';
+import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=360';
+import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=360';
+import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=360';
+import { TOWN_CH2 } from '../data/towns/ch2.js?v=360';
+import { TOWN_CH3 } from '../data/towns/ch3.js?v=360';
+import { TOWN_CH4 } from '../data/towns/ch4.js?v=360';
+import { TOWN_CH5 } from '../data/towns/ch5.js?v=360';
+import { TOWN_CH6 } from '../data/towns/ch6.js?v=360';
+import { TOWN_CH7 } from '../data/towns/ch7.js?v=360';
+import { TOWN_CH8 } from '../data/towns/ch8.js?v=360';
+import { TOWN_CH9 } from '../data/towns/ch9.js?v=360';
+import { TOWN_CH10 } from '../data/towns/ch10.js?v=360';
+import { TOWN_PLAZA } from '../data/towns/plaza.js?v=360';
+import { TileGround } from '../town/TileGround.js?v=360';
+import { SelfMarker } from '../town/SelfMarker.js?v=360';
+import { GuideBeacon } from '../town/GuideBeacon.js?v=360';
+import { formatNum } from '../logic/statCalc.js?v=360';
+import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=360';
+import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=360';
+import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=360';
+import { buildCollision, validateLayout } from '../logic/townLayout.js?v=360';
+import { TownDebug } from '../town/TownDebug.js?v=360';
+import { PET_CATALOG, getPetDef, getPetRarityMeta } from '../data/pets.js?v=360';
 
 const TOWN_REGISTRY = {
   0: TOWN_CH1,
@@ -84,6 +85,7 @@ export class TownScene extends Phaser.Scene {
     this._bldClick = null;
     this._tileGround?.destroy(); this._tileGround = null;
     this.selfMarker?.destroy(); this.selfMarker = null;
+    this._guideBeacon?.destroy(); this._guideBeacon = null;
   }
 
   _initLayoutMode() {
@@ -314,6 +316,11 @@ export class TownScene extends Phaser.Scene {
     const killMarker = () => { this.selfMarker?.destroy(); this.selfMarker = null; };
     this.events.once('shutdown', killMarker);
     this.events.once('destroy', killMarker);
+    // V360：新手引導／下一步的「自動巡路」光圈與路線
+    this._guideBeacon = new GuideBeacon(this);
+    const killGuide = () => { this._guideBeacon?.destroy(); this._guideBeacon = null; };
+    this.events.once('shutdown', killGuide);
+    this.events.once('destroy', killGuide);
     this.mpSync?.start();
     this.cameras.main.startFollow(this.hero, true, 0.14, 0.14);
     // v278: 全場景通用滑鼠滾輪縮放引擎（0.55x 全景俯瞰 ↔ 1.45x 近距細看，按 [0] 重置）
@@ -696,6 +703,39 @@ export class TownScene extends Phaser.Scene {
     }
   }
 
+  // ===== V360：引導用自動巡路 =====
+  /** 這個場景裡「功能是 fn」的設施／NPC（離英雄最近的一個；上鎖的章節門不算） */
+  guideFind(fn) {
+    if (!this.hero || !this.interactables) return null;
+    let best = null, bd = Infinity;
+    for (const o of this.interactables) {
+      if (o.action !== fn || o.locked) continue;
+      const d = Math.hypot(o.x - this.hero.x, o.y - this.hero.y);
+      if (d < bd) { bd = d; best = o; }
+    }
+    return best;
+  }
+
+  /** 在目標上畫光圈與路線（不移動英雄）。fn＝設施功能；回傳是否找到 */
+  guideShow(fn, label = '') {
+    const o = this.guideFind(fn);
+    if (!o) { this._guideBeacon?.clear(); return false; }
+    this._guideBeacon?.setTarget(o, label || o.title);
+    return true;
+  }
+
+  guideClear() { this._guideBeacon?.clear(); }
+
+  /** 自動巡路：英雄沿 A* 路線走到設施門口並自動開啟（與滑鼠點設施相同） */
+  guideWalkTo(fn) {
+    const o = this.guideFind(fn);
+    if (!o || !this.hero) return false;
+    this._setMoveTarget(o.x, o.y + 38, o);
+    const ring = this.add.image(o.x, o.y + 34, 'fx_glow').setTint(0xfacc15).setScale(0.45).setAlpha(0.9).setDepth(4200);
+    this.tweens.add({ targets: ring, scale: 1.1, alpha: 0, duration: 500, onComplete: () => ring.destroy() });
+    return true;
+  }
+
   navigateToWorldPoint(wx, wy) {
     if (!this.hero || !this.townData) return;
     let clickedObj = null;
@@ -905,6 +945,7 @@ export class TownScene extends Phaser.Scene {
     }
 
     this.selfMarker?.update(this.hero, time);
+    this._guideBeacon?.update(time);
     this.updateHeroAnim(vx, vy, time);
     if (this.petBuddy && this.hero) {
       const st = this.callbacks?.getState?.();
