@@ -6,7 +6,7 @@ import os, glob
 from PIL import Image
 R = os.path.join(os.path.dirname(__file__), '..', '..')
 A, O = os.path.join(R, 'art', 'story'), os.path.join(R, 'assets', 'story')
-RENAME = {'sigvar': 'sigva', 'aruwa': 'aruva'}
+RENAME = {'sigvar': 'sigva', 'aruwa': 'aruva', 'mathilda': 'matilda'}
 def pack(src, dst, size, q=82):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     im = Image.open(src); im = im.convert('RGBA' if im.mode == 'RGBA' else 'RGB'); im = im.resize(size, Image.LANCZOS)
@@ -21,6 +21,10 @@ for f in glob.glob(f'{A}/fragments/story_frag_*.png'):
     pack(f, f'{O}/fragments/{os.path.basename(f)[len("story_frag_"):-4]}.webp', (256, 256), 80); n += 1
 for f in glob.glob(f'{A}/ui/story_stamp_*.png') + glob.glob(f'{A}/ui/story_icon_*.png'):
     pack(f, f'{O}/ui/{os.path.basename(f)[len("story_"):-4]}.webp', (128, 128), 85); n += 1
+for f in glob.glob(f'{A}/cosmetics/cos_aura_*.png'):
+    pack(f, f'{O}/cosmetics/{os.path.basename(f)[len("cos_"):-4]}.webp', (512, 192), 85); n += 1
+for f in glob.glob(f'{A}/cosmetics/cos_frame_*.png'):
+    pack(f, f'{O}/cosmetics/{os.path.basename(f)[len("cos_"):-4]}.webp', (256, 256), 85); n += 1
 if os.path.exists(f'{A}/ui/story_journal_bg.png'): pack(f'{A}/ui/story_journal_bg.png', f'{O}/ui/journal_bg.webp', (512, 683), 75); n += 1
 if os.path.exists(f'{A}/map/story_map_ring.png'): pack(f'{A}/map/story_map_ring.png', f'{O}/map/ring.webp', (1280, 800), 75); n += 1
 print('packed', n)

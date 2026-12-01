@@ -61,12 +61,18 @@ for (const [k, n] of Object.entries(N.STORY_NPCS)) {
 }
 // 美術清單（V368）：art.js 列出的圖都必須存在於 assets/story；立繪欄位指向的檔案也要存在
 {
-  const A = await import(`${R}/src/data/story/art.js?v=369`);
+  const A = await import(`${R}/src/data/story/art.js?v=370`);
   const chk = (kind, id, ext = 'webp') => { if (!fs.existsSync(`${R}/assets/story/${kind}/${id}.${ext}`)) e(`art.js: assets/story/${kind}/${id}.${ext} 不存在`); };
   A.ART.cards.forEach((i) => chk('cards', i)); A.ART.reveals.forEach((i) => chk('reveals', i)); A.ART.frags.forEach((i) => chk('fragments', i));
+  (A.ART.elems || []).forEach((i) => chk('ui', `icon_elem_${i}`));
   A.ART.stamps.forEach((i) => chk('ui', `stamp_${i}`)); A.ART.icons.forEach((i) => chk('ui', `icon_${i}`));
   const missingCards = ['prologue', 'ch1'].filter((i) => !A.ART.cards.includes(i)), missingReveal = ['ch1'].filter((i) => !A.ART.reveals.includes(i));
   if (missingCards.length || missingReveal.length) w(`尚未提供：標題卡 ${missingCards.join('、') || '—'}；揭露圖 ${missingReveal.join('、') || '—'}`);
+}
+// 外觀圖（cosmetics.js 的 img 欄位）必須存在
+{
+  const Cz = await import(`${R}/src/data/cosmetics.js?v=370`);
+  for (const c of [...Cz.AURAS, ...Cz.FRAMES]) if (c.img && !fs.existsSync(`${R}/${c.img.replace('./', '').split('?')[0]}`)) e(`外觀 ${c.id}: 圖 ${c.img} 不存在`);
 }
 // 支線規則：不給魂晶與符文；粉塵 ≤1500、保護石 ≤2、精華 ≤60
 for (const q of D.QUESTS.filter((x) => x.kind === 'side')) { const r = q.reward || {}; if (r.crystals || r.runeTier) e(`${q.id}: 支線不能給魂晶／符文`); if ((r.dust || 0) > 1500 || (r.protectStones || 0) > 2 || (r.petEssence || 0) > 60) e(`${q.id}: 支線獎勵超過上限`); }

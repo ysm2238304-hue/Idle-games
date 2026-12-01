@@ -22,8 +22,8 @@ export const CH11 = {
       { sp: 'sys', t: '遠處，有人在數數。一個一個，從第一位開始。' },
     ] },
     d_m11_2_s: { lines: [
-      { sp: 'cyrus', t: '環需要一個坐在座位上的人。不死，卻必須永遠被記住。' },
-      { sp: 'cyrus', t: '三百年前我選了自己。後來，我選了你。' },
+      { sp: 'cyrus', pose: 'shadow', t: '環需要一個坐在座位上的人。不死，卻必須永遠被記住。' },
+      { sp: 'cyrus', pose: 'shadow', t: '三百年前我選了自己。後來，我選了你。' },
       { sp: 'cyrus', t: '{name}，你要坐下嗎？' },
     ], choices: [{ t: '接受', flag: 'ch11_accept' }, { t: '拒絕', flag: 'ch11_refuse' }] },
     d_m11_2_d: { lines: [

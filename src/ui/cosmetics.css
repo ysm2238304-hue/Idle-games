@@ -9,3 +9,7 @@
 .cos-card.on { border-color: #f59e0b; }
 .cos-card.locked { opacity: 0.55; }
 .cos-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 5px; }
+
+/* V370：專屬外框圖（有 data-frame-img 時蓋在頭像上，中央留空） */
+#hud-top-left .hero-avatar-ring[data-frame-img] { position: relative; box-shadow: none; border-color: transparent !important; }
+#hud-top-left .hero-avatar-ring[data-frame-img]::after { content: ''; position: absolute; inset: -3px; background: var(--frame-img) center / 100% 100% no-repeat; pointer-events: none; }
