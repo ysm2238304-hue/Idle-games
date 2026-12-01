@@ -9,6 +9,7 @@ const fs = require('fs');
   const seed = JSON.parse(fs.readFileSync(SEEDF, 'utf8'));
   const { b, p, errs } = await boot({ S, BASE, seed, plaza: true, startBattle: false, waitAfterStart: 7000, viewport: { width: 1000, height: 600 } });
   await p.waitForTimeout(2500);
+  await p.evaluate(() => { try { const g = window.__IDLE_ARPG_BRIDGE__.getState(); g.playStats.story.queue = []; window.__IDLE_STORY__.close(); document.getElementById('story-tracker')?.classList.add('hidden'); } catch (e) {} });   // 劇情對白會蓋住畫面，先關掉
   const pts = await p.evaluate((N) => {
     const sc = window.__G.scene.getScenes(true).find((s) => s.scene.key === 'TownScene');
     const g = sc.nav, W = g.cols, H = g.rows, d = g.data;
@@ -41,7 +42,7 @@ const fs = require('fs');
   const rec = []; let bad = 0;
   for (let i = 0; i < pts.pts.length; i++) {
     const q = pts.pts[i];
-    const r = await p.evaluate((q) => { const sc = window.__G.scene.getScenes(true).find((s) => s.scene.key === 'TownScene'); sc.hero.setPosition(q.x, q.y); sc.cameras.main.centerOn(q.x, q.y); return { stand: sc._heroCanStand(q.x, q.y) }; }, q);
+    const r = await p.evaluate((q) => { const sc = window.__G.scene.getScenes(true).find((s) => s.scene.key === 'TownScene'); sc.hero.setPosition(q.x, q.y); sc.cameras.main.centerOn(q.x, q.y); try { const g = window.__IDLE_ARPG_BRIDGE__.getState(); if (g.playStats.story.queue.length) { g.playStats.story.queue = []; window.__IDLE_STORY__.close(); } } catch (e) {} return { stand: sc._heroCanStand(q.x, q.y) }; }, q);
     await p.waitForTimeout(450);
     await p.screenshot({ path: `${S}/edge/${String(i).padStart(2, '0')}.png` });
     rec.push({ i, ...q, ...r }); if (!r.stand) bad++;
