@@ -1,31 +1,31 @@
-import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=360';
-import { CameraZoomHelper } from './CameraZoomHelper.js?v=360';
-import { TOWN_CH1 } from '../data/towns/ch1.js?v=360';
-import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=360';
-import { npcGaitStep } from '../town/npcGait.js?v=360';
-import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=360';
-import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=360';
-import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=360';
-import { TOWN_CH2 } from '../data/towns/ch2.js?v=360';
-import { TOWN_CH3 } from '../data/towns/ch3.js?v=360';
-import { TOWN_CH4 } from '../data/towns/ch4.js?v=360';
-import { TOWN_CH5 } from '../data/towns/ch5.js?v=360';
-import { TOWN_CH6 } from '../data/towns/ch6.js?v=360';
-import { TOWN_CH7 } from '../data/towns/ch7.js?v=360';
-import { TOWN_CH8 } from '../data/towns/ch8.js?v=360';
-import { TOWN_CH9 } from '../data/towns/ch9.js?v=360';
-import { TOWN_CH10 } from '../data/towns/ch10.js?v=360';
-import { TOWN_PLAZA } from '../data/towns/plaza.js?v=360';
-import { TileGround } from '../town/TileGround.js?v=360';
-import { SelfMarker } from '../town/SelfMarker.js?v=360';
-import { GuideBeacon } from '../town/GuideBeacon.js?v=360';
-import { formatNum } from '../logic/statCalc.js?v=360';
-import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=360';
-import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=360';
-import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=360';
-import { buildCollision, validateLayout } from '../logic/townLayout.js?v=360';
-import { TownDebug } from '../town/TownDebug.js?v=360';
-import { PET_CATALOG, getPetDef, getPetRarityMeta } from '../data/pets.js?v=360';
+import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=361';
+import { CameraZoomHelper } from './CameraZoomHelper.js?v=361';
+import { TOWN_CH1 } from '../data/towns/ch1.js?v=361';
+import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=361';
+import { npcGaitStep } from '../town/npcGait.js?v=361';
+import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=361';
+import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=361';
+import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=361';
+import { TOWN_CH2 } from '../data/towns/ch2.js?v=361';
+import { TOWN_CH3 } from '../data/towns/ch3.js?v=361';
+import { TOWN_CH4 } from '../data/towns/ch4.js?v=361';
+import { TOWN_CH5 } from '../data/towns/ch5.js?v=361';
+import { TOWN_CH6 } from '../data/towns/ch6.js?v=361';
+import { TOWN_CH7 } from '../data/towns/ch7.js?v=361';
+import { TOWN_CH8 } from '../data/towns/ch8.js?v=361';
+import { TOWN_CH9 } from '../data/towns/ch9.js?v=361';
+import { TOWN_CH10 } from '../data/towns/ch10.js?v=361';
+import { TOWN_PLAZA } from '../data/towns/plaza.js?v=361';
+import { TileGround } from '../town/TileGround.js?v=361';
+import { SelfMarker } from '../town/SelfMarker.js?v=361';
+import { GuideBeacon } from '../town/GuideBeacon.js?v=361';
+import { formatNum } from '../logic/statCalc.js?v=361';
+import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=361';
+import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=361';
+import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=361';
+import { buildCollision, validateLayout } from '../logic/townLayout.js?v=361';
+import { TownDebug } from '../town/TownDebug.js?v=361';
+import { PET_CATALOG, getPetDef, getPetRarityMeta } from '../data/pets.js?v=361';
 
 const TOWN_REGISTRY = {
   0: TOWN_CH1,
@@ -864,6 +864,7 @@ export class TownScene extends Phaser.Scene {
         const trig = mt.triggerObj;
         this.moveTarget = null;
         if (trig) this.executeInteraction(trig);
+        if (!this.hero || !this.sys?.isActive?.()) return;   // 互動可能已切換場景（章節門、出城）；hero 已被清掉就不要繼續這一幀
       } else {
         // V344：沿 A* 路點前進；到了路點就換下一個
         let tx = mt.x, ty = mt.y;
@@ -1003,6 +1004,7 @@ export class TownScene extends Phaser.Scene {
 
     if (Phaser.Input.Keyboard.JustDown(this.wasd.interact) && this.nearestTarget) {
       this.executeInteraction(this.nearestTarget);
+      if (!this.hero) return;
     }
 
     // 回報詳細主城小地圖與鎖定 NPC 資訊
