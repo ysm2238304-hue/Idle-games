@@ -1161,7 +1161,7 @@ export class BattleScene extends Phaser.Scene {
       const pr = secondMechanicProc(secOpt, this._secondCastCount);
       if (pr.dmgMult !== 1) { buildMods.dmgMult *= pr.dmgMult; this.spawnFloatingText(this.hero.x, this.hero.y - 100, `${secOpt.name}！`, secOpt.color, 14); }
       if (pr.healPct) this.healHero(Math.round(this.playerMaxHp * pr.healPct / 100));
-      if (pr.cdRefundMs) this.slotCdTimers.forEach((_, i) => { if (i !== slotIdx) this.slotCdTimers[i] += pr.cdRefundMs; });
+      if (pr.cdRefundMs) { const g = this._cdBudget(pr.cdRefundMs); this.slotCdTimers.forEach((_, i) => { if (i !== slotIdx) this.slotCdTimers[i] += g; }); }
       if (pr.manaPct) this.restoreMana?.(Math.round(this.playerMaxMp * pr.manaPct / 100));
     }
     this._activeBuildMods = buildMods;
@@ -1199,10 +1199,11 @@ export class BattleScene extends Phaser.Scene {
       } else if (mechCfg.specialization === 'preparation') {
         if (nowCastT >= (this._lastPrepRefundAt || 0) + 900) {
           this._lastPrepRefundAt = nowCastT;
+          const prepG = this._cdBudget(1100);
           for (let ci = 0; ci < 6; ci++) {
             if (ci === slotIdx) continue;
             const cInfo = this.getSlotSkillInfo(ci);
-            if (cInfo) this.slotCdTimers[ci] = Math.min(cInfo.cooldownMs, (this.slotCdTimers[ci] || 0) + 1100);
+            if (cInfo) this.slotCdTimers[ci] = Math.min(cInfo.cooldownMs, (this.slotCdTimers[ci] || 0) + prepG);
           }
         }
       }
@@ -3195,7 +3196,7 @@ export class BattleScene extends Phaser.Scene {
           this._lastLuckyCdRefundAt = this.time?.now || 0;
           for (let ci = 0; ci < 6; ci++) {
             const cInfo = this.getSlotSkillInfo(ci);
-            if (cInfo) this.slotCdTimers[ci] = Math.min(cInfo.cooldownMs, (this.slotCdTimers[ci] || 0) + eff.cdRefundMs);
+            if (cInfo) this.slotCdTimers[ci] = Math.min(cInfo.cooldownMs, (this.slotCdTimers[ci] || 0) + this._cdBudget(eff.cdRefundMs));
           }
         }
         if (eff?.bonusMult && m.hp > 0) {
@@ -3373,6 +3374,23 @@ export class BattleScene extends Phaser.Scene {
 
   addPotionCharge(cnt = 1) {
     this.potionCharges = Math.min(this.potionMaxCharges, (this.potionCharges || 0) + cnt);
+  }
+
+  // V371：冷卻回補總量限流。各種「縮短冷卻」效果（契約、關鍵被動、擊殺回補…）疊在一起會讓大招每 2～3 秒就放一次
+  //   （實測利用率 200～325%）。這裡給整體一個水桶：每秒最多回補 0.5 秒冷卻、最多存 3 秒 → 冷卻再怎麼疊也不低於約一半。
+  _cdBudget(ms) {
+    const now = this.time?.now || 0, cap = BALANCE.cd?.refundBucketMs ?? 3000, rate = BALANCE.cd?.refundPerMs ?? 0.5;
+    const last = this._cdBucketAt ?? now;
+    this._cdBucket = Math.min(cap, (this._cdBucket ?? cap) + Math.max(0, now - last) * rate);
+    this._cdBucketAt = now;
+    const g = Math.max(0, Math.min(Number(ms) || 0, this._cdBucket));
+    this._cdBucket -= g;
+    return g;
+  }
+
+  refundCd(ms) {
+    const g = this._cdBudget(ms);
+    if (g > 0) this.slotCdTimers = this.slotCdTimers.map((t) => t + g);
   }
 
   // V371：技能／普攻的回魔統一從這裡走，依職業倍率縮放（裝備詞綴與藥水 raw=true 不縮放）

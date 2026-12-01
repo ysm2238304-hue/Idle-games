@@ -93,6 +93,8 @@ export const BALANCE = {
   mp: {
     gainMult: { warrior: 1.4, ranger: 1.3, mage: 1, paladin: 1.3, necro: 0.8, assassin: 1.6 },
   },
+  // 冷卻回補限流（V371）：整體每秒最多回補 refundPerMs×1000 ms、最多存 refundBucketMs
+  cd: { refundPerMs: 0.5, refundBucketMs: 3000 },
   skill: {
     maxLevel: 20,
     softLevel: 10,

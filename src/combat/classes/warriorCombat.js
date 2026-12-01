@@ -648,7 +648,7 @@ export const warriorCombatMethods = {
         }
       }
       if (killedAny) {
-        this.slotCdTimers = this.slotCdTimers.map((t) => t + 3800);
+        this.refundCd(3800);
         this.spawnWarriorRageOrb(sx, sy);
       }
       return;

@@ -179,7 +179,7 @@ export const mageCombatMethods = {
       mv.playChainArc(_hx, _hy - 12, cx + Math.cos(dirAng - 0.6) * 75, cy + Math.sin(dirAng - 0.6) * 55, 0.44, 210);
       mv.playSeq16('seq16_m_lightning_strike', cx, cy - 10, 0.85, 24, 16);
       this.gainMp(20);
-      this.slotCdTimers = this.slotCdTimers.map((t) => t + 420);
+      this.refundCd(420);
       _coneD4(_hx, _hy, dirAng, 235, 1.15, (168 + skillLvl * 25) / 100, '#c084fc', '⚡電弧鞭 ', ['shock']);
       if (Math.random() < 0.45) this.spawnCracklingOrb(cx, cy);
       return;
@@ -278,7 +278,7 @@ export const mageCombatMethods = {
       }
       mv.spawnGroundDecal('shock', destX, destY, 0.78, 1500);
       mv.playSeq16('seq16_m_lightning_strike', destX, destY - 14, 1.22, 22, 18);
-      this.slotCdTimers = this.slotCdTimers.map((t) => t + 1000);
+      this.refundCd(1000);
       _aoeD4(destX, destY, 220, (215 + skillLvl * 32) / 100, '#60a5fa', '⚡傳送閃現 ', ['shock', 'vulnerable']);
       this.spawnCracklingOrb(destX, destY);
       return;
@@ -298,7 +298,7 @@ export const mageCombatMethods = {
       this.spawnMageConjuration('ice_blades', _tx, _ty, skillLvl, 8500);
       mv.spawnGroundDecal('frost', _tx, _ty, 0.62, 1500);
       mv.playSeq16('seq16_m_frost_nova', _tx, _ty - 8, 0.85, 22, 12);
-      this.slotCdTimers = this.slotCdTimers.map((t) => t + 500);
+      this.refundCd(500);
       const tgt = _pickPrimary();
       if (tgt) _singleD4(tgt, (145 + skillLvl * 20) / 100, '#7dd3fc', '⚔️寒冰之刃 ', ['freeze', 'vulnerable']);
       return;
@@ -376,7 +376,7 @@ export const mageCombatMethods = {
       }
       this.activateHeroBarrier(Math.round(this.playerMaxHp * 0.65), 6000, 'ent_m_ice_armor');
       this.healHero(Math.round(this.playerMaxHp * 0.35));
-      this.slotCdTimers = this.slotCdTimers.map((t) => t + 4500);
+      this.refundCd(4500);
       mv.spawnGroundDecal('frost', _hx, _hy, 1.25, 2200);
       mv.playSeq16('seq16_m_blizzard', _hx, _hy - 14, 1.62, 14, 18);
       for (let w = 0; w < 4; w++) {
@@ -838,7 +838,7 @@ export const mageCombatMethods = {
             });
           } else if (c.type === 'ice_blades') {
             this.mageVfx?.playSeq16('seq16_m_frost_nova', tgt.sprite.x, tgt.sprite.y - 6, 0.58, 22, 14);
-            this.slotCdTimers = this.slotCdTimers.map((t) => t + 380);
+            this.refundCd(380);
             this.damageMonster(tgt, baseDmg, false, false, '#7dd3fc', '⚔️冰刃 ', true);
           } else if (c.type === 'lightning_spear') {
             this.mageVfx?.playChainArc(c.x, c.y - 10, tgt.sprite.x, tgt.sprite.y - 8, 0.42, 200); this.mageVfx?.playSeq16('seq16_m_ball_lightning', tgt.sprite.x, tgt.sprite.y - 8, 0.62, 24, 16);
@@ -875,7 +875,7 @@ export const mageCombatMethods = {
           orb.sprite.destroy();
           this.cracklingOrbs.splice(i, 1);
           this.gainMp(18);
-          this.slotCdTimers = this.slotCdTimers.map((t) => t + 600);
+          this.refundCd(600);
           const near = this.findNearestMonster(this.hero.x, this.hero.y, 420);
           if (near && near.sprite && near.hp > 0) {
             this.mageVfx?.playChainArc(this.hero.x, this.hero.y - 14, near.sprite.x, near.sprite.y - 10, 0.38, 200);

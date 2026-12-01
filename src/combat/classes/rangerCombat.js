@@ -255,7 +255,7 @@ export const rangerCombatMethods = {
 
     // 戰術預備契約：每次施放縮短全冷卻 0.9s
     if (spec === 'preparation') {
-      this.slotCdTimers = this.slotCdTimers.map((t) => t + 900);
+      this.refundCd(900);
     }
 
     const isCoreSkill = ['volley', 'r_venom_pierce', 'r_frost_barrage', 'r_rapid_fire'].includes(skillId);
@@ -291,7 +291,7 @@ export const rangerCombatMethods = {
       }
       if (ks === 'rk_exposure' && (now < (m.chilledUntil || 0) || now < (m.stunUntil || 0)) && !opts.noProc && Math.random() < 0.38 && m.hp > 0) {
         rv?.playSeq16('seq16_r_venom_burst', m.sprite.x, m.sprite.y - 6, 0.58, 22, 14);
-        this.slotCdTimers = this.slotCdTimers.map((t) => t + 850);
+        this.refundCd(850);
         this.damageMonster(m, Math.max(1, Math.round(stats.atk * 1.10 * liveMult)), true, false, '#fb7185', '💥弱點毒雷 ', true);
       }
       return true;
@@ -642,7 +642,7 @@ export const rangerCombatMethods = {
             }
           }
           if (w === 2 && killedAny) {
-            this.slotCdTimers = this.slotCdTimers.map((t) => t + 4000);
+            this.refundCd(4000);
             this.spawnRangerComboOrb(_tx, _ty);
           }
         });

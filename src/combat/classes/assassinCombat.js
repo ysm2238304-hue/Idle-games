@@ -394,7 +394,7 @@ export const assassinCombatMethods = {
         const retDist = Math.max(160, Phaser.Math.Distance.Between(bx, by, this.hero.x, this.hero.y));
         av?.launchBlade('proj_a_boomerang', bx, by - 10, this.hero.x, this.hero.y - 10, 0.60, 170, true, 'blood');
         _line(bx, by, retAng, retDist + 40, 62, (2.45 + skillLvl * 0.34), '#f43f5e', '🩸絞殺折返 ', ['vulnerable', 'bleed'], { forceCrit: true });
-        this.slotCdTimers = this.slotCdTimers.map((t) => t + 1200);
+        this.refundCd(1200);
       });
       return;
     }
@@ -420,7 +420,7 @@ export const assassinCombatMethods = {
       av?.spawnGroundDecal('blood', _tx, _ty, 0.84, 1800);
       av?.spawnDebrisBurst(_tx, _ty, 'blood', 8);
       _aoe(_tx, _ty, 195, (2.75 + skillLvl * 0.38), '#f43f5e', '🩸影步背刺 ', ['vulnerable', 'bleed'], { forceCrit: true });
-      this.slotCdTimers = this.slotCdTimers.map((t) => t + 1500);
+      this.refundCd(1500);
       return;
     }
 
@@ -537,7 +537,7 @@ export const assassinCombatMethods = {
         }
       }
       if (killedAny) {
-        this.slotCdTimers = this.slotCdTimers.map((t) => t + 4200);
+        this.refundCd(4200);
         this.spawnAssassinStarOrb(_tx, _ty);
       }
       return;

@@ -589,7 +589,7 @@ export const necroCombatMethods = {
       const hits = _aoe(_tx, _ty, 320, (1.45 + skillLvl * 0.24), '#a78bfa', '🔮衰老 ', ['curse', 'chill'], { shadow: true });
       if (hits > 0) {
         const cdrMs = Math.min(2400, hits * 420);
-        this.slotCdTimers = this.slotCdTimers.map((t) => t + cdrMs);
+        this.refundCd(cdrMs);
       }
       return;
     }
