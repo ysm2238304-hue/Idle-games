@@ -18,7 +18,7 @@ const [S, BASE] = process.argv.slice(2);
 
   // 1 歡迎
   let d = await waitDlg(/歡迎/);
-  check('新帳號進遊戲：自動跳出大對話框「歡迎來到無限深淵」', d && /歡迎/.test(d.title) && /1\/12/.test(d.badge), JSON.stringify(d));
+  check('新帳號進遊戲：自動跳出大對話框「歡迎來到無限深淵」', d && /歡迎/.test(d.title) && /1\/13/.test(d.badge), JSON.stringify(d));
   const dim = await p.evaluate(() => { const r = document.getElementById('guide-dialog').getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), pic: document.querySelector('#guide-dialog .gd-portrait .pic')?.style.backgroundImage.length > 10 }; });
   check('對話框夠大（寬 ≥ 700）且有引路人頭像', dim.w >= 700 && dim.pic, JSON.stringify(dim));
   check('引導進行中：每日簽到彈窗不會搶畫面', await p.evaluate(() => document.getElementById('login-popup')?.classList.contains('hidden') ?? true));
@@ -84,16 +84,24 @@ const [S, BASE] = process.argv.slice(2);
   check('第 6 步：擊敗首領，通關第 1 關', d && /通關/.test(d.title), JSON.stringify(d));
   await p.evaluate(() => { window.__IDLE_ARPG_BRIDGE__.getState().maxStageReached = 2; });
 
+  // 6b 選下一關：高亮世界地圖
+  d = await waitDlg(/世界地圖/);
+  check('第 7 步：用世界地圖選下一關（高亮地圖按鈕）', d && /世界地圖/.test(d.title), JSON.stringify(d));
+  await p.waitForTimeout(500);
+  const rm = await ringBox();
+  check('高亮世界地圖按鈕', rm && /世界地圖/.test(rm.tag), JSON.stringify(rm));
+  await p.evaluate(() => { window.__IDLE_ARPG_BRIDGE__.getState().stage = 2; });
+
   // 7 回城
   d = await waitDlg(/回到王都/);
-  check('第 7 步：回到王都廣場（按 G）', d && /回到王都/.test(d.title), JSON.stringify(d));
+  check('第 8 步：回到王都廣場（按 G）', d && /回到王都/.test(d.title), JSON.stringify(d));
   await p.keyboard.press('KeyG');
   sc = 'battle'; for (let i = 0; i < 24 && sc !== 'town'; i++) { await p.waitForTimeout(500); sc = await scene(); }
   check('按 G：回到主城', sc === 'town');
 
   // 8 強化：自動巡路到鍛造所
   d = await waitDlg(/強化/);
-  check('第 8 步：用金幣強化英雄（帶我去鍛造所）', d && /強化/.test(d.title) && /鍛造所/.test(d.primary), JSON.stringify(d));
+  check('第 9 步：去鍛造所強化裝備（帶我去鍛造所）', d && /強化/.test(d.title) && /鍛造所/.test(d.primary), JSON.stringify(d));
   await p.waitForTimeout(1200);
   const bf = await beacon();
   check('鍛造所光圈＋路線', bf && bf.ring && /鍛造/.test(bf.label), JSON.stringify(bf));
@@ -111,7 +119,7 @@ const [S, BASE] = process.argv.slice(2);
 
   // 9 每日簽到
   d = await waitDlg(/簽到/);
-  check('第 9 步：領取每日簽到，高亮成就按鈕', d && /簽到/.test(d.title), JSON.stringify(d));
+  check('第 10 步：領取每日簽到，高亮成就按鈕', d && /簽到/.test(d.title), JSON.stringify(d));
   await p.waitForTimeout(500);
   await shot('9_daily');
   await p.evaluate(() => { document.getElementById('btn-open-ach-tower')?.click(); });
@@ -124,15 +132,15 @@ const [S, BASE] = process.argv.slice(2);
 
   // 10 懸賞（自動巡路）
   d = await waitDlg(/懸賞/);
-  check('第 10 步：到懸賞公告碑接任務', d && /懸賞/.test(d.title) && /懸賞碑/.test(d.primary), JSON.stringify(d));
+  check('第 11 步：到懸賞公告碑接任務', d && /懸賞/.test(d.title) && /懸賞碑/.test(d.primary), JSON.stringify(d));
   await p.evaluate(() => { const s = window.__IDLE_ARPG_BRIDGE__.getState(); s.acceptedQuests = ['t_q1']; });
 
   // 11、12 說明與完成
   d = await waitDlg(/離線|關掉網頁/);
-  check('第 11 步：離線說明（按「了解」）', d && /了解/.test(d.primary), JSON.stringify(d));
+  check('第 12 步：離線說明（按「了解」）', d && /了解/.test(d.primary), JSON.stringify(d));
   await click('#guide-dialog [data-gd-ack]');
   d = await waitDlg(/完成/);
-  check('第 12 步：新手引導完成（領取完成獎勵）', d && /完成/.test(d.title) && /領取完成獎勵/.test(d.primary), JSON.stringify(d));
+  check('第 13 步：新手引導完成（領取完成獎勵）', d && /完成/.test(d.title) && /領取完成獎勵/.test(d.primary), JSON.stringify(d));
   const before = await st();
   await click('#guide-dialog [data-gd-ack]');
   await p.waitForTimeout(800);

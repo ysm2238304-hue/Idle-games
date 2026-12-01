@@ -6,8 +6,8 @@
 //   legacy     老帳號（開始前已有進度），一律不顯示引導
 //   collapsed  對話框被收合成一行提示
 //   rewarded   已領完成獎勵
-import { GUIDE_STEPS, FINISH_REWARD } from '../data/guideSteps.js?v=361';
-import { giveReward } from './quests.js?v=361';
+import { GUIDE_STEPS, FINISH_REWARD } from '../data/guideSteps.js?v=362';
+import { giveReward } from './quests.js?v=362';
 
 const sum = (o) => Object.values(o || {}).reduce((a, v) => a + (Number(v) || 0), 0);
 
@@ -20,6 +20,7 @@ export function snapshot(st) {
     tree: sum(st.skillTree),
     sp: Number(st.skillPoints) || 0,
     stage: Number(st.maxStageReached) || 1,
+    stageCur: Number(st.stage) || 1,
     level: Number(st.level) || 1,
   };
 }
@@ -31,7 +32,7 @@ export function sanitizeGuide(g) {
   let base = null;
   if (src.base && typeof src.base === 'object') {
     base = {};
-    for (const k of ['kills', 'upgrades', 'enh', 'accepted', 'tree', 'sp', 'stage', 'level']) base[k] = Math.max(0, Number(src.base[k]) || 0);
+    for (const k of ['kills', 'upgrades', 'enh', 'accepted', 'tree', 'sp', 'stage', 'stageCur', 'level']) base[k] = Math.max(0, Number(src.base[k]) || 0);
   }
   return {
     inited: !!src.inited,

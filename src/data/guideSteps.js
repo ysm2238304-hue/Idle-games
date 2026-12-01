@@ -81,6 +81,15 @@ export const GUIDE_STEPS = [
     hint: (c) => `目前最高：第 ${c.st.maxStageReached || 1} 關`,
   },
   {
+    id: 'next_stage', kind: 'task', where: 'any',
+    inHint: '在地圖上點下一關，按「前往」',
+    title: '用世界地圖選下一關',
+    lines: ['<b>關卡不會自動前進</b>：打完會留在原地重複刷。想前進，打開<b>世界地圖</b>（按 <b>M</b>）選下一關。', '血量太低、連續死亡時，遊戲會自動退一關讓你刷裝備，變強後再用地圖回去。'],
+    target: [{ ui: '#btn-world-map', label: '世界地圖 [M]' }],
+    hint: (c) => `目前在第 ${c.st.stage || 1} 關，已解鎖到第 ${c.st.maxStageReached || 1} 關`,
+    done: (c, b) => (c.st.stage || 1) > b.stageCur || (c.st.stage || 1) >= 2,
+  },
+  {
     id: 'back_town', kind: 'task', where: 'battle',
     title: '回到王都廣場',
     lines: ['戰利品要在城裡整理、強化。按 <b>G</b> 鍵就能一鍵回城（再按一次回前線）。'],

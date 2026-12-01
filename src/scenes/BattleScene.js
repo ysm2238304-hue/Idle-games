@@ -1,40 +1,40 @@
-import { getClassMechanicConfig, getSecondMechanic, secondMechanicProc } from '../logic/classMechanics.js?v=361';
-import { computeSkillBuildMods, checkCompoundReaction, getSmartAutoSlotOrder } from '../logic/buildEngine.js?v=361';
-import { CLASSES } from '../data/classes.js?v=361';
-import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=361';
-import { RANGER_SKILLS } from '../data/rangerSkills.js?v=361';
-import { MAGE_SKILLS } from '../data/mageSkills.js?v=361';
-import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=361';
-import { NECRO_SKILLS } from '../data/necroSkills.js?v=361';
-import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=361';
-import { RARITIES } from '../data/items.js?v=361';
-import { getAutoCastRules, applyAutoCastRules } from '../logic/autoCast.js?v=361';
-import { effSkillLevel } from '../logic/skillLevel.js?v=361';
-import { petEnhanceMult } from '../logic/enhanceSystem.js?v=361';
-import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=361';
-import { createStageEncounters, spawnSingleMonster, getChapterIdx, getStageLabel, ZONE_OBSTACLES } from '../data/monsters.js?v=361';
-import { formatNum } from '../logic/statCalc.js?v=361';
-import { MageVfxDirector } from '../vfx/MageVfxDirector.js?v=361';
-import { NecroVfxDirector } from '../vfx/NecroVfxDirector.js?v=361';
-import { WarriorVfxDirector } from '../vfx/WarriorVfxDirector.js?v=361';
-import { RangerVfxDirector } from '../vfx/RangerVfxDirector.js?v=361';
-import { AssassinVfxDirector } from '../vfx/AssassinVfxDirector.js?v=361';
-import { PaladinVfxDirector } from '../vfx/PaladinVfxDirector.js?v=361';
-import { FloatingTextPool } from '../vfx/FloatingTextPool.js?v=361';
-import { ParticlePool } from '../vfx/ParticlePool.js?v=361';
-import { TrainingArenaController } from '../combat/TrainingArenaController.js?v=361';
-import { HERO_V307_READY, getHeroAtlasInfo, getSkillAnimAction, getActionAnimDurationMs, resolveHeroAnimKey, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=361';
-import { BattleMiniDpsHud } from '../ui/BattleMiniDpsHud.js?v=361';
-import { CameraZoomHelper } from './CameraZoomHelper.js?v=361';
-import { MonsterVfxDirector } from '../vfx/MonsterVfxDirector.js?v=361';
-import { MonsterSkillEngine } from '../combat/MonsterSkillEngine.js?v=361';
-import { warriorCombatMethods } from '../combat/classes/warriorCombat.js?v=361';
-import { rangerCombatMethods } from '../combat/classes/rangerCombat.js?v=361';
-import { mageCombatMethods } from '../combat/classes/mageCombat.js?v=361';
-import { paladinCombatMethods } from '../combat/classes/paladinCombat.js?v=361';
-import { necroCombatMethods } from '../combat/classes/necroCombat.js?v=361';
-import { assassinCombatMethods } from '../combat/classes/assassinCombat.js?v=361';
-import { COSMETIC_BY_ID } from '../data/cosmetics.js?v=361';
+import { getClassMechanicConfig, getSecondMechanic, secondMechanicProc } from '../logic/classMechanics.js?v=362';
+import { computeSkillBuildMods, checkCompoundReaction, getSmartAutoSlotOrder } from '../logic/buildEngine.js?v=362';
+import { CLASSES } from '../data/classes.js?v=362';
+import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=362';
+import { RANGER_SKILLS } from '../data/rangerSkills.js?v=362';
+import { MAGE_SKILLS } from '../data/mageSkills.js?v=362';
+import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=362';
+import { NECRO_SKILLS } from '../data/necroSkills.js?v=362';
+import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=362';
+import { RARITIES } from '../data/items.js?v=362';
+import { getAutoCastRules, applyAutoCastRules } from '../logic/autoCast.js?v=362';
+import { effSkillLevel } from '../logic/skillLevel.js?v=362';
+import { petEnhanceMult } from '../logic/enhanceSystem.js?v=362';
+import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=362';
+import { createStageEncounters, spawnSingleMonster, getChapterIdx, getStageLabel, ZONE_OBSTACLES } from '../data/monsters.js?v=362';
+import { formatNum } from '../logic/statCalc.js?v=362';
+import { MageVfxDirector } from '../vfx/MageVfxDirector.js?v=362';
+import { NecroVfxDirector } from '../vfx/NecroVfxDirector.js?v=362';
+import { WarriorVfxDirector } from '../vfx/WarriorVfxDirector.js?v=362';
+import { RangerVfxDirector } from '../vfx/RangerVfxDirector.js?v=362';
+import { AssassinVfxDirector } from '../vfx/AssassinVfxDirector.js?v=362';
+import { PaladinVfxDirector } from '../vfx/PaladinVfxDirector.js?v=362';
+import { FloatingTextPool } from '../vfx/FloatingTextPool.js?v=362';
+import { ParticlePool } from '../vfx/ParticlePool.js?v=362';
+import { TrainingArenaController } from '../combat/TrainingArenaController.js?v=362';
+import { HERO_V307_READY, getHeroAtlasInfo, getSkillAnimAction, getActionAnimDurationMs, resolveHeroAnimKey, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=362';
+import { BattleMiniDpsHud } from '../ui/BattleMiniDpsHud.js?v=362';
+import { CameraZoomHelper } from './CameraZoomHelper.js?v=362';
+import { MonsterVfxDirector } from '../vfx/MonsterVfxDirector.js?v=362';
+import { MonsterSkillEngine } from '../combat/MonsterSkillEngine.js?v=362';
+import { warriorCombatMethods } from '../combat/classes/warriorCombat.js?v=362';
+import { rangerCombatMethods } from '../combat/classes/rangerCombat.js?v=362';
+import { mageCombatMethods } from '../combat/classes/mageCombat.js?v=362';
+import { paladinCombatMethods } from '../combat/classes/paladinCombat.js?v=362';
+import { necroCombatMethods } from '../combat/classes/necroCombat.js?v=362';
+import { assassinCombatMethods } from '../combat/classes/assassinCombat.js?v=362';
+import { COSMETIC_BY_ID } from '../data/cosmetics.js?v=362';
 
 
 const MAP_W = 4096;
@@ -2707,7 +2707,8 @@ export class BattleScene extends Phaser.Scene {
     this.updateHeroHpBar();
 
     if (this.playerHp <= 0) {
-      if (this.towerMode) { this.playerHp = this.playerMaxHp; this.exitTowerMode('挑戰失敗，安全返回主城休整！'); } else { this.handleHeroDefeat('生命歸零，返回第 1 波休整！'); }
+      const deathInfo = { who: m.name || '敵人', boss: !!m.isBoss, dmg, lvGap: mLvIn - hLvIn, mit: mitigation, stage: this.getState()?.stage || 1 };
+      if (this.towerMode) { this.playerHp = this.playerMaxHp; this.exitTowerMode('挑戰失敗，安全返回主城休整！'); } else { this.handleHeroDefeat('生命歸零，返回第 1 波休整！', deathInfo); }
     }
   }
 
@@ -3329,7 +3330,7 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  handleHeroDefeat(reason) {
+  handleHeroDefeat(reason, info = null) {
     if (this.isTrainingMode || this.trainingArena?.active) {
       this.playerHp = this.playerMaxHp;
       this.playerMp = this.playerMaxMp;
@@ -3339,7 +3340,7 @@ export class BattleScene extends Phaser.Scene {
     this.isTransitioning = true;
     this.playerHp = this.playerMaxHp;
     this.updateHeroHpBar();
-    this.callbacks.onPlayerDefeated(reason);
+    this.callbacks.onPlayerDefeated(reason, info);
     this.time.delayedCall(900, () => {
       this.spawnWaveSquad();
     });
