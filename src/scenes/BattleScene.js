@@ -1039,8 +1039,11 @@ export class BattleScene extends Phaser.Scene {
       const lvl = state.skillTree?.[sk.treeNodeId] || 0;
       if (lvl <= 0) return null;
       const stInfo = this.getStats();
-      const cd = Math.round(sk.cooldownMs * (stInfo.cdrMult || 1));
       const plan = this.getSkillResourcePlan(sid, lvl, stInfo, slotIdx);
+      // V371：冷卻 ＝（基礎冷卻＋檔位加值）× 冷卻縮減；聖騎非起手技少加一點（它的魔力本來就最緊）
+      const cdCfg = BALANCE.cd?.addMs || {};
+      const add = (cdCfg[plan.tier] || 0) - (cid === 'paladin' && plan.tier !== 'primer' ? (BALANCE.cd?.paladinLess || 0) : 0);
+      const cd = Math.round((sk.cooldownMs + add) * (stInfo.cdrMult || 1));
       return { id: sid, name: sk.name, cooldownMs: cd, level: lvl, effLevel: effSkillLevel(lvl), cid, mpCost: plan.mpCost, hpCostPct: plan.hpCostPct, tier: plan.tier };
     }
     if (slotIdx > 0) return null;
@@ -1164,6 +1167,7 @@ export class BattleScene extends Phaser.Scene {
       if (pr.cdRefundMs) { const g = this._cdBudget(pr.cdRefundMs); this.slotCdTimers.forEach((_, i) => { if (i !== slotIdx) this.slotCdTimers[i] += g; }); }
       if (pr.manaPct) this.restoreMana?.(Math.round(this.playerMaxMp * pr.manaPct / 100));
     }
+    if (info.tier && info.tier !== 'primer') buildMods.dmgMult *= (BALANCE.skillCompMult || 1);
     this._activeBuildMods = buildMods;
     this._activeBuildModsUntil = (this.time?.now || 0) + 1200;
     this._activeDamageSource = info?.name || info?.id || '技能';

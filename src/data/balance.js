@@ -90,11 +90,18 @@ export const BALANCE = {
   },
   // 技能等級（V334）：上限 10 → 20；+10 之前的強度與舊版相同，之後每級只算 slope 級的基礎傷害，另有里程碑加成
   // 魔力（V371）：技能／普攻回魔的職業倍率；1＝與舊版相同。調低 → 大招更常因魔力不足而等待
+  // 非起手技的傷害補償（冷卻變長、放得少，每發要更重）
+  skillCompMult: 1.25,
   mp: {
-    gainMult: { warrior: 1.4, ranger: 1.3, mage: 1, paladin: 1.3, necro: 0.8, assassin: 1.6 },
+    gainMult: { warrior: 1.15, ranger: 1.1, mage: 1, paladin: 1.1, necro: 0.7, assassin: 1.3 },
   },
   // 冷卻回補限流（V371）：整體每秒最多回補 refundPerMs×1000 ms、最多存 refundBucketMs
-  cd: { refundPerMs: 0.5, refundBucketMs: 3000 },
+  cd: {
+    refundPerMs: 0.5, refundBucketMs: 3000,
+    // 基礎冷卻的檔位加值（毫秒）：先加再乘冷卻縮減，所以裝備縮減仍有效。聖騎非起手技少加 paladinLess
+    addMs: { primer: 500, core: 2000, utility: 2000, heavy: 2500, ultimate: 3000 },
+    paladinLess: 500,
+  },
   skill: {
     maxLevel: 20,
     softLevel: 10,
