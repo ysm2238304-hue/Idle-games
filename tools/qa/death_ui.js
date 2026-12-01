@@ -11,15 +11,15 @@ const [S, BASE, SEEDF] = process.argv.slice(2);
   const check = (name, ok, extra = '') => { out.push(`${ok ? 'ok  ' : 'FAIL'} ${name}${extra ? '：' + extra : ''}`); if (!ok) fail++; };
   await p.waitForTimeout(3000);
   // 讓一隻怪「真的」打死英雄：把血量設成 1，叫第一隻活著的怪發動攻擊
-  const kill = (name, boss) => p.evaluate(({ name, boss }) => {
+  const kill = (name, boss, tower) => p.evaluate(({ name, boss, tower }) => {
     const sc = window.__G.scene.getScenes(true).find((s) => s.scene.key === 'BattleScene');
     const m = (sc.monsters || []).find((x) => x && x.hp > 0) || null;
     if (!m) return { ok: false, why: 'no monster' };
     m.name = name; m.isBoss = !!boss; m.atk = 1e9; m.mobLevel = (window.__IDLE_ARPG_BRIDGE__.getState().level || 1) + 6;
-    sc.isTransitioning = false; sc.playerHp = 1;
+    sc.isTransitioning = false; sc.playerHp = 1; if (tower) sc.towerMode = true;   // 同一個同步區段內設定，避免被場景每幀重設
     sc.performMonsterAttack(m, sc.getComputedStats ? sc.getComputedStats() : window.__IDLE_ARPG_BRIDGE__.getStats(), 1, true);
     return { ok: true };
-  }, { name, boss });
+  }, { name, boss, tower });
   const panel = () => p.evaluate(() => { const e = document.getElementById('death-panel'); if (!e || e.classList.contains('hidden')) return null; return { head: e.querySelector('.dp-h span')?.textContent, sub: e.querySelector('.dp-sub')?.textContent, tips: e.querySelectorAll('[data-dp-tip]').length, retreat: !!e.querySelector('[data-dp-retry]'), retreatTxt: e.querySelector('.dp-retreat span')?.textContent || '' }; });
   const stage = async () => (await st()).stage;
   const settle = () => p.waitForTimeout(1600);
@@ -59,8 +59,8 @@ const [S, BASE, SEEDF] = process.argv.slice(2);
   // 塔模式不套用（走自己的「安全返回」）
   const before = (await st()).playStats.death.log.length;
   await p.evaluate(() => { const sc = window.__G.scene.getScenes(true).find((s) => s.scene.key === 'BattleScene'); sc.towerMode = true; });
-  await kill('塔怪', false); await settle();
-  const afterTower = (await st()).playStats.death.log.length;
+  await kill('塔怪', false, true); await settle();
+  const afterLog = (await st()).playStats.death.log; const afterTower = afterLog.some((x) => x.who === '塔怪') ? before + 1 : before;   // 以名字判斷，避免背景怪物自然擊殺造成誤判
   check('無盡塔死亡：不記進一般死亡紀錄、不退關', afterTower === before, `${before}→${afterTower}`);
 
   check('頁面沒有錯誤', errs.length === 0, errs.slice(0, 4).join(' | '));

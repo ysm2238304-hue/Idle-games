@@ -1,0 +1,326 @@
+// V363：主線的畫面層（全是 DOM）：對白框（打字機、跳過、已看過）、左側追蹤列、任務日誌、完成提示。
+// 狀態全在 logic/story.js；❗／❓標記與巡路由 TownScene（storyMark／guideFind／guideWalkTo）。
+import { ensureStory, advanceStory, talkTo, nextDialogue, ackDialogue, storyFocus, storyList, loreCount, chapterDoneCount, noteEvent } from '../logic/story.js?v=363';
+import { formatStory } from '../logic/storyText.js?v=363';
+import { CHAPTERS, QUEST_BY_ID, LORE, LORE_TOTAL } from '../data/story/index.js?v=363';
+import { STORY_NPCS, npcKeyOf, npcTown } from '../data/story/npcs.js?v=363';
+
+const CSS = `
+#story-dialog{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:8800;width:min(820px,95vw);display:flex;background:linear-gradient(180deg,rgba(26,20,34,.98),rgba(10,9,16,.99));border:2px solid #c4b5fd;border-radius:16px;box-shadow:0 0 0 3px rgba(0,0,0,.6),0 12px 44px rgba(0,0,0,.75),0 0 36px rgba(167,139,250,.35);color:#ece6f7;font-family:'Noto Sans TC',sans-serif;animation:sdIn .3s ease-out;}
+#story-dialog.hidden{display:none;}
+@keyframes sdIn{from{opacity:0;transform:translate(-50%,22px);}to{opacity:1;transform:translate(-50%,0);}}
+#story-dialog .sd-pic{flex:0 0 150px;border-right:1px solid rgba(196,181,253,.28);background:radial-gradient(circle at 50% 72%,rgba(167,139,250,.24),transparent 70%);display:flex;align-items:flex-end;justify-content:center;border-radius:14px 0 0 14px;overflow:hidden;position:relative;min-height:176px;}
+#story-dialog .sd-pic .p{width:100%;height:176px;background-repeat:no-repeat;display:flex;align-items:center;justify-content:center;font-size:70px;}
+#story-dialog .sd-pic.none{display:none;}
+#story-dialog .sd-main{flex:1;padding:12px 18px 12px;min-width:0;display:flex;flex-direction:column;}
+#story-dialog .sd-who{font-weight:900;font-size:17px;color:#ddd6fe;display:flex;gap:8px;align-items:baseline;}
+#story-dialog .sd-who small{font-size:12px;color:#a78bfa;font-weight:700;}
+#story-dialog .sd-text{font-size:17px;line-height:1.85;margin:8px 0 6px;min-height:62px;color:#f3eefb;cursor:pointer;flex:1;}
+#story-dialog .sd-text.sys{font-style:italic;color:#c7d2fe;text-align:center;}
+#story-dialog .sd-bar{display:flex;align-items:center;gap:10px;font-size:12px;color:#a78bfa;}
+#story-dialog .sd-dots{flex:1;letter-spacing:3px;}
+#story-dialog button{cursor:pointer;font-family:inherit;border-radius:9px;font-weight:800;}
+#story-dialog .sd-next{padding:6px 18px;font-size:14px;border:1px solid #c4b5fd;background:linear-gradient(180deg,#7c3aed,#4c1d95);color:#fff;animation:sdP 1.4s ease-in-out infinite;}
+@keyframes sdP{50%{box-shadow:0 0 16px rgba(167,139,250,.9);}}
+#story-dialog .sd-skip{padding:4px 10px;font-size:12px;border:1px solid rgba(148,163,184,.5);background:rgba(30,41,59,.7);color:#cbd5e1;}
+#story-dialog .sd-seen{color:#fbbf24;}
+#story-dialog .sd-ch{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
+#story-tracker{position:fixed;left:16px;top:164px;z-index:7000;width:252px;font-family:'Noto Sans TC',sans-serif;background:linear-gradient(180deg,rgba(40,28,10,.9),rgba(14,11,18,.92));border:1.5px solid #fbbf24;border-radius:12px;padding:7px 10px;color:#f5ecd9;box-shadow:0 4px 16px rgba(0,0,0,.55);}
+#story-tracker.hidden{display:none;}
+#story-tracker .st-h{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;color:#1c1004;}
+#story-tracker .st-tag{background:#fbbf24;border-radius:999px;padding:1px 8px;}
+#story-tracker .st-sp{flex:1;}
+#story-tracker .st-j{background:transparent;border:1px solid rgba(251,191,36,.5);color:#fde68a;border-radius:6px;font-size:12px;padding:0 6px;cursor:pointer;}
+#story-tracker .st-t{font-size:14px;font-weight:900;color:#fde68a;margin-top:3px;}
+#story-tracker .st-x{font-size:12.5px;color:#d7cdb6;margin-top:1px;line-height:1.5;}
+#story-tracker .st-p{margin-top:4px;display:flex;align-items:center;gap:6px;}
+#story-tracker .st-p .tr{flex:1;height:7px;border-radius:99px;background:#1e1b16;border:1px solid rgba(251,191,36,.35);overflow:hidden;}
+#story-tracker .st-p .tr i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#fde047);}
+#story-tracker .st-p span{font-size:11.5px;font-weight:800;color:#fde68a;}
+#story-tracker .st-go{margin-top:5px;width:100%;padding:4px 0;border-radius:8px;border:1px solid #fde047;background:linear-gradient(180deg,#f59e0b,#b45309);color:#fff;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;}
+#story-toast{position:fixed;left:50%;top:112px;transform:translateX(-50%);z-index:8650;max-width:min(560px,92vw);background:linear-gradient(180deg,rgba(40,28,10,.97),rgba(18,13,22,.98));border:1.5px solid #fbbf24;color:#fde68a;font:800 14.5px 'Noto Sans TC',sans-serif;padding:8px 20px;border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.6);pointer-events:none;animation:sdIn .3s ease-out;text-align:center;line-height:1.6;}
+#story-journal{position:fixed;inset:0;z-index:8300;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font-family:'Noto Sans TC',sans-serif;}
+#story-journal.hidden{display:none;}
+#story-journal .sj{width:min(760px,94vw);max-height:84vh;overflow:auto;background:linear-gradient(180deg,#1d1710,#0e0c12);border:2px solid #fbbf24;border-radius:16px;padding:14px 18px;color:#f0e6d0;box-shadow:0 12px 44px rgba(0,0,0,.8);}
+#story-journal h2{margin:0 0 8px;font-size:20px;color:#fde047;display:flex;align-items:center;}
+#story-journal h2 span{flex:1;}
+#story-journal h3{margin:14px 0 6px;font-size:15px;color:#fbbf24;border-bottom:1px solid rgba(251,191,36,.3);padding-bottom:3px;}
+#story-journal .sj-q{display:flex;gap:8px;padding:4px 0;font-size:14px;align-items:baseline;}
+#story-journal .sj-q b{min-width:150px;}
+#story-journal .sj-q em{flex:1;font-style:normal;color:#cbbd9c;font-size:13px;}
+#story-journal .sj-q.done b{color:#86efac;}
+#story-journal .sj-q.locked{opacity:.45;}
+#story-journal .sj-q button,#story-journal .sj-x{cursor:pointer;border-radius:7px;border:1px solid rgba(251,191,36,.5);background:transparent;color:#fde68a;font-family:inherit;padding:1px 9px;font-size:12px;}
+#story-journal .sj-lore{margin:6px 0;padding:8px 10px;border-radius:9px;background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.2);font-size:13.5px;line-height:1.7;}
+#story-journal .sj-lore b{color:#fde68a;}
+`;
+
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const STATUS_ICON = { done: '✓', ready: '❓', active: '▶', available: '❗', locked: '○' };
+
+export class StoryUI {
+  /**
+   * host：{ getState, getScene():'town'|'battle', getTownId(), getTownScene(), toggleTown(), openWaypoint(), save(), log(msg,type), sfx(), enterTownIdx(i) }
+   */
+  constructor(host) {
+    this.host = host; this.dlg = null; this.cur = null; this.lineIdx = 0; this.typing = null; this.full = ''; this.pendingGo = null;
+    this.atlasCache = {}; this._tick = null; this._markSig = '';
+  }
+
+  mount() {
+    if (this.dlg) return;
+    const st = document.createElement('style'); st.id = 'story-ui-css'; st.textContent = CSS; document.head.appendChild(st);
+    this.dlg = document.createElement('div'); this.dlg.id = 'story-dialog'; this.dlg.className = 'hidden'; document.body.appendChild(this.dlg);
+    this.trk = document.createElement('div'); this.trk.id = 'story-tracker'; this.trk.className = 'hidden'; document.body.appendChild(this.trk);
+    this.jr = document.createElement('div'); this.jr.id = 'story-journal'; this.jr.className = 'hidden'; document.body.appendChild(this.jr);
+    this.jr.addEventListener('click', (e) => { if (e.target === this.jr) this.closeJournal(); });
+    window.addEventListener('keydown', (e) => this._key(e), true);
+    this._tick = setInterval(() => this.tick(), 500);
+  }
+
+  _key(e) {
+    if (this.dlg.classList.contains('hidden')) { if (e.key === 'Escape' && !this.jr.classList.contains('hidden')) { this.closeJournal(); e.stopPropagation(); } return; }
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); this.advanceLine(); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.skipAll(); }
+  }
+
+  ctx() { return { townId: this.host.getTownId?.() || null, now: Date.now() }; }
+
+  toast(msg) {
+    this._toast?.remove();
+    const el = document.createElement('div'); el.id = 'story-toast'; el.textContent = msg; document.body.appendChild(el);
+    this._toast = el; setTimeout(() => { if (this._toast === el) { el.remove(); this._toast = null; } }, 3600);
+  }
+
+  /** 處理事件：提示＋日誌＋存檔 */
+  handleEvents(events) {
+    if (!events || !events.length) return;
+    const st = this.host.getState();
+    for (const e of events) {
+      const q = QUEST_BY_ID[e.id]; if (!q) continue;
+      if (e.type === 'done') {
+        const gave = e.gave && e.gave.length ? `\n${e.gave.join('、')}` : '';
+        this.toast(`📜 主線完成：${q.title}${gave}`);
+        this.host.log?.(`📜 主線「${q.title}」完成${e.gave && e.gave.length ? '：' + e.gave.join('、') : ''}`, 'victory');
+        this.host.sfx?.();
+      } else if (e.type === 'accepted' && q.objectives.length) this.host.log?.(`📜 新主線：${q.title} — ${q.journal}`, 'loot');
+    }
+    this.host.refresh?.(); this.host.save?.();
+    void st;
+  }
+
+  /** 與劇情 NPC 互動（TownScene → main 的 onTownInteract 呼叫）。回傳 true＝已處理，不要再開原本的視窗 */
+  interact(obj) {
+    const st = this.host.getState(); if (!st || !st.playStats) return false;
+    const townId = this.host.getTownId?.();
+    if (obj && obj.action) noteEvent(st, 'facility', obj.action);
+    const npc = npcKeyOf(obj, townId);
+    if (!npc) return false;
+    const events = talkTo(st, npc, this.ctx());
+    this.handleEvents(events);
+    if (nextDialogue(st)) { this.play(); return true; }
+    if (obj && obj.action === 'story_talk') {            // 劇情專用 NPC：沒有新任務時說一句話
+      const idle = STORY_NPCS[npc].idle || [];
+      this.toast(`${STORY_NPCS[npc].name}：${idle[Math.floor(Math.random() * idle.length)] || '……'}`);
+      return true;
+    }
+    return false;                                         // 一般設施 NPC：沒有劇情就照常開原本的視窗
+  }
+
+  // ===== 對白框 =====
+  play() {
+    const st = this.host.getState(); const d = st && nextDialogue(st);
+    if (!d) { this.close(); return; }
+    this.cur = d; this.lineIdx = 0; window.__IDLE_STORY_BUSY__ = true;
+    this.dlg.classList.remove('hidden');
+    this._showLine();
+  }
+
+  close() { this.cur = null; this._stopType(); this.dlg.classList.add('hidden'); window.__IDLE_STORY_BUSY__ = false; }
+
+  _who(sp) {
+    const st = this.host.getState();
+    if (sp === 'me') return { name: st.nickname || '歸來者', title: '', icon: '🗡️', npc: null, me: true };
+    const n = STORY_NPCS[sp] || {};
+    return { name: n.name || '', title: n.title || '', icon: n.icon || '', npc: n.atlas ? n : null, sys: sp === 'sys' };
+  }
+
+  async _atlas(path) {
+    if (this.atlasCache[path]) return this.atlasCache[path];
+    const p = fetch(`${path}.json?v=p2`).then((r) => r.json()).catch(() => null);
+    this.atlasCache[path] = p; return p;
+  }
+
+  async _portrait(npc) {
+    if (!npc) return '';
+    const j = await this._atlas(npc.atlas); const f = j && j.frames && j.frames[npc.frame] && j.frames[npc.frame].frame; const sz = j && j.meta && j.meta.size;
+    if (!f || !sz) return '';
+    const h = 176, s = h / f.h;
+    return `background-image:url('${npc.atlas}.png?v=p2');background-size:${sz.w * s}px ${sz.h * s}px;background-position:${-f.x * s + (150 - f.w * s) / 2}px ${-f.y * s}px;`;
+  }
+
+  async _showLine() {
+    const st = this.host.getState(); const d = this.cur; if (!d) return;
+    const line = d.lines[this.lineIdx]; if (!line) return;
+    const w = this._who(line.sp);
+    const fctx = { name: st.nickname, flags: st.playStats.story.flags, rebirth: st.rebirthCount, tier: st.abyssTierMax, days: Math.ceil((st.playStats.playMs || 0) / 86400000) };
+    this.full = formatStory(line.t, fctx);
+    const pic = w.sys ? '' : await this._portrait(w.npc);
+    if (this.cur !== d) return;
+    const total = d.lines.length;
+    this.dlg.innerHTML = `${w.sys ? '' : `<div class="sd-pic"><div class="p" style="${pic}">${pic ? '' : esc(w.icon || '')}</div></div>`}
+      <div class="sd-main"><div class="sd-who">${esc(w.name)} <small>${esc(w.title)}</small>${d.seen ? '<small class="sd-seen">［已看過］</small>' : ''}</div>
+      <div class="sd-text ${w.sys ? 'sys' : ''}" data-sd-text></div>
+      <div class="sd-bar"><span class="sd-dots">${d.lines.map((_, i) => (i <= this.lineIdx ? '●' : '○')).join(' ')}</span>
+        <button type="button" class="sd-skip" data-sd-skip>跳過（Esc）</button>
+        <button type="button" class="sd-next" data-sd-next>${this.lineIdx + 1 >= total ? '結束' : '下一句'}（空白鍵）</button></div></div>`;
+    this.dlg.querySelector('[data-sd-skip]').onclick = () => this.skipAll();
+    this.dlg.querySelector('[data-sd-next]').onclick = () => this.advanceLine();
+    this.dlg.querySelector('[data-sd-text]').onclick = () => this.advanceLine();
+    this._type(this.dlg.querySelector('[data-sd-text]'), d.seen ? 0 : 18);
+  }
+
+  _type(el, ms) {
+    this._stopType();
+    if (!ms) { el.textContent = this.full; return; }
+    let i = 0; el.textContent = '';
+    this.typing = setInterval(() => { i++; el.textContent = this.full.slice(0, i); if (i >= this.full.length) this._stopType(); }, ms);
+  }
+  _stopType() { if (this.typing) { clearInterval(this.typing); this.typing = null; } }
+
+  advanceLine() {
+    if (!this.cur) return;
+    if (this.typing) { this._stopType(); const el = this.dlg.querySelector('[data-sd-text]'); if (el) el.textContent = this.full; return; }
+    this.lineIdx++;
+    if (this.lineIdx >= this.cur.lines.length) this._finish(); else this._showLine();
+  }
+
+  skipAll() { if (this.cur) this._finish(); }
+
+  _finish() {
+    const st = this.host.getState(); this._stopType();
+    ackDialogue(st); this.host.save?.();
+    this.cur = null;
+    if (nextDialogue(st)) this.play(); else this.close();
+  }
+
+  // ===== 每 0.5 秒：推進任務、播放佇列、更新追蹤列與標記 =====
+  tick() {
+    const st = this.host.getState?.();
+    if (!st || !st.playStats) { this.trk.classList.add('hidden'); if (this.cur) this.close(); return; }
+    ensureStory(st);
+    const inTown = this.host.getScene() === 'town';
+    const tid0 = this.host.getTownId?.();
+    if (inTown && tid0) noteEvent(st, 'town', tid0);
+    const events = advanceStory(st, this.ctx());
+    if (events.length) this.handleEvents(events);
+    const blocked = !!document.querySelector('.modal-overlay:not(.hidden)') || window.__IDLE_GUIDE_BUSY__ || !this.host.canPlay?.();
+    if (!this.cur && inTown && !blocked && nextDialogue(st)) this.play();
+    if (this.cur && !inTown) this.close();
+    this._renderTracker(st, inTown);
+    this._marks(st, inTown);
+    this._runPending(inTown);
+  }
+
+  _renderTracker(st, inTown) {
+    const f = storyFocus(st, this.ctx());
+    const hide = !f || !!this.cur;
+    this.trk.classList.toggle('hidden', hide);
+    if (hide) { this._trkSig = ''; return; }
+    const pct = f.goal > 1 ? Math.round((f.cur / f.goal) * 100) : 0;
+    const label = f.go ? ({ npc: '前往', gate: '前往', battle: inTown ? '回戰鬥' : '', facility: '前往' }[f.go.type] || '') : '';
+    const sig = [f.q.id, f.status, f.cur, f.goal, label, f.text].join('|');
+    if (sig === this._trkSig) return;
+    this._trkSig = sig;
+    this.trk.innerHTML = `<div class="st-h"><span class="st-tag">主線</span><span class="st-sp"></span><button type="button" class="st-j" data-st-j title="任務日誌">📜 日誌</button></div>
+      <div class="st-t">${esc(f.q.title)}</div><div class="st-x">${esc(f.status === 'available' ? `❗ ${f.text}` : f.status === 'ready' ? `❓ ${f.text}（${esc(STORY_NPCS[f.go.npc]?.name || '')}）` : f.text)}</div>
+      ${f.goal > 1 ? `<div class="st-p"><div class="tr"><i style="width:${pct}%"></i></div><span>${f.cur} / ${f.goal}</span></div>` : ''}
+      ${label ? `<button type="button" class="st-go" data-st-go>${label}</button>` : ''}`;
+    this.trk.querySelector('[data-st-j]').onclick = () => this.openJournal();
+    const go = this.trk.querySelector('[data-st-go]'); if (go) go.onclick = () => this.goTo(f.go);
+  }
+
+  _marks(st, inTown) {
+    const ts = inTown ? this.host.getTownScene?.() : null; if (!ts || !ts.storyMark) return;
+    const list = storyList(st, this.ctx()); const marks = {};
+    for (const x of list) {
+      if (x.status === 'available' && x.q.giver) marks[x.q.giver.npc] = '❗';
+      else if (x.status === 'ready' && x.q.turnIn) marks[x.q.turnIn.npc] = '❓';
+      else if (x.status === 'active') { const o = x.q.objectives.find((_, i) => !x.progress[i].done); if (o && o.type === 'talk' && !marks[o.npc]) marks[o.npc] = '❗'; }
+    }
+    const tid = this.host.getTownId?.();
+    const sig = tid + JSON.stringify(marks);
+    if (sig === this._markSig && !ts._storyIconsDirty) return;
+    this._markSig = sig;
+    ts.storyMark(marks, (obj) => npcKeyOf(obj, tid));
+  }
+
+  // ===== 前往：巡路 =====
+  goTo(go) {
+    if (!go) return;
+    const inTown = this.host.getScene() === 'town';
+    if (go.type === 'battle') { if (inTown) this.host.toggleTown(); return; }
+    if (!inTown) { this.pendingGo = go; this.host.toggleTown(); this.toast('先回到主城，再帶你過去'); return; }
+    this._walk(go);
+  }
+
+  _walk(go) {
+    const ts = this.host.getTownScene?.(); const tid = this.host.getTownId?.(); if (!ts || !ts.hero) { this.pendingGo = go; return; }
+    let pred = null, label = '';
+    if (go.type === 'npc') {
+      const where = npcTown(go.npc);
+      if (where && where !== tid) { this._route(ts, tid, where); return; }
+      const nm = STORY_NPCS[go.npc]; label = nm ? nm.name : '';
+      pred = (o) => npcKeyOf(o, tid) === go.npc;
+    } else if (go.type === 'gate') {
+      const idx = Math.max(0, Number(String(go.town).replace('town_ch', '')) - 1);
+      if (tid !== 'town_plaza') { this._route(ts, tid, 'town_plaza'); return; }
+      pred = (o) => o.action === 'enter_chapter' && o.data && o.data.chapterIdx === idx; label = `第 ${idx + 1} 章的門`;
+    } else if (go.type === 'facility') pred = go.fn;
+    if (!pred) return;
+    if (ts.guideFind(pred)) { window.__IDLE_STORY_BEACON__ = Date.now() + 20000; ts.guideShow(pred, label); ts.guideWalkTo(pred); this.host.sfx?.(); }
+    else this.toast('這個人現在不在附近，往城中走走看');
+  }
+
+  /** 目標在別的主城：廣場→走章節門；章節城→走傳送陣 */
+  _route(ts, from, to) {
+    if (from === 'town_plaza' && /^town_ch(\d+)$/.test(to)) { this._walk({ type: 'gate', town: to }); return; }
+    window.__IDLE_STORY_BEACON__ = Date.now() + 20000;
+    if (ts.guideFind('open_waypoint')) { ts.guideShow('open_waypoint', '傳送陣'); ts.guideWalkTo('open_waypoint'); this.toast('先用傳送陣前往目的地'); }
+    else this.host.openWaypoint?.();
+  }
+
+  _runPending(inTown) {
+    if (!this.pendingGo || !inTown) return;
+    const ts = this.host.getTownScene?.(); if (!ts || !ts.hero) return;
+    const go = this.pendingGo; this.pendingGo = null; this._walk(go);
+  }
+
+  // ===== 日誌 =====
+  openJournal() {
+    const st = this.host.getState(); if (!st) return;
+    const list = storyList(st, this.ctx());
+    const chap = (c) => {
+      const items = list.filter((x) => x.q.chapter === c.chapter);
+      const done = items.filter((x) => x.status === 'done').length;
+      return `<h3>${esc(c.name)}　${esc(c.subtitle)}　<small>${done} / ${items.length}</small></h3>` + items.map((x) => {
+        const hidden = x.status === 'locked';
+        const prog = x.progress.length ? x.progress.map((p) => (p.goal > 1 ? `${esc(p.text)} ${p.cur}/${p.goal}` : esc(p.text))).join('；') : '';
+        return `<div class="sj-q ${x.status}"><span>${STATUS_ICON[x.status]}</span><b>${hidden ? '？？？' : esc(x.q.title)}</b><em>${hidden ? '（尚未解鎖）' : esc(x.status === 'done' ? x.q.journal : (prog || x.q.journal))}</em></div>`;
+      }).join('');
+    };
+    const s = st.playStats.story;
+    const lore = Object.keys(s.lore).map((id) => LORE[id]).filter(Boolean);
+    this.jr.innerHTML = `<div class="sj"><h2><span>📜 主線日誌</span><button type="button" class="sj-x" data-sj-x>關閉（Esc）</button></h2>
+      ${s.titles.length ? `<div style="font-size:13px;color:#d7cdb6;">稱號：${s.titles.map((t) => `【${esc(t)}】`).join(' ')}</div>` : ''}
+      ${CHAPTERS.map(chap).join('')}
+      <h3>世界之書　<small>${loreCount(st)} / ${LORE_TOTAL}</small></h3>
+      ${lore.length ? lore.map((l) => `<div class="sj-lore"><b>〈${esc(l.title)}〉</b><br>${esc(l.text)}</div>`).join('') : '<div style="font-size:13px;color:#9a8f78;">還沒有找到任何碎片。完成主線任務會得到傳說碎片。</div>'}
+    </div>`;
+    this.jr.classList.remove('hidden');
+    this.jr.querySelector('[data-sj-x]').onclick = () => this.closeJournal();
+  }
+  closeJournal() { this.jr.classList.add('hidden'); }
+}
+
+export { noteEvent, chapterDoneCount };

@@ -1,31 +1,31 @@
-import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=362';
-import { CameraZoomHelper } from './CameraZoomHelper.js?v=362';
-import { TOWN_CH1 } from '../data/towns/ch1.js?v=362';
-import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=362';
-import { npcGaitStep } from '../town/npcGait.js?v=362';
-import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=362';
-import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=362';
-import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=362';
-import { TOWN_CH2 } from '../data/towns/ch2.js?v=362';
-import { TOWN_CH3 } from '../data/towns/ch3.js?v=362';
-import { TOWN_CH4 } from '../data/towns/ch4.js?v=362';
-import { TOWN_CH5 } from '../data/towns/ch5.js?v=362';
-import { TOWN_CH6 } from '../data/towns/ch6.js?v=362';
-import { TOWN_CH7 } from '../data/towns/ch7.js?v=362';
-import { TOWN_CH8 } from '../data/towns/ch8.js?v=362';
-import { TOWN_CH9 } from '../data/towns/ch9.js?v=362';
-import { TOWN_CH10 } from '../data/towns/ch10.js?v=362';
-import { TOWN_PLAZA } from '../data/towns/plaza.js?v=362';
-import { TileGround } from '../town/TileGround.js?v=362';
-import { SelfMarker } from '../town/SelfMarker.js?v=362';
-import { GuideBeacon } from '../town/GuideBeacon.js?v=362';
-import { formatNum } from '../logic/statCalc.js?v=362';
-import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=362';
-import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=362';
-import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=362';
-import { buildCollision, validateLayout } from '../logic/townLayout.js?v=362';
-import { TownDebug } from '../town/TownDebug.js?v=362';
-import { PET_CATALOG, getPetDef, getPetRarityMeta } from '../data/pets.js?v=362';
+import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=363';
+import { CameraZoomHelper } from './CameraZoomHelper.js?v=363';
+import { TOWN_CH1 } from '../data/towns/ch1.js?v=363';
+import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=363';
+import { npcGaitStep } from '../town/npcGait.js?v=363';
+import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=363';
+import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=363';
+import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=363';
+import { TOWN_CH2 } from '../data/towns/ch2.js?v=363';
+import { TOWN_CH3 } from '../data/towns/ch3.js?v=363';
+import { TOWN_CH4 } from '../data/towns/ch4.js?v=363';
+import { TOWN_CH5 } from '../data/towns/ch5.js?v=363';
+import { TOWN_CH6 } from '../data/towns/ch6.js?v=363';
+import { TOWN_CH7 } from '../data/towns/ch7.js?v=363';
+import { TOWN_CH8 } from '../data/towns/ch8.js?v=363';
+import { TOWN_CH9 } from '../data/towns/ch9.js?v=363';
+import { TOWN_CH10 } from '../data/towns/ch10.js?v=363';
+import { TOWN_PLAZA } from '../data/towns/plaza.js?v=363';
+import { TileGround } from '../town/TileGround.js?v=363';
+import { SelfMarker } from '../town/SelfMarker.js?v=363';
+import { GuideBeacon } from '../town/GuideBeacon.js?v=363';
+import { formatNum } from '../logic/statCalc.js?v=363';
+import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=363';
+import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=363';
+import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=363';
+import { buildCollision, validateLayout } from '../logic/townLayout.js?v=363';
+import { TownDebug } from '../town/TownDebug.js?v=363';
+import { PET_CATALOG, getPetDef, getPetRarityMeta } from '../data/pets.js?v=363';
 
 const TOWN_REGISTRY = {
   0: TOWN_CH1,
@@ -171,6 +171,7 @@ export class TownScene extends Phaser.Scene {
     this.obstacles = [];
     this.rectObstacles = [];
     this.interactables = [];
+    this._storyIcons = null; this._storyIconsDirty = true;
     this.patrolActors = [];
     this.roamNpcs = [];
     this._placedNpcPos = [];
@@ -707,9 +708,10 @@ export class TownScene extends Phaser.Scene {
   /** 這個場景裡「功能是 fn」的設施／NPC（離英雄最近的一個；上鎖的章節門不算） */
   guideFind(fn) {
     if (!this.hero || !this.interactables) return null;
+    const test = typeof fn === 'function' ? fn : (o) => o.action === fn;     // V363：主線巡路用條件函式找 NPC
     let best = null, bd = Infinity;
     for (const o of this.interactables) {
-      if (o.action !== fn || o.locked) continue;
+      if (!test(o) || o.locked) continue;
       const d = Math.hypot(o.x - this.hero.x, o.y - this.hero.y);
       if (d < bd) { bd = d; best = o; }
     }
@@ -832,6 +834,7 @@ export class TownScene extends Phaser.Scene {
   }
 
   update(time, delta) {
+    this._syncStoryIcons();
     if (!this.hero) return;
     const dt = Math.min(0.05, delta / 1000);
     this.cameraZoom?.update(delta);
@@ -1405,7 +1408,30 @@ export class TownScene extends Phaser.Scene {
     return url;
   }
 
+  /** V363：主線 ❗／❓ 標記。marks＝{ npcKey: '❗'|'❓' }；keyOf(obj)＝互動物件對應的劇情 NPC key */
+  storyMark(marks, keyOf) {
+    this._storyIcons = this._storyIcons || new Map();
+    const want = new Map();
+    const byKey = {};
+    for (const o of this.interactables || []) { const k = keyOf(o); if (k && marks[k] && (!byKey[k] || byKey[k].id === 'hall')) byKey[k] = o; }   // 一個 NPC 只標一次（議事廳建築與議事官重疊時標議事官）
+    for (const k of Object.keys(byKey)) want.set(byKey[k], marks[k]);
+    for (const [o, t] of this._storyIcons) if (want.get(o) !== t.getData('sym')) { t.destroy(); this._storyIcons.delete(o); }
+    for (const [o, sym] of want) {
+      if (this._storyIcons.has(o)) continue;
+      const t = this.add.text(o.x, o.y - 214, sym, { fontSize: '34px', stroke: '#000', strokeThickness: 5 }).setOrigin(0.5, 1).setDepth(4600).setData('sym', sym);
+      t.setData('by', t.y); this._storyIcons.set(o, t);
+      this.tweens.add({ targets: t, scale: 1.25, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
+    this._storyIconsDirty = false;
+  }
+
+  _syncStoryIcons() {
+    if (!this._storyIcons || !this._storyIcons.size) return;
+    for (const [o, t] of this._storyIcons) { t.x = o.x; t.y = o.y - 214; }
+  }
+
   executeInteraction(obj) {
+    if (this.callbacks?.onTownInteract?.(obj)) return;      // V363：主線對話優先（有劇情就先播，不開原本的視窗）
     if (obj?.action && String(obj.action).startsWith('gimmick_')) {
       this.livingNpcs?.triggerTownBlessingWave(obj.x || this.hero?.x || 2048, obj.y || this.hero?.y || 1280, this.townData?.ambientColor || 0xfde047);
       this.mpSync?.cheerAllNearby();

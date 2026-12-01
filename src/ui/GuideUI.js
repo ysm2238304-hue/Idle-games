@@ -3,10 +3,10 @@
 //   提示列（#guide-chip）：引導收合後或引導結束後，一行顯示「下一步」；點擊前往；▾ 可看其他建議、重看引導、縮成 💡
 //   高亮圈（#guide-ring）：圈住要按的介面按鈕
 //   主城內的光圈與路線由 TownScene 的 GuideBeacon 負責（host.getTownScene().guideShow／guideWalkTo）
-import { ensureGuide, advanceGuide, currentGuide, ackGuide, skipStep, skipAllGuide, restartGuide, setGuideCollapsed, guideActive } from '../logic/guide.js?v=362';
-import { computeAdvice } from '../logic/advisor.js?v=362';
-import { loginStatus } from '../logic/loginReward.js?v=362';
-import { GUIDE_PERSONA, GUIDE_STEP_BY_ID } from '../data/guideSteps.js?v=362';
+import { ensureGuide, advanceGuide, currentGuide, ackGuide, skipStep, skipAllGuide, restartGuide, setGuideCollapsed, guideActive } from '../logic/guide.js?v=363';
+import { computeAdvice } from '../logic/advisor.js?v=363';
+import { loginStatus } from '../logic/loginReward.js?v=363';
+import { GUIDE_PERSONA, GUIDE_STEP_BY_ID } from '../data/guideSteps.js?v=363';
 
 const CSS = `
 #guide-dialog{position:fixed;left:50%;bottom:204px;transform:translateX(-50%);z-index:8600;width:min(800px,94vw);display:flex;gap:0;pointer-events:auto;
@@ -182,7 +182,7 @@ export class GuideUI {
     else if (target?.kind === 'facility') { this._ringOn(null); target.scene.guideShow(target.fn, target.label); }
     else {
       this._ringOn(null);
-      if (Date.now() > this.adviceBeaconUntil) ts?.guideClear?.();
+      if (Date.now() > this.adviceBeaconUntil && Date.now() > (window.__IDLE_STORY_BEACON__ || 0)) ts?.guideClear?.();
     }
 
     // 戰鬥中鎖定目標／首領血條出現在頂端中央：提示列往下讓開

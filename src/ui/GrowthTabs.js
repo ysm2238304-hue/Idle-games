@@ -1,8 +1,8 @@
 // V340 階段 6.1／6.2：成長面板與每日／每週任務分頁（由 AchievementTowerModal 呼叫）
-import { growthReport, fmtDuration } from '../logic/growth.js?v=362';
-import { ensureQuests, questProgress, questDone } from '../logic/quests.js?v=362';
-import { QUEST_METRIC_LABEL, DAILY_SLOTS, WEEKLY_SLOTS, DAILY_BONUS, WEEKLY_BONUS } from '../data/questPool.js?v=362';
-import { renderLoginPanel } from './LoginRewardUI.js?v=362';
+import { growthReport, fmtDuration } from '../logic/growth.js?v=363';
+import { ensureQuests, questProgress, questDone } from '../logic/quests.js?v=363';
+import { QUEST_METRIC_LABEL, DAILY_SLOTS, WEEKLY_SLOTS, DAILY_BONUS, WEEKLY_BONUS } from '../data/questPool.js?v=363';
+import { renderLoginPanel } from './LoginRewardUI.js?v=363';
 
 const num = (n) => {
   n = Math.round(Number(n) || 0);
@@ -111,8 +111,8 @@ export function renderQuestsTab(body, st, h) {
 }
 
 // V342 階段 7.1：圖鑑分頁
-import { CODEX_BOOKS, codexCount, codexEntries } from '../logic/codex.js?v=362';
-import { ACHIEVEMENTS } from '../data/achievements.js?v=362';
+import { CODEX_BOOKS, codexCount, codexEntries } from '../logic/codex.js?v=363';
+import { ACHIEVEMENTS } from '../data/achievements.js?v=363';
 
 export function renderCodexTab(body, st, h) {
   const book = h.book || 'monster';
@@ -152,7 +152,7 @@ export function renderCodexTab(body, st, h) {
 }
 
 // V342 階段 7.4：外觀分頁（光環、名片外框、稱號顯示於名片）
-import { listCosmetics } from '../logic/cosmetics.js?v=362';
+import { listCosmetics } from '../logic/cosmetics.js?v=363';
 
 export function renderCosmeticTab(body, st, h) {
   const { auras, frames } = listCosmetics(st);
@@ -173,9 +173,9 @@ export function renderCosmeticTab(body, st, h) {
 }
 
 // V342 階段 7.2／7.3：週首領與限時挑戰分頁
-import { currentWeekly, canStartWeekly, canStartChallenge } from '../logic/instances.js?v=362';
-import { WEEKLY, CHALLENGES, CHALLENGE_REWARD } from '../data/instances.js?v=362';
-import { MYTHIC_UNIQUES } from '../data/items.js?v=362';
+import { currentWeekly, canStartWeekly, canStartChallenge } from '../logic/instances.js?v=363';
+import { WEEKLY, CHALLENGES, CHALLENGE_REWARD } from '../data/instances.js?v=363';
+import { MYTHIC_UNIQUES } from '../data/items.js?v=363';
 
 export function renderInstanceTab(body, st, h) {
   const cw = currentWeekly(st);
