@@ -40,7 +40,22 @@ def key_out(img, bg, tol):
     a = np.array(img.convert('RGB')).astype(np.float32)
     dist = np.sqrt(((a - bg) ** 2).sum(axis=2))
     feather = 40.0
-    alpha = np.clip((dist - tol) / feather, 0, 1)
+    # 只去掉「真的是背景」的區域，避免角色身上和背景顏色接近的部分（例如偏粉的膚色高光）被一起挖掉：
+    #  ① 與背景色非常接近且從畫面邊緣連通的區域 ② 與背景色幾乎一樣的封閉小洞（手臂與身體之間等）
+    #  只有緊貼這些背景區域約 3 px 內，才用距離做柔邊；其餘一律保留不透明
+    core = dist < tol * 0.5
+    reached = np.zeros_like(core)
+    reached[0, :] = core[0, :]; reached[-1, :] = core[-1, :]; reached[:, 0] = core[:, 0]; reached[:, -1] = core[:, -1]
+    for _ in range(4000):
+        grown = np.array(Image.fromarray((reached * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))) > 128
+        grown &= core
+        if (grown == reached).all():
+            break
+        reached = grown
+    bgregion = reached | (dist < 22)
+    near_bg = np.array(Image.fromarray((bgregion * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))) > 128
+    soft = np.clip((dist - tol * 0.5) / feather, 0, 1)
+    alpha = np.where(bgregion, 0.0, np.where(near_bg, soft, 1.0))
     # 去洋紅溢色：只處理半透明與邊緣帶
     edge = (alpha > 0) & (alpha < 1)
     k = np.array(Image.fromarray((alpha > 0.98).astype(np.uint8) * 255).filter(ImageFilter.MinFilter(9))) < 128
@@ -51,14 +66,19 @@ def key_out(img, bg, tol):
     a[..., 0] = r - spill * f
     a[..., 2] = b - spill * f
     # 殘留的洋紅小斑點（JPEG 壓縮在縫隙處留下）：色相接近背景色且很飽和者直接去掉
-    bgn = bg / max(1.0, float(bg.max()))
-    sat = (np.minimum(r, b) - g) > 70 if bg[1] < 100 and bg[0] > 150 and bg[2] > 150 else np.zeros_like(alpha, dtype=bool)
+    bg_spill = float(min(bg[0], bg[2]) - bg[1])   # 背景的洋紫程度（洋紅≈255、薰衣草≈55）
+    purple_bg = bg_spill > 40
+    # 全圖去洋紫：只在背景很洋紅（≥150）時才安全；薰衣草等淡紫背景會誤傷膚色，改只處理靠近透明處
+    sat = ((np.minimum(r, b) - g) > 0.27 * bg_spill) if bg_spill >= 150 else np.zeros_like(alpha, dtype=bool)
     alpha = np.where(sat & (alpha < 1.01), 0, alpha)
     # 靠近透明處（約 4 px 內）的暗紫殘色：洋紫成分明顯高於綠色就去掉（角色本身的海軍藍、金、青色不受影響）
-    if bg[1] < 100 and bg[0] > 150 and bg[2] > 150:
-        near = np.array(Image.fromarray((alpha < 0.5).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(13))) > 128
-        purple = ((np.minimum(r, b) - g) > 20) & (np.minimum(r, b) > 40)
+    if purple_bg:
+        near = np.array(Image.fromarray((alpha < 0.5).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(13 if bg_spill >= 150 else 7))) > 128
+        purple = ((np.minimum(r, b) - g) > max(10.0, 0.08 * bg_spill)) & (np.minimum(r, b) > 40)
         alpha = np.where(near & purple, 0, alpha)
+    if purple_bg:
+        lav = (np.minimum(r, b) > 130) & (np.abs(r - b) < 45) & ((np.minimum(r, b) - g) > 25)
+        alpha = np.where(lav, 0, alpha)
     # 邊緣內縮約 1 px：去掉殘留的背景色暈
     solid = Image.fromarray((alpha > 0.5).astype(np.uint8) * 255).filter(ImageFilter.MinFilter(3))
     alpha = np.minimum(alpha, np.maximum(np.array(solid) / 255.0, np.clip(alpha - 0.35, 0, 1)))
@@ -88,25 +108,31 @@ def split_auto(rgba, n):
             runs.append([start, x]); start = None
     if start is not None:
         runs.append([start, len(col)])
-    # 合併過近的區段（法杖尖、披風碎片）
-    gap = max(6, rgba.size[0] // (n * 12))
-    merged = []
-    for r in runs:
-        if merged and r[0] - merged[-1][1] <= gap:
-            merged[-1][1] = r[1]
-        else:
-            merged.append(r)
-    # 太小的雜點丟掉
-    merged = [r for r in merged if (r[1] - r[0]) > rgba.size[0] / (n * 8)]
-    if len(merged) != n:
-        return None
     h = rgba.size[1]
     cw = rgba.size[0] / n
-    cells = []
-    for i, (x0, x1) in enumerate(merged):
-        c = (x0 + x1) / 2
-        cells.append(rgba.crop((int(c - cw / 2), 0, int(c + cw / 2), h)))
-    return cells
+    for gap in (1, 3, 6, 12, 20, 30):
+        merged = []
+        for r in runs:
+            if merged and r[0] - merged[-1][1] <= gap:
+                merged[-1][1] = r[1]
+            else:
+                merged.append(list(r))
+        merged = [r for r in merged if (r[1] - r[0]) > rgba.size[0] / (n * 8)]   # 丟掉雜點
+        if len(merged) == n:
+            cells = []
+            for x0, x1 in merged:
+                c = (x0 + x1) / 2
+                cells.append(rgba.crop((int(c - cw / 2), 0, int(c + cw / 2), h)))
+            return cells
+    # 找不到乾淨的 n 段（格與格互相碰到）：在每個格界附近找內容最少的欄位當切線
+    cnt = a.sum(axis=0)
+    cuts = [0]
+    for i in range(1, n):
+        c0 = int(i * cw)
+        lo, hi = max(cuts[-1] + 20, c0 - int(cw * 0.2)), min(len(cnt) - 1, c0 + int(cw * 0.2))
+        cuts.append(int(lo + np.argmin(cnt[lo:hi + 1])))
+    cuts.append(len(cnt))
+    return [rgba.crop((cuts[i], 0, cuts[i + 1], h)) for i in range(n)]
 
 
 def bbox_alpha(im, thr=40):
@@ -211,8 +237,9 @@ def main():
 
     flags = []
     if cut: flags.append('角色碰到格子邊緣（被裁掉風險）：第 %s 格' % ','.join(map(str, cut)))
-    bad_h = [i for i in range(n) if abs(fh[i] - np.median(fh)) > max(8, 0.06 * np.median(fh))]
-    if bad_h and n >= 3: flags.append('身高與其他格差太多：第 %s 格（中位數 %.0f px）' % (','.join(map(str, bad_h)), np.median(fh)))
+    ftop = np.array([b[1] for b in fb], dtype=np.float32)
+    bad_h = [i for i in range(n) if abs(ftop[i] - np.median(ftop)) > 14]
+    if bad_h and n >= 3: flags.append('頭頂高度與其他格差太多（角色大小或姿勢不一致）：第 %s 格' % ','.join(map(str, bad_h)))
     bad_x = [i for i in range(n) if abs(fcx[i] - np.median(fcx)) > 22]
     if bad_x and n >= 3: flags.append('水平位置飄移太大：第 %s 格' % ','.join(map(str, bad_x)))
     bad_c = [i for i in range(n) if cdev[i] > 22]
