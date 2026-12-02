@@ -29,9 +29,9 @@ ANIMATION: NATURAL WALK cycle (NOT a run, NOT a sprint, NOT a leap, and NOT a st
 OUTPUT FORMAT: ONE image containing 8 frames in ONE horizontal row, equal spacing, each frame a square cell with the full body inside and at least 10% empty margin, all frames the SAME scale, feet on the SAME baseline, character centered in its cell and staying in place (no travelling across the cell). Solid flat #FF00FF magenta background everywhere, no ground, no cast shadow, no text, no labels, no grid lines, no frame borders. Do not use magenta, pink or purple on the character.
 ```
 
-## mage_a120_walk.png　（120°・走路・8 格）
+## mage_a120_walk.png　（120°・走路・8 格）　參考用待機圖（現有走路圖只有 2 種姿勢，不要拿來學步伐）
 
-**上傳參考圖**：`mage_ref_a180_walk.png`、`mage_ref_a90_walk.png`（另可附 `mage_ref_lock_sheet.png` 鎖定外觀）
+**上傳參考圖**：`mage_ref_a180_idle.png`、`mage_ref_a90_idle.png`（另可附 `mage_ref_lock_sheet.png` 鎖定外觀）
 
 ```text
 Use the attached images as the exact character design and painting style reference. A male dark-fantasy mage: shoulder-length messy black hair, stern lean face, ornate bronze-gold pauldrons with round studs on both shoulders, long dark navy-blue coat with blue embroidered trim and a vertical embroidered panel down the front, a long dark cape that flows behind him, black trousers, BROWN leather boots with gold buckles and straps (not plain black), and a gnarled wooden staff topped with a glowing cyan ice crystal held in his RIGHT hand. Hold the staff DIAGONALLY in front of the body: the butt end low near his feet and the glowing crystal head up at shoulder/neck height beside his body (NOT held low at the waist).
@@ -41,9 +41,9 @@ ANIMATION: NATURAL WALK cycle (NOT a run, NOT a sprint, NOT a leap, and NOT a st
 OUTPUT FORMAT: ONE image containing 8 frames in ONE horizontal row, equal spacing, each frame a square cell with the full body inside and at least 10% empty margin, all frames the SAME scale, feet on the SAME baseline, character centered in its cell and staying in place (no travelling across the cell). Solid flat #FF00FF magenta background everywhere, no ground, no cast shadow, no text, no labels, no grid lines, no frame borders. Do not use magenta, pink or purple on the character.
 ```
 
-## mage_a150_walk.png　（150°・走路・8 格）
+## mage_a150_walk.png　（150°・走路・8 格）　參考用待機圖（現有走路圖只有 2 種姿勢，不要拿來學步伐）
 
-**上傳參考圖**：`mage_ref_a180_walk.png`、`mage_ref_a90_walk.png`（另可附 `mage_ref_lock_sheet.png` 鎖定外觀）
+**上傳參考圖**：`mage_ref_a180_idle.png`、`mage_ref_a90_idle.png`（另可附 `mage_ref_lock_sheet.png` 鎖定外觀）
 
 ```text
 Use the attached images as the exact character design and painting style reference. A male dark-fantasy mage: shoulder-length messy black hair, stern lean face, ornate bronze-gold pauldrons with round studs on both shoulders, long dark navy-blue coat with blue embroidered trim and a vertical embroidered panel down the front, a long dark cape that flows behind him, black trousers, BROWN leather boots with gold buckles and straps (not plain black), and a gnarled wooden staff topped with a glowing cyan ice crystal held in his RIGHT hand. Hold the staff DIAGONALLY in front of the body: the butt end low near his feet and the glowing crystal head up at shoulder/neck height beside his body (NOT held low at the waist).

@@ -34,8 +34,8 @@ ACT = {
 JOBS = [
  (30, 'walk', ['mage_ref_a00_idle.png', 'mage_ref_a00_atk1.png'], '★重做：小步快走、角度要接近正面'),
  (0,  'walk', ['mage_ref_a00_idle.png', 'mage_ref_a00_atk1.png'], ''),
- (120,'walk', ['mage_ref_a180_walk.png', 'mage_ref_a90_walk.png'], ''),
- (150,'walk', ['mage_ref_a180_walk.png', 'mage_ref_a90_walk.png'], ''),
+ (120,'walk', ['mage_ref_a180_idle.png', 'mage_ref_a90_idle.png'], '參考用待機圖（現有走路圖只有 2 種姿勢，不要拿來學步伐）'),
+ (150,'walk', ['mage_ref_a180_idle.png', 'mage_ref_a90_idle.png'], '參考用待機圖（現有走路圖只有 2 種姿勢，不要拿來學步伐）'),
  (30, 'idle', ['mage_ref_a00_idle.png', 'mage_ref_a00_atk1.png'], ''),
  (60, 'idle', ['mage_ref_a60_walk.png', 'mage_ref_a00_idle.png'], '可參考已做好的 mage_a30_walk 第 0 格'),
  (120,'idle', ['mage_ref_a180_idle.png', 'mage_ref_a90_idle.png'], ''),
