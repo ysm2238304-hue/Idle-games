@@ -4,7 +4,7 @@
 // 用法：node tools/qa/dir12.mjs <專案根> <版號>
 import fs from 'node:fs';
 const ROOT = process.argv[2] || process.cwd();
-const ver = '?v=' + (process.argv[3] || '377');
+const ver = '?v=' + (process.argv[3] || '378');
 const M = await import(`${ROOT}/src/combat/HeroDir12.js${ver}`);
 let fail = 0;
 const ok = (name, cond, extra = '') => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}${extra ? ' — ' + extra : ''}`); if (!cond) fail++; };
@@ -19,7 +19,8 @@ ok('右下 45° → 60°（扇區邊界取較大者）', P(1, 1).angle === 60 &&
 ok('左下 → 60°、翻轉', P(-1, 1).angle === 60 && P(-1, 1).flip);
 ok('右上 → 150°、不翻轉', P(1, -1).angle === 150 && !P(1, -1).flip);
 ok('左上 → 150°、翻轉', P(-1, -1).angle === 150 && P(-1, -1).flip);
-ok('零向量不爆（→ 0°）', P(0, 0).angle === 0);
+ok('零向量不爆（沒有上一個方向 → 0°）', P(0, 0).angle === 0);
+ok('零向量沿用上一個方向與翻轉（停下瞬間不彈成 0°）', P(0, 0, 60, true).angle === 60 && P(0, 0, 60, true).flip === true);
 // 左右對稱：x 取負後角度相同、翻轉相反
 let sym = true;
 for (let d = 0; d <= 180; d += 7) {
@@ -50,17 +51,22 @@ ok('法師已就緒、其他職業未就緒（沿用舊 4 向）', M.dir12Ready(
 ok('動畫命名', M.dir12AnimKey('mage', 30) === 'm12_a30_walk');
 ok('走路速度基準合理（100～200 px/s）', M.DIR12_REF_SPEED > 100 && M.DIR12_REF_SPEED < 200, String(M.DIR12_REF_SPEED));
 
-// 圖集完整性
-const atlas = JSON.parse(fs.readFileSync(`${ROOT}/assets/heroes/atlas_mage_walk12.json`, 'utf8'));
+// 圖集完整性（走路 7 視角×8 格＋待機 7 視角×4 格）
+const atlas = JSON.parse(fs.readFileSync(`${ROOT}/assets/heroes/atlas_mage_dir12.json`, 'utf8'));
 const names = Object.keys(atlas.frames);
-ok('圖集共 56 格', names.length === 56, String(names.length));
+ok('圖集共 84 格（走路 56＋待機 28）', names.length === 84, String(names.length));
 let all = true, bad = '';
-for (const a of M.DIR12_ANGLES) for (let i = 0; i < 8; i++) {
-  const f = atlas.frames[`mf12_a${a}_walk_${i}`];
-  if (!f || f.frame.w !== 224 || f.frame.h !== 224 || f.frame.x + 224 > atlas.meta.size.w || f.frame.y + 224 > atlas.meta.size.h) { all = false; bad = `a${a}_${i}`; }
+for (const a of M.DIR12_ANGLES) for (const [act, n] of [['walk', 8], ['idle', 4]]) for (let i = 0; i < n; i++) {
+  const f = atlas.frames[`mf12_a${a}_${act}_${i}`];
+  if (!f || f.frame.w !== 224 || f.frame.h !== 224 || f.frame.x + 224 > atlas.meta.size.w || f.frame.y + 224 > atlas.meta.size.h) { all = false; bad = `a${a}_${act}_${i}`; }
 }
-ok('7 視角 × 8 格、每格 224×224 且在圖內', all, bad);
-ok('圖集 PNG 存在', fs.existsSync(`${ROOT}/assets/heroes/atlas_mage_walk12.png`) && fs.statSync(`${ROOT}/assets/heroes/atlas_mage_walk12.png`).size > 100000);
+ok('7 視角 × （走路 8 格＋待機 4 格）、每格 224×224 且在圖內', all, bad);
+ok('圖集 PNG 存在且高度 ≤ 4096（手機 GPU 紋理上限）', fs.existsSync(`${ROOT}/assets/heroes/atlas_mage_dir12.png`) && atlas.meta.size.h <= 4096 && atlas.meta.size.w <= 4096, `${atlas.meta.size.w}×${atlas.meta.size.h}`);
+ok('待機動畫命名', M.dir12AnimKey('mage', 60, 'idle') === 'm12_a60_idle');
+// 面向設定與舊 4 向換算
+const st = {}; M.setDir12Facing(st, -1, 1);
+ok('setDir12Facing：朝左下 → 60°、翻轉', st.dir12Angle === 60 && st.dir12Flip === true);
+ok('舊 4 向換算：down→0°、up→180°、右→90°不翻、左（翻轉）→90°翻', M.dir12FromLegacy('down', false).angle === 0 && M.dir12FromLegacy('up', false).angle === 180 && M.dir12FromLegacy('right', false).flip === false && M.dir12FromLegacy('right', true).flip === true);
 
 console.log(fail ? `\n${fail} 項失敗` : '\n全部通過');
 process.exit(fail ? 1 : 0);

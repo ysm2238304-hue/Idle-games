@@ -15,7 +15,7 @@ fs.mkdirSync(`${S}/dir12`, { recursive: true });
 const state = (p) => p.evaluate(() => {
   const sc = window.__G.scene.getScenes(true).find((s) => s.scene.key === 'TownScene');
   const a = sc.hero.anims;
-  return { key: a.currentAnim?.key || '', frame: a.currentFrame ? a.currentFrame.index - 1 : -1, flip: sc.hero.flipX, ts: a.timeScale, x: sc.hero.x, y: sc.hero.y, ang: sc._heroDir12?.dir12Angle ?? null, moving: !!sc.heroIsMoving, tex: sc.textures.exists('atlas_mage_walk12') };
+  return { key: a.currentAnim?.key || '', frame: a.currentFrame ? a.currentFrame.index - 1 : -1, flip: sc.hero.flipX, ts: a.timeScale, x: sc.hero.x, y: sc.hero.y, ang: sc._heroDir12?.dir12Angle ?? null, moving: !!sc.heroIsMoving, tex: sc.textures.exists('atlas_mage_dir12') };
 });
 
 async function run(cls, seedFile) {
@@ -50,7 +50,7 @@ async function run(cls, seedFile) {
     shots.push(`${S}/dir12/mage_${name}.png`);
     await p.waitForTimeout(300);
     const s2 = await state(p);
-    for (const k of keys) await p.keyboard.up(k);
+    await Promise.all(keys.map((k) => p.keyboard.up(k)));   // 斜向同時放開，避免先放一個鍵讓方向瞬間偏成另一軸
     const dx = s2.x - s0.x, dy = s2.y - s0.y;
     const exp = { key: `m12_a${ang}_walk`, flip };
     check(`法師 ${name}：動畫 ${exp.key}、翻轉 ${flip}`, s1.key === exp.key && s1.flip === flip, `${s1.key} flip=${s1.flip} 角度=${s1.ang}`);
@@ -62,7 +62,7 @@ async function run(cls, seedFile) {
   // 停下後回到待機
   await p.waitForTimeout(600);
   const idle0 = await state(p);
-  check('停下後回到待機動畫', /_idle$/.test(idle0.key) && !idle0.key.includes('12_'), idle0.key);
+  check('停下後播 12 向待機，接續最後的走路方向（左下 → m12_a60_idle、翻轉）', idle0.key === 'm12_a60_idle' && idle0.flip === true, `${idle0.key} flip=${idle0.flip}`);
   // 換方向保留相位：在頁面內監聽動畫事件，精準比較「換動畫前最後一格」與「新動畫的起始格」
   await p.evaluate(() => {
     const sc = window.__G.scene.getScenes(true).find((s) => s.scene.key === 'TownScene');
@@ -82,7 +82,7 @@ async function run(cls, seedFile) {
   const idle = await state(p);
   check('法師：載入了 12 向圖集', idle.tex);
   check('法師：沒有頁面錯誤', errs.length === 0, errs.slice(0, 2).join(' | '));
-  check('法師：圖集沒有 404', !failed404.some((u) => u.includes('walk12')), failed404.join(','));
+  check('法師：圖集沒有 404', !failed404.some((u) => u.includes('dir12')), failed404.join(','));
   await b.close();
 
   // ===== 戰士（尚無新圖，沿用舊走路）=====

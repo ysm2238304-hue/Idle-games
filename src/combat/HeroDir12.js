@@ -1,8 +1,8 @@
-// V377：人物 12 向走路（每 30° 一個方向）。
+// V377：人物 12 向走路（每 30° 一個方向）；V378：加入 12 向待機。
 // 角度定義：0° ＝ 往畫面下方走（正面朝鏡頭）、90° ＝ 往右走（側面）、180° ＝ 往上走（背面）；
 // 往左的方向用同一組圖左右翻轉（flipX）。目前只有法師有新圖，其他職業自動沿用舊的 4 向走路，不會 404。
 
-/** 已有 12 向走路新圖的職業（圖集：assets/heroes/atlas_<cid>_walk12.png） */
+/** 已有 12 向新圖的職業（圖集：assets/heroes/atlas_<cid>_dir12.png，含走路與待機） */
 export const HERO_DIR12_READY = { mage: true };
 
 export const DIR12_ANGLES = [0, 30, 60, 90, 120, 150, 180];
@@ -22,13 +22,13 @@ export function dir12Ready(cid) { return !!HERO_DIR12_READY[cid]; }
 
 export function dir12AtlasInfo(cid) {
   return {
-    key: `atlas_${cid}_walk12`,
-    png: `./assets/heroes/atlas_${cid}_walk12.png?v=377`,
-    json: `./assets/heroes/atlas_${cid}_walk12.json?v=377`,
+    key: `atlas_${cid}_dir12`,
+    png: `./assets/heroes/atlas_${cid}_dir12.png?v=378`,
+    json: `./assets/heroes/atlas_${cid}_dir12.json?v=378`,
   };
 }
 
-export function dir12AnimKey(cid, angle) { return `${ANIM_SHORT[cid] || 'm'}12_a${angle}_walk`; }
+export function dir12AnimKey(cid, angle, act = 'walk') { return `${ANIM_SHORT[cid] || 'm'}12_a${angle}_${act}`; }
 
 /**
  * 依移動向量挑 12 向的方向（含防抖）。
@@ -36,6 +36,8 @@ export function dir12AnimKey(cid, angle) { return `${ANIM_SHORT[cid] || 'm'}12_a
  * @returns { angle: 0|30|…|180, flip: boolean }
  */
 export function pickSector12(vx, vy, prevAngle = null, prevFlip = false) {
+  // 速度（接近）零時方向沒有意義（例如剛放開按鍵、動畫還在收尾）：沿用上一個方向，避免瞬間彈成 0°
+  if (prevAngle != null && Math.hypot(vx, vy) < 1e-6) return { angle: prevAngle, flip: !!prevFlip };
   const deg = Math.atan2(Math.abs(vx), vy) * 180 / Math.PI;      // 0＝往下、90＝橫向、180＝往上（左右對稱，取絕對值）
   let cand = Math.round(deg / 30) * 30;
   cand = Math.max(0, Math.min(180, cand));
@@ -69,15 +71,24 @@ export function registerDir12Anims(scene, cid) {
   const tex = scene.textures.get(info.key);
   const pre = PREFIX[cid];
   for (const a of DIR12_ANGLES) {
-    const key = dir12AnimKey(cid, a);
-    if (scene.anims.exists(key)) continue;
-    if (!tex.has(`${pre}12_a${a}_walk_7`)) return false;
-    scene.anims.create({
-      key,
-      frames: Array.from({ length: 8 }, (_, i) => ({ key: info.key, frame: `${pre}12_a${a}_walk_${i}` })),
-      frameRate: WALK_FPS[cid] || 11,
-      repeat: -1,
-    });
+    if (!scene.anims.exists(dir12AnimKey(cid, a, 'walk'))) {
+      if (!tex.has(`${pre}12_a${a}_walk_7`)) return false;
+      scene.anims.create({
+        key: dir12AnimKey(cid, a, 'walk'),
+        frames: Array.from({ length: 8 }, (_, i) => ({ key: info.key, frame: `${pre}12_a${a}_walk_${i}` })),
+        frameRate: WALK_FPS[cid] || 11,
+        repeat: -1,
+      });
+    }
+    if (!scene.anims.exists(dir12AnimKey(cid, a, 'idle'))) {
+      if (!tex.has(`${pre}12_a${a}_idle_3`)) return false;
+      scene.anims.create({
+        key: dir12AnimKey(cid, a, 'idle'),
+        frames: Array.from({ length: 4 }, (_, i) => ({ key: info.key, frame: `${pre}12_a${a}_idle_${i}` })),
+        frameRate: 5,
+        repeat: -1,
+      });
+    }
   }
   return true;
 }
@@ -89,7 +100,8 @@ export function registerDir12Anims(scene, cid) {
  */
 export function playDir12Walk(scene, sprite, cid, vx, vy, st, spd) {
   if (!dir12Ready(cid) || !ensureDir12Loaded(scene, cid) || !registerDir12Anims(scene, cid)) return false;
-  const pick = pickSector12(vx, vy, st.dir12Angle ?? null, st.dir12Flip ?? false);
+  // 速度很小（剛放開按鍵、走路動畫在收尾的短暫期間）不重新判斷方向，沿用上一個
+  const pick = (spd < 12 && st.dir12Angle != null) ? { angle: st.dir12Angle, flip: !!st.dir12Flip } : pickSector12(vx, vy, st.dir12Angle ?? null, st.dir12Flip ?? false);
   st.dir12Angle = pick.angle;
   st.dir12Flip = pick.flip;
   const key = dir12AnimKey(cid, pick.angle);
@@ -102,5 +114,38 @@ export function playDir12Walk(scene, sprite, cid, vx, vy, st, spd) {
     sprite.anims.resume();
   }
   sprite.anims.timeScale = Math.max(0.8, Math.min(DIR12_TIMESCALE_MAX, spd / DIR12_REF_SPEED));
+  return true;
+}
+
+/** 依「面向的位移」（例如朝目標、朝滑鼠）設定 12 向面向，讓之後的待機接續這個方向。 */
+export function setDir12Facing(st, dx, dy) {
+  if (!st) return;
+  const pick = pickSector12(dx, dy, st.dir12Angle ?? null, st.dir12Flip ?? false);
+  st.dir12Angle = pick.angle;
+  st.dir12Flip = pick.flip;
+}
+
+/** 4 向面向（down／up／right＋是否翻轉）→ 12 向初始角度（尚未移動過時用） */
+export function dir12FromLegacy(heroDir, flipX) {
+  if (heroDir === 'up') return { angle: 180, flip: false };
+  if (heroDir === 'right' || heroDir === 'left') return { angle: 90, flip: !!flipX || heroDir === 'left' };
+  return { angle: 0, flip: false };
+}
+
+/**
+ * 站著不動時呼叫（每幀）：用最後的 12 向面向播待機（沒有就由舊的 4 向面向換算）。
+ * @returns 是否已處理（false 時請走原本的 4 向待機）
+ */
+export function playDir12Idle(scene, sprite, cid, st, heroDir, heroFlipX) {
+  if (!dir12Ready(cid) || !ensureDir12Loaded(scene, cid) || !registerDir12Anims(scene, cid)) return false;
+  if (st.dir12Angle == null) {
+    const g = dir12FromLegacy(heroDir, heroFlipX);
+    st.dir12Angle = g.angle; st.dir12Flip = g.flip;
+  }
+  const key = dir12AnimKey(cid, st.dir12Angle, 'idle');
+  sprite.setFlipX(!!st.dir12Flip);
+  if (sprite.anims.currentAnim?.key !== key) sprite.play(key, true);
+  else if (sprite.anims.isPaused) sprite.anims.resume();
+  sprite.anims.timeScale = 1;
   return true;
 }
