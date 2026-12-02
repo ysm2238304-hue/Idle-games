@@ -1,7 +1,7 @@
 // 暗黑深淵商城模組：基礎物資 / 裝備盲盒 / 寵物契約蛋 / 強效藥水 (v86)
-import { RARITIES } from '../data/items.js?v=374';
-import { PET_CATALOG } from '../data/pets.js?v=374';
-import { generateLoot, generateBlackMarketItem } from '../logic/lootGen.js?v=374';
+import { RARITIES } from '../data/items.js?v=375';
+import { PET_CATALOG } from '../data/pets.js?v=375';
+import { generateLoot, generateBlackMarketItem } from '../logic/lootGen.js?v=375';
 
 export const SHOP_ITEMS = {
   basic: [

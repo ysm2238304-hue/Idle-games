@@ -46,7 +46,24 @@ async function ensureFirebase() {
       import('https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js').catch(() => null),
     ]).then(async ([appMod, authMod, fsMod, analyticsMod]) => {
       const app = appMod.getApps().length ? appMod.getApps()[0] : appMod.initializeApp(firebaseConfig);
-      const auth = authMod.getAuth(app);
+      // V375：測試用「分頁獨立登入」。網址加 ?tabauth=1 後，這個分頁的登入只存在本分頁（sessionStorage），
+      // 同一個瀏覽器的兩個分頁就能登入不同帳號互相看到；一般玩家不加參數，行為完全不變（共用 indexedDB 登入）。
+      let tabAuth = false;
+      try {
+        if (new URLSearchParams(window.location.search).get('tabauth') === '1') {
+          sessionStorage.setItem('idle_tabauth', '1');
+        }
+        tabAuth = sessionStorage.getItem('idle_tabauth') === '1';
+      } catch { /* ignore */ }
+      let auth;
+      if (tabAuth) {
+        try {
+          auth = authMod.initializeAuth(app, { persistence: authMod.browserSessionPersistence, popupRedirectResolver: authMod.browserPopupRedirectResolver });
+        } catch { auth = authMod.getAuth(app); }
+        window.__tabAuth = true;
+      } else {
+        auth = authMod.getAuth(app);
+      }
       const db = fsMod.getFirestore(app);
       let analytics = null;
       try {
