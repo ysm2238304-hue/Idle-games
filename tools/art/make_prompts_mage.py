@@ -35,6 +35,9 @@ JOBS = [
  (30, 'walk', ['mage_ref_a00_idle.png', 'mage_ref_a00_atk1.png'], '★重做：小步快走、角度要接近正面'),
  (0,  'walk', ['mage_ref_a00_idle.png', 'mage_ref_a00_atk1.png'], ''),
  (120,'walk', ['mage_ref_a180_idle.png', 'mage_ref_a90_idle.png'], '參考用待機圖（現有走路圖只有 2 種姿勢，不要拿來學步伐）'),
+ (60, 'walk', ['mage_ref_a00_idle.png', 'mage_ref_a90_idle.png'], '現有 60° 走路只有 2 種姿勢，需重做'),
+ (90, 'walk', ['mage_ref_a90_idle.png', 'mage_ref_a00_idle.png'], '現有側面走路只有 2 種姿勢，需重做'),
+ (180,'walk', ['mage_ref_a180_idle.png', 'mage_ref_a90_idle.png'], '現有背面走路只有 2 種姿勢，需重做'),
  (150,'walk', ['mage_ref_a180_idle.png', 'mage_ref_a90_idle.png'], '參考用待機圖（現有走路圖只有 2 種姿勢，不要拿來學步伐）'),
  (30, 'idle', ['mage_ref_a00_idle.png', 'mage_ref_a00_atk1.png'], ''),
  (60, 'idle', ['mage_ref_a60_walk.png', 'mage_ref_a00_idle.png'], '可參考已做好的 mage_a30_walk 第 0 格'),
@@ -53,7 +56,7 @@ def main():
          '> 角度說明：0°＝正面朝向鏡頭，90°＝側面朝畫面右邊，180°＝背面。往左的方向（330°、300°…）由程式把圖左右翻轉得到，所以只需要畫 0°～180°。', '']
     for ang, act, refs, note in JOBS:
         n, adesc = ACT[act]
-        name = f'mage_a{ang:03d}_{act}'.replace('a000', 'a00').replace('a030', 'a30').replace('a060', 'a60').replace('a120', 'a120').replace('a150', 'a150')
+        name = f'mage_{ {0:"a00",30:"a30",60:"a60",90:"a90",120:"a120",150:"a150",180:"a180"}[ang] }_{act}'
         L += [f'## {name}.png　（{ang}°・{ {"idle":"待機","walk":"走路","atk1":"普攻1"}[act] }・{n} 格）{("　" + note) if note else ""}', '',
               '**上傳參考圖**：' + '、'.join(f'`{r}`' for r in refs) + '（另可附 `mage_ref_lock_sheet.png` 鎖定外觀）', '',
               '```text',
