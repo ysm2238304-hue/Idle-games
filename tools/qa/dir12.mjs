@@ -4,7 +4,7 @@
 // 用法：node tools/qa/dir12.mjs <專案根> <版號>
 import fs from 'node:fs';
 const ROOT = process.argv[2] || process.cwd();
-const ver = '?v=' + (process.argv[3] || '378');
+const ver = '?v=' + (process.argv[3] || '379');
 const M = await import(`${ROOT}/src/combat/HeroDir12.js${ver}`);
 let fail = 0;
 const ok = (name, cond, extra = '') => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}${extra ? ' — ' + extra : ''}`); if (!cond) fail++; };
@@ -54,14 +54,15 @@ ok('走路速度基準合理（100～200 px/s）', M.DIR12_REF_SPEED > 100 && M.
 // 圖集完整性（走路 7 視角×8 格＋待機 7 視角×4 格）
 const atlas = JSON.parse(fs.readFileSync(`${ROOT}/assets/heroes/atlas_mage_dir12.json`, 'utf8'));
 const names = Object.keys(atlas.frames);
-ok('圖集共 84 格（走路 56＋待機 28）', names.length === 84, String(names.length));
+ok('圖集共 112 格（走路 56＋待機 28＋普攻 1 共 28）', names.length === 112, String(names.length));
 let all = true, bad = '';
-for (const a of M.DIR12_ANGLES) for (const [act, n] of [['walk', 8], ['idle', 4]]) for (let i = 0; i < n; i++) {
+for (const a of M.DIR12_ANGLES) for (const [act, n] of [['walk', 8], ['idle', 4], ['atk1', 4]]) for (let i = 0; i < n; i++) {
   const f = atlas.frames[`mf12_a${a}_${act}_${i}`];
   if (!f || f.frame.w !== 224 || f.frame.h !== 224 || f.frame.x + 224 > atlas.meta.size.w || f.frame.y + 224 > atlas.meta.size.h) { all = false; bad = `a${a}_${act}_${i}`; }
 }
-ok('7 視角 × （走路 8 格＋待機 4 格）、每格 224×224 且在圖內', all, bad);
+ok('7 視角 × （走路 8 格＋待機 4 格＋普攻 4 格）、每格 224×224 且在圖內', all, bad);
 ok('圖集 PNG 存在且高度 ≤ 4096（手機 GPU 紋理上限）', fs.existsSync(`${ROOT}/assets/heroes/atlas_mage_dir12.png`) && atlas.meta.size.h <= 4096 && atlas.meta.size.w <= 4096, `${atlas.meta.size.w}×${atlas.meta.size.h}`);
+ok('普攻動畫命名', M.dir12AnimKey('mage', 120, 'atk1') === 'm12_a120_atk1');
 ok('待機動畫命名', M.dir12AnimKey('mage', 60, 'idle') === 'm12_a60_idle');
 // 面向設定與舊 4 向換算
 const st = {}; M.setDir12Facing(st, -1, 1);

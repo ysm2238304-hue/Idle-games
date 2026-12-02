@@ -5,9 +5,10 @@
 輸入：
   docs/<cid>-12dir/out/<cid>_a{00,30,60,90,120,150,180}_walk_strip.png（各 8 格）
   docs/<cid>-12dir/out/<cid>_a{30,60,120,150}_idle_strip.png（各 4 格，新圖）
-  0°、90°、180° 的待機沿用現有 4 向圖集（assets/heroes/atlas_<cid>_base_v307.*：down／right／up 的 idle）
+  docs/<cid>-12dir/out/<cid>_a{30,60,120,150}_atk1_strip.png（各 4 格，新圖；放在待機列的第 4～7 欄）
+  0°、90°、180° 的待機與普攻 1 沿用現有 4 向圖集（assets/heroes/atlas_<cid>_base_v307.*：down／right／up 的 idle）
 輸出：assets/heroes/atlas_<cid>_dir12.png / .json
-  格名 `<prefix>12_a<角度>_walk_<i>`、`<prefix>12_a<角度>_idle_<i>`（例：mf12_a30_walk_0、mf12_a60_idle_2）
+  格名 `<prefix>12_a<角度>_walk_<i>`、`<prefix>12_a<角度>_idle_<i>`、`<prefix>12_a<角度>_atk1_<i>`（例：mf12_a30_walk_0、mf12_a60_idle_2）
 角度：0＝正面朝下、90＝側面朝右、180＝背面朝上；向左的方向由程式左右翻轉。
 """
 import json, os, sys
@@ -46,11 +47,18 @@ def main():
             for i in range(4):
                 f = oldj[f'{pre}_{OLD_VIEW[a]}_idle_{i}']['frame']
                 put(row, i, old.crop((f['x'], f['y'], f['x'] + f['w'], f['y'] + f['h'])), f'{pre}12_a{a}_idle_{i}')
+            for i in range(4):
+                f = oldj[f'{pre}_{OLD_VIEW[a]}_atk1_{i}']['frame']
+                put(row, 4 + i, old.crop((f['x'], f['y'], f['x'] + f['w'], f['y'] + f['h'])), f'{pre}12_a{a}_atk1_{i}')
         else:
             st = Image.open(os.path.join(src_dir, f'{cid}_a{a}_idle_strip.png')).convert('RGBA')
             assert st.size == (CELL * 4, CELL), (a, st.size)
             for i in range(4):
                 put(row, i, st.crop((i * CELL, 0, (i + 1) * CELL, CELL)), f'{pre}12_a{a}_idle_{i}')
+            ak = Image.open(os.path.join(src_dir, f'{cid}_a{a}_atk1_strip.png')).convert('RGBA')
+            assert ak.size == (CELL * 4, CELL), (a, ak.size)
+            for i in range(4):
+                put(row, 4 + i, ak.crop((i * CELL, 0, (i + 1) * CELL, CELL)), f'{pre}12_a{a}_atk1_{i}')
     out_png = os.path.join(ROOT, 'assets', 'heroes', f'atlas_{cid}_dir12.png')
     sheet.save(out_png, optimize=True)
     json.dump({'frames': frames, 'meta': {'image': os.path.basename(out_png), 'size': {'w': sheet.width, 'h': sheet.height}, 'scale': '1'}},

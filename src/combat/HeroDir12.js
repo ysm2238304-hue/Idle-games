@@ -1,4 +1,4 @@
-// V377：人物 12 向走路（每 30° 一個方向）；V378：加入 12 向待機。
+// V377：人物 12 向走路（每 30° 一個方向）；V378：加入 12 向待機；V379：加入 12 向普攻 1（atk1）。
 // 角度定義：0° ＝ 往畫面下方走（正面朝鏡頭）、90° ＝ 往右走（側面）、180° ＝ 往上走（背面）；
 // 往左的方向用同一組圖左右翻轉（flipX）。目前只有法師有新圖，其他職業自動沿用舊的 4 向走路，不會 404。
 
@@ -9,6 +9,7 @@ export const DIR12_ANGLES = [0, 30, 60, 90, 120, 150, 180];
 const PREFIX = { warrior: 'wf', ranger: 'rf', mage: 'mf', paladin: 'pf', necro: 'nf', assassin: 'af' };
 const ANIM_SHORT = { warrior: 'w', ranger: 'r', mage: 'm', paladin: 'p', necro: 'n', assassin: 'a' };
 const WALK_FPS = { mage: 11 };
+const ATK_FPS = { mage: 15 };   // 與舊 4 向普攻同速（BattleScene 的 def.atkFps）
 
 /**
  * 走路動畫「播放速度 1 倍」時，腳剛好不滑的移動速度（世界座標 px/秒）。
@@ -23,8 +24,8 @@ export function dir12Ready(cid) { return !!HERO_DIR12_READY[cid]; }
 export function dir12AtlasInfo(cid) {
   return {
     key: `atlas_${cid}_dir12`,
-    png: `./assets/heroes/atlas_${cid}_dir12.png?v=378`,
-    json: `./assets/heroes/atlas_${cid}_dir12.json?v=378`,
+    png: `./assets/heroes/atlas_${cid}_dir12.png?v=379`,
+    json: `./assets/heroes/atlas_${cid}_dir12.json?v=379`,
   };
 }
 
@@ -89,6 +90,15 @@ export function registerDir12Anims(scene, cid) {
         repeat: -1,
       });
     }
+    if (!scene.anims.exists(dir12AnimKey(cid, a, 'atk1'))) {
+      if (!tex.has(`${pre}12_a${a}_atk1_3`)) return false;
+      scene.anims.create({
+        key: dir12AnimKey(cid, a, 'atk1'),
+        frames: Array.from({ length: 4 }, (_, i) => ({ key: info.key, frame: `${pre}12_a${a}_atk1_${i}` })),
+        frameRate: ATK_FPS[cid] || 15,
+        repeat: 0,
+      });
+    }
   }
   return true;
 }
@@ -147,5 +157,25 @@ export function playDir12Idle(scene, sprite, cid, st, heroDir, heroFlipX) {
   if (sprite.anims.currentAnim?.key !== key) sprite.play(key, true);
   else if (sprite.anims.isPaused) sprite.anims.resume();
   sprite.anims.timeScale = 1;
+  return true;
+}
+
+/**
+ * 普攻 1（atk1）用 12 向圖：依最後的 12 向面向（faceHeroToward 會設成朝向目標）播放，播完停在最後一格。
+ * @param restart true＝重新開始播（剛出手時）；false＝已在播同一個就不打斷（每幀呼叫用）
+ * @returns 是否已處理（false 時請走原本的 4 向普攻）
+ */
+export function playDir12Attack(scene, sprite, cid, st, heroDir, heroFlipX, restart = false) {
+  if (!dir12Ready(cid) || !ensureDir12Loaded(scene, cid) || !registerDir12Anims(scene, cid)) return false;
+  if (st.dir12Angle == null) {
+    const g = dir12FromLegacy(heroDir, heroFlipX);
+    st.dir12Angle = g.angle; st.dir12Flip = g.flip;
+  }
+  const key = dir12AnimKey(cid, st.dir12Angle, 'atk1');
+  if (!scene.anims.exists(key)) return false;
+  sprite.setFlipX(!!st.dir12Flip);
+  sprite.anims.timeScale = 1;
+  if (sprite.anims.isPaused) sprite.anims.resume();
+  if (restart || sprite.anims.currentAnim?.key !== key) sprite.play(key, false);
   return true;
 }
