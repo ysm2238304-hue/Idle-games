@@ -56,6 +56,22 @@ def key_out(img, bg, tol):
     near_bg = np.array(Image.fromarray((bgregion * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))) > 128
     soft = np.clip((dist - tol * 0.5) / feather, 0, 1)
     alpha = np.where(bgregion, 0.0, np.where(near_bg, soft, 1.0))
+    # 發光物（法杖水晶）光暈還原：光暈是「青色光 × 背景色」的混色，直接去背會留下一圈紫灰色環。
+    # 在青色核心周圍約 15 px 內，把落在「核心色—背景色」連線上的像素還原成青色半透明光。
+    rr, gg, bb = a[..., 0], a[..., 1], a[..., 2]
+    core_c = (gg > 185) & (bb > 205) & (rr < 160)
+    if core_c.sum() > 30:
+        zone = np.array(Image.fromarray((core_c * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(31))) > 128
+        cc = np.array([rr[core_c].mean(), gg[core_c].mean(), bb[core_c].mean()], dtype=np.float32)
+        d = cc - bg
+        pix = a - bg
+        t = (pix * d).sum(axis=2) / float((d * d).sum())
+        proj = bg + t[..., None] * d
+        resid = np.sqrt(((a - proj) ** 2).sum(axis=2))
+        glow = zone & ~core_c & (resid < 38) & (t > 0.02) & (t < 1.0) & (bb > gg - 5)
+        alpha = np.where(glow, np.clip(t, 0, 1) * 0.95, alpha)
+        for ch in range(3):
+            a[..., ch] = np.where(glow, cc[ch], a[..., ch])
     # 去洋紅溢色：只處理半透明與邊緣帶
     edge = (alpha > 0) & (alpha < 1)
     k = np.array(Image.fromarray((alpha > 0.98).astype(np.uint8) * 255).filter(ImageFilter.MinFilter(9))) < 128
@@ -155,6 +171,7 @@ def main():
     ap.add_argument('--baseline', type=int, default=209)
     ap.add_argument('--cx', type=float, default=111)
     ap.add_argument('--rows', type=int, default=1, help='原圖有幾排（例如 2 排×4 格＝8 格，由左到右、由上到下）')
+    ap.add_argument('--kind', default='walk', choices=['walk', 'idle', 'atk'], help='動作種類；待機與攻擊允許相鄰格很像，不檢查重複格')
     ap.add_argument('--no-key', action='store_true', help='輸入已是透明底')
     args = ap.parse_args()
 
@@ -244,10 +261,10 @@ def main():
     if bad_x and n >= 3: flags.append('水平位置飄移太大：第 %s 格' % ','.join(map(str, bad_x)))
     bad_c = [i for i in range(n) if cdev[i] > 22]
     if bad_c: flags.append('整體色調與其他格差太多：第 %s 格' % ','.join(map(str, bad_c)))
-    dup = [i for i, d in enumerate(diffs) if n >= 4 and d < md * 0.25]
+    dup = [i for i, d in enumerate(diffs) if n >= 4 and d < md * 0.25 and args.kind == 'walk']
     if dup: flags.append('第 %s 格與下一格幾乎一樣（重複格，播放時會卡頓）' % ','.join(map(str, dup)))
     lows = np.array([b[3] for b in fb], dtype=np.float32)
-    if n >= 6 and np.ptp(lows) > 12: flags.append('腳底高低落差 %d px（有雙腳離地的跳躍格；走路應該小步，不要跳）' % int(np.ptp(lows)))
+    if n >= 6 and np.ptp(lows) > 12 and args.kind == 'walk': flags.append('腳底高低落差 %d px（有雙腳離地的跳躍格；走路應該小步，不要跳）' % int(np.ptp(lows)))
     if jumpy: flags.append('與下一格的輪廓變化過大（可能是動作跳格或角色變樣）：第 %s → 下一格' % ','.join(map(str, jumpy)))
     if n >= 3 and not (np.ptp(bottoms) > 0):
         pass
