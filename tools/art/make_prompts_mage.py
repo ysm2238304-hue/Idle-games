@@ -15,7 +15,7 @@ SHEET = ("OUTPUT FORMAT: ONE image containing {n} frames in ONE horizontal row, 
          "Do not use magenta, pink or purple on the character.")
 ANGLE = {
  0:   "FRONT view: facing straight toward the camera.",
- 30:  "Turned 30 degrees from the FRONT toward the VIEWER'S RIGHT: face and chest still mostly toward the camera, nose pointing slightly to the viewer's right.",
+ 30:  "Turned only 30 degrees from the FRONT toward the VIEWER'S RIGHT: this must look MUCH closer to the FRONT reference than to a side view. Chest, belly and both shoulders still clearly face the camera, the face looks almost straight at the camera with the nose just slightly to the viewer's right, and the character's left shoulder is only slightly nearer to the camera. It must NOT be a three-quarter or side view.",
  60:  "Turned 60 degrees from the FRONT toward the VIEWER'S RIGHT: a clear three-quarter front view, moving toward the lower-right of the screen.",
  90:  "Pure SIDE profile facing the VIEWER'S RIGHT.",
  120: "Turned 120 degrees from the FRONT toward the VIEWER'S RIGHT: a three-quarter BACK view, we see mostly his back and right shoulder, face only barely visible at the edge, moving toward the upper-right of the screen.",
@@ -24,16 +24,16 @@ ANGLE = {
 }
 ACT = {
  'idle': (4, "IDLE loop, 4 frames: calm breathing, tiny weight shift (at most 3 px), cape and coat hem sway gently, the staff crystal glow pulses. Feet stay planted. Frame 4 must lead smoothly back into frame 1."),
- 'walk': (8, "RUN cycle (NOT a slow walk), 8 frames, seamless loop, in place (no travelling): a fast running stride exactly like the attached walk reference - knees lifted high, torso leaning forward, in two of the frames both feet are off the ground, wide leg spread - contact, down, passing, up for each leg, with the cape and coat streaming behind. Staff swings naturally with the stride. Frame 8 must lead smoothly back into frame 1."),
+ 'walk': (8, "BRISK WALK cycle (NOT a run, NOT a sprint, NOT a leap), 8 frames, seamless loop, in place (no travelling). SHORT, small steps: at most ONE foot is lifted at a time and NEVER both feet in the air; knees only slightly raised; torso upright with a very slight forward lean; the maximum distance between the two feet is only about 35-40% of the character's height. The pose must change smoothly and EVENLY from frame to frame: 8 evenly spaced phases of the stride (contact, down, passing, up for each leg), with NO duplicated or near-identical frames. Cape and coat hem sway gently behind, the staff is held steadily with only a small natural swing. Use the attached images ONLY for appearance and viewing angle, NOT for the stride size. Frame 8 must lead smoothly back into frame 1."),
  'atk1': (4, "BASIC ATTACK, 4 frames: wind-up with the staff pulled back, a fast forward thrust, fully extended thrust with a small cyan spark at the crystal, then recover to a ready stance. The thrust goes in the direction he is facing."),
 }
 # 需要新做的工作（角度, 動作, 參考圖, 備註）
 JOBS = [
- (30, 'walk', ['mage_ref_a60_walk.png', 'mage_ref_a00_idle.png'], '★試做：先做這一張'),
- (0,  'walk', ['mage_ref_a00_idle.png', 'mage_ref_a60_walk.png'], ''),
+ (30, 'walk', ['mage_ref_a00_idle.png', 'mage_ref_a00_atk1.png'], '★重做：小步快走、角度要接近正面'),
+ (0,  'walk', ['mage_ref_a00_idle.png', 'mage_ref_a00_atk1.png'], ''),
  (120,'walk', ['mage_ref_a180_walk.png', 'mage_ref_a90_walk.png'], ''),
  (150,'walk', ['mage_ref_a180_walk.png', 'mage_ref_a90_walk.png'], ''),
- (30, 'idle', ['mage_ref_a00_idle.png', 'mage_ref_a60_walk.png'], ''),
+ (30, 'idle', ['mage_ref_a00_idle.png', 'mage_ref_a00_atk1.png'], ''),
  (60, 'idle', ['mage_ref_a60_walk.png', 'mage_ref_a00_idle.png'], '可參考已做好的 mage_a30_walk 第 0 格'),
  (120,'idle', ['mage_ref_a180_idle.png', 'mage_ref_a90_idle.png'], ''),
  (150,'idle', ['mage_ref_a180_idle.png', 'mage_ref_a90_idle.png'], ''),

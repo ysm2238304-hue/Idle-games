@@ -244,6 +244,10 @@ def main():
     if bad_x and n >= 3: flags.append('水平位置飄移太大：第 %s 格' % ','.join(map(str, bad_x)))
     bad_c = [i for i in range(n) if cdev[i] > 22]
     if bad_c: flags.append('整體色調與其他格差太多：第 %s 格' % ','.join(map(str, bad_c)))
+    dup = [i for i, d in enumerate(diffs) if n >= 4 and d < md * 0.25]
+    if dup: flags.append('第 %s 格與下一格幾乎一樣（重複格，播放時會卡頓）' % ','.join(map(str, dup)))
+    lows = np.array([b[3] for b in fb], dtype=np.float32)
+    if n >= 6 and np.ptp(lows) > 12: flags.append('腳底高低落差 %d px（有雙腳離地的跳躍格；走路應該小步，不要跳）' % int(np.ptp(lows)))
     if jumpy: flags.append('與下一格的輪廓變化過大（可能是動作跳格或角色變樣）：第 %s → 下一格' % ','.join(map(str, jumpy)))
     if n >= 3 and not (np.ptp(bottoms) > 0):
         pass
