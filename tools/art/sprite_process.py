@@ -23,6 +23,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 CELL = 224
+LEG_MOTION_MIN = 8.0   # 下半身相鄰格平均差的下限（現有圖約 15、小步 B 約 11.5、腿幾乎不動的圖約 5.6）
 
 
 def parse_color(s, img):
@@ -263,8 +264,14 @@ def main():
     if bad_c: flags.append('整體色調與其他格差太多：第 %s 格' % ','.join(map(str, bad_c)))
     dup = [i for i, d in enumerate(diffs) if n >= 4 and d < md * 0.25 and args.kind == 'walk']
     if dup: flags.append('第 %s 格與下一格幾乎一樣（重複格，播放時會卡頓）' % ','.join(map(str, dup)))
-    lows = np.array([b[3] for b in fb], dtype=np.float32)
-    if n >= 6 and np.ptp(lows) > 12 and args.kind == 'walk': flags.append('腳底高低落差 %d px（有雙腳離地的跳躍格；走路應該小步，不要跳）' % int(np.ptp(lows)))
+    # 腿部動作量：只比較下半身（畫面下方 40%）相鄰格的差異，量腿到底有沒有在動（披風也會貢獻一點，所以只當參考）
+    foot_info = None
+    if args.kind == 'walk' and n >= 6:
+        legs = [np.array(f)[int(CELL * 0.6):, :, :].astype(int) for f in frames]
+        lm = [float(np.abs(legs[i] - legs[(i + 1) % n]).mean()) for i in range(n)]
+        foot_info = {'leg_motion': [round(x, 1) for x in lm], 'leg_motion_avg': round(float(np.mean(lm)), 1)}
+        if foot_info['leg_motion_avg'] < LEG_MOTION_MIN:
+            flags.append('下半身（腿）動作量只有 %.1f，低於 %.1f：腿幾乎沒在動，播放會像貼地滑' % (foot_info['leg_motion_avg'], LEG_MOTION_MIN))
     if jumpy: flags.append('與下一格的輪廓變化過大（可能是動作跳格或角色變樣）：第 %s → 下一格' % ','.join(map(str, jumpy)))
     if n >= 3 and not (np.ptp(bottoms) > 0):
         pass
@@ -273,7 +280,7 @@ def main():
         'input': os.path.basename(args.input), 'frames': n, 'scale': round(scale, 3), 'shift': [round(dx, 1), round(dy, 1)],
         'height_px': [float(x) for x in fh], 'center_x': [round(float(x), 1) for x in fcx],
         'color_dev': [round(float(x), 1) for x in cdev], 'frame_diff': diffs, 'notes': notes, 'flags': flags,
-        'verdict': 'OK' if not flags and not any('警告' in x for x in notes) else '需檢查',
+        'foot': foot_info, 'verdict': 'OK' if not flags and not any('警告' in x for x in notes) else '需檢查',
     }
     with open(os.path.join(args.out, f'{args.name}_report.json'), 'w', encoding='utf-8') as fp:
         json.dump(rep, fp, ensure_ascii=False, indent=1)
@@ -281,6 +288,7 @@ def main():
     lines.append('  身高(px) ' + ' '.join(f'{x:.0f}' for x in fh))
     lines.append('  色差     ' + ' '.join(f'{x:.0f}' for x in cdev))
     lines.append('  相鄰格差 ' + ' '.join(f'{int(x)}' for x in diffs))
+    if foot_info: lines.append('  腿部動作 ' + ' '.join(str(x) for x in foot_info['leg_motion']) + '（平均 %s）' % foot_info['leg_motion_avg'])
     txt = '\n'.join(lines)
     open(os.path.join(args.out, f'{args.name}_report.txt'), 'w', encoding='utf-8').write(txt + '\n')
     print(txt)
