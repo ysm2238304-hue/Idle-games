@@ -54,6 +54,11 @@ def key_out(img, bg, tol):
     bgn = bg / max(1.0, float(bg.max()))
     sat = (np.minimum(r, b) - g) > 70 if bg[1] < 100 and bg[0] > 150 and bg[2] > 150 else np.zeros_like(alpha, dtype=bool)
     alpha = np.where(sat & (alpha < 1.01), 0, alpha)
+    # 靠近透明處（約 4 px 內）的暗紫殘色：洋紫成分明顯高於綠色就去掉（角色本身的海軍藍、金、青色不受影響）
+    if bg[1] < 100 and bg[0] > 150 and bg[2] > 150:
+        near = np.array(Image.fromarray((alpha < 0.5).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(13))) > 128
+        purple = ((np.minimum(r, b) - g) > 20) & (np.minimum(r, b) > 40)
+        alpha = np.where(near & purple, 0, alpha)
     # 邊緣內縮約 1 px：去掉殘留的背景色暈
     solid = Image.fromarray((alpha > 0.5).astype(np.uint8) * 255).filter(ImageFilter.MinFilter(3))
     alpha = np.minimum(alpha, np.maximum(np.array(solid) / 255.0, np.clip(alpha - 0.35, 0, 1)))
@@ -159,8 +164,8 @@ def main():
         print('錯誤：有格子是空的', file=sys.stderr); sys.exit(2)
     hs = np.array([b[3] - b[1] + 1 for b in boxes], dtype=np.float32)
     scale = args.ref_h / float(np.median(hs))
-    if abs(scale - 1) > 0.5:
-        notes.append('警告：縮放倍率 %.2f 偏離 1 太多，原圖角色比例可能不對' % scale)
+    if scale > 2.5 or scale < 0.15:
+        notes.append('警告：縮放倍率 %.2f 異常，角色在原圖裡過小或過大' % scale)
 
     # 先縮放，再用整排同一位移對齊
     scaled, sboxes = [], []

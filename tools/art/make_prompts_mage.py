@@ -5,7 +5,8 @@ OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'docs', 'mage-12dir', 
 
 CHAR = ("A male dark-fantasy mage: shoulder-length messy black hair, stern lean face, ornate bronze-gold pauldrons with round studs on both shoulders, "
         "long dark navy-blue coat with blue embroidered trim and a vertical embroidered panel down the front, a long dark cape that flows behind him, "
-        "black trousers, dark leather boots with metal trim, and a gnarled wooden staff topped with a glowing cyan ice crystal held in his RIGHT hand.")
+        "black trousers, BROWN leather boots with gold buckles and straps (not plain black), and a gnarled wooden staff topped with a glowing cyan ice crystal held in his RIGHT hand. "
+        "Hold the staff DIAGONALLY in front of the body: the butt end low near his feet and the glowing crystal head up at shoulder/neck height beside his body (NOT held low at the waist).")
 STYLE = ("Painterly dark-fantasy ARPG character sprite (Diablo-like), rich detail, soft top-left lighting, slightly elevated fixed camera (about 25 degrees above eye level). "
          "Match the attached reference EXACTLY in face, hair, armor, colors, proportions and painting style. Do not redesign anything.")
 SHEET = ("OUTPUT FORMAT: ONE image containing {n} frames in ONE horizontal row, equal spacing, each frame a square cell with the full body inside and at least 10% empty margin, "
@@ -23,7 +24,7 @@ ANGLE = {
 }
 ACT = {
  'idle': (4, "IDLE loop, 4 frames: calm breathing, tiny weight shift (at most 3 px), cape and coat hem sway gently, the staff crystal glow pulses. Feet stay planted. Frame 4 must lead smoothly back into frame 1."),
- 'walk': (8, "WALK/RUN cycle, 8 frames, seamless loop, in place (no travelling): a brisk running stride like the reference - contact, down, passing, up for each leg - with the cape and coat trailing behind. Body bobs slightly, staff swings naturally. Frame 8 must lead smoothly back into frame 1."),
+ 'walk': (8, "RUN cycle (NOT a slow walk), 8 frames, seamless loop, in place (no travelling): a fast running stride exactly like the attached walk reference - knees lifted high, torso leaning forward, in two of the frames both feet are off the ground, wide leg spread - contact, down, passing, up for each leg, with the cape and coat streaming behind. Staff swings naturally with the stride. Frame 8 must lead smoothly back into frame 1."),
  'atk1': (4, "BASIC ATTACK, 4 frames: wind-up with the staff pulled back, a fast forward thrust, fully extended thrust with a small cyan spark at the crystal, then recover to a ready stance. The thrust goes in the direction he is facing."),
 }
 # 需要新做的工作（角度, 動作, 參考圖, 備註）
