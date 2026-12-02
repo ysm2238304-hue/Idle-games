@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""產生法師 12 向的生圖提示詞：docs/mage-12dir/prompts.md（內容固定，改規格請改這支再重跑）"""
+import os
+OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'docs', 'mage-12dir', 'prompts.md')
+
+CHAR = ("A male dark-fantasy mage: shoulder-length messy black hair, stern lean face, ornate bronze-gold pauldrons with round studs on both shoulders, "
+        "long dark navy-blue coat with blue embroidered trim and a vertical embroidered panel down the front, a long dark cape that flows behind him, "
+        "black trousers, dark leather boots with metal trim, and a gnarled wooden staff topped with a glowing cyan ice crystal held in his RIGHT hand.")
+STYLE = ("Painterly dark-fantasy ARPG character sprite (Diablo-like), rich detail, soft top-left lighting, slightly elevated fixed camera (about 25 degrees above eye level). "
+         "Match the attached reference EXACTLY in face, hair, armor, colors, proportions and painting style. Do not redesign anything.")
+SHEET = ("OUTPUT FORMAT: ONE image containing {n} frames in ONE horizontal row, equal spacing, each frame a square cell with the full body inside and at least 10% empty margin, "
+         "all frames the SAME scale, feet on the SAME baseline, character centered in its cell and staying in place (no travelling across the cell). "
+         "Solid flat #FF00FF magenta background everywhere, no ground, no cast shadow, no text, no labels, no grid lines, no frame borders. "
+         "Do not use magenta, pink or purple on the character.")
+ANGLE = {
+ 0:   "FRONT view: facing straight toward the camera.",
+ 30:  "Turned 30 degrees from the FRONT toward the VIEWER'S RIGHT: face and chest still mostly toward the camera, nose pointing slightly to the viewer's right.",
+ 60:  "Turned 60 degrees from the FRONT toward the VIEWER'S RIGHT: a clear three-quarter front view, moving toward the lower-right of the screen.",
+ 90:  "Pure SIDE profile facing the VIEWER'S RIGHT.",
+ 120: "Turned 120 degrees from the FRONT toward the VIEWER'S RIGHT: a three-quarter BACK view, we see mostly his back and right shoulder, face only barely visible at the edge, moving toward the upper-right of the screen.",
+ 150: "Turned 150 degrees from the FRONT toward the VIEWER'S RIGHT: almost a BACK view, slightly rotated so the right side of his back is toward the viewer's right.",
+ 180: "BACK view: facing directly away from the camera.",
+}
+ACT = {
+ 'idle': (4, "IDLE loop, 4 frames: calm breathing, tiny weight shift (at most 3 px), cape and coat hem sway gently, the staff crystal glow pulses. Feet stay planted. Frame 4 must lead smoothly back into frame 1."),
+ 'walk': (8, "WALK/RUN cycle, 8 frames, seamless loop, in place (no travelling): a brisk running stride like the reference - contact, down, passing, up for each leg - with the cape and coat trailing behind. Body bobs slightly, staff swings naturally. Frame 8 must lead smoothly back into frame 1."),
+ 'atk1': (4, "BASIC ATTACK, 4 frames: wind-up with the staff pulled back, a fast forward thrust, fully extended thrust with a small cyan spark at the crystal, then recover to a ready stance. The thrust goes in the direction he is facing."),
+}
+# 需要新做的工作（角度, 動作, 參考圖, 備註）
+JOBS = [
+ (30, 'walk', ['mage_ref_a60_walk.png', 'mage_ref_a00_idle.png'], '★試做：先做這一張'),
+ (0,  'walk', ['mage_ref_a00_idle.png', 'mage_ref_a60_walk.png'], ''),
+ (120,'walk', ['mage_ref_a180_walk.png', 'mage_ref_a90_walk.png'], ''),
+ (150,'walk', ['mage_ref_a180_walk.png', 'mage_ref_a90_walk.png'], ''),
+ (30, 'idle', ['mage_ref_a00_idle.png', 'mage_ref_a60_walk.png'], ''),
+ (60, 'idle', ['mage_ref_a60_walk.png', 'mage_ref_a00_idle.png'], '可參考已做好的 mage_a30_walk 第 0 格'),
+ (120,'idle', ['mage_ref_a180_idle.png', 'mage_ref_a90_idle.png'], ''),
+ (150,'idle', ['mage_ref_a180_idle.png', 'mage_ref_a90_idle.png'], ''),
+ (30, 'atk1', ['mage_ref_a00_atk1.png', 'mage_ref_a90_atk1.png'], ''),
+ (60, 'atk1', ['mage_ref_a00_atk1.png', 'mage_ref_a90_atk1.png'], ''),
+ (120,'atk1', ['mage_ref_a180_atk1.png', 'mage_ref_a90_atk1.png'], ''),
+ (150,'atk1', ['mage_ref_a180_atk1.png', 'mage_ref_a90_atk1.png'], ''),
+]
+
+def main():
+    L = ['# 法師 12 向：生圖提示詞（自動產生，請勿手改；改 `tools/art/make_prompts_mage.py` 後重跑）', '',
+         '**怎麼用**：每份工作一段。上傳該段列出的「參考圖」（在 `docs/mage-12dir/ref/`），把「提示詞」整段貼上，產出後存成指定檔名傳給我。',
+         '同一份工作請多生幾張挑最穩的；挑圖標準見 README。', '',
+         '> 角度說明：0°＝正面朝向鏡頭，90°＝側面朝畫面右邊，180°＝背面。往左的方向（330°、300°…）由程式把圖左右翻轉得到，所以只需要畫 0°～180°。', '']
+    for ang, act, refs, note in JOBS:
+        n, adesc = ACT[act]
+        name = f'mage_a{ang:03d}_{act}'.replace('a000', 'a00').replace('a030', 'a30').replace('a060', 'a60').replace('a120', 'a120').replace('a150', 'a150')
+        L += [f'## {name}.png　（{ang}°・{ {"idle":"待機","walk":"走路","atk1":"普攻1"}[act] }・{n} 格）{("　" + note) if note else ""}', '',
+              '**上傳參考圖**：' + '、'.join(f'`{r}`' for r in refs) + '（另可附 `mage_ref_lock_sheet.png` 鎖定外觀）', '',
+              '```text',
+              'Use the attached images as the exact character design and painting style reference. ' + CHAR,
+              STYLE,
+              'VIEW ANGLE: ' + ANGLE[ang],
+              'ANIMATION: ' + adesc,
+              SHEET.format(n=n),
+              '```', '']
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    open(OUT, 'w', encoding='utf-8').write('\n'.join(L))
+    print('wrote', os.path.normpath(OUT), len(JOBS), 'jobs')
+
+main()
