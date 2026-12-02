@@ -2,10 +2,10 @@
 // 移除所有假 AI 冒險者，純粹同步 Firebase 真實線上玩家，附可折疊主城表情喊話條
 // V354（人多時找得到自己）：只畫「離我最近」的 40 位、只有最近 12 位顯示名牌（其餘滑鼠移上去才顯示）、近身玩家半透明且不吃點擊、
 //   站著不動每 20 秒送一次心跳（不然別人 65 秒後就看不到你）、其他玩家與自己同樣 0.56 倍並依版面遮擋排序、可一鍵隱藏其他玩家、小地圖顯示其他玩家的點
-import { publishTownPresence, subscribeTownPresence, getCurrentUser } from '../auth/firebase.js?v=373';
-import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=373';
-import { selfMarkerEnabled } from '../town/SelfMarker.js?v=373';
-import { MP_MAX_VISIBLE, MP_KEEP_EXTRA, MP_LABEL_NEAR, MP_NEAR_FADE, MP_HEARTBEAT_MS, MP_REMOTE_SCALE, pickNearest, needsPublish, labelUids } from './crowdRules.js?v=373';
+import { publishTownPresence, subscribeTownPresence, getCurrentUser } from '../auth/firebase.js?v=374';
+import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=374';
+import { selfMarkerEnabled } from '../town/SelfMarker.js?v=374';
+import { MP_MAX_VISIBLE, MP_KEEP_EXTRA, MP_LABEL_NEAR, MP_NEAR_FADE, MP_HEARTBEAT_MS, MP_REMOTE_SCALE, pickNearest, needsPublish, labelUids } from './crowdRules.js?v=374';
 
 const CLASS_META = {
   warrior:  { badge: '⚔️', label: '狂戰士', color: '#f97316' },
@@ -76,7 +76,7 @@ export class TownMultiplayerSync {
         if (this._destroyed) return;
         this._syncRemotePlayers(players);
       },
-      () => { this._updateOnlineBadge(); }
+      (reason) => { this._mpError = String(reason || 'error'); this._updateOnlineBadge(); }
     ).then((unsub) => {
       if (this._destroyed) { unsub?.(); return; }
       this._unsub = unsub;
@@ -268,7 +268,10 @@ export class TownMultiplayerSync {
       moving: moved >= 24,
       chat: now < this._pendingUntil ? this._pendingChat : '',
       power: Math.round((stats.atk || 20) * 10 + (stats.maxHp || 100)),
-    });
+    }).then((r) => {
+      if (r && !r.ok && r.reason && r.reason !== 'guest' && !this._destroyed) { this._mpError = String(r.reason); this._updateOnlineBadge(); }
+      else if (r && r.ok && this._mpError) { this._mpError = ''; this._updateOnlineBadge(); }
+    }).catch(() => {});
   }
 
   update(time, delta) {
@@ -436,7 +439,18 @@ export class TownMultiplayerSync {
   _updateOnlineBadge() {
     const el = document.getElementById('v267-online-badge');
     if (!el) return;
-    el.textContent = `🏰 主城在線：${this._onlineCount} 人`;
+    // V374：把「為什麼看不到別人」直接寫在徽章上（未登入／規則拒絕／同一帳號），並顯示自己的帳號末 4 碼，兩個分頁一樣就是同一個帳號
+    const uid = getCurrentUser?.()?.uid || '';
+    const tail = uid ? ` ・帳號 …${uid.slice(-4)}` : '';
+    if (!uid) { el.textContent = '🏰 未登入：登入帳號後才看得到其他玩家'; el.title = '遊客不會同步位置'; return; }
+    if (this._mpError) {
+      const denied = /permission|disabled|insufficient/i.test(this._mpError);
+      el.textContent = denied ? `⚠️ 多人同步被拒絕${tail}` : `⚠️ 多人同步連線失敗${tail}`;
+      el.title = denied ? '多人同步被拒絕：可能是 Firestore 規則沒有開放 town_presence_ch*，或同一個瀏覽器的另一個分頁登入了別的帳號（登入狀態是共用的）。請確認規則已發布，並用不同瀏覽器／無痕視窗各登入一個帳號，然後重新整理。' : String(this._mpError).slice(0, 120);
+      return;
+    }
+    el.textContent = `🏰 主城在線：${this._onlineCount} 人${tail}`;
+    el.title = '兩個分頁若帳號末 4 碼相同，代表登入的是同一個帳號（同一個瀏覽器的登入狀態是共用的），彼此看不到。請用不同瀏覽器或無痕視窗。';
   }
 
   _unmountSocialBar() {

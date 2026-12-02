@@ -40,7 +40,7 @@ async function newPlayer(browser, email, password) {
   await p.fill('#auth-email-input', email); await p.fill('#auth-pass-input', password);
   await p.click('#btn-email-submit'); await p.waitForTimeout(2500);
   await p.click('#btn-start-game', { force: true }); await p.waitForTimeout(12000);
-  await p.evaluate(() => { document.getElementById('btn-claim-offline')?.click(); });
+  await p.evaluate(() => { document.getElementById('btn-claim-offline')?.click(); document.getElementById('login-popup')?.classList.add('hidden'); });   // V374：V360 的每日簽到彈窗會擋住點擊
   const api = {
     p, errs, ctx,
     scene: (fn, arg) => p.evaluate(fn, arg),

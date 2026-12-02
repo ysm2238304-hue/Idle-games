@@ -1,6 +1,6 @@
-import { BALANCE } from '../data/balance.js?v=373';
-import { equipEnhanceMult } from './enhanceSystem.js?v=373';
-import { EQUIP_SLOTS, RARITIES, BASE_ITEMS, AFFIX_POOL, LEGENDARY_EFFECTS, SET_DEFINITIONS, CLASS_ARCHETYPE_SETS, TEMPERING_MANUALS, MYTHIC_UNIQUES } from '../data/items.js?v=373';
+import { BALANCE } from '../data/balance.js?v=374';
+import { equipEnhanceMult } from './enhanceSystem.js?v=374';
+import { EQUIP_SLOTS, RARITIES, BASE_ITEMS, AFFIX_POOL, LEGENDARY_EFFECTS, SET_DEFINITIONS, CLASS_ARCHETYPE_SETS, TEMPERING_MANUALS, MYTHIC_UNIQUES } from '../data/items.js?v=374';
 
 let itemUidCounter = Date.now();
 
