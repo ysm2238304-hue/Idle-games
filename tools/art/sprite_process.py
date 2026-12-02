@@ -228,6 +228,23 @@ def main():
         canvas.alpha_composite(s, (int(round(dx)), int(round(dy)))) if (int(round(dx)) >= 0 and int(round(dy)) >= 0) else canvas.paste(s, (int(round(dx)), int(round(dy))), s)
         frames.append(canvas)
 
+    # 孤立小斑點清理（相鄰格的法杖尖、壓縮雜點被切進來的碎片）：只留與最大連通區相連、或面積夠大的部分
+    try:
+        import cv2
+        cleaned = []
+        for f in frames:
+            arr = np.array(f)
+            mask = (arr[:, :, 3] > 40).astype(np.uint8)
+            num, lab, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
+            if num > 2:
+                big = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+                for c in range(1, num):
+                    if c != big and stats[c, cv2.CC_STAT_AREA] < 80:
+                        arr[lab == c, 3] = 0
+            cleaned.append(Image.fromarray(arr, 'RGBA'))
+        frames = cleaned
+    except ImportError:
+        pass
     strip = Image.new('RGBA', (CELL * n, CELL), (0, 0, 0, 0))
     for i, f in enumerate(frames):
         f.save(os.path.join(args.out, f'{args.name}_{i}.png'))
