@@ -21,7 +21,7 @@ ANGLE = {
  30:  "Turned only 30 degrees from the FRONT toward the VIEWER'S RIGHT: this must look MUCH closer to the FRONT reference than to a side view. Chest, belly and both shoulders still clearly face the camera, the face looks almost straight at the camera with the nose just slightly to the viewer's right, and the character's left shoulder is only slightly nearer to the camera. It must NOT be a three-quarter or side view.",
  60:  "Turned 60 degrees from the FRONT toward the VIEWER'S RIGHT: a clear three-quarter front view, moving toward the lower-right of the screen.",
  90:  "Pure SIDE profile facing the VIEWER'S RIGHT.",
- 120: "Turned 120 degrees from the FRONT toward the VIEWER'S RIGHT: a three-quarter BACK view, we see mostly his back and right shoulder, face only barely visible at the edge, moving toward the upper-right of the screen.",
+ 120: "Turned 120 degrees from the FRONT toward the VIEWER'S RIGHT: halfway between a SIDE profile and a BACK view. The body is rotated so that we see his BACK and also clearly see his RIGHT side: the right shoulder pauldron, the right arm and the side of the coat are turned toward the viewer's right, the back of his head is visible with part of the side of his face/jaw line and nose edge in profile, and both of his shoulders are NOT lined up flat to the camera (the left shoulder is hidden behind the body). He walks toward the upper-right of the screen. It must NOT be a straight back view and NOT a pure side view.",
  150: "Turned 150 degrees from the FRONT toward the VIEWER'S RIGHT: almost a BACK view, slightly rotated so the right side of his back is toward the viewer's right.",
  180: "BACK view: facing directly away from the camera.",
 }
@@ -34,7 +34,7 @@ ACT = {
 JOBS = [
  (30, 'walk', ['mage_ref_a00_idle.png', 'mage_ref_a00_atk1.png'], '★重做：小步快走、角度要接近正面'),
  (0,  'walk', ['mage_ref_a00_idle.png', 'mage_ref_a00_atk1.png'], ''),
- (120,'walk', ['mage_ref_a180_idle.png', 'mage_ref_a90_idle.png'], '參考用待機圖（現有走路圖只有 2 種姿勢，不要拿來學步伐）'),
+ (120,'walk', ['mage_ref_a90_idle.png', 'mage_ref_a180_idle.png'], '★重做：要看得到側面輪廓（上一張太像正背面，已改成 150°）'),
  (60, 'walk', ['mage_ref_a00_idle.png', 'mage_ref_a90_idle.png'], '現有 60° 走路只有 2 種姿勢，需重做'),
  (90, 'walk', ['mage_ref_a90_idle.png', 'mage_ref_a00_idle.png'], '現有側面走路只有 2 種姿勢，需重做'),
  (180,'walk', ['mage_ref_a180_idle.png', 'mage_ref_a90_idle.png'], '現有背面走路只有 2 種姿勢，需重做'),
