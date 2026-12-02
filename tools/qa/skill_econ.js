@@ -2,6 +2,7 @@
 //  ‧ 每格施放次數、CD 利用率、因魔力不足被擋的次數、耗魔
 //  ‧ 魔力平均／低於 20% 的時間、總耗魔與總回魔（回魔來源＝自然回復＋普攻＋技能回復）
 //  ‧ 每次施放平均命中幾隻怪（1.6 秒內對不同怪的傷害次數）、各格傷害占比（含普攻）
+// 環境變數：ECON_BOSS=1 → 場上永遠保持 1 隻首領級怪（isMiniBoss、血量 ×25，被打死立刻換下一隻），量首領戰的施放與魔力；ECON_OUT=檔名 → 結果檔名（預設 econ_result.json）
 // 用法：node tools/qa/skill_econ.js <S> <BASE> <seedDir|-> [職業,…] [每套秒數=40] [專案根]
 const { boot } = require('./lib.js');
 const fs = require('fs');
@@ -18,6 +19,7 @@ const fs = require('fs');
     const seed = JSON.parse(fs.readFileSync(fs.existsSync(f) ? f : fb, 'utf8'));
     const { b, p } = await boot({ S, BASE, seed: { ...seed, classId: cid, level: 100, stage: 41, maxStageReached: 60 }, startBattle: true, waitAfterStart: 9000 });
     for (let k = 0; k < 40; k++) { const ok = await p.evaluate(() => !!window.__G.scene.getScenes(true).find((s) => s.scene.key === 'BattleScene')); if (ok) break; await p.waitForTimeout(500); }
+    await p.evaluate((bossMode) => { window.__ECON_BOSS = bossMode; }, !!process.env.ECON_BOSS);
     await p.evaluate(() => {
       const sc = window.__G.scene.getScenes(true).find((s) => s.scene.key === 'BattleScene');
       const L = window.__econ = { casts: [], dmg: [], mp: [] };
@@ -29,6 +31,7 @@ const fs = require('fs');
       };
       const dm = sc.damageMonster.bind(sc);
       sc.damageMonster = (m, dmg, ...rest) => { if (m && m.hp > 0) L.dmg.push({ t: sc.time.now, uid: m.uid, d: dmg }); return dm(m, dmg, ...rest); };
+      if (window.__ECON_BOSS) window.__econBoss = setInterval(() => { const alive = sc.monsters.filter((m) => m && m.hp > 0); if (!alive.some((m) => m.isMiniBoss)) { const m = alive[0]; if (m) { m.isMiniBoss = true; m.isElite = true; m.maxHp = (m.maxHp || m.hp) * 25; m.hp = m.maxHp; } } }, 500);
       window.__econTimer = setInterval(() => { L.mp.push(sc.playerMp / Math.max(1, sc.playerMaxMp)); sc.playerHp = sc.playerMaxHp; }, 500);
     });
     result[cid] = {};
@@ -69,5 +72,5 @@ const fs = require('fs');
     }
     await b.close();
   }
-  fs.writeFileSync(`${S}/econ_result.json`, JSON.stringify(result));
+  fs.writeFileSync(`${S}/${process.env.ECON_OUT || 'econ_result.json'}`, JSON.stringify(result));
 })();
