@@ -34,13 +34,13 @@ const [S, BASE] = process.argv.slice(2);
   await shot('2_beacon');
   const h0 = await hero();
   await click('#guide-dialog [data-gd-walk]');
-  await p.waitForTimeout(6000);
+  await p.waitForTimeout(9000);   // V380：廣場移動速度 400→245，無頭瀏覽器幀率低，多等一點
   const h1 = await hero();
   check('按「帶我去」：英雄自動走動', h0 && h1 && Math.hypot(h1[0] - h0[0], h1[1] - h0[1]) > 200, `${h0} → ${h1}`);
   await shot('3_walking');
   // 等走到：星門視窗開啟，高亮「繼續作戰」
   let ring = null;
-  for (let i = 0; i < 40 && !ring; i++) { await p.waitForTimeout(500); ring = await ringBox(); }
+  for (let i = 0; i < 100 && !ring; i++) { await p.waitForTimeout(500); ring = await ringBox(); }
   check('走到星門自動開啟傳送陣，並高亮「繼續作戰」按鈕', ring && /繼續作戰/.test(ring.tag), JSON.stringify(ring));
   await shot('4_ring');
   await click('#btn-wp-exit-cur');
@@ -108,7 +108,7 @@ const [S, BASE] = process.argv.slice(2);
   await shot('7_forge_beacon');
   await p.evaluate(() => { window.__IDLE_ARPG_BRIDGE__.getState().gold += 100000; });
   await click('#guide-dialog [data-gd-walk]');
-  let opened = false; for (let i = 0; i < 40 && !opened; i++) { await p.waitForTimeout(500); opened = await p.evaluate(() => !!document.querySelector('.v294-multi-win, #modal-town-facility:not(.hidden)')); }
+  let opened = false; for (let i = 0; i < 100 && !opened; i++) { await p.waitForTimeout(500); opened = await p.evaluate(() => !!document.querySelector('.v294-multi-win, #modal-town-facility:not(.hidden)')); }
   check('走到鍛造所自動開啟強化視窗', opened);
   await shot('8_forge_open');
   const cmp = await p.evaluate(() => { const d = document.getElementById('guide-dialog'); const r = d.getBoundingClientRect(); const tf = document.querySelector('#target-frame:not(.hidden)'); const t = tf ? tf.getBoundingClientRect() : null; const overlap = t ? !(r.bottom <= t.top || r.top >= t.bottom || r.right <= t.left || r.left >= t.right) : false; return { compact: d.classList.contains('compact'), top: Math.round(r.top), h: Math.round(r.height), overlapTargetFrame: overlap, txt: d.querySelector('.gd-chint')?.textContent || '' }; });

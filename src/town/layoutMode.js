@@ -1,7 +1,7 @@
 // V344 主城版面模式：用「版面資料＋融合主圖＋建築模組」重建主城，沿用舊場景的 NPC、互動、導航與 UI。
 // 流程：adaptTownData() 把舊章節資料換成版面座標 → TownScene.create 走 buildLayoutWorld() 建構世界。
 // 碰撞一律走 buildCollision()（地基多邊形、地形多邊形），不再用貼圖像素估碰撞盒。
-import { buildingFootprint } from '../logic/townLayout.js?v=379';
+import { buildingFootprint } from '../logic/townLayout.js?v=380';
 
 /** 多邊形在直線 x 上的最大 y（最前緣）；x 超出範圍就取最近端 */
 export function frontYAt(poly, x) {
@@ -77,7 +77,7 @@ export function adaptTownData(td, L, groundUrl) {
     out.patrols = td.patrols || [];
     out.extraNpcs = td.extraNpcs || [];
     out.gates = L.buildings.filter((b) => b.role === 'gate').map((b) => ({ label: b.label?.text || b.id, x: b.door.x, y: b.door.y - 62, chapter: b.chapter }));
-    out.moveSpeed = td.moveSpeed ?? 400;   // 世界是章節主城的 4 倍面積，走路略快一點
+    out.moveSpeed = td.moveSpeed ?? 245;   // V380：400→245（與法師 12 向走路步幅 136 px/s × 1.8 倍播放對齊，減少腳滑）
   } else {
     out.patrols = (td.patrols || []).slice(0, (L.patrols || []).length).map((pt, i) => ({ ...pt, waypoints: L.patrols[i].path.map(([x, y]) => ({ x, y })) }));
     out.extraNpcs = (td.extraNpcs || []).slice(0, (L.npcSpots || []).length).map((n, i) => ({ ...n, x: L.npcSpots[i].x, y: L.npcSpots[i].y }));
