@@ -1,31 +1,32 @@
-import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=376';
-import { CameraZoomHelper } from './CameraZoomHelper.js?v=376';
-import { TOWN_CH1 } from '../data/towns/ch1.js?v=376';
-import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=376';
-import { npcGaitStep } from '../town/npcGait.js?v=376';
-import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=376';
-import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=376';
-import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=376';
-import { TOWN_CH2 } from '../data/towns/ch2.js?v=376';
-import { TOWN_CH3 } from '../data/towns/ch3.js?v=376';
-import { TOWN_CH4 } from '../data/towns/ch4.js?v=376';
-import { TOWN_CH5 } from '../data/towns/ch5.js?v=376';
-import { TOWN_CH6 } from '../data/towns/ch6.js?v=376';
-import { TOWN_CH7 } from '../data/towns/ch7.js?v=376';
-import { TOWN_CH8 } from '../data/towns/ch8.js?v=376';
-import { TOWN_CH9 } from '../data/towns/ch9.js?v=376';
-import { TOWN_CH10 } from '../data/towns/ch10.js?v=376';
-import { TOWN_PLAZA } from '../data/towns/plaza.js?v=376';
-import { TileGround } from '../town/TileGround.js?v=376';
-import { SelfMarker } from '../town/SelfMarker.js?v=376';
-import { GuideBeacon } from '../town/GuideBeacon.js?v=376';
-import { formatNum } from '../logic/statCalc.js?v=376';
-import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=376';
-import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=376';
-import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=376';
-import { buildCollision, validateLayout } from '../logic/townLayout.js?v=376';
-import { TownDebug } from '../town/TownDebug.js?v=376';
-import { PET_CATALOG, getPetDef, getPetRarityMeta } from '../data/pets.js?v=376';
+import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=377';
+import { playDir12Walk } from '../combat/HeroDir12.js?v=377';
+import { CameraZoomHelper } from './CameraZoomHelper.js?v=377';
+import { TOWN_CH1 } from '../data/towns/ch1.js?v=377';
+import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=377';
+import { npcGaitStep } from '../town/npcGait.js?v=377';
+import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=377';
+import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=377';
+import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=377';
+import { TOWN_CH2 } from '../data/towns/ch2.js?v=377';
+import { TOWN_CH3 } from '../data/towns/ch3.js?v=377';
+import { TOWN_CH4 } from '../data/towns/ch4.js?v=377';
+import { TOWN_CH5 } from '../data/towns/ch5.js?v=377';
+import { TOWN_CH6 } from '../data/towns/ch6.js?v=377';
+import { TOWN_CH7 } from '../data/towns/ch7.js?v=377';
+import { TOWN_CH8 } from '../data/towns/ch8.js?v=377';
+import { TOWN_CH9 } from '../data/towns/ch9.js?v=377';
+import { TOWN_CH10 } from '../data/towns/ch10.js?v=377';
+import { TOWN_PLAZA } from '../data/towns/plaza.js?v=377';
+import { TileGround } from '../town/TileGround.js?v=377';
+import { SelfMarker } from '../town/SelfMarker.js?v=377';
+import { GuideBeacon } from '../town/GuideBeacon.js?v=377';
+import { formatNum } from '../logic/statCalc.js?v=377';
+import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=377';
+import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=377';
+import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=377';
+import { buildCollision, validateLayout } from '../logic/townLayout.js?v=377';
+import { TownDebug } from '../town/TownDebug.js?v=377';
+import { PET_CATALOG, getPetDef, getPetRarityMeta } from '../data/pets.js?v=377';
 
 const TOWN_REGISTRY = {
   0: TOWN_CH1,
@@ -1079,6 +1080,19 @@ export class TownScene extends Phaser.Scene {
     const walkKey = `${prefix}_${dir}_walk`;
     const idleKey = `${prefix}_${dir}_idle`;
     if (this.heroIsMoving) {
+      // V377：有 12 向走路新圖的職業（目前法師）走新圖：依移動向量選 30° 一格的方向，圖本身有上下起伏，不再另外壓扁彈跳
+      this._heroDir12 = this._heroDir12 || {};
+      if (playDir12Walk(this, this.hero, cid, vx, vy, this._heroDir12, spd)) {
+        this.hero.setScale(0.56, 0.56);
+        if (time >= (this.heroStepDustAt || 0)) {
+          this.heroStepDustAt = time + 260;
+          const d = this.add.image(this.hero.x, this.hero.y + 38, 'fx_glow')
+            .setTint(0x94a3b8).setScale(0.22).setAlpha(0.32).setDepth(4);
+          this.tweens.add({ targets: d, y: d.y - 8, scale: 0.05, alpha: 0, duration: 280, onComplete: () => d.destroy() });
+        }
+        return;
+      }
+      this._heroDir12 = null;
       if (this.anims.exists(walkKey)) {
         if (this.hero.anims.currentAnim?.key !== walkKey) this.hero.play(walkKey, true);
         else if (this.hero.anims.isPaused) this.hero.anims.resume();
