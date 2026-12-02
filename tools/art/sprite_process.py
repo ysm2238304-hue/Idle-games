@@ -36,10 +36,26 @@ def parse_color(s, img):
     return np.median(pts, axis=0).astype(np.float32)
 
 
+def estimate_bg(img):
+    """背景若是上下漸層（四角顏色差很多），改用「每一列左右邊緣像素的中位數」當該列背景色；否則回傳單一色。"""
+    a = np.array(img.convert('RGB')).astype(np.float32)
+    corners = np.array([a[3, 3], a[3, -4], a[-4, 3], a[-4, -4]])
+    if float(np.abs(corners.max(axis=0) - corners.min(axis=0)).max()) < 25:
+        return parse_color('auto', img)
+    edge = np.concatenate([a[:, :8, :], a[:, -8:, :]], axis=1)          # H×16×3
+    rows = np.median(edge, axis=1)                                       # H×3
+    k = 9                                                                # 平滑
+    pad = np.pad(rows, ((k // 2, k // 2), (0, 0)), mode='edge')
+    sm = np.stack([np.median(pad[i:i + k], axis=0) for i in range(rows.shape[0])])
+    return sm.reshape(-1, 1, 3)
+
+
 def key_out(img, bg, tol):
     """回傳 RGBA。tol＝完全透明的距離；tol+feather＝完全不透明。"""
     a = np.array(img.convert('RGB')).astype(np.float32)
-    dist = np.sqrt(((a - bg) ** 2).sum(axis=2))
+    bgm = np.median(np.asarray(bg, dtype=np.float32).reshape(-1, 3), axis=0)   # 整體代表色（用於門檻判斷）
+    bgf = np.broadcast_to(np.asarray(bg, dtype=np.float32).reshape(-1, 1, 3) if np.ndim(bg) == 3 else bg, a.shape)
+    dist = np.sqrt(((a - bgf) ** 2).sum(axis=2))
     feather = 40.0
     # 只去掉「真的是背景」的區域，避免角色身上和背景顏色接近的部分（例如偏粉的膚色高光）被一起挖掉：
     #  ① 與背景色非常接近且從畫面邊緣連通的區域 ② 與背景色幾乎一樣的封閉小洞（手臂與身體之間等）
@@ -64,10 +80,10 @@ def key_out(img, bg, tol):
     if core_c.sum() > 30:
         zone = np.array(Image.fromarray((core_c * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(31))) > 128
         cc = np.array([rr[core_c].mean(), gg[core_c].mean(), bb[core_c].mean()], dtype=np.float32)
-        d = cc - bg
-        pix = a - bg
-        t = (pix * d).sum(axis=2) / float((d * d).sum())
-        proj = bg + t[..., None] * d
+        d = cc[None, None, :] - bgf
+        pix = a - bgf
+        t = (pix * d).sum(axis=2) / np.maximum((d * d).sum(axis=2), 1.0)
+        proj = bgf + t[..., None] * d
         resid = np.sqrt(((a - proj) ** 2).sum(axis=2))
         glow = zone & ~core_c & (resid < 38) & (t > 0.02) & (t < 1.0) & (bb > gg - 5)
         alpha = np.where(glow, np.clip(t, 0, 1) * 0.95, alpha)
@@ -83,7 +99,7 @@ def key_out(img, bg, tol):
     a[..., 0] = r - spill * f
     a[..., 2] = b - spill * f
     # 殘留的洋紅小斑點（JPEG 壓縮在縫隙處留下）：色相接近背景色且很飽和者直接去掉
-    bg_spill = float(min(bg[0], bg[2]) - bg[1])   # 背景的洋紫程度（洋紅≈255、薰衣草≈55）
+    bg_spill = float(min(bgm[0], bgm[2]) - bgm[1])   # 背景的洋紫程度（洋紅≈255、薰衣草≈55）
     purple_bg = bg_spill > 40
     # 全圖去洋紫：只在背景很洋紅（≥150）時才安全；薰衣草等淡紫背景會誤傷膚色，改只處理靠近透明處
     sat = ((np.minimum(r, b) - g) > 0.27 * bg_spill) if bg_spill >= 150 else np.zeros_like(alpha, dtype=bool)
@@ -178,7 +194,7 @@ def main():
 
     os.makedirs(args.out, exist_ok=True)
     src = Image.open(args.input)
-    rgba = src.convert('RGBA') if args.no_key or src.mode == 'RGBA' and np.array(src)[:, :, 3].min() < 250 else key_out(src, parse_color(args.bg, src), args.tol)
+    rgba = src.convert('RGBA') if args.no_key or src.mode == 'RGBA' and np.array(src)[:, :, 3].min() < 250 else key_out(src, (parse_color(args.bg, src) if args.bg != 'auto' else estimate_bg(src)), args.tol)
     n = args.frames
     notes = []
 
@@ -239,7 +255,12 @@ def main():
             if num > 2:
                 big = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
                 for c in range(1, num):
-                    if c != big and stats[c, cv2.CC_STAT_AREA] < 80:
+                    if c == big:
+                        continue
+                    area = stats[c, cv2.CC_STAT_AREA]
+                    x0, w0 = stats[c, cv2.CC_STAT_LEFT], stats[c, cv2.CC_STAT_WIDTH]
+                    at_edge = x0 <= 1 or x0 + w0 >= CELL - 1        # 貼著格子左右邊的碎片＝鄰格的法杖尖或披風
+                    if area < 80 or (at_edge and area < 900):
                         arr[lab == c, 3] = 0
             cleaned.append(Image.fromarray(arr, 'RGBA'))
         frames = cleaned
