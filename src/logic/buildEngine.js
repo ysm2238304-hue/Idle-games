@@ -1,6 +1,6 @@
-import { SKILL_SOFT_LEVEL, skillMilestoneBonus } from './skillLevel.js?v=372';
-import { parseRuneKey, runeFitsRole, runeEffect } from './runeSystem.js?v=372';
-import { buildExtraKeystones, EXTRA_KEYSTONE_CLASSES } from '../data/keystonesExtra.js?v=372';
+import { SKILL_SOFT_LEVEL, skillMilestoneBonus } from './skillLevel.js?v=373';
+import { parseRuneKey, runeFitsRole, runeEffect } from './runeSystem.js?v=373';
+import { buildExtraKeystones, EXTRA_KEYSTONE_CLASSES } from '../data/keystonesExtra.js?v=373';
 /**
  * buildEngine.js (v233 - 第 1 批：五層深度構築底層引擎)
  * - 涵蓋 6 職業 × 8 招（共 48 招舊技能）完整暗黑 4 標籤、狀態連攜與 4 階專精樹（Lv.2 / Lv.4 3選1 / Lv.6 2選1 / Lv.8 幸運一擊）
@@ -1880,7 +1880,8 @@ export function checkCompoundReaction(mob, nowT) {
 }
 
 // 智慧連招自動戰鬥優先排序（增益/上狀態 > 控場/領域 > 引爆核心 > 終極大招）
-export function getSmartAutoSlotOrder(equippedSkillIds, monsters, nowT) {
+// V373：aging＝{ waitMs:[各槽冷卻好了之後已等多久], perSec, max }，等越久加越多優先度（上限小於大招／增益），避免低優先技能永遠墊底
+export function getSmartAutoSlotOrder(equippedSkillIds, monsters, nowT, aging) {
   const hasDebuffedMob = (monsters || []).some((m) => {
     if (!m || m.hp <= 0) return false;
     const st = m._statuses || {};
@@ -1902,6 +1903,7 @@ export function getSmartAutoSlotOrder(equippedSkillIds, monsters, nowT) {
       else if (spec.role === 'ultimate') prio = hasBossOrPack ? 98 : 60;
       else if (spec.role === 'defensive') prio = 55;
     }
+    if (aging && aging.waitMs && aging.waitMs[i] > 0) prio += Math.min(aging.max || 0, (aging.waitMs[i] / 1000) * (aging.perSec || 0));
     scored.push({ slotIdx: i, prio });
   }
   scored.sort((a, b) => b.prio - a.prio);

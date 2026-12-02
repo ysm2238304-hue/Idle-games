@@ -92,6 +92,8 @@ export const BALANCE = {
   // 魔力（V371）：技能／普攻回魔的職業倍率；1＝與舊版相同。調低 → 大招更常因魔力不足而等待
   // 非起手技的傷害補償（冷卻變長、放得少，每發要更重）
   skillCompMult: 1.25,
+  // 自動施放排序的等待加權（V373）：冷卻好了每多等 1 秒加 perSec 點優先度，最多加 max 點（防禦類 55＋42＝97，仍低於大招 98）
+  autoCast: { agingPerSec: 12, agingMax: 42 },
   // 個別技能傷害微調（V371：兩輪量測都占單套流派傷害過半的削 15%，兩輪都近乎 0 貢獻的補 15%；只動數字）
   skillDmgAdj: {
     shadow_blitz: 0.9, m_astral_supernova: 0.85, death_mark: 0.85, corpse_explosion: 0.85,

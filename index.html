@@ -12,8 +12,8 @@
   <link id="welcome-auth-v207-css" rel="stylesheet" href="./src/ui/welcomeAuth.css?v=215" />
   <link id="class-hall-v102-css" rel="stylesheet" href="./src/ui/classHall.css?v=322" />
   <link id="npc-modal-v100-css" rel="stylesheet" href="./src/ui/npcModal.css?v=231" />
-  <link id="hud-overhaul-v217-css" rel="stylesheet" href="./src/ui/hudOverhaul.css?v=372" />
-  <link id="cosmetics-v342-css" rel="stylesheet" href="./src/ui/cosmetics.css?v=372" />
+  <link id="hud-overhaul-v217-css" rel="stylesheet" href="./src/ui/hudOverhaul.css?v=373" />
+  <link id="cosmetics-v342-css" rel="stylesheet" href="./src/ui/cosmetics.css?v=373" />
   <link id="worldmap-25d-v222-css" rel="stylesheet" href="./src/ui/worldMap25d.css?v=222" />
 <link id="custom-cursor-v232-css" rel="stylesheet" href="./src/ui/customCursor.css?v=232" />
   <link id="skill-spec-v233-css" rel="stylesheet" href="./src/ui/skillSpec.css?v=258" />
@@ -499,40 +499,40 @@
       <!-- 模組 2：流派預設與 3 顆鍛鐵專精徽章列 -->
       <section id="hud-build-bar" class="v243-hud-module">
         <div id="v241-mage-preset-row" class="v241-preset-row">
-          <button type="button" class="v241-preset-pill" data-preset="frost_orb" title="一鍵套用：永冬冰封球流（6 招＋雙附魔＋碎裂冰霜）">❄️ 冰封球</button>
-          <button type="button" class="v241-preset-pill" data-preset="fire_hydra" title="一鍵套用：煉獄火蛇火牆（6 招＋雙附魔＋劇烈燃燒）">🔥 火蛇火牆</button>
-          <button type="button" class="v241-preset-pill" data-preset="storm_arc" title="一鍵套用：不穩電流電花（6 招＋雙附魔＋維爾精通）">⚡ 不穩電流</button>
-          <button type="button" class="v241-preset-pill" data-preset="enlighten" title="一鍵套用：啟蒙三系召喚（6 招＋雙附魔＋啟蒙）">🔮 啟蒙三系</button>
+          <button type="button" class="v241-preset-pill" data-preset="frost_orb" title="一鍵套用：永冬冰封球流（6 招＋雙附魔＋碎裂冰霜；換流派會退還舊流派等級）">❄️ 冰封球</button>
+          <button type="button" class="v241-preset-pill" data-preset="fire_hydra" title="一鍵套用：煉獄火蛇火牆（6 招＋雙附魔＋劇烈燃燒；換流派會退還舊流派等級）">🔥 火蛇火牆</button>
+          <button type="button" class="v241-preset-pill" data-preset="storm_arc" title="一鍵套用：不穩電流電花（6 招＋雙附魔＋維爾精通；換流派會退還舊流派等級）">⚡ 不穩電流</button>
+          <button type="button" class="v241-preset-pill" data-preset="enlighten" title="一鍵套用：啟蒙三系召喚（6 招＋雙附魔＋啟蒙；換流派會退還舊流派等級）">🔮 啟蒙三系</button>
         </div>
         <div id="v251-necro-preset-row" class="v241-preset-row" style="display:none;">
-          <button type="button" class="v241-preset-pill" data-necro-preset="necro_army" title="一鍵套用：亡靈天災大軍（6 招＋滿編亡者之書＋死靈統御）">💀 亡靈大軍</button>
-          <button type="button" class="v241-preset-pill" data-necro-preset="necro_bone" title="一鍵套用：孤高骨矛貫穿（6 招＋三獻祭暴君＋骸骨暴君）">🦴 孤高骨矛</button>
-          <button type="button" class="v241-preset-pill" data-necro-preset="necro_blood" title="一鍵套用：血湧壓制血浪（6 招＋鮮血魔像＋拉斯瑪活力）">🩸 血湧血浪</button>
-          <button type="button" class="v241-preset-pill" data-necro-preset="necro_shadow" title="一鍵套用：暗影屍爆凋零（6 招＋暗影法師＋暗影凋零）">☠️ 暗影屍爆</button>
+          <button type="button" class="v241-preset-pill" data-necro-preset="necro_army" title="一鍵套用：亡靈天災大軍（6 招＋滿編亡者之書＋死靈統御；換流派會退還舊流派等級）">💀 亡靈大軍</button>
+          <button type="button" class="v241-preset-pill" data-necro-preset="necro_bone" title="一鍵套用：孤高骨矛貫穿（6 招＋三獻祭暴君＋骸骨暴君；換流派會退還舊流派等級）">🦴 孤高骨矛</button>
+          <button type="button" class="v241-preset-pill" data-necro-preset="necro_blood" title="一鍵套用：血湧壓制血浪（6 招＋鮮血魔像＋拉斯瑪活力；換流派會退還舊流派等級）">🩸 血湧血浪</button>
+          <button type="button" class="v241-preset-pill" data-necro-preset="necro_shadow" title="一鍵套用：暗影屍爆凋零（6 招＋暗影法師＋暗影凋零；換流派會退還舊流派等級）">☠️ 暗影屍爆</button>
         </div>
         <div id="v255-warrior-preset-row" class="v241-preset-row" style="display:none;">
-          <button type="button" class="v241-preset-pill" data-warrior-preset="w_bleed_ww" title="一鍵套用：旋風流血流（雙手巨劍＋血河狂潮）">🌪️ 旋風流血</button>
-          <button type="button" class="v241-preset-pill" data-warrior-preset="w_hota_op" title="一鍵套用：上古重錘壓制（重型戰錘＋餘震轟鳴）">🔨 上古重錘</button>
-          <button type="button" class="v241-preset-pill" data-warrior-preset="w_frenzy_exec" title="一鍵套用：雙持狂亂斬殺（雙持戰斧＋狂怒無拘）">🪓 雙持狂亂</button>
-          <button type="button" class="v241-preset-pill" data-warrior-preset="w_arsenal_storm" title="一鍵套用：行走武器庫（武器切換＋鋼鐵漩渦）">⚔️ 行走武器庫</button>
+          <button type="button" class="v241-preset-pill" data-warrior-preset="w_bleed_ww" title="一鍵套用：旋風流血流（雙手巨劍＋血河狂潮；換流派會退還舊流派等級）">🌪️ 旋風流血</button>
+          <button type="button" class="v241-preset-pill" data-warrior-preset="w_hota_op" title="一鍵套用：上古重錘壓制（重型戰錘＋餘震轟鳴；換流派會退還舊流派等級）">🔨 上古重錘</button>
+          <button type="button" class="v241-preset-pill" data-warrior-preset="w_frenzy_exec" title="一鍵套用：雙持狂亂斬殺（雙持戰斧＋狂怒無拘；換流派會退還舊流派等級）">🪓 雙持狂亂</button>
+          <button type="button" class="v241-preset-pill" data-warrior-preset="w_arsenal_storm" title="一鍵套用：行走武器庫（武器切換＋鋼鐵漩渦；換流派會退還舊流派等級）">⚔️ 行走武器庫</button>
         </div>
         <div id="v259-ranger-preset-row" class="v241-preset-row" style="display:none;">
-          <button type="button" class="v241-preset-pill" data-ranger-preset="r_volley_gale" title="一鍵套用：穿透連射彈幕（連擊點契約＋疾風連弩）">🏹 穿透連射</button>
-          <button type="button" class="v241-preset-pill" data-ranger-preset="r_poison_trap" title="一鍵套用：劇毒死亡陷阱（戰術預備＋弱點暴露）">☠️ 死亡陷阱</button>
-          <button type="button" class="v241-preset-pill" data-ranger-preset="r_shadow_rain" title="一鍵套用：暗影分身箭雨（心眼洞察＋連鎖暗爆）">🌑 暗影箭雨</button>
-          <button type="button" class="v241-preset-pill" data-ranger-preset="r_rapid_snipe" title="一鍵套用：虛空連珠狙殺（連擊點契約＋精準射擊）">🎯 虛空連珠</button>
+          <button type="button" class="v241-preset-pill" data-ranger-preset="r_volley_gale" title="一鍵套用：穿透連射彈幕（連擊點契約＋疾風連弩；換流派會退還舊流派等級）">🏹 穿透連射</button>
+          <button type="button" class="v241-preset-pill" data-ranger-preset="r_poison_trap" title="一鍵套用：劇毒死亡陷阱（戰術預備＋弱點暴露；換流派會退還舊流派等級）">☠️ 死亡陷阱</button>
+          <button type="button" class="v241-preset-pill" data-ranger-preset="r_shadow_rain" title="一鍵套用：暗影分身箭雨（心眼洞察＋連鎖暗爆；換流派會退還舊流派等級）">🌑 暗影箭雨</button>
+          <button type="button" class="v241-preset-pill" data-ranger-preset="r_rapid_snipe" title="一鍵套用：虛空連珠狙殺（連擊點契約＋精準射擊；換流派會退還舊流派等級）">🎯 虛空連珠</button>
         </div>
         <div id="v261-assassin-preset-row" class="v241-preset-row" style="display:none;">
-          <button type="button" class="v241-preset-pill" data-assassin-preset="a_five_star_clones" title="一鍵套用：五星千影分身（迴旋絞殺刃＋五星影宗）">⭐ 五星千影</button>
-          <button type="button" class="v241-preset-pill" data-assassin-preset="a_dual_venom" title="一鍵套用：雙毒蝕骨引爆（劇毒淬刃＋蝕骨毒心）">☠️ 雙毒引爆</button>
-          <button type="button" class="v241-preset-pill" data-assassin-preset="a_blood_execute" title="一鍵套用：血月亂舞斬殺（血月收割＋暗影絕殺陣）">🩸 血月斬殺</button>
-          <button type="button" class="v241-preset-pill" data-assassin-preset="a_reaper_tempo" title="一鍵套用：迴旋影舞暴殺（必殺連攜＋死神影舞）">🗡️ 死神影舞</button>
+          <button type="button" class="v241-preset-pill" data-assassin-preset="a_five_star_clones" title="一鍵套用：五星千影分身（迴旋絞殺刃＋五星影宗；換流派會退還舊流派等級）">⭐ 五星千影</button>
+          <button type="button" class="v241-preset-pill" data-assassin-preset="a_dual_venom" title="一鍵套用：雙毒蝕骨引爆（劇毒淬刃＋蝕骨毒心；換流派會退還舊流派等級）">☠️ 雙毒引爆</button>
+          <button type="button" class="v241-preset-pill" data-assassin-preset="a_blood_execute" title="一鍵套用：血月亂舞斬殺（血月收割＋暗影絕殺陣；換流派會退還舊流派等級）">🩸 血月斬殺</button>
+          <button type="button" class="v241-preset-pill" data-assassin-preset="a_reaper_tempo" title="一鍵套用：迴旋影舞暴殺（必殺連攜＋死神影舞；換流派會退還舊流派等級）">🗡️ 死神影舞</button>
         </div>
         <div id="v263-paladin-preset-row" class="v241-preset-row" style="display:none;">
-          <button type="button" class="v241-preset-pill" data-paladin-preset="p_hammer_storm" title="一鍵套用：聖鎚風暴流（祝福之鎚＋迴旋聖域）">🔨 聖鎚風暴</button>
-          <button type="button" class="v241-preset-pill" data-paladin-preset="p_heaven_thunder" title="一鍵套用：天雷審判流（天堂之拳＋天罰雷霆）">⚡ 天雷審判</button>
-          <button type="button" class="v241-preset-pill" data-paladin-preset="p_iron_thorns" title="一鍵套用：鐵壁荊棘流（盾擊反傷＋不朽壁壘）">🛡️ 鐵壁荊棘</button>
-          <button type="button" class="v241-preset-pill" data-paladin-preset="p_solar_martyr" title="一鍵套用：烈陽殉道流（烈陽聖旗＋熾天使降臨）">☀️ 烈陽殉道</button>
+          <button type="button" class="v241-preset-pill" data-paladin-preset="p_hammer_storm" title="一鍵套用：聖鎚風暴流（祝福之鎚＋迴旋聖域；換流派會退還舊流派等級）">🔨 聖鎚風暴</button>
+          <button type="button" class="v241-preset-pill" data-paladin-preset="p_heaven_thunder" title="一鍵套用：天雷審判流（天堂之拳＋天罰雷霆；換流派會退還舊流派等級）">⚡ 天雷審判</button>
+          <button type="button" class="v241-preset-pill" data-paladin-preset="p_iron_thorns" title="一鍵套用：鐵壁荊棘流（盾擊反傷＋不朽壁壘；換流派會退還舊流派等級）">🛡️ 鐵壁荊棘</button>
+          <button type="button" class="v241-preset-pill" data-paladin-preset="p_solar_martyr" title="一鍵套用：烈陽殉道流（烈陽聖旗＋熾天使降臨；換流派會退還舊流派等級）">☀️ 烈陽殉道</button>
         </div>
         <span id="v241-class-strip-label" style="display:none;font-size:11px;color:#d6c39b;font-weight:700;letter-spacing:0.5px;">⚔️ 6 格流派技能列（右鍵快換）</span>
         <div class="v241-medallion-group">
@@ -813,6 +813,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=372"></script>
+  <script type="module" src="./src/main.js?v=373"></script>
 </body>
 </html>
