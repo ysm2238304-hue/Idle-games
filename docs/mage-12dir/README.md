@@ -25,11 +25,11 @@
 
 | # | 檔名 | 角度 | 動作 | 格數 | 狀態 |
 |---|---|---|---|---|---|
-| 1 ★試做 | `mage_a30_walk.png` | 30° | 走路 | 8 | 🟨 已收到並通過自動檢查，待你決定要不要用較快的跑步動作重生成（見下方）；處理結果在 `out/` |
-| 2 | `mage_a00_walk.png` | 0° | 走路 | 8 | ⬜ |
+| 1 | `mage_a30_walk.png` | 30° | 走路 | 8 | ✅ 定案（第 3 輪 B，`out/mage_a30_walk_strip.png`） |
+| 2 | `mage_a00_walk.png` | 0° | 走路 | 8 | 🔜 進行中 |
 | 3 | `mage_a120_walk.png` | 120° | 走路 | 8 | ⬜ |
 | 4 | `mage_a150_walk.png` | 150° | 走路 | 8 | ⬜ |
-| 5 | `mage_a30_idle.png` | 30° | 待機 | 4 | ⬜ |
+| 5 | `mage_a30_idle.png` | 30° | 待機 | 4 | ✅ 定案（第 3 輪 C，`out/mage_a30_idle_strip.png`） |
 | 6 | `mage_a60_idle.png` | 60° | 待機 | 4 | ⬜ |
 | 7 | `mage_a120_idle.png` | 120° | 待機 | 4 | ⬜ |
 | 8 | `mage_a150_idle.png` | 150° | 待機 | 4 | ⬜ |
