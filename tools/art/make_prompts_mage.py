@@ -7,7 +7,10 @@ CHAR = ("A male dark-fantasy mage: shoulder-length messy black hair, stern lean 
         "long dark navy-blue coat with blue embroidered trim and a vertical embroidered panel down the front, a long dark cape that flows behind him, "
         "black trousers, BROWN leather boots with gold buckles and straps (not plain black), and a gnarled wooden staff topped with a glowing cyan ice crystal held in his RIGHT hand. "
         "Hold the staff DIAGONALLY in front of the body: the butt end low near his feet and the glowing crystal head up at shoulder/neck height beside his body (NOT held low at the waist).")
-STYLE = ("Painterly dark-fantasy ARPG character sprite (Diablo-like), rich detail, soft top-left lighting, slightly elevated fixed camera (about 25 degrees above eye level). "
+STYLE = ("Painterly dark-fantasy ARPG character sprite (Diablo-like), rich detail, slightly elevated fixed camera (about 25 degrees above eye level). "
+         "LIGHTING: soft, neutral, even studio-style lighting with NO strong directional light, NO strong cast shadows on the body and NO colored environment light, so the sprite can be tinted by the game scene later. "
+         "EDGES: a very thin dark outline around the whole silhouette (about 1 px at 224 px height) so it stays readable when shrunk to half size. "
+         "TEXTURE: keep visible fabric weave, metal scratches, leather wear and grime; do not make it smooth, airbrushed or plastic. Keep natural warm skin tones (not grey). "
          "Match the attached reference EXACTLY in face, hair, armor, colors, proportions and painting style. Do not redesign anything.")
 SHEET = ("OUTPUT FORMAT: ONE image containing {n} frames in ONE horizontal row, equal spacing, each frame a square cell with the full body inside and at least 10% empty margin, "
          "all frames the SAME scale, feet on the SAME baseline, character centered in its cell and staying in place (no travelling across the cell). "
