@@ -40,13 +40,13 @@ JOBS = [
  (180,'walk', ['mage_ref_a180_idle.png', 'mage_ref_a90_idle.png'], '現有背面走路只有 2 種姿勢，需重做'),
  (150,'walk', ['mage_ref_a180_idle.png', 'mage_ref_a90_idle.png'], '參考用待機圖（現有走路圖只有 2 種姿勢，不要拿來學步伐）'),
  (30, 'idle', ['mage_ref_a00_idle.png', 'mage_ref_a00_atk1.png'], ''),
- (60, 'idle', ['mage_ref_a60_walk.png', 'mage_ref_a00_idle.png'], '可參考已做好的 mage_a30_walk 第 0 格'),
- (120,'idle', ['mage_ref_a180_idle.png', 'mage_ref_a90_idle.png'], ''),
- (150,'idle', ['mage_ref_a180_idle.png', 'mage_ref_a90_idle.png'], ''),
- (30, 'atk1', ['mage_ref_a00_atk1.png', 'mage_ref_a90_atk1.png'], ''),
- (60, 'atk1', ['mage_ref_a00_atk1.png', 'mage_ref_a90_atk1.png'], ''),
- (120,'atk1', ['mage_ref_a180_atk1.png', 'mage_ref_a90_atk1.png'], ''),
- (150,'atk1', ['mage_ref_a180_atk1.png', 'mage_ref_a90_atk1.png'], ''),
+ (60, 'idle', ['mage_new_a60_walk_f0.png', 'mage_ref_a00_idle.png'], '外觀與角度參考：新做的 60° 走路第 0 格'),
+ (120,'idle', ['mage_new_a120_walk_f0.png', 'mage_ref_a90_idle.png'], '外觀與角度參考：新做的 120° 走路第 0 格'),
+ (150,'idle', ['mage_new_a150_walk_f0.png', 'mage_ref_a180_idle.png'], '外觀與角度參考：新做的 150° 走路第 0 格'),
+ (30, 'atk1', ['mage_ref_a00_atk1.png', 'mage_new_a30_walk_f0.png'], ''),
+ (60, 'atk1', ['mage_ref_a90_atk1.png', 'mage_new_a60_walk_f0.png'], ''),
+ (120,'atk1', ['mage_ref_a90_atk1.png', 'mage_new_a120_walk_f0.png'], ''),
+ (150,'atk1', ['mage_ref_a180_atk1.png', 'mage_new_a150_walk_f0.png'], ''),
 ]
 
 def main():

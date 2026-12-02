@@ -101,9 +101,9 @@ ANIMATION: IDLE loop, 4 frames: calm breathing, tiny weight shift (at most 3 px)
 OUTPUT FORMAT: ONE image containing 4 frames in ONE horizontal row, equal spacing, each frame a square cell with the full body inside and at least 10% empty margin, all frames the SAME scale, feet on the SAME baseline, character centered in its cell and staying in place (no travelling across the cell). Solid flat #FF00FF magenta background everywhere, no ground, no cast shadow, no text, no labels, no grid lines, no frame borders. Do not use magenta, pink or purple on the character.
 ```
 
-## mage_a60_idle.png　（60°・待機・4 格）　可參考已做好的 mage_a30_walk 第 0 格
+## mage_a60_idle.png　（60°・待機・4 格）　外觀與角度參考：新做的 60° 走路第 0 格
 
-**上傳參考圖**：`mage_ref_a60_walk.png`、`mage_ref_a00_idle.png`（另可附 `mage_ref_lock_sheet.png` 鎖定外觀）
+**上傳參考圖**：`mage_new_a60_walk_f0.png`、`mage_ref_a00_idle.png`（另可附 `mage_ref_lock_sheet.png` 鎖定外觀）
 
 ```text
 Use the attached images as the exact character design and painting style reference. A male dark-fantasy mage: shoulder-length messy black hair, stern lean face, ornate bronze-gold pauldrons with round studs on both shoulders, long dark navy-blue coat with blue embroidered trim and a vertical embroidered panel down the front, a long dark cape that flows behind him, black trousers, BROWN leather boots with gold buckles and straps (not plain black), and a gnarled wooden staff topped with a glowing cyan ice crystal held in his RIGHT hand. Hold the staff DIAGONALLY in front of the body: the butt end low near his feet and the glowing crystal head up at shoulder/neck height beside his body (NOT held low at the waist).
@@ -113,9 +113,9 @@ ANIMATION: IDLE loop, 4 frames: calm breathing, tiny weight shift (at most 3 px)
 OUTPUT FORMAT: ONE image containing 4 frames in ONE horizontal row, equal spacing, each frame a square cell with the full body inside and at least 10% empty margin, all frames the SAME scale, feet on the SAME baseline, character centered in its cell and staying in place (no travelling across the cell). Solid flat #FF00FF magenta background everywhere, no ground, no cast shadow, no text, no labels, no grid lines, no frame borders. Do not use magenta, pink or purple on the character.
 ```
 
-## mage_a120_idle.png　（120°・待機・4 格）
+## mage_a120_idle.png　（120°・待機・4 格）　外觀與角度參考：新做的 120° 走路第 0 格
 
-**上傳參考圖**：`mage_ref_a180_idle.png`、`mage_ref_a90_idle.png`（另可附 `mage_ref_lock_sheet.png` 鎖定外觀）
+**上傳參考圖**：`mage_new_a120_walk_f0.png`、`mage_ref_a90_idle.png`（另可附 `mage_ref_lock_sheet.png` 鎖定外觀）
 
 ```text
 Use the attached images as the exact character design and painting style reference. A male dark-fantasy mage: shoulder-length messy black hair, stern lean face, ornate bronze-gold pauldrons with round studs on both shoulders, long dark navy-blue coat with blue embroidered trim and a vertical embroidered panel down the front, a long dark cape that flows behind him, black trousers, BROWN leather boots with gold buckles and straps (not plain black), and a gnarled wooden staff topped with a glowing cyan ice crystal held in his RIGHT hand. Hold the staff DIAGONALLY in front of the body: the butt end low near his feet and the glowing crystal head up at shoulder/neck height beside his body (NOT held low at the waist).
@@ -125,9 +125,9 @@ ANIMATION: IDLE loop, 4 frames: calm breathing, tiny weight shift (at most 3 px)
 OUTPUT FORMAT: ONE image containing 4 frames in ONE horizontal row, equal spacing, each frame a square cell with the full body inside and at least 10% empty margin, all frames the SAME scale, feet on the SAME baseline, character centered in its cell and staying in place (no travelling across the cell). Solid flat #FF00FF magenta background everywhere, no ground, no cast shadow, no text, no labels, no grid lines, no frame borders. Do not use magenta, pink or purple on the character.
 ```
 
-## mage_a150_idle.png　（150°・待機・4 格）
+## mage_a150_idle.png　（150°・待機・4 格）　外觀與角度參考：新做的 150° 走路第 0 格
 
-**上傳參考圖**：`mage_ref_a180_idle.png`、`mage_ref_a90_idle.png`（另可附 `mage_ref_lock_sheet.png` 鎖定外觀）
+**上傳參考圖**：`mage_new_a150_walk_f0.png`、`mage_ref_a180_idle.png`（另可附 `mage_ref_lock_sheet.png` 鎖定外觀）
 
 ```text
 Use the attached images as the exact character design and painting style reference. A male dark-fantasy mage: shoulder-length messy black hair, stern lean face, ornate bronze-gold pauldrons with round studs on both shoulders, long dark navy-blue coat with blue embroidered trim and a vertical embroidered panel down the front, a long dark cape that flows behind him, black trousers, BROWN leather boots with gold buckles and straps (not plain black), and a gnarled wooden staff topped with a glowing cyan ice crystal held in his RIGHT hand. Hold the staff DIAGONALLY in front of the body: the butt end low near his feet and the glowing crystal head up at shoulder/neck height beside his body (NOT held low at the waist).
@@ -139,7 +139,7 @@ OUTPUT FORMAT: ONE image containing 4 frames in ONE horizontal row, equal spacin
 
 ## mage_a30_atk1.png　（30°・普攻1・4 格）
 
-**上傳參考圖**：`mage_ref_a00_atk1.png`、`mage_ref_a90_atk1.png`（另可附 `mage_ref_lock_sheet.png` 鎖定外觀）
+**上傳參考圖**：`mage_ref_a00_atk1.png`、`mage_new_a30_walk_f0.png`（另可附 `mage_ref_lock_sheet.png` 鎖定外觀）
 
 ```text
 Use the attached images as the exact character design and painting style reference. A male dark-fantasy mage: shoulder-length messy black hair, stern lean face, ornate bronze-gold pauldrons with round studs on both shoulders, long dark navy-blue coat with blue embroidered trim and a vertical embroidered panel down the front, a long dark cape that flows behind him, black trousers, BROWN leather boots with gold buckles and straps (not plain black), and a gnarled wooden staff topped with a glowing cyan ice crystal held in his RIGHT hand. Hold the staff DIAGONALLY in front of the body: the butt end low near his feet and the glowing crystal head up at shoulder/neck height beside his body (NOT held low at the waist).
@@ -151,7 +151,7 @@ OUTPUT FORMAT: ONE image containing 4 frames in ONE horizontal row, equal spacin
 
 ## mage_a60_atk1.png　（60°・普攻1・4 格）
 
-**上傳參考圖**：`mage_ref_a00_atk1.png`、`mage_ref_a90_atk1.png`（另可附 `mage_ref_lock_sheet.png` 鎖定外觀）
+**上傳參考圖**：`mage_ref_a90_atk1.png`、`mage_new_a60_walk_f0.png`（另可附 `mage_ref_lock_sheet.png` 鎖定外觀）
 
 ```text
 Use the attached images as the exact character design and painting style reference. A male dark-fantasy mage: shoulder-length messy black hair, stern lean face, ornate bronze-gold pauldrons with round studs on both shoulders, long dark navy-blue coat with blue embroidered trim and a vertical embroidered panel down the front, a long dark cape that flows behind him, black trousers, BROWN leather boots with gold buckles and straps (not plain black), and a gnarled wooden staff topped with a glowing cyan ice crystal held in his RIGHT hand. Hold the staff DIAGONALLY in front of the body: the butt end low near his feet and the glowing crystal head up at shoulder/neck height beside his body (NOT held low at the waist).
@@ -163,7 +163,7 @@ OUTPUT FORMAT: ONE image containing 4 frames in ONE horizontal row, equal spacin
 
 ## mage_a120_atk1.png　（120°・普攻1・4 格）
 
-**上傳參考圖**：`mage_ref_a180_atk1.png`、`mage_ref_a90_atk1.png`（另可附 `mage_ref_lock_sheet.png` 鎖定外觀）
+**上傳參考圖**：`mage_ref_a90_atk1.png`、`mage_new_a120_walk_f0.png`（另可附 `mage_ref_lock_sheet.png` 鎖定外觀）
 
 ```text
 Use the attached images as the exact character design and painting style reference. A male dark-fantasy mage: shoulder-length messy black hair, stern lean face, ornate bronze-gold pauldrons with round studs on both shoulders, long dark navy-blue coat with blue embroidered trim and a vertical embroidered panel down the front, a long dark cape that flows behind him, black trousers, BROWN leather boots with gold buckles and straps (not plain black), and a gnarled wooden staff topped with a glowing cyan ice crystal held in his RIGHT hand. Hold the staff DIAGONALLY in front of the body: the butt end low near his feet and the glowing crystal head up at shoulder/neck height beside his body (NOT held low at the waist).
@@ -175,7 +175,7 @@ OUTPUT FORMAT: ONE image containing 4 frames in ONE horizontal row, equal spacin
 
 ## mage_a150_atk1.png　（150°・普攻1・4 格）
 
-**上傳參考圖**：`mage_ref_a180_atk1.png`、`mage_ref_a90_atk1.png`（另可附 `mage_ref_lock_sheet.png` 鎖定外觀）
+**上傳參考圖**：`mage_ref_a180_atk1.png`、`mage_new_a150_walk_f0.png`（另可附 `mage_ref_lock_sheet.png` 鎖定外觀）
 
 ```text
 Use the attached images as the exact character design and painting style reference. A male dark-fantasy mage: shoulder-length messy black hair, stern lean face, ornate bronze-gold pauldrons with round studs on both shoulders, long dark navy-blue coat with blue embroidered trim and a vertical embroidered panel down the front, a long dark cape that flows behind him, black trousers, BROWN leather boots with gold buckles and straps (not plain black), and a gnarled wooden staff topped with a glowing cyan ice crystal held in his RIGHT hand. Hold the staff DIAGONALLY in front of the body: the butt end low near his feet and the glowing crystal head up at shoulder/neck height beside his body (NOT held low at the waist).
