@@ -342,10 +342,14 @@ class UniversalTooltipEngine {
     const el = this.ensureEl();
     const lv = Math.max(1, Number(level) || 1);
     const cdMs = skill.cooldownMs || skill.cdMs || 0;
-    // V371：顯示含檔位加值的冷卻（與實戰一致；冷卻縮減屬性另計，故標示「未計縮減」）
+    // V371：顯示含檔位加值的冷卻（與實戰一致）；V376 起併入玩家冷卻縮減
     const _tier = skill.id ? classifySkillTier(skill.id, -1) : 'core';
-    const _cdEff = cdMs ? effectiveCooldownMs(cdMs, _tier, null, 1, BALANCE.cd) : 0;
-    const cd = cdMs ? `${(_cdEff / 1000).toFixed(1)} 秒（${TIER_LABEL[_tier]}・未計冷卻縮減）` : (skill.cd ? `${skill.cd} 秒` : '被動／無冷卻');
+    // V376：納入玩家目前的冷卻縮減（與實戰 effectiveCooldownMs 同一算法）；沒縮減時不加註記
+    let _cdr = 1;
+    try { _cdr = Number(window.__IDLE_ARPG_BRIDGE__?.getStats?.()?.cdrMult) || 1; } catch { /* ignore */ }
+    const _cdEff = cdMs ? effectiveCooldownMs(cdMs, _tier, st?.classId || null, _cdr, BALANCE.cd) : 0;
+    const _cdNote = _cdr < 0.9995 ? `・已計縮減 −${Math.round((1 - _cdr) * 100)}%` : '';
+    const cd = cdMs ? `${(_cdEff / 1000).toFixed(1)} 秒（${TIER_LABEL[_tier]}${_cdNote}）` : (skill.cd ? `${skill.cd} 秒` : '被動／無冷卻');
     const mp = skill.mpCost ? `${skill.mpCost}` : '18';
     const spec = SKILL_BUILD_SPECS[skill.id];
     const tagsHtml = spec ? [

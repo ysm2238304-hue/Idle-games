@@ -1502,7 +1502,7 @@ export class DashboardUI {
             <div class="sk-lib-head">
               <strong>${sk.name}</strong>
               <span style="color:${unlocked ? '#fde047' : '#64748b'};font-size:12px;">
-                ${unlocked ? `等級 ${lvl} • ${TIER_LABEL[classifySkillTier(sk.id, -1)]} • 冷卻 ${(effectiveCooldownMs(sk.cooldownMs, classifySkillTier(sk.id, -1), null, 1, BALANCE.cd) / 1000).toFixed(1)}s` : '尚未解鎖'}
+                ${unlocked ? `等級 ${lvl} • ${TIER_LABEL[classifySkillTier(sk.id, -1)]} • 冷卻 ${(effectiveCooldownMs(sk.cooldownMs, classifySkillTier(sk.id, -1), (state?.classId || null), (Number(window.__IDLE_ARPG_BRIDGE__?.getStats?.()?.cdrMult) || 1), BALANCE.cd) / 1000).toFixed(1)}s` : '尚未解鎖'}
               </span>
             </div>
             <div class="sk-lib-desc">${sk.desc}</div>

@@ -102,7 +102,7 @@ export const BALANCE = {
   mp: {
     // 技能耗魔的職業倍率（魔力太寬鬆的職業調高；1＝不變）
     costMult: { mage: 1.3 },
-    gainMult: { warrior: 1.3, ranger: 1.1, mage: 0.8, paladin: 1.1, necro: 0.7, assassin: 1.3 },
+    gainMult: { warrior: 1.3, ranger: 1.1, mage: 0.8, paladin: 1.35, necro: 0.7, assassin: 1.3 },
   },
   // 冷卻回補限流（V371）：整體每秒最多回補 refundPerMs×1000 ms、最多存 refundBucketMs
   cd: {
