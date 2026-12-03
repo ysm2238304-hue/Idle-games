@@ -286,7 +286,12 @@ console.log(JSON.stringify(stats));
 for (const e of errors) console.log('錯誤：' + e);
 if (!CHECK) {
   fs.mkdirSync(OUT, { recursive: true });
-  const w = (n, o) => fs.writeFileSync(path.join(OUT, n), JSON.stringify(o, null, 1) + '\n');
+  // 同時輸出 .json（測試／工具用）與 .js 模組（瀏覽器用，旗標開啟時才動態載入）
+  const w = (n, o) => {
+    const txt = JSON.stringify(o, null, 1);
+    fs.writeFileSync(path.join(OUT, n), txt + '\n');
+    fs.writeFileSync(path.join(OUT, n.replace(/\.json$/, '.js')), `// 由 tools/story/import_gemini.mjs 自動產生，請勿手改\nexport default ${txt};\n`);
+  };
   w('opening.json', data.opening); w('systems.json', data.systems); w('systemActs.json', data.systemActs); w('classArcs.json', data.classArcs); w('crossNodes.json', data.crossNodes); w('phase2.json', data.phase2);
   fs.writeFileSync(path.join(root, 'docs/isekai-story-lint.md'), report);
 }

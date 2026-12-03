@@ -1,14 +1,14 @@
-import { calcEndgameBonuses } from './endgameSystems.js?v=390';
-import { getActiveKeystone } from './buildEngine.js?v=390';
-import { getClassMechanicStatBonuses } from './classMechanics.js?v=390';
-import { CLASSES } from '../data/classes.js?v=390';
-import { NOVICE_BASE } from '../data/novice.js?v=390';
-import { isNoviceStage } from './isekai.js?v=390';
-import { sysStatMods } from '../systems/runtime.js?v=390';
-import { SET_DEFINITIONS } from '../data/items.js?v=390';
-import { BALANCE } from '../data/balance.js?v=390';
-import { calcResists, RES_KEYS } from './resist.js?v=390';
-import { equipEnhanceMult } from './enhanceSystem.js?v=390';
+import { calcEndgameBonuses } from './endgameSystems.js?v=391';
+import { getActiveKeystone } from './buildEngine.js?v=391';
+import { getClassMechanicStatBonuses } from './classMechanics.js?v=391';
+import { CLASSES } from '../data/classes.js?v=391';
+import { NOVICE_BASE } from '../data/novice.js?v=391';
+import { isNoviceStage } from './isekai.js?v=391';
+import { sysStatMods } from '../systems/runtime.js?v=391';
+import { SET_DEFINITIONS } from '../data/items.js?v=391';
+import { BALANCE } from '../data/balance.js?v=391';
+import { calcResists, RES_KEYS } from './resist.js?v=391';
+import { equipEnhanceMult } from './enhanceSystem.js?v=391';
 
 export function formatNum(num) {
   const n = Math.floor(num);
@@ -298,6 +298,10 @@ export function recalcPlayerStats(state) {
     flat.atkSpeedPct += 25;
     flat.critRate += 10;
   }
+  // V391 覺醒前夜（Lv.6 強制劇本選項）：10 分鐘臨時增益
+  if ((buffs.eveWarUntil || 0) > nowTs) { atkPct += 10; armorPct += 10; }
+  if ((buffs.eveRanUntil || 0) > nowTs) { flat.atkSpeedPct += 15; flat.critRate += 8; }
+  if ((buffs.eveMagUntil || 0) > nowTs) { atkPct += 15; }
   if ((buffs.mfUntil || 0) > nowTs) {
     flat.magicFind += 40;
     flat.goldFind += 30;

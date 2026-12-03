@@ -1,4 +1,6 @@
 // src/auth/firebase.js (v210) - 嚴格手動登入 + Email/密碼註冊登入 + Google 手動登入 + Cloud Firestore (idle_arpg_saves)
+import { cloudDocId } from '../logic/saveSlot.js?v=391';
+
 const firebaseConfig = {
   apiKey: 'AIzaSyDUwnKiTdmlJaSLADPxwt4OdLqUpfod0Ck',
   authDomain: 'hoshino-game.firebaseapp.com',
@@ -264,7 +266,7 @@ export async function loadCloudSave(uid) {
   if (!ctx || !uid) return null;
   try {
     const { doc, getDoc } = ctx.fsMod;
-    const snap = await getDoc(doc(ctx.db, COLLECTION_NAME, uid));
+    const snap = await getDoc(doc(ctx.db, COLLECTION_NAME, cloudDocId(uid)));
     return snap.exists() ? restoreFromFirestore(snap.data()) : null;
   } catch (e) {
     console.warn('雲端讀檔失敗:', e);
@@ -282,7 +284,7 @@ export async function saveCloudData(uid, state) {
       ...state,
       lastSavedAt: Date.now(),
     });
-    await setDoc(doc(ctx.db, COLLECTION_NAME, uid), safeState, { merge: true });
+    await setDoc(doc(ctx.db, COLLECTION_NAME, cloudDocId(uid)), safeState, { merge: true });
     return true;
   } catch (e) {
     const msg = String(e?.message || '');
@@ -303,7 +305,7 @@ export async function deleteCloudSave(uid) {
   if (!ctx || !uid) return false;
   try {
     const { doc, deleteDoc } = ctx.fsMod;
-    await deleteDoc(doc(ctx.db, COLLECTION_NAME, uid));
+    await deleteDoc(doc(ctx.db, COLLECTION_NAME, cloudDocId(uid)));
     return true;
   } catch (e) {
     console.warn('刪除雲端存檔失敗:', e);

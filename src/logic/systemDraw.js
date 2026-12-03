@@ -4,8 +4,8 @@
 // - 三張卡至少 2 種分類；至少 1 張「新手友善」
 // - 近 3 輪抽過的系統權重 −50%
 // - 重骰：序號 +1，且排除目前已顯示的三張
-import { SYSTEMS } from '../data/systems/index.js?v=390';
-import { rngFor } from './seededRng.js?v=390';
+import { SYSTEMS } from '../data/systems/index.js?v=391';
+import { rngFor } from './seededRng.js?v=391';
 
 export const LIVE_BATCH = 0; // 目前上線批次：0＝只有常見（15 個）、1＝＋稀有、2＝＋傳說
 export const RARITY_WEIGHT = { 1: 60, 2: 30, 3: 10 };
@@ -18,10 +18,11 @@ function weightedPick(rng, pool, weightOf) {
   return pool[pool.length - 1];
 }
 
-export function drawSystemChoices({ runSeed, rollIndex = 0, recent = [], exclude = [], liveBatch = LIVE_BATCH, count = 3 } = {}) {
+export function drawSystemChoices({ runSeed, rollIndex = 0, recent = [], exclude = [], liveBatch = LIVE_BATCH, count = 3, only = null } = {}) {
   const ex = new Set(exclude);
   const rc = new Set((recent || []).slice(-3));
-  const pool = SYSTEMS.filter((s) => s.batch <= liveBatch && !ex.has(s.id));
+  const onlySet = only ? new Set(only) : null;
+  const pool = SYSTEMS.filter((s) => (onlySet ? onlySet.has(s.id) : s.batch <= liveBatch) && !ex.has(s.id));
   const need = Math.min(count, pool.length);
   const rng = rngFor(runSeed, rollIndex);
   // 權重以「稀有度」為單位（60／30／10），同一稀有度內平均分配
@@ -37,7 +38,7 @@ export function drawSystemChoices({ runSeed, rollIndex = 0, recent = [], exclude
     }
     const cats = new Set(pick.map((s) => s.cat));
     const okCat = need < 3 || cats.size >= 2;
-    const okFriendly = pick.some((s) => s.friendly);
+    const okFriendly = pick.some((s) => s.friendly) || !pool.some((s) => s.friendly); // 池內沒有新手友善系統時不強求
     best = pick;
     if (okCat && okFriendly) break;
   }

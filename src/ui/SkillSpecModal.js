@@ -1,15 +1,15 @@
-import { effSkillLevel, skillMilestoneBonus, SKILL_MAX_LEVEL } from '../logic/skillLevel.js?v=390';
+import { effSkillLevel, skillMilestoneBonus, SKILL_MAX_LEVEL } from '../logic/skillLevel.js?v=391';
 /**
  * SkillSpecModal.js (v233)
  * 暗黑 4 風格「4 階技能專精樹（Lv.2 / Lv.4 三選一 / Lv.6 屬性轉化 / Lv.8 幸運一擊）」＋「5 格快捷列配置」視窗
  */
 
-import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=390';
-import { RANGER_SKILLS } from '../data/rangerSkills.js?v=390';
-import { MAGE_SKILLS } from '../data/mageSkills.js?v=390';
-import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=390';
-import { NECRO_SKILLS } from '../data/necroSkills.js?v=390';
-import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=390';
+import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=391';
+import { RANGER_SKILLS } from '../data/rangerSkills.js?v=391';
+import { MAGE_SKILLS } from '../data/mageSkills.js?v=391';
+import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=391';
+import { NECRO_SKILLS } from '../data/necroSkills.js?v=391';
+import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=391';
 import {
   SKILL_BUILD_SPECS,
   STATUS_META,
@@ -17,7 +17,7 @@ import {
   getSkillSpecChoice,
   KEYSTONE_PASSIVES,
   getActiveKeystone,
-} from '../logic/buildEngine.js?v=390';
+} from '../logic/buildEngine.js?v=391';
 
 const CLASS_SKILL_MAPS = {
   warrior: WARRIOR_SKILLS,

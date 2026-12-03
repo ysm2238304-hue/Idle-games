@@ -23,7 +23,7 @@ async function boot({ S, BASE, seed, browser = 'chromium', viewport = { width: 1
   await p.route(/firebasejs|gstatic|googleapis/, (r) => r.abort());
   await p.addInitScript(() => { let _P; Object.defineProperty(window, 'Phaser', { configurable: true, get() { return _P; }, set(v) { _P = v; const B = v.Game; v.Game = class extends B { constructor(c) { super(c); window.__G = this; } }; } }); });
   if (process.env.QA_FF) await p.addInitScript((f) => { try { localStorage.setItem('ff_flags', f); } catch (e) {} }, process.env.QA_FF);   // V381：QA_FF=isekai → 開啟功能旗標
-  await p.addInitScript(([s]) => { try { if (!sessionStorage.getItem('__s')) { sessionStorage.setItem('__s', '1'); localStorage.setItem('desk_diablo_idle_save_v1', JSON.stringify(s)); } } catch (e) {} }, [{ ...seed, lastSavedAt: Date.now() }]);
+  await p.addInitScript(([s, k]) => { try { if (!sessionStorage.getItem('__s')) { sessionStorage.setItem('__s', '1'); localStorage.setItem(k, JSON.stringify(s)); } } catch (e) {} }, [{ ...seed, lastSavedAt: Date.now() }, /isekai/.test(process.env.QA_FF || '') ? 'desk_diablo_idle_save_v1_isekai' : 'desk_diablo_idle_save_v1']);   // V391：穿越旗標使用獨立存檔槽
   await p.goto(BASE + '/index.html' + (plaza ? '' : '?plaza=0'), { waitUntil: 'load' });
   await p.waitForTimeout(4500);
   await p.evaluate(() => { document.querySelectorAll('[id^="welcome-step"]').forEach((e) => e.classList.add('hidden')); document.getElementById('welcome-step-class')?.classList.remove('hidden'); });

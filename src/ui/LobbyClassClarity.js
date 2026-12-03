@@ -5,6 +5,8 @@
  * 3. 在左上角 #welcome-save-summary 明確標示「上次出戰：職業名 Lv.X」
  */
 
+import { localSaveKey } from '../logic/saveSlot.js?v=391';
+
 const CLASS_NAMES = {
   warrior: '狂戰士',
   ranger: '暗影遊俠',
@@ -27,7 +29,7 @@ function ensureClassHallCss() {
 
 function getSavedClassLabel() {
   try {
-    const raw = localStorage.getItem('desk_diablo_idle_save_v1');
+    const raw = localStorage.getItem(localSaveKey());
     if (!raw) return '';
     const parsed = JSON.parse(raw);
     const cid = parsed?.classId;

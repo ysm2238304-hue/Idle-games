@@ -1,21 +1,21 @@
-import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=390';
-import { generateLoot } from './lootGen.js?v=390';
-import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=390';
-import { sanitizeGrowth } from './growth.js?v=390';
-import { sanitizeQuests } from './quests.js?v=390';
-import { sanitizeLogin } from './loginReward.js?v=390';
-import { sanitizeGuide } from './guide.js?v=390';
-import { sanitizeRecords } from './leaderboard.js?v=390';
-import { sanitizeDeath } from './deathLogic.js?v=390';
-import { sanitizeStory } from './story.js?v=390';
-import { sanitizeManual } from './bossPhases.js?v=390';
-import { sanitizeCodex } from './codex.js?v=390';
-import { sanitizeInstanceStats } from './instances.js?v=390';
-import { BALANCE } from '../data/balance.js?v=390';
-import { sysEmit } from '../systems/runtime.js?v=390';
-import { ensureRunes } from './runeSystem.js?v=390';
+import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=391';
+import { generateLoot } from './lootGen.js?v=391';
+import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=391';
+import { sanitizeGrowth } from './growth.js?v=391';
+import { sanitizeQuests } from './quests.js?v=391';
+import { sanitizeLogin } from './loginReward.js?v=391';
+import { sanitizeGuide } from './guide.js?v=391';
+import { sanitizeRecords } from './leaderboard.js?v=391';
+import { sanitizeDeath } from './deathLogic.js?v=391';
+import { sanitizeStory } from './story.js?v=391';
+import { sanitizeManual } from './bossPhases.js?v=391';
+import { sanitizeCodex } from './codex.js?v=391';
+import { sanitizeInstanceStats } from './instances.js?v=391';
+import { BALANCE } from '../data/balance.js?v=391';
+import { sysEmit } from '../systems/runtime.js?v=391';
+import { ensureRunes } from './runeSystem.js?v=391';
+import { localSaveKey } from './saveSlot.js?v=391';
 
-const SAVE_KEY = 'desk_diablo_idle_save_v1';
 
 // v329: 存檔結構版本。每次改存檔欄位時 +1，並在 MIGRATIONS 末端加一個「從舊版升到新版」的函式。
 // 讀檔（本機、雲端、匯入）一律先經過 migrateSave，舊檔會自動補欄位與換算。
@@ -276,7 +276,7 @@ export function saveGame(state) {
   try {
     state.lastSavedAt = Date.now();
     if (!(Number(state.saveVersion) > SAVE_VERSION)) state.saveVersion = SAVE_VERSION;
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    localStorage.setItem(localSaveKey(), JSON.stringify(state));
   } catch (e) {
     console.warn('存檔失敗:', e);
   }
@@ -291,7 +291,7 @@ function isValidItem(it) {
 
 export function loadGame() {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    const raw = localStorage.getItem(localSaveKey());
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     // v324: 職業代號防呆（壞檔可能是不存在的職業，會導致找不到職業圖資）
