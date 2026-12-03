@@ -103,3 +103,12 @@
 - 抽取：`src/logic/systemDraw.js`（確定性、類型保底、近期懲罰、重骰排除）；亂數 `src/logic/seededRng.js`。
 - 測試：`node tools/qa/isekai_systems.mjs <專案根>`（30 個、15／10／5、11 個掛鉤、5000 次抽取規則）。
 - 平衡驗收分軌（E1，±12%）：`kind` 欄位決定看哪個指標——combat 看通關時間、economy 看每小時收益、story／utility 只做 NaN 掃描。B4 熟練度另行驗證，不計入 ±12%。
+
+## 9. M1 進度與驗收方法（V382）
+- **掛鉤分派器** `src/systems/hookBus.js`：旗標關閉時什麼都不做；系統例外不外洩，連續 5 次後停用；ICD 與實體上限由分派器統一管理；`modifyStats` 欄位夾在 ±100% 並濾掉非有限值。測試：`node tools/qa/isekai_hookbus.mjs <專案根>`（13 項）。
+- **平衡模型** `src/data/systems/simModels.js`：每個系統一組等效倍率（dps／surv／gold／exp／mf），是平衡的調整旋鈕。
+- **平衡矩陣** `node tools/sim/system_matrix.mjs --root <專案根> --ver <版本號>`（報告：`docs/isekai-balance-report.md`）：
+  - 第一層（確定性）：等效戰力指數 P ＝ dps × surv^0.5 × gold^0.35 × exp^0.35 × (1 + mf×1%)，每個系統落在同職業、同分軌（combat／economy）中位數 ±12% 內。
+  - 第二層（多種子）：套上模型後跑成長模擬，取多個種子「達到 Lv.50 的小時數」平均，容許 ±25%，只抓離譜異常。因為模擬本身雜訊約 ±8%（單一種子的第 100 關時間可差數倍），所以不拿它做精細比較。
+  - NaN／無限值掃描：每次模擬輸出都檢查。
+- **重要限制**：矩陣只驗證「模型數字」是否平衡。遊戲內實作（M1b）每做完一個系統，必須另外量測實際效果並落在模型範圍內，否則等於沒驗。

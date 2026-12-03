@@ -17,6 +17,7 @@
 //   --rebirthlv L  輪迴策略「先衝等級」：等級達 L 之前不因解鎖階級而輪迴（停滯時仍會輪迴）；0＝依原策略（用來校準 Lv.100→300 的時數）
 //   --holdtier N  已解鎖階級 ≥ N 之後不再因解鎖階級而輪迴（模擬「到後期改衝等級」的玩法；停滯時仍會輪迴）；0＝不啟用
 //   --noreroll   不模擬鐵匠洗鍊金幣去處
+//   --sys <系統id>  套用開局系統的平衡模型（src/data/systems/simModels.js）；沒給＝基準
 //   --nopush     一直留在第 1 關（對照 tools/qa/fresh.js 的實測，用來校準效率係數）
 //
 // 已模擬：基礎／裝備屬性、技能樹被動點數、金幣強化、裝備 +1～+10 強化、掉落與自動換裝、分解換金幣粉塵、輪迴與魂晶。
@@ -37,6 +38,12 @@ const REBIRTH_LV = Number(arg('rebirthlv', 0));
 const HOLD_TIER = Number(arg('holdtier', 0));
 const BOSS_TTK = Number(arg('bossttk', 90));
 const QUIET = A.includes('--quiet'), NOPUSH = A.includes('--nopush'), REROLL_SINK = !A.includes('--noreroll');
+
+// 開局系統平衡模型（V382）：以等效倍率套用在 recalcPlayerStats 結果上
+const SYSID = arg('sys', '');
+let SYSM = null;
+if (SYSID) { const sm = await import(pathToFileURL(`${ROOT}/src/data/systems/simModels.js`).href); SYSM = sm.getSimModel(SYSID, CLASS); if (!SYSM) { console.error('未知系統：' + SYSID); process.exit(2); } }
+const applySys = (c) => (SYSM ? { ...c, dps: c.dps * SYSM.dps, maxHp: c.maxHp * SYSM.surv, expMult: (c.expMult || 1) * SYSM.exp, magicFind: (c.magicFind || 0) + SYSM.mf } : c);
 
 // 可重現的亂數
 let _s = SEED >>> 0;
@@ -86,7 +93,7 @@ const fresh = () => {
   return s;
 };
 let st = fresh();
-let cs = stat.recalcPlayerStats(st);
+let cs = applySys(stat.recalcPlayerStats(st));
 const SLOTS = Object.keys(st.equipment);
 const dropTally = { common: 0, magic: 0, rare: 0, legendary: 0, set: 0, mythic: 0 };
 let dust = 0, kills = 0, rebirths = 0, firstRebirthH = null, totalGoldEarned = 0;
@@ -222,7 +229,7 @@ let lastSnapT = -1e9, lastDps = [], t0 = Date.now();
 while (t < total) {
   const h = t / 3600;
   const dt = h < 3 ? 20 : (h < 60 ? 60 : 180);
-  cs = stat.recalcPlayerStats(st);
+  cs = applySys(stat.recalcPlayerStats(st));
   // 深淵階級：從最高已解鎖階往下找，第一個「至少能推到第 TIER_MIN_STAGE 關」的階級就去打；都不行就 T0
   let stage = 1;
   for (let tr = st.abyssTierMax || 0; tr >= 0; tr--) {
@@ -238,7 +245,7 @@ while (t < total) {
   const bossTime = info.boss.maxHp / Math.max(1, cs.dps * EFF_BOSS) + 1.5;
   const bossKillsStep = Math.min(mobKillsStep / info.n, dt / bossTime);
   const goldF = 1 + (cs.goldFind || 0) / 100;
-  const gainGold = GOLDF * (mobKillsStep * info.mobGold + bossKillsStep * info.boss.gold) * goldF;
+  const gainGold = (SYSM ? SYSM.gold : 1) * GOLDF * (mobKillsStep * info.mobGold + bossKillsStep * info.boss.gold) * goldF;
   const gainExp = EXPF * (mobKillsStep * info.mobExp + bossKillsStep * info.boss.exp);
   const usedTime = dt;
   st.gold += Math.round(gainGold); totalGoldEarned += gainGold;
@@ -282,7 +289,7 @@ while (t < total) {
     lastSnapT = t;
     const eqPow = SLOTS.reduce((a, s) => a + (st.equipment[s] ? loot.calcItemPower(st.equipment[s]) : 0), 0);
     const avgEnh = SLOTS.reduce((a, s) => a + (st.equipment[s]?.upgradeLevel || 0), 0) / SLOTS.length;
-    cs = stat.recalcPlayerStats(st);
+    cs = applySys(stat.recalcPlayerStats(st));
     peakDps = Math.max(peakDps, cs.dps);
     const crystalMult = stat.crystalPowerMult ? stat.crystalPowerMult(st.soulCrystals) : 1 + Math.min(BALANCE.crystal.atkHpCap, st.soulCrystals * BALANCE.crystal.atkHpPerCrystal);
     rows.push({ hour: +hh.toFixed(1), tier: st.abyssTier || 0, tierMax: st.abyssTierMax || 0, level: st.level, maxStage: st.maxStageReached, farm: stage, rebirths, crystals: st.soulCrystals, crystalMult: +crystalMult.toFixed(2), dps: cs.dps, maxHp: cs.maxHp, eqPower: eqPow, avgEnh: +avgEnh.toFixed(1), upgSum: Object.values(st.upgrades).reduce((a, b) => a + b, 0), gold: Math.round(st.gold), kills, mythic: Math.round(dropTally.mythic), legendary: Math.round(dropTally.legendary), goldFind: cs.goldFind });
@@ -315,6 +322,11 @@ if (!stat.crystalPowerMult && st.soulCrystals * BALANCE.crystal.atkHpPerCrystal 
 if (stat.crystalPowerMult && rebirths >= 10) { const a = stat.crystalPowerMult(st.soulCrystals), b = stat.crystalPowerMult(st.soulCrystals * 0.9); if (a / b < 1.02) flags.push(`最後 10% 魂晶只讓戰力乘數增加 ${((a / b - 1) * 100).toFixed(1)}%（輪迴邊際效益過低）`); }
 if (st.maxStageReached >= 100 && !REBIRTH_AT) flags.push('已到關卡上限 100，沒有新的推進內容');
 console.log('警示：' + (flags.length ? '\n  - ' + flags.join('\n  - ') : '無'));
+// 機器可讀輸出（tools/sim/system_matrix.mjs 使用）
+{
+  const finite = [st.level, st.gold, st.maxStageReached, totalGoldEarned, kills, peakDps, cs.dps, cs.maxHp].every((v) => Number.isFinite(v));
+  console.log('SIMJSON ' + JSON.stringify({ cls: CLASS, sys: SYSID || null, hours: HOURS, level: st.level, peakLevel, maxStage: st.maxStageReached, kills: Math.round(kills), totalGold: totalGoldEarned, peakDps, milestones, rebirths, finite }));
+}
 if (OUT) {
   const fs = await import('fs');
   const head = Object.keys(rows[0] || {}).join(',');
