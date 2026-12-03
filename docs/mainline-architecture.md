@@ -1,5 +1,7 @@
 # 主線任務系統：架構設計（V360 規劃，尚未實作）
 
+> ⚠️ **V380 起設定有變**：主角改為「穿越者」、職業改為 Lv.10 覺醒抽選、新增開局系統。與「歸來者／輪迴祭壇／開局選職業」有關的段落，一律以 `docs/isekai-reboot-spec.md` 為準；十章骨架、錨守、見證者、五拍結構不變。
+
 > 對應內容：`docs/mainline-worldview-plan.md`（世界觀與任務總表）。美術：`docs/mainline-art-prompts.md`。
 > 原則：**資料驅動、邏輯是純函式、介面是薄薄一層**——和這次做的簽到（`logic/loginReward.js`）、引導（`logic/guide.js`）、榜單（`logic/leaderboard.js`）完全同一套做法，這樣測試、存檔遷移、除錯都有現成的樣板可抄。
 
