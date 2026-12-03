@@ -1,6 +1,6 @@
 // V338 階段 5：撿取過濾規則、神話重複掉落升級
-import { BALANCE } from '../data/balance.js?v=383';
-import { MYTHIC_UNIQUES } from '../data/items.js?v=383';
+import { BALANCE } from '../data/balance.js?v=384';
+import { MYTHIC_UNIQUES } from '../data/items.js?v=384';
 
 export const RARITY_RANK = { common: 0, magic: 1, rare: 2, legendary: 3, set: 4, mythic: 5 };
 export const RULE_SLOTS = 3;

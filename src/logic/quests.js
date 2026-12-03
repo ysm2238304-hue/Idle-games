@@ -1,9 +1,10 @@
 // V340 階段 6.2：每日（5 項）／每週（5 項）任務。帳號層級，存放在 playStats.quests。
 // 進度 = 目前累計值 − 建立任務當下的基準值（計數器只增不減）；在線與離線領取的擊殺／掉落都會累計進計數器。
-import { localDayKey, localWeekKey } from './growth.js?v=383';
-import { addRune } from './runeSystem.js?v=383';
-import { RUNE_IDS } from '../data/runes.js?v=383';
-import { DAILY_SLOTS, WEEKLY_SLOTS, DAILY_REWARD, DAILY_BONUS, WEEKLY_REWARD, WEEKLY_BONUS } from '../data/questPool.js?v=383';
+import { localDayKey, localWeekKey } from './growth.js?v=384';
+import { sysEmit } from '../systems/runtime.js?v=384';
+import { addRune } from './runeSystem.js?v=384';
+import { RUNE_IDS } from '../data/runes.js?v=384';
+import { DAILY_SLOTS, WEEKLY_SLOTS, DAILY_REWARD, DAILY_BONUS, WEEKLY_REWARD, WEEKLY_BONUS } from '../data/questPool.js?v=384';
 
 /** 各指標取值（playStats 計數器） */
 export const METRICS = {
@@ -74,6 +75,17 @@ export function questProgress(state, q) {
 
 export function questDone(state, q) { return questProgress(state, q) >= q.goal; }
 
+// 穿越重構：任務獎勵加成等（只放大魂晶、粉塵、寵物精華；保護石與符文不動）。旗標關閉或沒有系統時原樣回傳
+function scaleReward(state, r, kind) {
+  const sys = sysEmit(state, 'onQuest', { phase: 'reward', kind });
+  const m = sys && sys.rewardMult;
+  if (!(m > 1)) return r;
+  const o = { ...r };
+  // 小數部分用機率進位（1 顆魂晶 ×1.2 ＝ 20% 機率變 2 顆），期望值剛好是 +20%
+  for (const k of ['crystals', 'dust', 'petEssence']) if (o[k]) { const v = o[k] * m; o[k] = Math.floor(v) + (Math.random() < v - Math.floor(v) ? 1 : 0); }
+  return o;
+}
+
 export function giveReward(state, r, rng = Math.random) {
   const out = [];
   if (r.crystals) { state.soulCrystals = (state.soulCrystals || 0) + r.crystals; out.push(`🔮魂晶 ×${r.crystals}`); }
@@ -98,7 +110,7 @@ export function claimQuest(state, kind, qid, rng = Math.random) {
   if (!questDone(state, q)) return { ok: false, reason: 'notdone' };
   set.claimed[qid] = true;
   state.playStats.questsClaimed = (state.playStats.questsClaimed || 0) + 1;
-  return { ok: true, gave: giveReward(state, q.reward, rng) };
+  return { ok: true, gave: giveReward(state, scaleReward(state, q.reward, kind), rng) };
 }
 
 /** 全部 5 項領完後的額外獎勵 */
@@ -110,7 +122,7 @@ export function claimQuestBonus(state, kind, rng = Math.random) {
   if (!set.list.every((x) => set.claimed[x.id])) return { ok: false, reason: 'incomplete' };
   set.bonusClaimed = true;
   if (kind === 'daily') state.playStats.dailyFull = (state.playStats.dailyFull || 0) + 1;
-  return { ok: true, gave: giveReward(state, kind === 'daily' ? DAILY_BONUS : WEEKLY_BONUS, rng) };
+  return { ok: true, gave: giveReward(state, scaleReward(state, kind === 'daily' ? DAILY_BONUS : WEEKLY_BONUS, kind), rng) };
 }
 
 /** 可領取數量（紅點用）：已完成未領取的任務＋可領的全勤獎勵 */

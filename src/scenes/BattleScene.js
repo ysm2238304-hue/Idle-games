@@ -1,46 +1,46 @@
-import { getClassMechanicConfig, getSecondMechanic, secondMechanicProc } from '../logic/classMechanics.js?v=383';
-import { computeSkillBuildMods, checkCompoundReaction, getSmartAutoSlotOrder } from '../logic/buildEngine.js?v=383';
-import { absorbShield } from '../logic/bossPhases.js?v=383';
-import { monsterElem, elemDamage, ELEM_META, ELEM_ASSAULT_MULT } from '../logic/resist.js?v=383';
-import { CLASSES } from '../data/classes.js?v=383';
-import { BALANCE } from '../data/balance.js?v=383';
-import { classifySkillTier, effectiveCooldownMs } from '../logic/skillTier.js?v=383';
-import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=383';
-import { RANGER_SKILLS } from '../data/rangerSkills.js?v=383';
-import { MAGE_SKILLS } from '../data/mageSkills.js?v=383';
-import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=383';
-import { NECRO_SKILLS } from '../data/necroSkills.js?v=383';
-import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=383';
-import { RARITIES } from '../data/items.js?v=383';
-import { getAutoCastRules, applyAutoCastRules } from '../logic/autoCast.js?v=383';
-import { effSkillLevel } from '../logic/skillLevel.js?v=383';
-import { petEnhanceMult } from '../logic/enhanceSystem.js?v=383';
-import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=383';
-import { createStageEncounters, spawnSingleMonster, getChapterIdx, getStageLabel, ZONE_OBSTACLES } from '../data/monsters.js?v=383';
-import { formatNum } from '../logic/statCalc.js?v=383';
-import { MageVfxDirector } from '../vfx/MageVfxDirector.js?v=383';
-import { NecroVfxDirector } from '../vfx/NecroVfxDirector.js?v=383';
-import { WarriorVfxDirector } from '../vfx/WarriorVfxDirector.js?v=383';
-import { RangerVfxDirector } from '../vfx/RangerVfxDirector.js?v=383';
-import { AssassinVfxDirector } from '../vfx/AssassinVfxDirector.js?v=383';
-import { PaladinVfxDirector } from '../vfx/PaladinVfxDirector.js?v=383';
-import { FloatingTextPool } from '../vfx/FloatingTextPool.js?v=383';
-import { ParticlePool } from '../vfx/ParticlePool.js?v=383';
-import { TrainingArenaController } from '../combat/TrainingArenaController.js?v=383';
-import { HERO_V307_READY, getHeroAtlasInfo, getSkillAnimAction, getActionAnimDurationMs, resolveHeroAnimKey, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=383';
-import { playDir12Walk, playDir12Idle, playDir12Attack, setDir12Facing } from '../combat/HeroDir12.js?v=383';
-import { BattleMiniDpsHud } from '../ui/BattleMiniDpsHud.js?v=383';
-import { CameraZoomHelper } from './CameraZoomHelper.js?v=383';
-import { MonsterVfxDirector } from '../vfx/MonsterVfxDirector.js?v=383';
-import { MonsterSkillEngine } from '../combat/MonsterSkillEngine.js?v=383';
-import { warriorCombatMethods } from '../combat/classes/warriorCombat.js?v=383';
-import { rangerCombatMethods } from '../combat/classes/rangerCombat.js?v=383';
-import { mageCombatMethods } from '../combat/classes/mageCombat.js?v=383';
-import { paladinCombatMethods } from '../combat/classes/paladinCombat.js?v=383';
-import { necroCombatMethods } from '../combat/classes/necroCombat.js?v=383';
-import { assassinCombatMethods } from '../combat/classes/assassinCombat.js?v=383';
-import { COSMETIC_BY_ID } from '../data/cosmetics.js?v=383';
-import { sysEmit } from '../systems/runtime.js?v=383';
+import { getClassMechanicConfig, getSecondMechanic, secondMechanicProc } from '../logic/classMechanics.js?v=384';
+import { computeSkillBuildMods, checkCompoundReaction, getSmartAutoSlotOrder } from '../logic/buildEngine.js?v=384';
+import { absorbShield } from '../logic/bossPhases.js?v=384';
+import { monsterElem, elemDamage, ELEM_META, ELEM_ASSAULT_MULT } from '../logic/resist.js?v=384';
+import { CLASSES } from '../data/classes.js?v=384';
+import { BALANCE } from '../data/balance.js?v=384';
+import { classifySkillTier, effectiveCooldownMs } from '../logic/skillTier.js?v=384';
+import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=384';
+import { RANGER_SKILLS } from '../data/rangerSkills.js?v=384';
+import { MAGE_SKILLS } from '../data/mageSkills.js?v=384';
+import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=384';
+import { NECRO_SKILLS } from '../data/necroSkills.js?v=384';
+import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=384';
+import { RARITIES } from '../data/items.js?v=384';
+import { getAutoCastRules, applyAutoCastRules } from '../logic/autoCast.js?v=384';
+import { effSkillLevel } from '../logic/skillLevel.js?v=384';
+import { petEnhanceMult } from '../logic/enhanceSystem.js?v=384';
+import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=384';
+import { createStageEncounters, spawnSingleMonster, getChapterIdx, getStageLabel, ZONE_OBSTACLES } from '../data/monsters.js?v=384';
+import { formatNum } from '../logic/statCalc.js?v=384';
+import { MageVfxDirector } from '../vfx/MageVfxDirector.js?v=384';
+import { NecroVfxDirector } from '../vfx/NecroVfxDirector.js?v=384';
+import { WarriorVfxDirector } from '../vfx/WarriorVfxDirector.js?v=384';
+import { RangerVfxDirector } from '../vfx/RangerVfxDirector.js?v=384';
+import { AssassinVfxDirector } from '../vfx/AssassinVfxDirector.js?v=384';
+import { PaladinVfxDirector } from '../vfx/PaladinVfxDirector.js?v=384';
+import { FloatingTextPool } from '../vfx/FloatingTextPool.js?v=384';
+import { ParticlePool } from '../vfx/ParticlePool.js?v=384';
+import { TrainingArenaController } from '../combat/TrainingArenaController.js?v=384';
+import { HERO_V307_READY, getHeroAtlasInfo, getSkillAnimAction, getActionAnimDurationMs, resolveHeroAnimKey, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=384';
+import { playDir12Walk, playDir12Idle, playDir12Attack, setDir12Facing } from '../combat/HeroDir12.js?v=384';
+import { BattleMiniDpsHud } from '../ui/BattleMiniDpsHud.js?v=384';
+import { CameraZoomHelper } from './CameraZoomHelper.js?v=384';
+import { MonsterVfxDirector } from '../vfx/MonsterVfxDirector.js?v=384';
+import { MonsterSkillEngine } from '../combat/MonsterSkillEngine.js?v=384';
+import { warriorCombatMethods } from '../combat/classes/warriorCombat.js?v=384';
+import { rangerCombatMethods } from '../combat/classes/rangerCombat.js?v=384';
+import { mageCombatMethods } from '../combat/classes/mageCombat.js?v=384';
+import { paladinCombatMethods } from '../combat/classes/paladinCombat.js?v=384';
+import { necroCombatMethods } from '../combat/classes/necroCombat.js?v=384';
+import { assassinCombatMethods } from '../combat/classes/assassinCombat.js?v=384';
+import { COSMETIC_BY_ID } from '../data/cosmetics.js?v=384';
+import { sysEmit } from '../systems/runtime.js?v=384';
 
 
 const MAP_W = 4096;
@@ -1158,6 +1158,10 @@ export class BattleScene extends Phaser.Scene {
     const bonusRefund = freeAstral ? Math.round(info.cooldownMs * 0.30) : (echoRefund ? Math.round(info.cooldownMs * 0.45) : 0);
     const maxCdSaved = Math.round(info.cooldownMs * 0.65);
     this.slotCdTimers[slotIdx] = Math.min(maxCdSaved, Math.max(cdSaved, bonusRefund));
+    { // 穿越重構：施放掛鉤（冷卻回溯等）。沿用既有 _cdBudget 上限
+      const _sysCast = sysEmit(this.getState(), 'onSkillCast', { slotIdx, skillId: info.id });
+      if (_sysCast && _sysCast.cdRefundMs > 0) { const g = this._cdBudget(_sysCast.cdRefundMs); this.slotCdTimers.forEach((_, i) => { if (i !== slotIdx) this.slotCdTimers[i] += g; }); }
+    }
 
     const stNow = this.getStats();
     const mechCfg = getClassMechanicConfig(this.getState(), curCid);
@@ -1454,6 +1458,16 @@ export class BattleScene extends Phaser.Scene {
         const r = this.slotCdTimers[i] / info.cooldownMs;
         ratios[i] = r;
         cdDetails[i] = { ratio: r, remMs: Math.max(0, info.cooldownMs - this.slotCdTimers[i]), mpCost: typeof info.mpCost === 'number' ? info.mpCost : 18 };
+      }
+    }
+    // 穿越重構：每幀掛鉤（護盾發生器等），每 0.5 秒檢查一次
+    if (!this._sysTickAt || time - this._sysTickAt >= 500) {
+      this._sysTickAt = time;
+      const _quiet = time - Math.max(this._lastHurtAt || 0, this._lastDealtAt || 0);
+      const _sysTick = sysEmit(this.getState(), 'onTick', { outOfCombatMs: _quiet, shieldActive: this.mageShieldHp > 0 });
+      if (_sysTick && _sysTick.shieldPct > 0) {
+        this.mageShieldHp = Math.max(this.mageShieldHp, Math.round(this.playerMaxHp * _sysTick.shieldPct / 100));
+        this.spawnFloatingText(this.hero.x, this.hero.y - 96, '🛡️護盾展開', '#38bdf8', 14);
       }
     }
     this.updateMageBattlefieldEntities(delta);
@@ -2458,6 +2472,7 @@ export class BattleScene extends Phaser.Scene {
 
 
   applyHitEffects(mob, dmg, isCrit, stats) {
+    this._lastDealtAt = this.time.now;
     if (!mob || mob.hp <= 0) return;
     this.damageMonster(mob, dmg, isCrit, false);
     if (isCrit) {
@@ -2732,6 +2747,10 @@ export class BattleScene extends Phaser.Scene {
     if ((stats.blockHealPct || 0) > 0 && Math.random() < 0.28) {
       this.healHero(Math.max(1, Math.round(this.playerMaxHp * (stats.blockHealPct / 100))));
     }
+    // 穿越重構：受傷掛鉤（荊棘反噬等）。旗標關閉或沒有系統時為 null
+    this._lastHurtAt = this.time.now;
+    const _sysHurt = sysEmit(this.getState(), 'onDamageTaken', { dmg, maxHp: this.playerMaxHp, attackerId: m.id });
+    if (_sysHurt && _sysHurt.reflect > 0 && m.hp > 0) this.damageMonster(m, _sysHurt.reflect, false, false, '#a3e635', '🌵反噬 ');
     this.playerHp = Math.max(0, this.playerHp - dmg);
 
     window.__battleSfx?.playHeroHurt?.();
@@ -2740,6 +2759,16 @@ export class BattleScene extends Phaser.Scene {
     this.spawnFloatingText(this.hero.x, this.hero.y - 68, `${elemTxt}-${formatNum(dmg)}`, elemCol, 15);
     this.updateHeroHpBar();
 
+    // 穿越重構：死亡掛鉤（命運硬幣等）：免死時直接回血並略過戰敗流程
+    if (this.playerHp <= 0 && !this.towerMode) {
+      const _rev = sysEmit(this.getState(), 'onDeath', { stage: this.getState()?.stage || 1 });
+      if (_rev && _rev.revivePct > 0) {
+        this.playerHp = Math.max(1, Math.round(this.playerMaxHp * _rev.revivePct / 100));
+        this.updateHeroHpBar();
+        this.spawnFloatingText(this.hero.x, this.hero.y - 100, '🪙命運硬幣！免死', '#fde047', 16);
+        return;
+      }
+    }
     if (this.playerHp <= 0) {
       const deathInfo = { who: m.name || '敵人', boss: !!m.isBoss, dmg, lvGap: mLvIn - hLvIn, mit: mitigation, stage: this.getState()?.stage || 1 };
       if (this.towerMode) { this.playerHp = this.playerMaxHp; this.exitTowerMode('挑戰失敗，安全返回主城休整！'); } else { this.handleHeroDefeat('生命歸零，返回第 1 波休整！', deathInfo); }

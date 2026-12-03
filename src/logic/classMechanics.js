@@ -8,7 +8,7 @@
  * 6. 影殺刺客：雙極調毒（主手毒 × 副手毒化合）＋ 5 星暗影印記終結爆裂
  */
 
-import { SECOND_MECHANIC } from '../data/secondMechanic.js?v=383';
+import { SECOND_MECHANIC } from '../data/secondMechanic.js?v=384';
 
 export const CLASS_MECHANIC_DEFS = {
   warrior: {

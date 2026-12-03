@@ -1,13 +1,14 @@
-import { calcEndgameBonuses } from './endgameSystems.js?v=383';
-import { getActiveKeystone } from './buildEngine.js?v=383';
-import { getClassMechanicStatBonuses } from './classMechanics.js?v=383';
-import { CLASSES } from '../data/classes.js?v=383';
-import { NOVICE_BASE } from '../data/novice.js?v=383';
-import { isNoviceStage } from './isekai.js?v=383';
-import { SET_DEFINITIONS } from '../data/items.js?v=383';
-import { BALANCE } from '../data/balance.js?v=383';
-import { calcResists, RES_KEYS } from './resist.js?v=383';
-import { equipEnhanceMult } from './enhanceSystem.js?v=383';
+import { calcEndgameBonuses } from './endgameSystems.js?v=384';
+import { getActiveKeystone } from './buildEngine.js?v=384';
+import { getClassMechanicStatBonuses } from './classMechanics.js?v=384';
+import { CLASSES } from '../data/classes.js?v=384';
+import { NOVICE_BASE } from '../data/novice.js?v=384';
+import { isNoviceStage } from './isekai.js?v=384';
+import { sysStatMods } from '../systems/runtime.js?v=384';
+import { SET_DEFINITIONS } from '../data/items.js?v=384';
+import { BALANCE } from '../data/balance.js?v=384';
+import { calcResists, RES_KEYS } from './resist.js?v=384';
+import { equipEnhanceMult } from './enhanceSystem.js?v=384';
 
 export function formatNum(num) {
   const n = Math.floor(num);
@@ -372,6 +373,9 @@ export function recalcPlayerStats(state) {
     flat.magicFind += 50;
     cdrMult = Math.max(0.45, cdrMult - 0.18);
   }
+
+  // 穿越重構：開局系統的屬性加成（暴擊核心等）。旗標關閉或沒有系統時為 {}
+  { const sm = sysStatMods(state); for (const k of Object.keys(sm)) flat[k] = (flat[k] || 0) + sm[k]; }
 
   const maxHp = Math.round(flat.hp * (1 + hpPct / 100) * crystalMult);
   const armorPre = Math.round(flat.armor * (1 + armorPct / 100));

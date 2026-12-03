@@ -1,18 +1,19 @@
-import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=383';
-import { generateLoot } from './lootGen.js?v=383';
-import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=383';
-import { sanitizeGrowth } from './growth.js?v=383';
-import { sanitizeQuests } from './quests.js?v=383';
-import { sanitizeLogin } from './loginReward.js?v=383';
-import { sanitizeGuide } from './guide.js?v=383';
-import { sanitizeRecords } from './leaderboard.js?v=383';
-import { sanitizeDeath } from './deathLogic.js?v=383';
-import { sanitizeStory } from './story.js?v=383';
-import { sanitizeManual } from './bossPhases.js?v=383';
-import { sanitizeCodex } from './codex.js?v=383';
-import { sanitizeInstanceStats } from './instances.js?v=383';
-import { BALANCE } from '../data/balance.js?v=383';
-import { ensureRunes } from './runeSystem.js?v=383';
+import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=384';
+import { generateLoot } from './lootGen.js?v=384';
+import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=384';
+import { sanitizeGrowth } from './growth.js?v=384';
+import { sanitizeQuests } from './quests.js?v=384';
+import { sanitizeLogin } from './loginReward.js?v=384';
+import { sanitizeGuide } from './guide.js?v=384';
+import { sanitizeRecords } from './leaderboard.js?v=384';
+import { sanitizeDeath } from './deathLogic.js?v=384';
+import { sanitizeStory } from './story.js?v=384';
+import { sanitizeManual } from './bossPhases.js?v=384';
+import { sanitizeCodex } from './codex.js?v=384';
+import { sanitizeInstanceStats } from './instances.js?v=384';
+import { BALANCE } from '../data/balance.js?v=384';
+import { sysEmit } from '../systems/runtime.js?v=384';
+import { ensureRunes } from './runeSystem.js?v=384';
 
 const SAVE_KEY = 'desk_diablo_idle_save_v1';
 
@@ -401,9 +402,12 @@ export function calcOfflineProgress(state, computedStats) {
   if (estKills <= 0) return null;
 
   const goldFind = Number.isFinite(computedStats.goldFind) ? computedStats.goldFind : 0;
-  const goldEarned = Math.round(estKills * sampleMob.gold * (1 + goldFind / 100));
+  // 穿越重構：離線加速鐘等（只加金幣與經驗，不影響掉落）。旗標關閉或沒有系統時為 null
+  const _offSys = sysEmit(state, 'onOffline', { elapsedSec: cappedSec });
+  const _offMult = 1 + (((_offSys && _offSys.pct) || 0) / 100);
+  const goldEarned = Math.round(estKills * sampleMob.gold * (1 + goldFind / 100) * _offMult);
   const gapMult = calcLevelGapExpMult(state.level || 1, state.stage || 1);
-  const expEarned = Math.round(estKills * sampleMob.exp * (Number.isFinite(computedStats.expMult) ? computedStats.expMult : 1) * OFF.expFactor * gapMult);
+  const expEarned = Math.round(estKills * sampleMob.exp * (Number.isFinite(computedStats.expMult) ? computedStats.expMult : 1) * OFF.expFactor * gapMult * _offMult);
   // V340 離線掉落箱：每隻離線擊殺擲一次一般掉落（上限 maxRolls 次），與在線同一套機率；撿取過濾規則在領取時生效
   const itemsFound = [];
   const rollCount = Math.min(OFF.maxRolls, estKills);

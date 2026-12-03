@@ -1,10 +1,10 @@
 // V342 階段 7.2／7.3：週首領與限時挑戰的狀態、開場參數與獎勵（帳號層級，存放在 playStats.weekly / playStats.challenges）
-import { localWeekKey } from './growth.js?v=383';
-import { addRune } from './runeSystem.js?v=383';
-import { RUNE_IDS } from '../data/runes.js?v=383';
-import { MYTHIC_UNIQUES } from '../data/items.js?v=383';
-import { buildMythicItem } from './lootGen.js?v=383';
-import { WEEKLY, WEEKLY_BOSSES, CHALLENGES, CHALLENGE_REWARD, CHALLENGE_MIN_STAGE, weeklyBossForWeek } from '../data/instances.js?v=383';
+import { localWeekKey } from './growth.js?v=384';
+import { addRune } from './runeSystem.js?v=384';
+import { RUNE_IDS } from '../data/runes.js?v=384';
+import { MYTHIC_UNIQUES } from '../data/items.js?v=384';
+import { buildMythicItem } from './lootGen.js?v=384';
+import { WEEKLY, WEEKLY_BOSSES, CHALLENGES, CHALLENGE_REWARD, CHALLENGE_MIN_STAGE, weeklyBossForWeek } from '../data/instances.js?v=384';
 
 export function sanitizeInstanceStats(ps) {
   const w = (ps && ps.weekly && typeof ps.weekly === 'object') ? ps.weekly : {};

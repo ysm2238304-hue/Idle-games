@@ -1,38 +1,38 @@
-import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=383';
-import { CLASSES } from './data/classes.js?v=383';
-import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult, setActiveTier } from './data/monsters.js?v=383';
-import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=383';
-import { RANGER_SKILLS } from './data/rangerSkills.js?v=383';
-import { MAGE_SKILLS } from './data/mageSkills.js?v=383';
-import { PALADIN_SKILLS } from './data/paladinSkills.js?v=383';
-import { NECRO_SKILLS } from './data/necroSkills.js?v=383';
-import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=383';
-import { RARITIES } from './data/items.js?v=383';
-import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=383';
-import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=383';
-import { SKILL_MAX_LEVEL } from './logic/skillLevel.js?v=383';
-import { rollRuneDrop, addRune, runeLabel, runeKey } from './logic/runeSystem.js?v=383';
-import { ensureDropFilter, filterRejects, resolveMythicDrop, defaultRuleSet, RULE_SLOTS, RARITY_RANK } from './logic/lootRules.js?v=383';
-import { tickGrowth } from './logic/growth.js?v=383';
-import { equipCosmetic } from './logic/cosmetics.js?v=383';
-import { buildWeeklyRun, buildChallengeRun, canStartWeekly, canStartChallenge, claimWeeklyClear, claimChallengeClear, ensureInstances } from './logic/instances.js?v=383';
-import { recordMonster, recordGear, recordMythic } from './logic/codex.js?v=383';
-import './ui/LootFx.js?v=383';
-import { ensureQuests, claimQuest, claimQuestBonus, claimableQuestCount } from './logic/quests.js?v=383';
-import { claimLogin, loginClaimable } from './logic/loginReward.js?v=383';
-import { LoginPopup } from './ui/LoginRewardUI.js?v=383';
-import { GuideUI } from './ui/GuideUI.js?v=383';
-import { LeaderboardSync } from './net/lbSync.js?v=383';
-import { recordDeath, resetStreak, clearRetreat, diagnose } from './logic/deathLogic.js?v=383';
-import { DeathUI } from './ui/DeathUI.js?v=383';
-import { settleBossFight } from './logic/bossPhases.js?v=383';
-import { StoryUI } from './ui/StoryUI.js?v=383';
-import { storyNpcsForTown } from './data/story/npcs.js?v=383';
-import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, rerollSingleAffix, reforgeItem, generateBlackMarketItem, setLootTier } from './logic/lootGen.js?v=383';
-import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum, getCrystalShopLevel, getCrystalShopCost, getCrystalShopEffect, getSpendableCrystals } from './logic/statCalc.js?v=383';
-import { BALANCE } from './data/balance.js?v=383';
-import { sysEmit } from './systems/runtime.js?v=383';
-import { createInitialState, loadGame, saveGame, calcOfflineProgress, migrateSave, isSaveReadOnly, sanitizeTier, compactForCloud, expandFromCloud, estimateSaveBytes, CLOUD_DOC_SOFT_LIMIT_BYTES } from './logic/saveSystem.js?v=383';
+import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=384';
+import { CLASSES } from './data/classes.js?v=384';
+import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult, setActiveTier } from './data/monsters.js?v=384';
+import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=384';
+import { RANGER_SKILLS } from './data/rangerSkills.js?v=384';
+import { MAGE_SKILLS } from './data/mageSkills.js?v=384';
+import { PALADIN_SKILLS } from './data/paladinSkills.js?v=384';
+import { NECRO_SKILLS } from './data/necroSkills.js?v=384';
+import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=384';
+import { RARITIES } from './data/items.js?v=384';
+import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=384';
+import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=384';
+import { SKILL_MAX_LEVEL } from './logic/skillLevel.js?v=384';
+import { rollRuneDrop, addRune, runeLabel, runeKey } from './logic/runeSystem.js?v=384';
+import { ensureDropFilter, filterRejects, resolveMythicDrop, defaultRuleSet, RULE_SLOTS, RARITY_RANK } from './logic/lootRules.js?v=384';
+import { tickGrowth } from './logic/growth.js?v=384';
+import { equipCosmetic } from './logic/cosmetics.js?v=384';
+import { buildWeeklyRun, buildChallengeRun, canStartWeekly, canStartChallenge, claimWeeklyClear, claimChallengeClear, ensureInstances } from './logic/instances.js?v=384';
+import { recordMonster, recordGear, recordMythic } from './logic/codex.js?v=384';
+import './ui/LootFx.js?v=384';
+import { ensureQuests, claimQuest, claimQuestBonus, claimableQuestCount } from './logic/quests.js?v=384';
+import { claimLogin, loginClaimable } from './logic/loginReward.js?v=384';
+import { LoginPopup } from './ui/LoginRewardUI.js?v=384';
+import { GuideUI } from './ui/GuideUI.js?v=384';
+import { LeaderboardSync } from './net/lbSync.js?v=384';
+import { recordDeath, resetStreak, clearRetreat, diagnose } from './logic/deathLogic.js?v=384';
+import { DeathUI } from './ui/DeathUI.js?v=384';
+import { settleBossFight } from './logic/bossPhases.js?v=384';
+import { StoryUI } from './ui/StoryUI.js?v=384';
+import { storyNpcsForTown } from './data/story/npcs.js?v=384';
+import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, rerollSingleAffix, reforgeItem, generateBlackMarketItem, setLootTier } from './logic/lootGen.js?v=384';
+import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum, getCrystalShopLevel, getCrystalShopCost, getCrystalShopEffect, getSpendableCrystals } from './logic/statCalc.js?v=384';
+import { BALANCE } from './data/balance.js?v=384';
+import { sysEmit } from './systems/runtime.js?v=384';
+import { createInitialState, loadGame, saveGame, calcOfflineProgress, migrateSave, isSaveReadOnly, sanitizeTier, compactForCloud, expandFromCloud, estimateSaveBytes, CLOUD_DOC_SOFT_LIMIT_BYTES } from './logic/saveSystem.js?v=384';
 import {
   initCloudAuth,
   signInWithGoogle,
@@ -45,29 +45,29 @@ import {
   publishPartyListing,
   removePartyListing,
   subscribePartyBoard,
-} from './auth/firebase.js?v=383';
-import { goalLabel } from './net/partyRules.js?v=383';
-import { BattleScene } from './scenes/BattleScene.js?v=383';
-import { TownScene } from './scenes/TownScene.js?v=383';
-import { TOWN_SPLASHES } from './data/towns/splashes.js?v=383';
-import { PLAZA_IDX } from './data/towns/plaza.js?v=383';
-import { DashboardUI } from './ui/DashboardUI.js?v=383';
-import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=383';
-import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=383';
-import { UniversalTooltip } from './ui/UniversalTooltip.js?v=383';
-import { SkillSpecModal } from './ui/SkillSpecModal.js?v=383';
-import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=383';
-import { applySchoolSkills } from './logic/respec.js?v=383';
-import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=383';
-import { EndgameModal } from './ui/EndgameModal.js?v=383';
-import { TownBgmEngine } from './audio/TownBgmEngine.js?v=383';
-import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=383';
-import { HudSettingsManager } from './ui/HudSettingsManager.js?v=383';
-import { ShopModal } from './ui/ShopModal.js?v=383';
-import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=383';
-import { ACHIEVEMENTS, getClaimableAchievementCount } from './data/achievements.js?v=383';
-import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, getRerollAllCost, getRerollOneCost, getReforgeCost, reforgeKeptLevel, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=383';
-import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=383';
+} from './auth/firebase.js?v=384';
+import { goalLabel } from './net/partyRules.js?v=384';
+import { BattleScene } from './scenes/BattleScene.js?v=384';
+import { TownScene } from './scenes/TownScene.js?v=384';
+import { TOWN_SPLASHES } from './data/towns/splashes.js?v=384';
+import { PLAZA_IDX } from './data/towns/plaza.js?v=384';
+import { DashboardUI } from './ui/DashboardUI.js?v=384';
+import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=384';
+import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=384';
+import { UniversalTooltip } from './ui/UniversalTooltip.js?v=384';
+import { SkillSpecModal } from './ui/SkillSpecModal.js?v=384';
+import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=384';
+import { applySchoolSkills } from './logic/respec.js?v=384';
+import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=384';
+import { EndgameModal } from './ui/EndgameModal.js?v=384';
+import { TownBgmEngine } from './audio/TownBgmEngine.js?v=384';
+import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=384';
+import { HudSettingsManager } from './ui/HudSettingsManager.js?v=384';
+import { ShopModal } from './ui/ShopModal.js?v=384';
+import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=384';
+import { ACHIEVEMENTS, getClaimableAchievementCount } from './data/achievements.js?v=384';
+import { rollEnhance, getEquipEnhanceCost, getPetEnhanceCost, getRerollAllCost, getRerollOneCost, getReforgeCost, reforgeKeptLevel, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=384';
+import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=384';
 
 let gameState = loadGame() || createInitialState('warrior');
 let computedStats = recalcPlayerStats(gameState);
@@ -1430,6 +1430,7 @@ function initPhaserGame() {
           gameState.glyphXp = (gameState.glyphXp || 0) + Math.round(25 + (mob.stage || 1) * 4);
         }
         grantExp(Math.round(mob.exp * comboMult), { stage: mob.stage });
+        { const _sysK = sysEmit(gameState, 'onKill', { mob }); if (_sysK && _sysK.expMult > 0) grantExp(Math.round(mob.exp * _sysK.expMult), { stage: mob.stage }); }   // 穿越重構：經驗結晶等
 
         // V338：神話保底（只計 stage ≥ minStage 的首領）
         const _st = ps();
