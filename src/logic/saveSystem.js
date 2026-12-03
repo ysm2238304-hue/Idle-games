@@ -1,24 +1,24 @@
-import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=380';
-import { generateLoot } from './lootGen.js?v=380';
-import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=380';
-import { sanitizeGrowth } from './growth.js?v=380';
-import { sanitizeQuests } from './quests.js?v=380';
-import { sanitizeLogin } from './loginReward.js?v=380';
-import { sanitizeGuide } from './guide.js?v=380';
-import { sanitizeRecords } from './leaderboard.js?v=380';
-import { sanitizeDeath } from './deathLogic.js?v=380';
-import { sanitizeStory } from './story.js?v=380';
-import { sanitizeManual } from './bossPhases.js?v=380';
-import { sanitizeCodex } from './codex.js?v=380';
-import { sanitizeInstanceStats } from './instances.js?v=380';
-import { BALANCE } from '../data/balance.js?v=380';
-import { ensureRunes } from './runeSystem.js?v=380';
+import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=381';
+import { generateLoot } from './lootGen.js?v=381';
+import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=381';
+import { sanitizeGrowth } from './growth.js?v=381';
+import { sanitizeQuests } from './quests.js?v=381';
+import { sanitizeLogin } from './loginReward.js?v=381';
+import { sanitizeGuide } from './guide.js?v=381';
+import { sanitizeRecords } from './leaderboard.js?v=381';
+import { sanitizeDeath } from './deathLogic.js?v=381';
+import { sanitizeStory } from './story.js?v=381';
+import { sanitizeManual } from './bossPhases.js?v=381';
+import { sanitizeCodex } from './codex.js?v=381';
+import { sanitizeInstanceStats } from './instances.js?v=381';
+import { BALANCE } from '../data/balance.js?v=381';
+import { ensureRunes } from './runeSystem.js?v=381';
 
 const SAVE_KEY = 'desk_diablo_idle_save_v1';
 
 // v329: 存檔結構版本。每次改存檔欄位時 +1，並在 MIGRATIONS 末端加一個「從舊版升到新版」的函式。
 // 讀檔（本機、雲端、匯入）一律先經過 migrateSave，舊檔會自動補欄位與換算。
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 const DROP_RARITIES = ['common', 'magic', 'rare', 'legendary', 'set', 'mythic', 'pet'];
 
@@ -63,11 +63,58 @@ export function sanitizeTier(s) {
   s.abyssTier = Math.min(toI(s.abyssTier), s.abyssTierMax);
 }
 
+// V381（穿越重構 M0）：state.isekai 命名空間。旗標關閉時只是一塊不被讀取的資料，遊戲行為與 V380 相同。
+// awakening.stage：'novice'＝無職旅人、'awakened'＝已覺醒（舊檔與旗標關閉時一律 awakened）。
+export const AWAKEN_STAGES = ['novice', 'awakened'];
+export function createIsekaiState(stage = 'awakened') {
+  return {
+    gender: null, // 'm' | 'f'，只選一次
+    system: { id: null, tier: 0, seed: 0 }, // 開局系統（只領一次）
+    awakening: { stage, bag: [], pickedHistory: [] },
+    mastery: {}, // 永久職業熟練度 { classId: n }
+    rng: { runSeed: (Date.now() % 2147483647) || 1, rollIndex: 0 },
+    scripts: { seen: {}, flags: {} },
+  };
+}
+
+export function sanitizeIsekai(raw) {
+  const base = createIsekaiState('awakened');
+  const src = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+  const idStr = (v) => (typeof v === 'string' && /^[a-z0-9_]{1,40}$/.test(v) ? v : null);
+  const nonNeg = (v, d) => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n >= 0 ? n : d; };
+  const out = base;
+  out.gender = (src.gender === 'm' || src.gender === 'f') ? src.gender : null;
+  const sys = (src.system && typeof src.system === 'object') ? src.system : {};
+  out.system = { id: idStr(sys.id), tier: Math.min(9, nonNeg(sys.tier, 0)), seed: nonNeg(sys.seed, 0) };
+  const aw = (src.awakening && typeof src.awakening === 'object') ? src.awakening : {};
+  out.awakening = {
+    stage: AWAKEN_STAGES.includes(aw.stage) ? aw.stage : 'awakened',
+    bag: Array.isArray(aw.bag) ? aw.bag.map(idStr).filter(Boolean).slice(0, 12) : [],
+    pickedHistory: Array.isArray(aw.pickedHistory) ? aw.pickedHistory.map(idStr).filter(Boolean).slice(-50) : [],
+  };
+  out.mastery = {};
+  if (src.mastery && typeof src.mastery === 'object') {
+    for (const [k, v] of Object.entries(src.mastery)) if (idStr(k) && Object.keys(out.mastery).length < 20) out.mastery[k] = nonNeg(v, 0);
+  }
+  const rng = (src.rng && typeof src.rng === 'object') ? src.rng : {};
+  out.rng = { runSeed: nonNeg(rng.runSeed, base.rng.runSeed) || base.rng.runSeed, rollIndex: nonNeg(rng.rollIndex, 0) };
+  const sc = (src.scripts && typeof src.scripts === 'object') ? src.scripts : {};
+  const flagMap = (m) => {
+    const o = {};
+    if (m && typeof m === 'object') for (const [k, v] of Object.entries(m)) if (idStr(k) && v && Object.keys(o).length < 200) o[k] = (v === true ? true : nonNeg(v, 1));
+    return o;
+  };
+  out.scripts = { seen: flagMap(sc.seen), flags: flagMap(sc.flags) };
+  return out;
+}
+
 const MIGRATIONS = [
   // v0 → v1（V329）：加入 saveVersion 與 playStats
   (s) => { s.playStats = sanitizePlayStats(s.playStats); },
   // v1 → v2（V331）：加入深淵階級（舊檔一律從 T0 開始）
   (s) => { s.abyssTier = 0; s.abyssTierMax = 0; },
+  // v2 → v3（V381 穿越重構）：加入 isekai 命名空間；舊檔一律視為已覺醒，職業與裝備不動
+  (s) => { s.isekai = sanitizeIsekai(s.isekai); s.isekai.awakening.stage = 'awakened'; },
 ];
 
 export function migrateSave(state) {
@@ -81,6 +128,7 @@ export function migrateSave(state) {
   state.saveVersion = SAVE_VERSION;
   state.playStats = sanitizePlayStats(state.playStats);
   sanitizeTier(state);
+  state.isekai = sanitizeIsekai(state.isekai);
   return state;
 }
 
@@ -114,6 +162,7 @@ export function createInitialState(classId = 'warrior') {
     peakAlloc: {},
     abyssTier: 0,
     abyssTierMax: 0,
+    isekai: createIsekaiState('awakened'),
     rebirthCount: 0,
     gold: 0,
     dust: 0,
