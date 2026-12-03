@@ -1,6 +1,6 @@
 // V388 M1b 第六批：掉落類三個系統（材料翻倍器、幸運骰、氣運偷竊之手）。
 // 範圍定義（使用者交給我決定）：「材料」＝符文掉落；每小時有上限；完全不動神話機率與裝備掉落率。
-import { registerImpl } from '../CheatSystemRegistry.js?v=388';
+import { registerImpl } from '../CheatSystemRegistry.js?v=389';
 
 const lerp = (a, b, tier) => a + (b - a) * (Math.max(0, Math.min(9, tier)) / 9);
 
@@ -26,4 +26,20 @@ registerImpl('lucky_dice', { hooks: {
 export const LUCK_THIEF = { chance: 0.03 };
 registerImpl('luck_thief', { hooks: {
   onAttack: (ctx) => (!ctx.stolen && !ctx.isProc && Math.random() < LUCK_THIEF.chance ? { steal: true } : null),
+} });
+
+// ===== V389 第七批：召喚類（自律砲台廠、限額亡靈爐）=====
+// 掛鉤只回傳設定值；實體由 BattleScene 的 _sysSummons 管理（輕量：1 張發光貼圖＋定時傷害，不做路徑與血條）。
+// 兩個系統各有獨立上限 2，全場召喚物（含職業原有召喚）不共用額度。
+
+// 自律砲台廠（onTick）：英雄站樁 1.5 秒後架設砲台，最多 2 座，每座存活 20 秒，每 1.2 秒對 320 像素內最近的怪打 8% 攻擊力；架設間隔 6 秒
+export const AUTO_TURRET = { standMs: 1500, cap: 2, lifeMs: 20000, intervalMs: 1200, range: 320, atkPct: 8, buildIcdMs: 6000 };
+registerImpl('auto_turret', { hooks: {
+  onTick: (ctx, api) => ((Number(ctx.standMs) || 0) >= AUTO_TURRET.standMs && api.icd('build', AUTO_TURRET.buildIcdMs) ? { turret: { ...AUTO_TURRET } } : null),
+} });
+
+// 限額亡靈爐（onKill）：擊殺時 30% 機率召喚 1 隻暗影隨從，最多 2 隻，存活 15 秒，每 1.5 秒對最近的怪打 10% 攻擊力
+export const UNDEAD_FURNACE = { chance: 0.30, cap: 2, lifeMs: 15000, intervalMs: 1500, range: 360, atkPct: 10 };
+registerImpl('undead_furnace', { hooks: {
+  onKill: () => (Math.random() < UNDEAD_FURNACE.chance ? { minion: { ...UNDEAD_FURNACE } } : null),
 } });

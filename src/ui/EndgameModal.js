@@ -19,8 +19,8 @@ import {
   peakStatValue,
   allocPeakPoint,
   resetPeakPoints,
-} from '../logic/endgameSystems.js?v=388';
-import { formatNum } from '../logic/statCalc.js?v=388';
+} from '../logic/endgameSystems.js?v=389';
+import { formatNum } from '../logic/statCalc.js?v=389';
 
 export class EndgameModal {
   constructor({ getState, onChanged }) {

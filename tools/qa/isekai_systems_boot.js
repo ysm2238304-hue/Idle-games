@@ -4,7 +4,7 @@ const [,, S, BASE] = process.argv;
 (async () => {
   process.env.QA_FF = process.env.QA_FF || 'isekai';
   let fail = 0; const ok = (v, n) => { console.log(`${v ? 'ok  ' : 'FAIL'} ${n}`); if (!v) fail++; };
-  const ALL = (process.env.SYS || 'blood_pact,gold_magnet,enhance_guard,exp_crystal,thorn_reflect,fate_coin,quest_bonus,crit_core,shield_gen,offline_clock,cooldown_rewind,soul_reaper,hunt_mark,last_stand_core,gambler_chip,kill_chain,chain_lightning,poison_mist,time_slow,death_echo,adaptive_all,pet_resonance,material_doubler,lucky_dice,luck_thief').split(',');
+  const ALL = (process.env.SYS || 'blood_pact,gold_magnet,enhance_guard,exp_crystal,thorn_reflect,fate_coin,quest_bonus,crit_core,shield_gen,offline_clock,cooldown_rewind,soul_reaper,hunt_mark,last_stand_core,gambler_chip,kill_chain,chain_lightning,poison_mist,time_slow,death_echo,adaptive_all,pet_resonance,material_doubler,lucky_dice,luck_thief,auto_turret,undead_furnace').split(',');
   for (const sysId of ALL) {
     const seed = { classId: 'mage', nickname: 'Sys' + sysId.slice(0, 5), characterCreated: true, saveVersion: 3, isekai: { awakening: { stage: 'awakened' }, system: { id: sysId, tier: 0, seed: 1 }, gender: 'm' } };
     const { b, p, errs } = await boot({ S, BASE, seed, startBattle: true, waitAfterStart: 5000 });
@@ -109,7 +109,7 @@ const [,, S, BASE] = process.argv;
       if (sysId === 'adaptive_all') ok(r5.ratio > 0.8 && r5.ratio < 0.9, `全能適應：同類傷害第 7 次為第 1 次的 ${(r5.ratio * 100).toFixed(1)}%（期望 ≈85%）`);
       if (sysId === 'pet_resonance') { await p.waitForTimeout(1500); const v = await p.evaluate(() => window.__G.scene.getScene('BattleScene')._sysPetCdMult); ok(v === 0.85, `寵物共鳴：場景冷卻倍率 ${v}`); }
     }
-    if (sysId === 'luck_thief') {
+    if (sysId === 'luck_thief,auto_turret,undead_furnace') {
       const r6 = await p.evaluate(() => {
         const B = window.__IDLE_ARPG_BRIDGE__; const sc = window.__G.scene.getScene('BattleScene'); const st = B.getState();
         const m = (sc.monsters || []).find((x) => x.hp > 0 && x.sprite); const d0 = st.dust || 0, p0 = sc.potionCharges || 0;
