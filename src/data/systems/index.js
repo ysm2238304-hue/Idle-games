@@ -17,7 +17,7 @@ export const SYSTEMS = [
   S(8, 'last_stand_core', '瀕死鎖血核', 'defense', 'combat', 3, 'onDamageTaken', '低血量時短暫護盾與吸血。', '持續 3 秒，ICD 45 秒'),
   S(9, 'script_preview', '劇本預知與重骰', 'story', 'story', 3, 'onQuest', '顯示劇本隱藏獎勵，可重選劇本選項。', '不可重骰掉寶'),
   S(10, 'offline_clock', '離線加速鐘', 'economy', 'economy', 2, 'onOffline', '離線收益結算更快。', '總加成封頂 +35%'),
-  S(11, 'blood_pact', '吸血契約', 'attack', 'combat', 1, 'onAttack', '普攻吸血。', '吸血上限 8%', true),
+  S(11, 'blood_pact', '吸血契約', 'attack', 'combat', 1, 'onAttack', '命中吸血。', '吸血上限 8%', true),
   S(12, 'thorn_reflect', '荊棘反噬', 'defense', 'combat', 1, 'onDamageTaken', '受傷時反彈部分傷害。', '反彈 20%，單次 ≤ 最大生命 5%', true),
   S(13, 'chain_lightning', '連鎖閃電核', 'attack', 'combat', 2, 'onKill', '擊殺時機率連鎖閃電。', '25% 觸發 3 目標，ICD 2 秒'),
   S(14, 'hunt_mark', '狩獵標記', 'attack', 'combat', 1, 'onAttack', '對精英與首領疊標記增傷。', '最高 +15%'),

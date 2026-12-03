@@ -1,4 +1,5 @@
-import { BALANCE } from '../data/balance.js?v=382';
+import { BALANCE } from '../data/balance.js?v=383';
+import { sysEmit } from '../systems/runtime.js?v=383';
 
 // 裝備與寵物統一強化系統 (v86)；v329 起係數集中在 data/balance.js；V333 加入 +11～+20「突破」與鐵匠費用函式
 // 成功率：+1~+5 (100%)、+6 (40%)、+7 (30%)、+8 (20%)、+9 (10%)、+10 (1%)；突破 +11～+20 見 balance.enhance.rates
@@ -36,14 +37,16 @@ export function petEnhanceMult(lv = 0) {
   return 1 + Math.min(l, SOFT_MAX_ENHANCE) * e.petPerLv + Math.max(0, l - SOFT_MAX_ENHANCE) * e.breakthrough.petPerLv;
 }
 
-export function getEquipEnhanceCost(item) {
+export function getEquipEnhanceCost(item, state) {
   const lv = item?.upgradeLevel || 0;
   const c = BALANCE.enhance.equip;
   const br = BALANCE.enhance.breakthrough;
   const over = Math.max(0, lv - SOFT_MAX_ENHANCE + 1);
   const gold = Math.round((c.goldBase * Math.pow(c.goldGrowth, lv) + (item?.level || 1) * c.goldPerItemLevel) * Math.pow(br.goldMult, over));
   const dust = lv >= c.dustFromLv ? Math.round(c.dustBase * Math.pow(c.dustGrowth, lv - (c.dustFromLv - 1)) * Math.pow(br.dustMult, over)) : 0;
-  return { gold, dust };
+  // 穿越重構：強化保底儀等會改變強化金幣（state 沒傳＝不套用；旗標關閉時 sysEmit 回傳 null）
+  const _sys = state ? sysEmit(state, 'onEnhance', { phase: 'cost', lv, item }) : null;
+  return { gold: Math.round(gold * ((_sys && _sys.goldMult) || 1)), dust };
 }
 
 export function getPetEnhanceCost(pet) {
@@ -80,7 +83,9 @@ export function rollEnhance(entity, useProtectStone, gameState) {
   const dChance = breakthrough ? BALANCE.enhance.breakthrough.demoteChance : BALANCE.enhance.demoteChance;
   const dFloor = breakthrough ? BALANCE.enhance.breakthrough.demoteFloor : BALANCE.enhance.demoteFloor;
   let demoted = false;
-  if (lv >= BALANCE.enhance.protectFromLv && !protectedUsed && Math.random() < dChance) {
+  // 穿越重構：強化保底儀等可讓這次失敗不降級（旗標關閉或沒有系統時為 null，行為不變）
+  const _guard = (gameState && lv >= BALANCE.enhance.protectFromLv && !protectedUsed) ? sysEmit(gameState, 'onEnhance', { phase: 'fail', lv, breakthrough, item: entity }) : null;
+  if (lv >= BALANCE.enhance.protectFromLv && !protectedUsed && !(_guard && _guard.noDemote) && Math.random() < dChance) {
     entity.upgradeLevel = Math.max(dFloor, lv - 1);
     demoted = entity.upgradeLevel < lv;
   }

@@ -3,8 +3,8 @@
 //  - 旗標關閉或沒有啟用系統 → 完全不做事（回傳 null），行為與 V380 相同
 //  - 系統實作丟出例外 → 吞掉並計數，連續 5 次後本工作階段停用該系統，不會讓遊戲當掉
 //  - 內部冷卻（ICD）與實體上限由這裡統一管理，系統不能自己繞過
-import { HOOKS, getImpl, getSystem } from './CheatSystemRegistry.js?v=382';
-import { isFeatureOn } from '../config/featureFlags.js?v=382';
+import { HOOKS, getImpl, getSystem } from './CheatSystemRegistry.js?v=383';
+import { isFeatureOn } from '../config/featureFlags.js?v=383';
 
 export const MAX_ERRORS = 5;
 export const LANE_CAP_PCT = 100; // modifyStats 單一欄位最多 ±100%（最後仍會再被 statCalc 的總上限壓住）
@@ -26,6 +26,7 @@ export function createHookBus({ now = () => Date.now(), force = false } = {}) {
   }
   function clear() { active = null; icdUntil.clear(); entities.clear(); }
   const getActiveId = () => (active ? active.id : null);
+  const getActiveTier = () => (active ? active.tier : 0);
 
   // 內部冷卻：回傳 true＝可觸發並開始冷卻；false＝冷卻中
   function icd(key, ms) {
@@ -83,5 +84,5 @@ export function createHookBus({ now = () => Date.now(), force = false } = {}) {
     return out;
   }
 
-  return { setActive, clear, getActiveId, emit, collectStatMods, icd, acquire, release, entityCount, stats, isDisabled: (id) => disabled.has(id) };
+  return { setActive, clear, getActiveId, getActiveTier, emit, collectStatMods, icd, acquire, release, entityCount, stats, isDisabled: (id) => disabled.has(id) };
 }

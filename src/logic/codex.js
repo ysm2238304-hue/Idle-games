@@ -1,10 +1,10 @@
 // V342 階段 7.1：圖鑑（怪物、裝備、神話、寵物、符文）。帳號層級，存放在 playStats.codex；
 // 解鎖紀錄是「看過／拿過」的永久標記，不會因分解、賣出、轉換而消失。里程碑獎勵走成就系統（x_cdx_*）。
-import { MONSTER_TEMPLATES } from '../data/monsters.js?v=382';
-import { BASE_ITEMS, MYTHIC_UNIQUES, EQUIP_SLOTS, CLASS_REQ_LABELS } from '../data/items.js?v=382';
-import { RUNES, RUNE_IDS, RUNE_MAX_TIER, RUNE_TIER_NAMES } from '../data/runes.js?v=382';
-import { PET_CATALOG, getPetCodexInfo, codexIds } from '../data/pets.js?v=382';
-import { getEndgameBases } from './lootGen.js?v=382';
+import { MONSTER_TEMPLATES } from '../data/monsters.js?v=383';
+import { BASE_ITEMS, MYTHIC_UNIQUES, EQUIP_SLOTS, CLASS_REQ_LABELS } from '../data/items.js?v=383';
+import { RUNES, RUNE_IDS, RUNE_MAX_TIER, RUNE_TIER_NAMES } from '../data/runes.js?v=383';
+import { PET_CATALOG, getPetCodexInfo, codexIds } from '../data/pets.js?v=383';
+import { getEndgameBases } from './lootGen.js?v=383';
 
 export const CODEX_BOOKS = [
   { id: 'monster', label: '怪物圖鑑', icon: '👹' },

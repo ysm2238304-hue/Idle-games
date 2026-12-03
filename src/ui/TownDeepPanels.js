@@ -1,6 +1,6 @@
 // v275: 暗黑 4 級深度城鎮設施介面（鐵匠鍛造台 4 分頁＋祕法煉金工坊 3 分頁）
-import { resolveItemIconUniversal } from './UniversalTooltip.js?v=382';
-import { getEffectiveEnhanceRate, equipEnhanceMult, getEquipEnhanceCost, getRerollAllCost, getRerollOneCost, getReforgeCost, reforgeKeptLevel, isBreakthroughLv, MAX_ENHANCE_LEVEL, SOFT_MAX_ENHANCE } from '../logic/enhanceSystem.js?v=382';
+import { resolveItemIconUniversal } from './UniversalTooltip.js?v=383';
+import { getEffectiveEnhanceRate, equipEnhanceMult, getEquipEnhanceCost, getRerollAllCost, getRerollOneCost, getReforgeCost, reforgeKeptLevel, isBreakthroughLv, MAX_ENHANCE_LEVEL, SOFT_MAX_ENHANCE } from '../logic/enhanceSystem.js?v=383';
 
 const RARITY_COLOR = {
   common: '#cbd5e1',
@@ -95,7 +95,7 @@ export function renderDeepBlacksmithHTML(ui, st) {
   const maxed = lv >= MAX_ENHANCE_LEVEL;
   const inBreak = isBreakthroughLv(lv);
   const succRate = curTarget ? Number(getEffectiveEnhanceRate(curTarget).toFixed(1)) : 0;
-  const enhCost = curTarget ? getEquipEnhanceCost(curTarget) : { gold: 0, dust: 0 };
+  const enhCost = curTarget ? getEquipEnhanceCost(curTarget, st) : { gold: 0, dust: 0 };
   const hasLockSel = ui._bsLockIdx != null && ui._bsLockIdx >= 0 && ui._bsLockIdx < (curTarget?.affixes || []).length;
   const rerollAllCost = curTarget ? getRerollAllCost(curTarget, hasLockSel) : { gold: 0, dust: 0 };
   const rerollOneCost = curTarget ? getRerollOneCost(curTarget) : { gold: 0, dust: 0 };
