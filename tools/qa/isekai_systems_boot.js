@@ -4,7 +4,7 @@ const [,, S, BASE] = process.argv;
 (async () => {
   process.env.QA_FF = process.env.QA_FF || 'isekai';
   let fail = 0; const ok = (v, n) => { console.log(`${v ? 'ok  ' : 'FAIL'} ${n}`); if (!v) fail++; };
-  const ALL = (process.env.SYS || 'blood_pact,gold_magnet,enhance_guard,exp_crystal,thorn_reflect,fate_coin,quest_bonus,crit_core,shield_gen,offline_clock,cooldown_rewind,soul_reaper,hunt_mark,last_stand_core,gambler_chip,kill_chain,chain_lightning,poison_mist,time_slow,death_echo,adaptive_all,pet_resonance').split(',');
+  const ALL = (process.env.SYS || 'blood_pact,gold_magnet,enhance_guard,exp_crystal,thorn_reflect,fate_coin,quest_bonus,crit_core,shield_gen,offline_clock,cooldown_rewind,soul_reaper,hunt_mark,last_stand_core,gambler_chip,kill_chain,chain_lightning,poison_mist,time_slow,death_echo,adaptive_all,pet_resonance,material_doubler,lucky_dice,luck_thief').split(',');
   for (const sysId of ALL) {
     const seed = { classId: 'mage', nickname: 'Sys' + sysId.slice(0, 5), characterCreated: true, saveVersion: 3, isekai: { awakening: { stage: 'awakened' }, system: { id: sysId, tier: 0, seed: 1 }, gender: 'm' } };
     const { b, p, errs } = await boot({ S, BASE, seed, startBattle: true, waitAfterStart: 5000 });
@@ -108,6 +108,17 @@ const [,, S, BASE] = process.argv;
       if (sysId === 'death_echo') ok(r5.stacks === 3 && Math.abs(r5.ratio - 1.18) < 0.03, `死亡回溯印記：連死 5 次疊到 ${r5.stacks} 層；3 層傷害 ×${r5.ratio.toFixed(3)}（期望 ≈1.18）`);
       if (sysId === 'adaptive_all') ok(r5.ratio > 0.8 && r5.ratio < 0.9, `全能適應：同類傷害第 7 次為第 1 次的 ${(r5.ratio * 100).toFixed(1)}%（期望 ≈85%）`);
       if (sysId === 'pet_resonance') { await p.waitForTimeout(1500); const v = await p.evaluate(() => window.__G.scene.getScene('BattleScene')._sysPetCdMult); ok(v === 0.85, `寵物共鳴：場景冷卻倍率 ${v}`); }
+    }
+    if (sysId === 'luck_thief') {
+      const r6 = await p.evaluate(() => {
+        const B = window.__IDLE_ARPG_BRIDGE__; const sc = window.__G.scene.getScene('BattleScene'); const st = B.getState();
+        const m = (sc.monsters || []).find((x) => x.hp > 0 && x.sprite); const d0 = st.dust || 0, p0 = sc.potionCharges || 0;
+        sc.potionCharges = 0; sc.potionMaxCharges = Math.max(sc.potionMaxCharges || 0, 5);
+        let steals = 0, dust = 0, pot = 0;
+        for (let i = 0; i < 60; i++) { sc.potionCharges = 0; const d1 = st.dust || 0, p1 = 0; sc.applySysSteal({ _stolen: false }); if ((st.dust || 0) > d1) dust++; if ((sc.potionCharges || 0) > p1) pot++; steals++; }
+        return { steals, dust, pot, once: m && (sc.applySysSteal(m), m._stolen) };
+      });
+      ok(r6.dust > 10 && r6.pot > 5 && r6.dust + r6.pot === r6.steals && r6.once, `氣運偷竊之手：60 次偷竊 粉塵 ${r6.dust} 次／藥水充能 ${r6.pot} 次，且標記該怪已被偷`);
     }
     await p.waitForTimeout(25000);
     const r = await p.evaluate(() => { const s = window.__IDLE_ARPG_BRIDGE__.getState(); return { kills: s.kills || 0, gold: s.gold }; });

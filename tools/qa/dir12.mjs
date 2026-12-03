@@ -4,7 +4,7 @@
 // 用法：node tools/qa/dir12.mjs <專案根> <版號>
 import fs from 'node:fs';
 const ROOT = process.argv[2] || process.cwd();
-const ver = '?v=' + (process.argv[3] || '387');
+const ver = '?v=' + (process.argv[3] || '388');
 const M = await import(`${ROOT}/src/combat/HeroDir12.js${ver}`);
 let fail = 0;
 const ok = (name, cond, extra = '') => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}${extra ? ' — ' + extra : ''}`); if (!cond) fail++; };
