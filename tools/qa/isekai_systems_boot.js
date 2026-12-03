@@ -4,7 +4,7 @@ const [,, S, BASE] = process.argv;
 (async () => {
   process.env.QA_FF = process.env.QA_FF || 'isekai';
   let fail = 0; const ok = (v, n) => { console.log(`${v ? 'ok  ' : 'FAIL'} ${n}`); if (!v) fail++; };
-  const ALL = (process.env.SYS || 'blood_pact,gold_magnet,enhance_guard,exp_crystal,thorn_reflect,fate_coin,quest_bonus,crit_core,shield_gen,offline_clock,cooldown_rewind,soul_reaper,hunt_mark,last_stand_core,gambler_chip').split(',');
+  const ALL = (process.env.SYS || 'blood_pact,gold_magnet,enhance_guard,exp_crystal,thorn_reflect,fate_coin,quest_bonus,crit_core,shield_gen,offline_clock,cooldown_rewind,soul_reaper,hunt_mark,last_stand_core,gambler_chip,kill_chain,chain_lightning,poison_mist,time_slow').split(',');
   for (const sysId of ALL) {
     const seed = { classId: 'mage', nickname: 'Sys' + sysId.slice(0, 5), characterCreated: true, saveVersion: 3, isekai: { awakening: { stage: 'awakened' }, system: { id: sysId, tier: 0, seed: 1 }, gender: 'm' } };
     const { b, p, errs } = await boot({ S, BASE, seed, startBattle: true, waitAfterStart: 5000 });
@@ -57,6 +57,35 @@ const [,, S, BASE] = process.argv;
       }, sysId);
       if (sysId === 'last_stand_core') ok(r3 && r3.active && r3.shield >= Math.round(r3.max * 0.15) - 1, `瀕死鎖血核：觸發護盾 ${r3 && r3.shield}（期望 ≥ ${r3 && Math.round(r3.max * 0.15)}）`);
       else ok(r3 && r3.stacks === 5 && r3.pct === 3, `狩獵標記：8 次命中疊到 ${r3 && r3.stacks} 層（上限 5）、每層 ${r3 && r3.pct}%`);
+    }
+    if (['kill_chain', 'chain_lightning', 'poison_mist', 'time_slow'].includes(sysId)) {
+      const r4 = await p.evaluate((sid) => {
+        const B = window.__IDLE_ARPG_BRIDGE__; const sc = window.__G.scene.getScene('BattleScene'); const stats = B.getStats();
+        const alive = () => (sc.monsters || []).filter((m) => m.hp > 0 && m.sprite);
+        const o = {};
+        if (sid === 'kill_chain') {
+          const dead = alive()[0]; for (let i = 0; i < 7; i++) sc.applySysKillEffects({ killChain: { perStackPct: 4, maxStacks: 5, windowMs: 3000 } }, dead, stats);
+          o.stacks = sc._kcStacks; o.pct = sc._kcPct; sc._kcUntil = 0;
+        } else if (sid === 'chain_lightning') {
+          const ms = alive(); const dead = ms[0]; const others = ms.slice(1); others.forEach((m) => { m.maxHp = m.hp = 1e9; });
+          const before = others.map((m) => m.hp); sc.applySysKillEffects({ chain: { targets: 3, atkPct: 60 } }, dead, stats);
+          o.hit = others.filter((m, i) => m.hp < before[i]).length; o.others = others.length;
+        } else if (sid === 'poison_mist') {
+          const m = alive()[0]; m.maxHp = m.hp = 1e9; m.sprite.x = sc.hero.x + 40; m.sprite.y = sc.hero.y; const h0 = m.hp;
+          sc.applySysMist({ atkPctPerSec: 8, radius: 160, bossMult: 0.5 }, stats); o.dmg = h0 - m.hp;
+          m.sprite.x = sc.hero.x + 900; const h1 = m.hp; sc.applySysMist({ atkPctPerSec: 8, radius: 160, bossMult: 0.5 }, stats); o.far = h1 - m.hp;
+        } else {
+          const m = alive()[0]; m.sprite.x = sc.hero.x + 100; m.sprite.y = sc.hero.y; m.atk = 1; sc.playerHp = sc.playerMaxHp;
+          const hpBig = sc.playerMaxHp; const st2 = { ...stats }; m.atk = 1e9; const rnd = Math.random; Math.random = () => 0.99;
+          sc.performMonsterAttack(m, { ...stats, dodge: 0, block: 0, blockChance: 0 }, 1, true); Math.random = rnd;
+          o.slowed = sc.time.now < (m._sysSlowUntil || 0); o.pct = m._sysSlowPct; m.atk = 1; sc.playerHp = sc.playerMaxHp; if (sc.mageShieldHp) sc.mageShieldHp = 0;
+        }
+        return o;
+      }, sysId);
+      if (sysId === 'kill_chain') ok(r4.stacks === 5 && r4.pct === 20, `擊殺連鎖：7 連殺疊到 ${r4.stacks} 層（上限 5）、攻速 +${r4.pct}%`);
+      if (sysId === 'chain_lightning') ok(r4.hit === Math.min(3, r4.others), `連鎖閃電核：打中 ${r4.hit} 隻（場上其餘 ${r4.others}，上限 3）`);
+      if (sysId === 'poison_mist') ok(r4.dmg > 0 && r4.far === 0, `毒霧領域：近身怪受傷 ${r4.dmg}、遠處怪 ${r4.far}`);
+      if (sysId === 'time_slow') ok(r4.slowed && r4.pct === 30, `時間減速場：重擊後怪物被減速 ${r4.pct}%`);
     }
     await p.waitForTimeout(25000);
     const r = await p.evaluate(() => { const s = window.__IDLE_ARPG_BRIDGE__.getState(); return { kills: s.kills || 0, gold: s.gold }; });

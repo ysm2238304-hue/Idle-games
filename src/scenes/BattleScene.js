@@ -1,46 +1,46 @@
-import { getClassMechanicConfig, getSecondMechanic, secondMechanicProc } from '../logic/classMechanics.js?v=385';
-import { computeSkillBuildMods, checkCompoundReaction, getSmartAutoSlotOrder } from '../logic/buildEngine.js?v=385';
-import { absorbShield } from '../logic/bossPhases.js?v=385';
-import { monsterElem, elemDamage, ELEM_META, ELEM_ASSAULT_MULT } from '../logic/resist.js?v=385';
-import { CLASSES } from '../data/classes.js?v=385';
-import { BALANCE } from '../data/balance.js?v=385';
-import { classifySkillTier, effectiveCooldownMs } from '../logic/skillTier.js?v=385';
-import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=385';
-import { RANGER_SKILLS } from '../data/rangerSkills.js?v=385';
-import { MAGE_SKILLS } from '../data/mageSkills.js?v=385';
-import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=385';
-import { NECRO_SKILLS } from '../data/necroSkills.js?v=385';
-import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=385';
-import { RARITIES } from '../data/items.js?v=385';
-import { getAutoCastRules, applyAutoCastRules } from '../logic/autoCast.js?v=385';
-import { effSkillLevel } from '../logic/skillLevel.js?v=385';
-import { petEnhanceMult } from '../logic/enhanceSystem.js?v=385';
-import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=385';
-import { createStageEncounters, spawnSingleMonster, getChapterIdx, getStageLabel, ZONE_OBSTACLES } from '../data/monsters.js?v=385';
-import { formatNum } from '../logic/statCalc.js?v=385';
-import { MageVfxDirector } from '../vfx/MageVfxDirector.js?v=385';
-import { NecroVfxDirector } from '../vfx/NecroVfxDirector.js?v=385';
-import { WarriorVfxDirector } from '../vfx/WarriorVfxDirector.js?v=385';
-import { RangerVfxDirector } from '../vfx/RangerVfxDirector.js?v=385';
-import { AssassinVfxDirector } from '../vfx/AssassinVfxDirector.js?v=385';
-import { PaladinVfxDirector } from '../vfx/PaladinVfxDirector.js?v=385';
-import { FloatingTextPool } from '../vfx/FloatingTextPool.js?v=385';
-import { ParticlePool } from '../vfx/ParticlePool.js?v=385';
-import { TrainingArenaController } from '../combat/TrainingArenaController.js?v=385';
-import { HERO_V307_READY, getHeroAtlasInfo, getSkillAnimAction, getActionAnimDurationMs, resolveHeroAnimKey, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=385';
-import { playDir12Walk, playDir12Idle, playDir12Attack, setDir12Facing } from '../combat/HeroDir12.js?v=385';
-import { BattleMiniDpsHud } from '../ui/BattleMiniDpsHud.js?v=385';
-import { CameraZoomHelper } from './CameraZoomHelper.js?v=385';
-import { MonsterVfxDirector } from '../vfx/MonsterVfxDirector.js?v=385';
-import { MonsterSkillEngine } from '../combat/MonsterSkillEngine.js?v=385';
-import { warriorCombatMethods } from '../combat/classes/warriorCombat.js?v=385';
-import { rangerCombatMethods } from '../combat/classes/rangerCombat.js?v=385';
-import { mageCombatMethods } from '../combat/classes/mageCombat.js?v=385';
-import { paladinCombatMethods } from '../combat/classes/paladinCombat.js?v=385';
-import { necroCombatMethods } from '../combat/classes/necroCombat.js?v=385';
-import { assassinCombatMethods } from '../combat/classes/assassinCombat.js?v=385';
-import { COSMETIC_BY_ID } from '../data/cosmetics.js?v=385';
-import { sysEmit } from '../systems/runtime.js?v=385';
+import { getClassMechanicConfig, getSecondMechanic, secondMechanicProc } from '../logic/classMechanics.js?v=386';
+import { computeSkillBuildMods, checkCompoundReaction, getSmartAutoSlotOrder } from '../logic/buildEngine.js?v=386';
+import { absorbShield } from '../logic/bossPhases.js?v=386';
+import { monsterElem, elemDamage, ELEM_META, ELEM_ASSAULT_MULT } from '../logic/resist.js?v=386';
+import { CLASSES } from '../data/classes.js?v=386';
+import { BALANCE } from '../data/balance.js?v=386';
+import { classifySkillTier, effectiveCooldownMs } from '../logic/skillTier.js?v=386';
+import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=386';
+import { RANGER_SKILLS } from '../data/rangerSkills.js?v=386';
+import { MAGE_SKILLS } from '../data/mageSkills.js?v=386';
+import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=386';
+import { NECRO_SKILLS } from '../data/necroSkills.js?v=386';
+import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=386';
+import { RARITIES } from '../data/items.js?v=386';
+import { getAutoCastRules, applyAutoCastRules } from '../logic/autoCast.js?v=386';
+import { effSkillLevel } from '../logic/skillLevel.js?v=386';
+import { petEnhanceMult } from '../logic/enhanceSystem.js?v=386';
+import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=386';
+import { createStageEncounters, spawnSingleMonster, getChapterIdx, getStageLabel, ZONE_OBSTACLES } from '../data/monsters.js?v=386';
+import { formatNum } from '../logic/statCalc.js?v=386';
+import { MageVfxDirector } from '../vfx/MageVfxDirector.js?v=386';
+import { NecroVfxDirector } from '../vfx/NecroVfxDirector.js?v=386';
+import { WarriorVfxDirector } from '../vfx/WarriorVfxDirector.js?v=386';
+import { RangerVfxDirector } from '../vfx/RangerVfxDirector.js?v=386';
+import { AssassinVfxDirector } from '../vfx/AssassinVfxDirector.js?v=386';
+import { PaladinVfxDirector } from '../vfx/PaladinVfxDirector.js?v=386';
+import { FloatingTextPool } from '../vfx/FloatingTextPool.js?v=386';
+import { ParticlePool } from '../vfx/ParticlePool.js?v=386';
+import { TrainingArenaController } from '../combat/TrainingArenaController.js?v=386';
+import { HERO_V307_READY, getHeroAtlasInfo, getSkillAnimAction, getActionAnimDurationMs, resolveHeroAnimKey, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=386';
+import { playDir12Walk, playDir12Idle, playDir12Attack, setDir12Facing } from '../combat/HeroDir12.js?v=386';
+import { BattleMiniDpsHud } from '../ui/BattleMiniDpsHud.js?v=386';
+import { CameraZoomHelper } from './CameraZoomHelper.js?v=386';
+import { MonsterVfxDirector } from '../vfx/MonsterVfxDirector.js?v=386';
+import { MonsterSkillEngine } from '../combat/MonsterSkillEngine.js?v=386';
+import { warriorCombatMethods } from '../combat/classes/warriorCombat.js?v=386';
+import { rangerCombatMethods } from '../combat/classes/rangerCombat.js?v=386';
+import { mageCombatMethods } from '../combat/classes/mageCombat.js?v=386';
+import { paladinCombatMethods } from '../combat/classes/paladinCombat.js?v=386';
+import { necroCombatMethods } from '../combat/classes/necroCombat.js?v=386';
+import { assassinCombatMethods } from '../combat/classes/assassinCombat.js?v=386';
+import { COSMETIC_BY_ID } from '../data/cosmetics.js?v=386';
+import { sysEmit } from '../systems/runtime.js?v=386';
 
 
 const MAP_W = 4096;
@@ -1465,6 +1465,7 @@ export class BattleScene extends Phaser.Scene {
       this._sysTickAt = time;
       const _quiet = time - Math.max(this._lastHurtAt || 0, this._lastDealtAt || 0);
       const _sysTick = sysEmit(this.getState(), 'onTick', { outOfCombatMs: _quiet, shieldActive: this.mageShieldHp > 0 });
+      if (_sysTick && _sysTick.mist) this.applySysMist(_sysTick.mist, this.getStats());
       if (_sysTick && _sysTick.shieldPct > 0) {
         this.mageShieldHp = Math.max(this.mageShieldHp, Math.round(this.playerMaxHp * _sysTick.shieldPct / 100));
         this.spawnFloatingText(this.hero.x, this.hero.y - 96, '🛡️護盾展開', '#38bdf8', 14);
@@ -1629,7 +1630,7 @@ export class BattleScene extends Phaser.Scene {
       this.heroAttackTimer += delta;
       const tree = this.getState().skillTree || {};
       const lowBloodKey = cid === 'warrior' && (tree.w_key_blood || 0) > 0 && this.playerHp < this.playerMaxHp * 0.55;
-      const spdMult = (time < this.warcryUntil ? 1.35 : 1) * (time < this.windwalkUntil ? 1.40 : 1) * (time < (this.lethalFangsUntil || 0) ? 1.45 : 1) * (lowBloodKey ? 1.45 : 1);
+      const spdMult = (time < this.warcryUntil ? 1.35 : 1) * (time < this.windwalkUntil ? 1.40 : 1) * (time < (this.lethalFangsUntil || 0) ? 1.45 : 1) * (lowBloodKey ? 1.45 : 1) * (time < (this._kcUntil || 0) ? 1 + (this._kcPct || 0) / 100 : 1);
       const effInterval = Math.max(180, Math.round(stats.atkIntervalMs / spdMult));
       const autoAtkRange = this.isTrainingMode ? Math.max(atkRange, 220) : atkRange;
       if (this.isAutoAttackEnabled() && this.heroAttackTimer >= effInterval && dist <= autoAtkRange) {
@@ -1960,7 +1961,8 @@ export class BattleScene extends Phaser.Scene {
       if (m.isTrainingDummy) continue;
       if (time < (m.stunUntil || 0)) continue;
 
-      const slowFactor = time < (m.slowUntil || 0) ? 0.5 : 1.0;
+      const _sysSlow = time < (m._sysSlowUntil || 0) ? 1 - (m._sysSlowPct || 0) / 100 : 1;   // 穿越重構：時間減速場
+      const slowFactor = (time < (m.slowUntil || 0) ? 0.5 : 1.0) * _sysSlow;
       const willChase = !!(m.isAggressive || m.isProvoked);
       const dx = this.hero.x - m.sprite.x;
       const dy = this.hero.y - m.sprite.y;
@@ -2056,7 +2058,7 @@ export class BattleScene extends Phaser.Scene {
       m.nameText?.setPosition(m.sprite.x, barY - 16);
 
       if (willChase && dist <= stopRange + 28) {
-        m.attackTimer += delta;
+        m.attackTimer += delta * _sysSlow;
         if (m.attackTimer >= m.atkIntervalMs) {
           m.attackTimer = 0;
           m.atkAnimUntil = time + 360;
@@ -2519,6 +2521,37 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
+  // 穿越重構：擊殺類系統效果（擊殺連鎖、連鎖閃電核）。res 來自 sysEmit(onKill)；旗標關閉時不會被呼叫
+  applySysKillEffects(res, deadMob, stats) {
+    if (!res) return;
+    const now = this.time.now;
+    if (res.killChain) {
+      const kc = res.killChain;
+      this._kcStacks = now < (this._kcUntil || 0) ? Math.min(kc.maxStacks, (this._kcStacks || 0) + 1) : 1;
+      this._kcUntil = now + kc.windowMs; this._kcPct = this._kcStacks * kc.perStackPct;
+    }
+    if (res.chain) {
+      const ox = deadMob?.sprite?.x ?? this.hero.x, oy = deadMob?.sprite?.y ?? this.hero.y;
+      const targets = (this.monsters || []).filter((m) => m !== deadMob && m.hp > 0 && m.sprite && !m.isTrainingDummy)
+        .sort((a, b) => Phaser.Math.Distance.Between(a.sprite.x, a.sprite.y, ox, oy) - Phaser.Math.Distance.Between(b.sprite.x, b.sprite.y, ox, oy)).slice(0, res.chain.targets);
+      const dmg = Math.max(1, Math.round((stats?.atk || this.getStats().atk) * res.chain.atkPct / 100));
+      for (const t of targets) {
+        this.spawnLightningSprite(ox, oy - 12, t.sprite.x, t.sprite.y - 12);
+        this.damageMonster(t, dmg, false, false, '#60a5fa', '⚡連鎖 ', true);
+      }
+    }
+  }
+
+  // 穿越重構：毒霧領域（onTick 每 0.5 秒呼叫一次）
+  applySysMist(mist, stats) {
+    const perTick = Math.max(1, Math.round((stats?.atk || 1) * mist.atkPctPerSec / 100 / 2));
+    for (const m of (this.monsters || []).slice()) {
+      if (m.hp <= 0 || !m.sprite || m.isTrainingDummy) continue;
+      if (Phaser.Math.Distance.Between(m.sprite.x, m.sprite.y, this.hero.x, this.hero.y) > mist.radius) continue;
+      this.damageMonster(m, m.isBoss || m.isMiniBoss ? Math.max(1, Math.round(perTick * mist.bossMult)) : perTick, false, false, '#84cc16', '☠', true);
+    }
+  }
+
   updateProjectiles(dt, stats) {
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
       const p = this.projectiles[i];
@@ -2752,6 +2785,14 @@ export class BattleScene extends Phaser.Scene {
     // 穿越重構：受傷掛鉤（荊棘反噬等）。旗標關閉或沒有系統時為 null
     this._lastHurtAt = this.time.now;
     const _sysHurt = sysEmit(this.getState(), 'onDamageTaken', { dmg, maxHp: this.playerMaxHp, hpAfter: this.playerHp - dmg, attackerId: m.id });
+    if (_sysHurt && _sysHurt.timeSlow) {
+      const ts = _sysHurt.timeSlow;
+      for (const mm of this.monsters || []) {
+        if (mm.hp <= 0 || !mm.sprite || mm.isTrainingDummy) continue;
+        if (Phaser.Math.Distance.Between(mm.sprite.x, mm.sprite.y, this.hero.x, this.hero.y) <= ts.radius) { mm._sysSlowUntil = this.time.now + ts.durationMs; mm._sysSlowPct = ts.slowPct; }
+      }
+      this.spawnFloatingText(this.hero.x, this.hero.y - 128, '⏳時間減速', '#a78bfa', 15);
+    }
     if (_sysHurt && _sysHurt.lastStand) {
       this.mageShieldHp = Math.max(this.mageShieldHp, Math.round(this.playerMaxHp * _sysHurt.lastStand.shieldPct / 100));
       this._lastStandUntil = this.time.now + _sysHurt.lastStand.durationMs; this._lastStandLs = _sysHurt.lastStand.lifestealPct;
