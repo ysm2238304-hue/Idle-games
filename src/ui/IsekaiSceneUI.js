@@ -1,7 +1,8 @@
 // V391 S2b：穿越重構開局畫面（全是 DOM）：選性別 → 序章 → 抽系統（三選一）→ Lv.2／4／6 強制劇本 → Lv.8 覺醒。
 // 狀態與規則全在 logic/isekaiFlow.js；這裡只負責「把場景畫出來、把玩家的選擇交回去」。旗標關閉時 nextScene 永遠回 null，不會出現任何畫面。
-import { nextScene, setGender, applyChoice, currentDraw, freeRerollsLeft, rerollDraw, pickSystem, awakenAffinity, awakeningSceneId, awaken, convertGearForClass, fillText, AWAKEN_CLASSES, AWAKEN_LEVEL } from '../logic/isekaiFlow.js?v=391';
-import { SYSTEMS } from '../data/systems/index.js?v=391';
+import { nextScene, setGender, applyChoice, currentDraw, freeRerollsLeft, rerollDraw, pickSystem, awakenAffinity, awakeningSceneId, awaken, convertGearForClass, fillText, AWAKEN_CLASSES, AWAKEN_LEVEL } from '../logic/isekaiFlow.js?v=392';
+import { SYSTEMS } from '../data/systems/index.js?v=392';
+import { arcView, claimAct, hasArc } from '../logic/sysArc.js?v=392';
 
 const CSS = `
 #isekai-scene{position:fixed;inset:0;z-index:9300;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 38%,rgba(30,22,52,.94),rgba(4,3,10,.985));font-family:'Noto Sans TC',sans-serif;color:#ece6f7;animation:isIn .5s ease;padding:12px;box-sizing:border-box;}
@@ -38,6 +39,17 @@ const CSS = `
 #isekai-scene .is-row{display:flex;gap:10px;margin-top:12px;justify-content:center;flex-wrap:wrap;}
 #isekai-scene .is-btn2{padding:8px 18px;font-size:14px;border:1px solid rgba(196,181,253,.6);background:rgba(30,27,52,.9);color:#e9e2ff;}
 #isekai-scene .is-btn2:disabled{opacity:.4;cursor:default;}
+#isekai-arc-pill{position:fixed;left:16px;top:284px;z-index:7000;width:252px;box-sizing:border-box;font-family:'Noto Sans TC',sans-serif;background:linear-gradient(180deg,rgba(24,30,56,.92),rgba(10,12,24,.94));border:1.5px solid #67e8f9;border-radius:12px;padding:7px 10px;color:#e0f2fe;box-shadow:0 4px 16px rgba(0,0,0,.55);}
+#isekai-arc-pill.hidden{display:none;}
+#isekai-arc-pill .ap-h{font-size:12px;font-weight:900;color:#67e8f9;display:flex;gap:6px;align-items:center;}
+#isekai-arc-pill .ap-t{font-size:13.5px;font-weight:800;color:#bae6fd;margin-top:2px;}
+#isekai-arc-pill .ap-r{font-size:12.5px;color:#cbd5e1;margin-top:2px;line-height:1.5;}
+#isekai-arc-pill .ap-r b{color:#fde68a;}
+#isekai-arc-pill .ap-r.ok{color:#86efac;text-decoration:line-through;opacity:.8;}
+#isekai-arc-pill .ap-lock{font-size:12px;color:#fca5a5;margin-top:3px;}
+#isekai-arc-pill.ready{border-color:#fde047;animation:apGlow 1.6s ease-in-out infinite;cursor:pointer;}
+@keyframes apGlow{50%{box-shadow:0 0 18px rgba(253,224,71,.85);}}
+@media (max-width:760px){#isekai-arc-pill{top:auto;bottom:230px;width:210px;}}
 `;
 
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -64,8 +76,8 @@ export class IsekaiSceneUI {
   async loadData() {
     if (this._data) return this._data;
     const [opening, systems] = await Promise.all([
-      import('../data/story/isekai/opening.js?v=391'),
-      import('../data/story/isekai/systems.js?v=391'),
+      import('../data/story/isekai/opening.js?v=392'),
+      import('../data/story/isekai/systems.js?v=392'),
     ]);
     const byEngine = {};
     for (const s of systems.default) if (s.engineId) byEngine[s.engineId] = s;
@@ -73,7 +85,52 @@ export class IsekaiSceneUI {
     return this._data;
   }
 
+  // ---- 系統升階提示（左側小卡）：進度、門檻、可領取時發光，點擊才播放該幕（所以離線／戰鬥中達成的幕不會打斷操作）----
+  refreshPill() {
+    const st = this.host.getState();
+    let el = document.getElementById('isekai-arc-pill');
+    const v = st && !this.busy ? arcView(st) : null;
+    if (!v || !this.host.canPlay() || st.isekai.awakening.stage === 'novice' && !st.isekai.system.id) { el?.classList.add('hidden'); return; }
+    if (!el) {
+      el = document.createElement('div'); el.id = 'isekai-arc-pill'; document.body.appendChild(el);
+      el.addEventListener('click', () => { if (el.classList.contains('ready')) this.playAct(); });
+    }
+    const name = this.sysName(st);
+    let html;
+    if (v.done) html = `<div class="ap-h">🔷 ${esc(name)}</div><div class="ap-t">已升至最高階 tier ${v.tier}</div>`;
+    else if (v.ready) html = `<div class="ap-h">🔷 ${esc(name)}・第 ${v.act} 幕</div><div class="ap-t">✨ 系統有新反應</div><div class="ap-r"><b>點擊觀看，升至 tier ${v.tier + 1}</b></div>`;
+    else {
+      const rows = (v.groups || []).map((g) => `<div class="ap-r${g.done ? ' ok' : ''}">${g.ch ? `Ch.${g.ch} ` : ''}${esc(g.label)} <b>${g.cur}/${g.n}</b></div>`).join('');
+      html = `<div class="ap-h">🔷 ${esc(name)}・第 ${v.act} 幕</div><div class="ap-t">升至 tier ${v.tier + 1}</div>${v.unlocked ? rows : `<div class="ap-lock">🔒 需要 Lv.${v.gate.lv}${v.gate.ch ? `、抵達第 ${v.gate.ch} 章` : ''}</div>`}`;
+    }
+    if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
+    el.classList.toggle('ready', !!v.ready);
+    el.classList.remove('hidden');
+  }
+
+  async playAct() {
+    if (this.busy) return;
+    const st = this.host.getState();
+    const v = st && arcView(st);
+    if (!v || !v.ready) return;
+    this.busy = true;
+    try {
+      const data = await this.loadData();
+      const acts = (await import('../data/story/isekai/systemActs.js?v=392')).default;
+      const sysId = data.byEngine[st.isekai.system.id]?.systemId;
+      const unit = acts.find((a) => a.systemId === sysId && a.act === v.act);
+      const name = this.sysName(st);
+      if (unit) await this.dialogue(`${name}・${unit.title.replace(/\s*→.*$/, '')}`, unit.lines, st, { systemName: name });
+      const r = claimAct(st);
+      if (r) {
+        this.host.log(`🔷 ${name} 升至 tier ${r.storyTier}（粉塵 +${r.dust}、金幣 +${r.gold}）`, 'victory');
+        this.host.save(); this.host.refresh();
+      }
+    } catch (e) { console.warn('系統幕播放失敗:', e); } finally { this.close(); this.busy = false; this.refreshPill(); }
+  }
+
   async check() {
+    this.refreshPill();
     if (this.busy) return;
     const st = this.host.getState();
     if (!st || !this.host.canPlay()) return;

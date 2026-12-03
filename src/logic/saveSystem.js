@@ -1,20 +1,20 @@
-import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=391';
-import { generateLoot } from './lootGen.js?v=391';
-import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=391';
-import { sanitizeGrowth } from './growth.js?v=391';
-import { sanitizeQuests } from './quests.js?v=391';
-import { sanitizeLogin } from './loginReward.js?v=391';
-import { sanitizeGuide } from './guide.js?v=391';
-import { sanitizeRecords } from './leaderboard.js?v=391';
-import { sanitizeDeath } from './deathLogic.js?v=391';
-import { sanitizeStory } from './story.js?v=391';
-import { sanitizeManual } from './bossPhases.js?v=391';
-import { sanitizeCodex } from './codex.js?v=391';
-import { sanitizeInstanceStats } from './instances.js?v=391';
-import { BALANCE } from '../data/balance.js?v=391';
-import { sysEmit } from '../systems/runtime.js?v=391';
-import { ensureRunes } from './runeSystem.js?v=391';
-import { localSaveKey } from './saveSlot.js?v=391';
+import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=392';
+import { generateLoot } from './lootGen.js?v=392';
+import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=392';
+import { sanitizeGrowth } from './growth.js?v=392';
+import { sanitizeQuests } from './quests.js?v=392';
+import { sanitizeLogin } from './loginReward.js?v=392';
+import { sanitizeGuide } from './guide.js?v=392';
+import { sanitizeRecords } from './leaderboard.js?v=392';
+import { sanitizeDeath } from './deathLogic.js?v=392';
+import { sanitizeStory } from './story.js?v=392';
+import { sanitizeManual } from './bossPhases.js?v=392';
+import { sanitizeCodex } from './codex.js?v=392';
+import { sanitizeInstanceStats } from './instances.js?v=392';
+import { BALANCE } from '../data/balance.js?v=392';
+import { sysEmit } from '../systems/runtime.js?v=392';
+import { ensureRunes } from './runeSystem.js?v=392';
+import { localSaveKey } from './saveSlot.js?v=392';
 
 
 // v329: 存檔結構版本。每次改存檔欄位時 +1，並在 MIGRATIONS 末端加一個「從舊版升到新版」的函式。
@@ -95,6 +95,7 @@ export function createIsekaiState(stage = 'awakened') {
     mastery: {}, // 永久職業熟練度 { classId: n }
     rng: { runSeed: (Date.now() % 2147483647) || 1, rollIndex: 0 },
     scripts: { seen: {}, flags: {} },
+    arc: { acts: 0, prog: {}, ready: false }, // V392 S3：系統升階（已完成幕數 0～8、目前這幕各目標進度、是否待領取）
   };
 }
 
@@ -126,6 +127,9 @@ export function sanitizeIsekai(raw) {
     return o;
   };
   out.scripts = { seen: flagMap(sc.seen), flags: flagMap(sc.flags) };
+  const arc = (src.arc && typeof src.arc === 'object') ? src.arc : {};
+  out.arc = { acts: Math.min(8, nonNeg(arc.acts, 0)), prog: {}, ready: arc.ready === true };
+  if (arc.prog && typeof arc.prog === 'object') for (const [k, v] of Object.entries(arc.prog)) if (/^g\d{1,2}t\d{1,2}$/.test(k) && Object.keys(out.arc.prog).length < 20) out.arc.prog[k] = Math.min(99999, nonNeg(v, 0));
   return out;
 }
 

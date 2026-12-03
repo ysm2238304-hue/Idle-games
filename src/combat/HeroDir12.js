@@ -24,8 +24,8 @@ export function dir12Ready(cid) { return !!HERO_DIR12_READY[cid]; }
 export function dir12AtlasInfo(cid) {
   return {
     key: `atlas_${cid}_dir12`,
-    png: `./assets/heroes/atlas_${cid}_dir12.png?v=391`,
-    json: `./assets/heroes/atlas_${cid}_dir12.json?v=391`,
+    png: `./assets/heroes/atlas_${cid}_dir12.png?v=392`,
+    json: `./assets/heroes/atlas_${cid}_dir12.json?v=392`,
   };
 }
 
