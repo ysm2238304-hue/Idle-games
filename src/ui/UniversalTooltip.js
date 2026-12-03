@@ -1,5 +1,5 @@
-import { effSkillLevel, skillMilestoneBonus, SKILL_MAX_LEVEL } from '../logic/skillLevel.js?v=381';
-import { classifySkillTier, effectiveCooldownMs, TIER_LABEL } from '../logic/skillTier.js?v=381';
+import { effSkillLevel, skillMilestoneBonus, SKILL_MAX_LEVEL } from '../logic/skillLevel.js?v=382';
+import { classifySkillTier, effectiveCooldownMs, TIER_LABEL } from '../logic/skillTier.js?v=382';
 /**
  * UniversalTooltip.js (v232)
  * 全域暗黑奇幻懸停詳情引擎：
@@ -10,13 +10,13 @@ import { classifySkillTier, effectiveCooldownMs, TIER_LABEL } from '../logic/ski
  * 5. 經驗條懸停即時顯示 EXP/hr 與預估升級剩餘時間
  */
 
-import { RARITIES, EQUIP_SLOTS, BASE_ITEMS, SET_DEFINITIONS } from '../data/items.js?v=381';
-import { getPetDef, getPetRarityMeta, PET_SCHOOLS } from '../data/pets.js?v=381';
-import { calcItemPower } from '../logic/lootGen.js?v=381';
-import { equipEnhanceMult } from '../logic/enhanceSystem.js?v=381';
-import { BALANCE } from '../data/balance.js?v=381';
-import { getExpToNext, formatNum } from '../logic/statCalc.js?v=381';
-import { SKILL_BUILD_SPECS, STATUS_META, getSkillSpecChoice } from '../logic/buildEngine.js?v=381';
+import { RARITIES, EQUIP_SLOTS, BASE_ITEMS, SET_DEFINITIONS } from '../data/items.js?v=382';
+import { getPetDef, getPetRarityMeta, PET_SCHOOLS } from '../data/pets.js?v=382';
+import { calcItemPower } from '../logic/lootGen.js?v=382';
+import { equipEnhanceMult } from '../logic/enhanceSystem.js?v=382';
+import { BALANCE } from '../data/balance.js?v=382';
+import { getExpToNext, formatNum } from '../logic/statCalc.js?v=382';
+import { SKILL_BUILD_SPECS, STATUS_META, getSkillSpecChoice } from '../logic/buildEngine.js?v=382';
 
 const STAT_LABELS = {
   atk: '攻擊力',

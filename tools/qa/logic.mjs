@@ -74,6 +74,9 @@ const ok = (m) => out.push('ok   ' + m);
   mem['desk_diablo_idle_save_v1'] = JSON.stringify({ classId: 'mage', saveVersion: 99 });
   const c = save.loadGame();
   if (c.saveVersion === 99) ok('更高版本的存檔不被降版'); else bad('高版本存檔被改成 ' + c.saveVersion);
+  // V381 E3：讀到更高版本存檔後進入唯讀（之後測試要寫檔，先重置）
+  if (save.isSaveReadOnly()) ok('更高版本的存檔 → 存檔唯讀'); else bad('高版本存檔未進入唯讀');
+  save.resetSaveReadOnlyForTest();
   // 存檔→讀檔往返保留 playStats
   const s2 = save.createInitialState('ranger'); s2.characterCreated = true; s2.playStats.playMs = 123456; s2.playStats.drops.set = 3;
   save.saveGame(s2);

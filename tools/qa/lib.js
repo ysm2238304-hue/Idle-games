@@ -22,6 +22,7 @@ async function boot({ S, BASE, seed, browser = 'chromium', viewport = { width: 1
   if (require('fs').existsSync(S + '/ph/package/dist/phaser.min.js')) await p.route('**/phaser.min.js', (r) => r.fulfill({ path: S + '/ph/package/dist/phaser.min.js', contentType: 'application/javascript' }));   // 有本機副本才攔截（雲端容器沒網路用）；你的電腦有網路就走原本的 CDN
   await p.route(/firebasejs|gstatic|googleapis/, (r) => r.abort());
   await p.addInitScript(() => { let _P; Object.defineProperty(window, 'Phaser', { configurable: true, get() { return _P; }, set(v) { _P = v; const B = v.Game; v.Game = class extends B { constructor(c) { super(c); window.__G = this; } }; } }); });
+  if (process.env.QA_FF) await p.addInitScript((f) => { try { localStorage.setItem('ff_flags', f); } catch (e) {} }, process.env.QA_FF);   // V381：QA_FF=isekai → 開啟功能旗標
   await p.addInitScript(([s]) => { try { if (!sessionStorage.getItem('__s')) { sessionStorage.setItem('__s', '1'); localStorage.setItem('desk_diablo_idle_save_v1', JSON.stringify(s)); } } catch (e) {} }, [{ ...seed, lastSavedAt: Date.now() }]);
   await p.goto(BASE + '/index.html' + (plaza ? '' : '?plaza=0'), { waitUntil: 'load' });
   await p.waitForTimeout(4500);

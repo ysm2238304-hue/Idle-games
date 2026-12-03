@@ -1,24 +1,44 @@
-import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=381';
-import { generateLoot } from './lootGen.js?v=381';
-import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=381';
-import { sanitizeGrowth } from './growth.js?v=381';
-import { sanitizeQuests } from './quests.js?v=381';
-import { sanitizeLogin } from './loginReward.js?v=381';
-import { sanitizeGuide } from './guide.js?v=381';
-import { sanitizeRecords } from './leaderboard.js?v=381';
-import { sanitizeDeath } from './deathLogic.js?v=381';
-import { sanitizeStory } from './story.js?v=381';
-import { sanitizeManual } from './bossPhases.js?v=381';
-import { sanitizeCodex } from './codex.js?v=381';
-import { sanitizeInstanceStats } from './instances.js?v=381';
-import { BALANCE } from '../data/balance.js?v=381';
-import { ensureRunes } from './runeSystem.js?v=381';
+import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=382';
+import { generateLoot } from './lootGen.js?v=382';
+import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=382';
+import { sanitizeGrowth } from './growth.js?v=382';
+import { sanitizeQuests } from './quests.js?v=382';
+import { sanitizeLogin } from './loginReward.js?v=382';
+import { sanitizeGuide } from './guide.js?v=382';
+import { sanitizeRecords } from './leaderboard.js?v=382';
+import { sanitizeDeath } from './deathLogic.js?v=382';
+import { sanitizeStory } from './story.js?v=382';
+import { sanitizeManual } from './bossPhases.js?v=382';
+import { sanitizeCodex } from './codex.js?v=382';
+import { sanitizeInstanceStats } from './instances.js?v=382';
+import { BALANCE } from '../data/balance.js?v=382';
+import { ensureRunes } from './runeSystem.js?v=382';
 
 const SAVE_KEY = 'desk_diablo_idle_save_v1';
 
 // v329: 存檔結構版本。每次改存檔欄位時 +1，並在 MIGRATIONS 末端加一個「從舊版升到新版」的函式。
 // 讀檔（本機、雲端、匯入）一律先經過 migrateSave，舊檔會自動補欄位與換算。
 export const SAVE_VERSION = 3;
+
+// V381 E3：讀到比本程式新的存檔版本（舊分頁／舊快取讀到新版雲端檔）時，整個工作階段進入「存檔唯讀」：
+// 本機與雲端都不寫入，避免舊客戶端把 v3+ 存檔用舊欄位覆蓋回去；並提示使用者重新整理更新。
+let _saveReadOnlyVersion = 0;
+export function isSaveReadOnly() { return _saveReadOnlyVersion > 0; }
+export function getSaveReadOnlyVersion() { return _saveReadOnlyVersion; }
+export function markSaveTooNew(v) {
+  if (_saveReadOnlyVersion) return;
+  _saveReadOnlyVersion = Number(v) || (SAVE_VERSION + 1);
+  try {
+    if (typeof document === 'undefined' || document.getElementById('save-readonly-banner')) return;
+    const b = document.createElement('div');
+    b.id = 'save-readonly-banner';
+    b.setAttribute('role', 'alert');
+    b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 14px;font:14px/1.5 sans-serif;text-align:center;';
+    b.textContent = '這份存檔來自較新的遊戲版本，目前為唯讀模式（不會儲存進度）。請按 Ctrl+F5 重新整理，更新到最新版本後再繼續。';
+    document.body.appendChild(b);
+  } catch { /* 無 DOM（Node 測試）時略過 */ }
+}
+export function resetSaveReadOnlyForTest() { _saveReadOnlyVersion = 0; }
 
 const DROP_RARITIES = ['common', 'magic', 'rare', 'legendary', 'set', 'mythic', 'pet'];
 
@@ -120,7 +140,7 @@ const MIGRATIONS = [
 export function migrateSave(state) {
   if (!state || typeof state !== 'object') return state;
   let v = Number.isFinite(Number(state.saveVersion)) ? Math.max(0, Math.floor(Number(state.saveVersion))) : 0;
-  if (v > SAVE_VERSION) return state; // 來自更新版本的存檔：不降版、不動它
+  if (v > SAVE_VERSION) { markSaveTooNew(v); return state; } // 來自更新版本的存檔：不降版、不動它，並進入存檔唯讀
   while (v < SAVE_VERSION) {
     try { MIGRATIONS[v](state); } catch (e) { console.warn(`存檔遷移 v${v}→v${v + 1} 失敗:`, e); }
     v += 1;
@@ -251,6 +271,7 @@ export function estimateSaveBytes(state) {
 }
 
 export function saveGame(state) {
+  if (_saveReadOnlyVersion) return; // E3：存檔唯讀（偵測到較新版本的存檔）
   try {
     state.lastSavedAt = Date.now();
     if (!(Number(state.saveVersion) > SAVE_VERSION)) state.saveVersion = SAVE_VERSION;

@@ -1,6 +1,6 @@
 // V381 穿越重構 M0：存檔 v2→v3 遷移與 isekai 欄位防呆。用法：node tools/qa/isekai_save.mjs <專案根> <版本號>
 import { pathToFileURL } from 'node:url';
-const [root, ver = '381'] = process.argv.slice(2);
+const [root, ver = '382'] = process.argv.slice(2);
 const store = {};
 globalThis.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 const m = await import(pathToFileURL(`${root}/src/logic/saveSystem.js`).href + `?v=${ver}`);
@@ -40,6 +40,16 @@ ok(b.scripts && typeof b.scripts.seen === 'object', 'scripts 壞值回空物件'
 const fut = m.createInitialState('ranger'); fut.saveVersion = 99; fut.isekai = { custom: 1 };
 const f = m.migrateSave(fut);
 ok(f.saveVersion === 99, '更新版本存檔不降版');
+
+// 4b. E3：更新版本存檔 → 存檔唯讀（本機不寫入）
+ok(m.isSaveReadOnly() === true, 'E3：偵測到較新版本存檔後進入唯讀');
+const before = store['desk_diablo_idle_save_v1'];
+const w = m.createInitialState('warrior'); w.level = 55;
+m.saveGame(w);
+ok(store['desk_diablo_idle_save_v1'] === before, 'E3：唯讀時 saveGame 不覆蓋本機存檔');
+m.resetSaveReadOnlyForTest();
+m.saveGame(w);
+ok(store['desk_diablo_idle_save_v1'] !== before, 'E3：解除唯讀後恢復寫入（僅測試用重置）');
 
 // 5. 全新存檔
 const fresh = m.createInitialState('warrior');

@@ -1,11 +1,13 @@
-import { calcEndgameBonuses } from './endgameSystems.js?v=381';
-import { getActiveKeystone } from './buildEngine.js?v=381';
-import { getClassMechanicStatBonuses } from './classMechanics.js?v=381';
-import { CLASSES } from '../data/classes.js?v=381';
-import { SET_DEFINITIONS } from '../data/items.js?v=381';
-import { BALANCE } from '../data/balance.js?v=381';
-import { calcResists, RES_KEYS } from './resist.js?v=381';
-import { equipEnhanceMult } from './enhanceSystem.js?v=381';
+import { calcEndgameBonuses } from './endgameSystems.js?v=382';
+import { getActiveKeystone } from './buildEngine.js?v=382';
+import { getClassMechanicStatBonuses } from './classMechanics.js?v=382';
+import { CLASSES } from '../data/classes.js?v=382';
+import { NOVICE_BASE } from '../data/novice.js?v=382';
+import { isNoviceStage } from './isekai.js?v=382';
+import { SET_DEFINITIONS } from '../data/items.js?v=382';
+import { BALANCE } from '../data/balance.js?v=382';
+import { calcResists, RES_KEYS } from './resist.js?v=382';
+import { equipEnhanceMult } from './enhanceSystem.js?v=382';
 
 export function formatNum(num) {
   const n = Math.floor(num);
@@ -82,7 +84,8 @@ export function calcRebirthCrystals(maxStageReached, tier = 0) {
 }
 
 export function recalcPlayerStats(state) {
-  const cls = CLASSES[state.classId] || CLASSES.warrior;
+  // 穿越重構：無職階段用無職基礎數值（旗標關閉時 isNoviceStage 永遠為 false）
+  const cls = isNoviceStage(state) ? NOVICE_BASE : (CLASSES[state.classId] || CLASSES.warrior);
   const lvlBonus = Math.max(0, state.level - 1);
   const tree = state.skillTree || {};
 
