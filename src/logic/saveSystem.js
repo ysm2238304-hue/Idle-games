@@ -1,19 +1,19 @@
-import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=386';
-import { generateLoot } from './lootGen.js?v=386';
-import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=386';
-import { sanitizeGrowth } from './growth.js?v=386';
-import { sanitizeQuests } from './quests.js?v=386';
-import { sanitizeLogin } from './loginReward.js?v=386';
-import { sanitizeGuide } from './guide.js?v=386';
-import { sanitizeRecords } from './leaderboard.js?v=386';
-import { sanitizeDeath } from './deathLogic.js?v=386';
-import { sanitizeStory } from './story.js?v=386';
-import { sanitizeManual } from './bossPhases.js?v=386';
-import { sanitizeCodex } from './codex.js?v=386';
-import { sanitizeInstanceStats } from './instances.js?v=386';
-import { BALANCE } from '../data/balance.js?v=386';
-import { sysEmit } from '../systems/runtime.js?v=386';
-import { ensureRunes } from './runeSystem.js?v=386';
+import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=387';
+import { generateLoot } from './lootGen.js?v=387';
+import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=387';
+import { sanitizeGrowth } from './growth.js?v=387';
+import { sanitizeQuests } from './quests.js?v=387';
+import { sanitizeLogin } from './loginReward.js?v=387';
+import { sanitizeGuide } from './guide.js?v=387';
+import { sanitizeRecords } from './leaderboard.js?v=387';
+import { sanitizeDeath } from './deathLogic.js?v=387';
+import { sanitizeStory } from './story.js?v=387';
+import { sanitizeManual } from './bossPhases.js?v=387';
+import { sanitizeCodex } from './codex.js?v=387';
+import { sanitizeInstanceStats } from './instances.js?v=387';
+import { BALANCE } from '../data/balance.js?v=387';
+import { sysEmit } from '../systems/runtime.js?v=387';
+import { ensureRunes } from './runeSystem.js?v=387';
 
 const SAVE_KEY = 'desk_diablo_idle_save_v1';
 

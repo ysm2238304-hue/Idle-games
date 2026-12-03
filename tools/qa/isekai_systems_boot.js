@@ -4,7 +4,7 @@ const [,, S, BASE] = process.argv;
 (async () => {
   process.env.QA_FF = process.env.QA_FF || 'isekai';
   let fail = 0; const ok = (v, n) => { console.log(`${v ? 'ok  ' : 'FAIL'} ${n}`); if (!v) fail++; };
-  const ALL = (process.env.SYS || 'blood_pact,gold_magnet,enhance_guard,exp_crystal,thorn_reflect,fate_coin,quest_bonus,crit_core,shield_gen,offline_clock,cooldown_rewind,soul_reaper,hunt_mark,last_stand_core,gambler_chip,kill_chain,chain_lightning,poison_mist,time_slow').split(',');
+  const ALL = (process.env.SYS || 'blood_pact,gold_magnet,enhance_guard,exp_crystal,thorn_reflect,fate_coin,quest_bonus,crit_core,shield_gen,offline_clock,cooldown_rewind,soul_reaper,hunt_mark,last_stand_core,gambler_chip,kill_chain,chain_lightning,poison_mist,time_slow,death_echo,adaptive_all,pet_resonance').split(',');
   for (const sysId of ALL) {
     const seed = { classId: 'mage', nickname: 'Sys' + sysId.slice(0, 5), characterCreated: true, saveVersion: 3, isekai: { awakening: { stage: 'awakened' }, system: { id: sysId, tier: 0, seed: 1 }, gender: 'm' } };
     const { b, p, errs } = await boot({ S, BASE, seed, startBattle: true, waitAfterStart: 5000 });
@@ -86,6 +86,28 @@ const [,, S, BASE] = process.argv;
       if (sysId === 'chain_lightning') ok(r4.hit === Math.min(3, r4.others), `連鎖閃電核：打中 ${r4.hit} 隻（場上其餘 ${r4.others}，上限 3）`);
       if (sysId === 'poison_mist') ok(r4.dmg > 0 && r4.far === 0, `毒霧領域：近身怪受傷 ${r4.dmg}、遠處怪 ${r4.far}`);
       if (sysId === 'time_slow') ok(r4.slowed && r4.pct === 30, `時間減速場：重擊後怪物被減速 ${r4.pct}%`);
+    }
+    if (['death_echo', 'adaptive_all', 'pet_resonance'].includes(sysId)) {
+      const r5 = await p.evaluate((sid) => {
+        const B = window.__IDLE_ARPG_BRIDGE__; const sc = window.__G.scene.getScene('BattleScene'); const stats = B.getStats(); const o = {};
+        const m = (sc.monsters || []).find((x) => x.hp > 0 && x.sprite);
+        if (sid === 'death_echo') {
+          for (let i = 0; i < 5; i++) sc.addDeathEcho({ perStackPct: 6, maxStacks: 3 }); o.stacks = sc._echoStacks;
+          const hp = m.hp = m.maxHp = 1e12; m.armor = 0; sc._echoStacks = 0; sc.damageMonster(m, 1000, false, false); const d0 = hp - m.hp;
+          m.hp = hp; sc._echoStacks = 3; sc._echoPct = 6; sc.damageMonster(m, 1000, false, false); const d3 = hp - m.hp; o.ratio = d3 / Math.max(1, d0); m.hp = 0;
+        } else if (sid === 'adaptive_all') {
+          let rnd = Math.random; Math.random = () => 0; const dm = [];
+          m.atk = 30; sc.handleHeroDefeat = () => {}; const st = { ...stats, dodge: 0, block: 0, blockChance: 0 };
+          for (let i = 0; i < 7; i++) { sc.playerHp = sc.playerMaxHp; sc.mageShieldHp = 0; const b = sc.playerHp; sc.performMonsterAttack(m, st, 1, true); dm.push(b - sc.playerHp); }
+          Math.random = rnd; delete sc.handleHeroDefeat; o.first = dm[0]; o.last = dm[6]; o.ratio = dm[6] / dm[0]; sc.playerHp = sc.playerMaxHp; m.atk = 1;
+        } else {
+          sc._petAutoAtkAt = 0; o.mult = sc._sysPetCdMult;
+        }
+        return o;
+      }, sysId);
+      if (sysId === 'death_echo') ok(r5.stacks === 3 && Math.abs(r5.ratio - 1.18) < 0.03, `死亡回溯印記：連死 5 次疊到 ${r5.stacks} 層；3 層傷害 ×${r5.ratio.toFixed(3)}（期望 ≈1.18）`);
+      if (sysId === 'adaptive_all') ok(r5.ratio > 0.8 && r5.ratio < 0.9, `全能適應：同類傷害第 7 次為第 1 次的 ${(r5.ratio * 100).toFixed(1)}%（期望 ≈85%）`);
+      if (sysId === 'pet_resonance') { await p.waitForTimeout(1500); const v = await p.evaluate(() => window.__G.scene.getScene('BattleScene')._sysPetCdMult); ok(v === 0.85, `寵物共鳴：場景冷卻倍率 ${v}`); }
     }
     await p.waitForTimeout(25000);
     const r = await p.evaluate(() => { const s = window.__IDLE_ARPG_BRIDGE__.getState(); return { kills: s.kills || 0, gold: s.gold }; });
