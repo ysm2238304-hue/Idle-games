@@ -4,7 +4,7 @@
 // 用法：node tools/qa/dir12.mjs <專案根> <版號>
 import fs from 'node:fs';
 const ROOT = process.argv[2] || process.cwd();
-const ver = '?v=' + (process.argv[3] || '392');
+const ver = '?v=' + (process.argv[3] || '393');
 const M = await import(`${ROOT}/src/combat/HeroDir12.js${ver}`);
 let fail = 0;
 const ok = (name, cond, extra = '') => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}${extra ? ' — ' + extra : ''}`); if (!cond) fail++; };
@@ -68,6 +68,27 @@ ok('待機動畫命名', M.dir12AnimKey('mage', 60, 'idle') === 'm12_a60_idle');
 const st = {}; M.setDir12Facing(st, -1, 1);
 ok('setDir12Facing：朝左下 → 60°、翻轉', st.dir12Angle === 60 && st.dir12Flip === true);
 ok('舊 4 向換算：down→0°、up→180°、右→90°不翻、左（翻轉）→90°翻', M.dir12FromLegacy('down', false).angle === 0 && M.dir12FromLegacy('up', false).angle === 180 && M.dir12FromLegacy('right', false).flip === false && M.dir12FromLegacy('right', true).flip === true);
+
+// V393：男女主角（無職旅人）專屬 12 向圖集（走路 8＋待機 4＋普攻 4，7 個角度，與法師同格式）
+for (const [nid, pre] of [['novice_m', 'xm'], ['novice_f', 'xf']]) {
+  const A = JSON.parse(fs.readFileSync(`${ROOT}/assets/heroes/atlas_${nid}_dir12.json`, 'utf8'));
+  let allN = true, badN = '';
+  for (const a of M.DIR12_ANGLES) for (const [act, n] of [['walk', 8], ['idle', 4], ['atk1', 4]]) for (let i = 0; i < n; i++) {
+    const f = A.frames[`${pre}12_a${a}_${act}_${i}`];
+    if (!f || f.frame.w !== 224 || f.frame.h !== 224 || f.frame.x + 224 > A.meta.size.w || f.frame.y + 224 > A.meta.size.h) { allN = false; badN = `${pre}12_a${a}_${act}_${i}`; }
+  }
+  ok(`${nid}：7 視角完整、每格 224×224 且在圖內`, allN, badN);
+  ok(`${nid}：圖集高度 ≤ 4096、已列入就緒、動畫命名`, A.meta.size.h <= 4096 && M.dir12Ready(nid) && M.dir12AnimKey(nid, 30, 'atk1') === `${pre}12_a30_atk1`);
+}
+// dir12Cid：旗標關閉＝一律原職業；旗標開啟＋無職旅人＋有性別＝專屬圖；已覺醒＝原職業
+const ffm = await import(`${ROOT}/src/config/featureFlags.js${ver}`);
+const novice = (g) => ({ classId: 'warrior', isekai: { gender: g, awakening: { stage: 'novice' } } });
+globalThis.location = { search: '' }; ffm.resetFeatureFlagCache();
+ok('dir12Cid 旗標關閉：無職旅人也回傳原職業', M.dir12Cid(novice('f'), 'warrior') === 'warrior');
+globalThis.location = { search: '?ff=isekai' }; ffm.resetFeatureFlagCache();
+ok('dir12Cid 旗標開啟：男→novice_m、女→novice_f', M.dir12Cid(novice('m'), 'warrior') === 'novice_m' && M.dir12Cid(novice('f'), 'warrior') === 'novice_f');
+ok('dir12Cid 還沒選性別→原職業；已覺醒→原職業', M.dir12Cid(novice(null), 'warrior') === 'warrior' && M.dir12Cid({ classId: 'mage', isekai: { gender: 'f', awakening: { stage: 'awakened' } } }, 'mage') === 'mage');
+ok('dir12Cid 舊存檔（沒有 isekai 欄位）→原職業', M.dir12Cid({ classId: 'ranger' }, 'ranger') === 'ranger' && M.dir12Cid(null, 'warrior') === 'warrior');
 
 console.log(fail ? `\n${fail} 項失敗` : '\n全部通過');
 process.exit(fail ? 1 : 0);

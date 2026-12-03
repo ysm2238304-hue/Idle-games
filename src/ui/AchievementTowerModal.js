@@ -1,7 +1,7 @@
 // 成就里程碑稱號 ＋ 無盡深淵爬塔限時副本介面模組 (v97)
-import { ACHIEVEMENTS } from '../data/achievements.js?v=392';
-import { renderGrowthTab, renderQuestsTab, renderCodexTab, renderCosmeticTab, renderInstanceTab } from './GrowthTabs.js?v=392';
-import { renderRankTab } from './RankTab.js?v=392';
+import { ACHIEVEMENTS } from '../data/achievements.js?v=393';
+import { renderGrowthTab, renderQuestsTab, renderCodexTab, renderCosmeticTab, renderInstanceTab } from './GrowthTabs.js?v=393';
+import { renderRankTab } from './RankTab.js?v=393';
 
 export class AchievementTowerModal {
   constructor({ getState, getDps, onClaimAchievement, onClaimAllAchievements, onClaimQuest, onClaimQuestBonus, onClaimLogin, onEquipCosmetic, onStartInstance, onEquipTitle, onStartTower } = {}) {

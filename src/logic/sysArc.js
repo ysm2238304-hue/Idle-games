@@ -2,8 +2,9 @@
 // 每個開局系統有 8 幕，完成一幕升 1 階（劇情 tier 2～9）。每幕要先達到「等級＋章節」雙門檻才開始計數，
 // 目標達成後 ready＝true，由玩家按下提示才播放該幕並升階（所以離線或戰鬥中達成的幕會自動排隊，不會被打斷）。
 // 引擎階級（system.tier，0～9）＝round(完成幕數 × 9 / 8)，所以滿 8 幕剛好是 9，數值曲線與既有系統上限不變。
-import { isFeatureOn } from '../config/featureFlags.js?v=392';
-import { ACT_GATES, ACT_GOALS } from '../data/story/isekai/actGoals.js?v=392';
+import { isFeatureOn } from '../config/featureFlags.js?v=393';
+import { ACT_GATES, ACT_GOALS } from '../data/story/isekai/actGoals.js?v=393';
+import { bountyNote, bountyStreak, bountyCheckState } from './systemBounty.js?v=393';
 
 export const ACT_COUNT = 8;
 export const engineTierOf = (acts) => Math.max(0, Math.min(9, Math.round(Math.max(0, acts) * 9 / 8)));
@@ -22,7 +23,7 @@ export const COUNTERS = {
   enhance: '裝備強化', enhance_high: '高階強化（+10 以上）',
   steal: '竊取', steal_elite: '竊取精英', steal_boss: '竊取首領', steal_big: '竊取精英／首領',
   minion_summon: '召喚暗影隨從', turret_deploy: '部署砲台',
-  wave: '清除一波', wave_2t: '雙砲台在場清波', wave_fast: '60 秒內連續清波', streak_wave: '連續無死亡清波',
+  wave: '清除一波', wave_2t: '雙砲台在場清波', wave_2m: '雙隨從在場清波', kill_elite_echo: '殘響增傷下擊殺精英／首領', wave_fast: '60 秒內連續清波', streak_wave: '連續無死亡清波',
   echo: '戰死回溯', offline_claim: '領取離線收益', idle_min: '掛機戰鬥（分鐘）', mirror: '鏡像複製', shield: '瀕死護盾',
   item: '任務道具',
   st_enh: '裝備最高強化等級', st_high2: '+10 以上裝備件數', st_equip_high: '身上 +10 以上裝備件數',
@@ -75,7 +76,12 @@ function evaluate(state) {
 }
 
 // 收到一個事件。ctx.chapter＝事件發生的章節。回傳 true＝有進度變化。
+// V393 S4：同一個事件同時餵給「委託」（不受幕解鎖影響）與「升階目標」
 export function note(state, key, n = 1, ctx = {}) {
+  const b = bountyNote(state, key, n);
+  return arcNote(state, key, n, ctx) || b;
+}
+function arcNote(state, key, n = 1, ctx = {}) {
   if (!active(state)) return false;
   const goal = goalOf(state);
   if (!goal) return false;
@@ -98,13 +104,12 @@ let _lastWaveAt = 0;
 export function resetRuntime() { _critTimes = []; _streak = 0; _lastWaveAt = 0; }
 
 export function noteCrit(state, ctx = {}, nowMs = Date.now()) {
-  if (!active(state)) return false;
-  note(state, 'crit', 1, ctx);
-  if (ctx.elite || ctx.boss) note(state, 'crit_elite', 1, ctx);
-  if (ctx.boss) note(state, 'crit_boss', 1, ctx);
+  let changed = note(state, 'crit', 1, ctx);
+  if (ctx.elite || ctx.boss) changed = note(state, 'crit_elite', 1, ctx) || changed;
+  if (ctx.boss) changed = note(state, 'crit_boss', 1, ctx) || changed;
+  if (!active(state)) return changed;
   _critTimes.push(nowMs);
   while (_critTimes.length && nowMs - _critTimes[0] > 30000) _critTimes.shift();
-  let changed = false;
   goalOf(state)?.forEach((alts, gi) => alts.forEach((t, ti) => {
     if (!t || t.key !== 'crit_win') return;
     if (t.ch != null && ctx.chapter !== t.ch) return;
@@ -122,10 +127,13 @@ export function noteWave(state, ctx = {}) {
   _streak += 1;
   const fast = _lastWaveAt && nowMs - _lastWaveAt <= 60000;
   _lastWaveAt = nowMs;
-  if (!active(state)) return false;
   let ch = note(state, 'wave', 1, ctx);
-  if (ctx.twoTurrets) ch = note(state, 'wave_2t', 1, ctx) || ch;
+  // V393：實戰傳進來的是在場數量（turrets／minions）；舊的測試傳旗標（twoTurrets），兩種都吃（S3 起 wave_2t 在實戰中一直沒被數到）
+  if (ctx.twoTurrets || (ctx.turrets || 0) >= 2) ch = note(state, 'wave_2t', 1, ctx) || ch;
+  if (ctx.twoMinions || (ctx.minions || 0) >= 2) ch = note(state, 'wave_2m', 1, ctx) || ch;
   if (fast) ch = note(state, 'wave_fast', 1, ctx) || ch;
+  ch = bountyStreak(state, _streak) || ch;
+  if (!active(state)) return ch;
   goalOf(state)?.forEach((alts, gi) => alts.forEach((t, ti) => {
     if (!t || t.key !== 'streak_wave') return;
     if (t.ch != null && ctx.chapter !== t.ch) return;
@@ -139,7 +147,7 @@ export function noteWave(state, ctx = {}) {
 // 擊殺：依情境同時發出多個 key，並判斷任務道具掉落。
 // ctx { chapter, elite, boss, crit, lowHp, minion, turret, skill, minions, turrets }
 export function noteKill(state, ctx = {}, rng = Math.random) {
-  if (!active(state)) return false;
+  if (!on(state)) return false;
   const c = { chapter: ctx.chapter };
   let ch = note(state, 'kill', 1, c);
   const e = (k) => { ch = note(state, k, 1, c) || ch; };
@@ -153,6 +161,7 @@ export function noteKill(state, ctx = {}, rng = Math.random) {
   if (ctx.turret) e('kill_turret');
   if (big && (ctx.minions || 0) >= 2) e('kill_elite_2m');
   if (ctx.boss && (ctx.turrets || 0) >= 2) e('kill_boss_2t');
+  if (big && ctx.echo) e('kill_elite_echo');
   ch = rollItem(state, ctx, rng) || ch;
   return ch;
 }
@@ -176,7 +185,8 @@ export function takeLastItem(state) { const n = state.isekai.arc._lastItem; dele
 
 // 讀裝備現況的目標（st_*）。可定期呼叫；也在強化後呼叫
 export function checkState(state) {
-  if (!active(state)) return false;
+  const bc = bountyCheckState(state);
+  if (!active(state)) return bc;
   const gear = [...Object.values(state.equipment || {}), ...(state.inventory || [])].filter((i) => i && i.slot);
   const worn = Object.values(state.equipment || {}).filter(Boolean);
   const lv = (i) => i.upgradeLevel || 0;
@@ -188,7 +198,7 @@ export function checkState(state) {
     if (v > (state.isekai.arc.prog[id] || 0)) { state.isekai.arc.prog[id] = v; changed = true; }
   }));
   if (changed) evaluate(state);
-  return changed;
+  return changed || bc;
 }
 
 // 給畫面用：目前這幕的狀態

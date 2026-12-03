@@ -1,32 +1,32 @@
-import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=392';
-import { playDir12Walk, playDir12Idle } from '../combat/HeroDir12.js?v=392';
-import { CameraZoomHelper } from './CameraZoomHelper.js?v=392';
-import { TOWN_CH1 } from '../data/towns/ch1.js?v=392';
-import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=392';
-import { npcGaitStep } from '../town/npcGait.js?v=392';
-import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=392';
-import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=392';
-import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=392';
-import { TOWN_CH2 } from '../data/towns/ch2.js?v=392';
-import { TOWN_CH3 } from '../data/towns/ch3.js?v=392';
-import { TOWN_CH4 } from '../data/towns/ch4.js?v=392';
-import { TOWN_CH5 } from '../data/towns/ch5.js?v=392';
-import { TOWN_CH6 } from '../data/towns/ch6.js?v=392';
-import { TOWN_CH7 } from '../data/towns/ch7.js?v=392';
-import { TOWN_CH8 } from '../data/towns/ch8.js?v=392';
-import { TOWN_CH9 } from '../data/towns/ch9.js?v=392';
-import { TOWN_CH10 } from '../data/towns/ch10.js?v=392';
-import { TOWN_PLAZA } from '../data/towns/plaza.js?v=392';
-import { TileGround } from '../town/TileGround.js?v=392';
-import { SelfMarker } from '../town/SelfMarker.js?v=392';
-import { GuideBeacon } from '../town/GuideBeacon.js?v=392';
-import { formatNum } from '../logic/statCalc.js?v=392';
-import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=392';
-import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=392';
-import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=392';
-import { buildCollision, validateLayout } from '../logic/townLayout.js?v=392';
-import { TownDebug } from '../town/TownDebug.js?v=392';
-import { PET_CATALOG, getPetDef, getPetRarityMeta } from '../data/pets.js?v=392';
+import { getHeroAtlasInfo, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=393';
+import { playDir12Walk, playDir12Idle, dir12Cid } from '../combat/HeroDir12.js?v=393';
+import { CameraZoomHelper } from './CameraZoomHelper.js?v=393';
+import { TOWN_CH1 } from '../data/towns/ch1.js?v=393';
+import { LivingNpcEngine } from '../town/LivingNpcEngine.js?v=393';
+import { npcGaitStep } from '../town/npcGait.js?v=393';
+import { registerDirAnims, applyNpcAnim, dirAtlasKey } from '../town/npcDirAnim.js?v=393';
+import { NPC_DIR_ATLAS_CHAPTERS, NPC_DIR_ATLAS_VERSION } from '../town/npcDirConfig.js?v=393';
+import { TownMultiplayerSync } from '../net/TownMultiplayerSync.js?v=393';
+import { TOWN_CH2 } from '../data/towns/ch2.js?v=393';
+import { TOWN_CH3 } from '../data/towns/ch3.js?v=393';
+import { TOWN_CH4 } from '../data/towns/ch4.js?v=393';
+import { TOWN_CH5 } from '../data/towns/ch5.js?v=393';
+import { TOWN_CH6 } from '../data/towns/ch6.js?v=393';
+import { TOWN_CH7 } from '../data/towns/ch7.js?v=393';
+import { TOWN_CH8 } from '../data/towns/ch8.js?v=393';
+import { TOWN_CH9 } from '../data/towns/ch9.js?v=393';
+import { TOWN_CH10 } from '../data/towns/ch10.js?v=393';
+import { TOWN_PLAZA } from '../data/towns/plaza.js?v=393';
+import { TileGround } from '../town/TileGround.js?v=393';
+import { SelfMarker } from '../town/SelfMarker.js?v=393';
+import { GuideBeacon } from '../town/GuideBeacon.js?v=393';
+import { formatNum } from '../logic/statCalc.js?v=393';
+import { buildNavGrid, findPath, nearestReachable, nearestWalkable, segmentClear } from '../logic/townNav.js?v=393';
+import { TOWN_LAYOUTS } from '../data/towns/layoutIndex.js?v=393';
+import { adaptTownData, buildLayoutWorld } from '../town/layoutMode.js?v=393';
+import { buildCollision, validateLayout } from '../logic/townLayout.js?v=393';
+import { TownDebug } from '../town/TownDebug.js?v=393';
+import { PET_CATALOG, getPetDef, getPetRarityMeta } from '../data/pets.js?v=393';
 
 const TOWN_REGISTRY = {
   0: TOWN_CH1,
@@ -1082,7 +1082,7 @@ export class TownScene extends Phaser.Scene {
     if (this.heroIsMoving) {
       // V377：有 12 向走路新圖的職業（目前法師）走新圖：依移動向量選 30° 一格的方向，圖本身有上下起伏，不再另外壓扁彈跳
       this._heroDir12 = this._heroDir12 || {};
-      if (playDir12Walk(this, this.hero, cid, vx, vy, this._heroDir12, spd)) {
+      if (playDir12Walk(this, this.hero, dir12Cid(this.getState?.() || this.callbacks?.getState?.(), cid), vx, vy, this._heroDir12, spd)) {
         this.hero.setScale(0.56, 0.56);
         if (time >= (this.heroStepDustAt || 0)) {
           this.heroStepDustAt = time + 260;
@@ -1109,7 +1109,7 @@ export class TownScene extends Phaser.Scene {
     } else {
       // V378：站著不動用 12 向待機（接續最後的走路方向）
       this._heroDir12 = this._heroDir12 || {};
-      if (playDir12Idle(this, this.hero, cid, this._heroDir12, this.heroDir, this.heroFlipX)) {
+      if (playDir12Idle(this, this.hero, dir12Cid(this.getState?.() || this.callbacks?.getState?.(), cid), this._heroDir12, this.heroDir, this.heroFlipX)) {
         this.hero.setScale(0.56, 0.56);
         return;
       }

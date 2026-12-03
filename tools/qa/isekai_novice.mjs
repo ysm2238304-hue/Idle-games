@@ -1,6 +1,6 @@
 // V381 M0b：無職階段數值覆蓋（旗標關閉時與 V380 相同）。用法：node tools/qa/isekai_novice.mjs <專案根> <版本號>
 import { pathToFileURL } from 'node:url';
-const [root, ver = '392'] = process.argv.slice(2);
+const [root, ver = '393'] = process.argv.slice(2);
 const u = (p) => pathToFileURL(`${root}/${p}`).href + `?v=${ver}`;
 let query = '';
 globalThis.location = { get search() { return query; } };

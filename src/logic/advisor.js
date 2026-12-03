@@ -5,13 +5,13 @@
 //           { type: 'facility', fn, label } 主城設施（自動巡路）
 //           { type: 'key', key } 按鍵提示（G）
 // ctx = { st, scene: 'town'|'battle', now }
-import { loginStatus } from './loginReward.js?v=392';
-import { claimableQuestCount, ensureQuests } from './quests.js?v=392';
-import { ACHIEVEMENTS, getClaimableAchievementCount } from '../data/achievements.js?v=392';
-import { calcItemPower } from './lootGen.js?v=392';
-import { getUpgradeCost, calcRebirthCrystals } from './statCalc.js?v=392';
-import { currentWeekly, canStartWeekly, canStartChallenge } from './instances.js?v=392';
-import { WEEKLY, CHALLENGES } from '../data/instances.js?v=392';
+import { loginStatus } from './loginReward.js?v=393';
+import { claimableQuestCount, ensureQuests } from './quests.js?v=393';
+import { ACHIEVEMENTS, getClaimableAchievementCount } from '../data/achievements.js?v=393';
+import { calcItemPower } from './lootGen.js?v=393';
+import { getUpgradeCost, calcRebirthCrystals } from './statCalc.js?v=393';
+import { currentWeekly, canStartWeekly, canStartChallenge } from './instances.js?v=393';
+import { WEEKLY, CHALLENGES } from '../data/instances.js?v=393';
 
 const UP_LABEL = { atk: '攻擊', hp: '生命', crit: '暴擊', speed: '攻速' };
 

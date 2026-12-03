@@ -1,7 +1,7 @@
 // V392 S3：系統升階引擎。用法：node tools/qa/isekai_arc.mjs <專案根> <版本號>
 import { pathToFileURL } from 'node:url';
 import fs from 'node:fs';
-const [root, ver = '392'] = process.argv.slice(2);
+const [root, ver = '393'] = process.argv.slice(2);
 globalThis.location = { search: '?ff=isekai' };
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 const imp = (f) => import(pathToFileURL(`${root}/src/${f}`).href + `?v=${ver}`);
@@ -47,7 +47,8 @@ for (let i = 0; i < 19; i++) arc.noteCrit(s, { chapter: 1 });
 ok(!s.isekai.arc.ready && arc.arcView(s).groups[0].cur === 19, '19 次暴擊：還沒達成（19/20）');
 arc.noteCrit(s, { chapter: 1 });
 ok(s.isekai.arc.ready === true, '第 20 次暴擊：達成，等待玩家領取');
-ok(arc.note(s, 'crit', 5, { chapter: 1 }) === false, '待領取時不再計數');
+arc.note(s, 'crit', 5, { chapter: 1 });   // V393：note 的回傳值也含委託進度，所以改檢查升階進度本身不變
+ok(s.isekai.arc.prog.g0t0 === 20, '待領取時不再計數');
 const r = arc.claimAct(s);
 ok(r && r.act === 1 && r.storyTier === 2 && r.engineTier === 1 && s.isekai.system.tier === 1 && s.dust === 30 && s.gold === 80, `領取：升到 tier 2（引擎階級 1）、粉塵 30、金幣 80`);
 ok(arc.claimAct(s) === null, '不能重複領取');

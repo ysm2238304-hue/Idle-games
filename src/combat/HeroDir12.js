@@ -1,15 +1,30 @@
 // V377：人物 12 向走路（每 30° 一個方向）；V378：加入 12 向待機；V379：加入 12 向普攻 1（atk1）。
+import { isNoviceStage } from '../logic/isekai.js?v=393';
+
 // 角度定義：0° ＝ 往畫面下方走（正面朝鏡頭）、90° ＝ 往右走（側面）、180° ＝ 往上走（背面）；
 // 往左的方向用同一組圖左右翻轉（flipX）。目前只有法師有新圖，其他職業自動沿用舊的 4 向走路，不會 404。
 
 /** 已有 12 向新圖的職業（圖集：assets/heroes/atlas_<cid>_dir12.png，含走路與待機） */
-export const HERO_DIR12_READY = { mage: true };
+export const HERO_DIR12_READY = { mage: true, novice_m: true, novice_f: true };
+
+/**
+ * 美術用的 cid：穿越模式、還沒覺醒（無職旅人）且已選性別時，用男／女主角的專屬 12 向圖（novice_m／novice_f）；
+ * 其餘一律回傳原本的職業 id（旗標關閉時行為與以前完全相同）。
+ */
+export function dir12Cid(state, cid) {
+  if (isNoviceStage(state)) {
+    const g = state.isekai.gender;
+    if (g === 'm') return 'novice_m';
+    if (g === 'f') return 'novice_f';
+  }
+  return cid;
+}
 
 export const DIR12_ANGLES = [0, 30, 60, 90, 120, 150, 180];
-const PREFIX = { warrior: 'wf', ranger: 'rf', mage: 'mf', paladin: 'pf', necro: 'nf', assassin: 'af' };
-const ANIM_SHORT = { warrior: 'w', ranger: 'r', mage: 'm', paladin: 'p', necro: 'n', assassin: 'a' };
-const WALK_FPS = { mage: 11 };
-const ATK_FPS = { mage: 15 };   // 與舊 4 向普攻同速（BattleScene 的 def.atkFps）
+const PREFIX = { warrior: 'wf', ranger: 'rf', mage: 'mf', novice_m: 'xm', novice_f: 'xf', paladin: 'pf', necro: 'nf', assassin: 'af' };
+const ANIM_SHORT = { warrior: 'w', ranger: 'r', mage: 'm', novice_m: 'xm', novice_f: 'xf', paladin: 'p', necro: 'n', assassin: 'a' };
+const WALK_FPS = { mage: 11, novice_m: 11, novice_f: 11 };
+const ATK_FPS = { mage: 15, novice_m: 15, novice_f: 15 };   // 與舊 4 向普攻同速（BattleScene 的 def.atkFps）
 
 /**
  * 走路動畫「播放速度 1 倍」時，腳剛好不滑的移動速度（世界座標 px/秒）。
@@ -24,8 +39,8 @@ export function dir12Ready(cid) { return !!HERO_DIR12_READY[cid]; }
 export function dir12AtlasInfo(cid) {
   return {
     key: `atlas_${cid}_dir12`,
-    png: `./assets/heroes/atlas_${cid}_dir12.png?v=392`,
-    json: `./assets/heroes/atlas_${cid}_dir12.json?v=392`,
+    png: `./assets/heroes/atlas_${cid}_dir12.png?v=393`,
+    json: `./assets/heroes/atlas_${cid}_dir12.json?v=393`,
   };
 }
 
