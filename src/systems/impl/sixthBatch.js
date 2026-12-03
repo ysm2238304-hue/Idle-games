@@ -1,6 +1,6 @@
 // V388 M1b 第六批：掉落類三個系統（材料翻倍器、幸運骰、氣運偷竊之手）。
 // 範圍定義（使用者交給我決定）：「材料」＝符文掉落；每小時有上限；完全不動神話機率與裝備掉落率。
-import { registerImpl } from '../CheatSystemRegistry.js?v=389';
+import { registerImpl } from '../CheatSystemRegistry.js?v=390';
 
 const lerp = (a, b, tier) => a + (b - a) * (Math.max(0, Math.min(9, tier)) / 9);
 
@@ -42,4 +42,12 @@ registerImpl('auto_turret', { hooks: {
 export const UNDEAD_FURNACE = { chance: 0.30, cap: 2, lifeMs: 15000, intervalMs: 1500, range: 360, atkPct: 10 };
 registerImpl('undead_furnace', { hooks: {
   onKill: () => (Math.random() < UNDEAD_FURNACE.chance ? { minion: { ...UNDEAD_FURNACE } } : null),
+} });
+
+// ===== V390 第八批：鏡像雙重詠 =====
+// 鏡像雙重詠（onSkillCast）：施放技能後，把該次技能在 0.95 秒內實際打出的傷害，按目標各複製 45% 再打一次（只複製傷害，
+// 不複製回魔、冷卻縮減、召喚、增益等副作用，也不吃第二次護甲減傷）；ICD 6 秒，鏡像本身不會再觸發鏡像。
+export const MIRROR_CAST = { pct: 45, windowMs: 950, icdMs: 6000 };
+registerImpl('mirror_cast', { hooks: {
+  onSkillCast: (ctx, api) => (api.icd('mirror', MIRROR_CAST.icdMs) ? { mirror: { pct: MIRROR_CAST.pct, windowMs: MIRROR_CAST.windowMs } } : null),
 } });

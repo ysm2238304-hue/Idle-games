@@ -4,7 +4,7 @@ const [,, S, BASE] = process.argv;
 (async () => {
   process.env.QA_FF = process.env.QA_FF || 'isekai';
   let fail = 0; const ok = (v, n) => { console.log(`${v ? 'ok  ' : 'FAIL'} ${n}`); if (!v) fail++; };
-  const ALL = (process.env.SYS || 'blood_pact,gold_magnet,enhance_guard,exp_crystal,thorn_reflect,fate_coin,quest_bonus,crit_core,shield_gen,offline_clock,cooldown_rewind,soul_reaper,hunt_mark,last_stand_core,gambler_chip,kill_chain,chain_lightning,poison_mist,time_slow,death_echo,adaptive_all,pet_resonance,material_doubler,lucky_dice,luck_thief,auto_turret,undead_furnace').split(',');
+  const ALL = (process.env.SYS || 'blood_pact,gold_magnet,enhance_guard,exp_crystal,thorn_reflect,fate_coin,quest_bonus,crit_core,shield_gen,offline_clock,cooldown_rewind,soul_reaper,hunt_mark,last_stand_core,gambler_chip,kill_chain,chain_lightning,poison_mist,time_slow,death_echo,adaptive_all,pet_resonance,material_doubler,lucky_dice,luck_thief,auto_turret,undead_furnace,mirror_cast').split(',');
   for (const sysId of ALL) {
     const seed = { classId: 'mage', nickname: 'Sys' + sysId.slice(0, 5), characterCreated: true, saveVersion: 3, isekai: { awakening: { stage: 'awakened' }, system: { id: sysId, tier: 0, seed: 1 }, gender: 'm' } };
     const { b, p, errs } = await boot({ S, BASE, seed, startBattle: true, waitAfterStart: 5000 });
@@ -109,7 +109,7 @@ const [,, S, BASE] = process.argv;
       if (sysId === 'adaptive_all') ok(r5.ratio > 0.8 && r5.ratio < 0.9, `全能適應：同類傷害第 7 次為第 1 次的 ${(r5.ratio * 100).toFixed(1)}%（期望 ≈85%）`);
       if (sysId === 'pet_resonance') { await p.waitForTimeout(1500); const v = await p.evaluate(() => window.__G.scene.getScene('BattleScene')._sysPetCdMult); ok(v === 0.85, `寵物共鳴：場景冷卻倍率 ${v}`); }
     }
-    if (sysId === 'luck_thief,auto_turret,undead_furnace') {
+    if (sysId === 'luck_thief,auto_turret,undead_furnace,mirror_cast') {
       const r6 = await p.evaluate(() => {
         const B = window.__IDLE_ARPG_BRIDGE__; const sc = window.__G.scene.getScene('BattleScene'); const st = B.getState();
         const m = (sc.monsters || []).find((x) => x.hp > 0 && x.sprite); const d0 = st.dust || 0, p0 = sc.potionCharges || 0;
@@ -119,6 +119,32 @@ const [,, S, BASE] = process.argv;
         return { steals, dust, pot, once: m && (sc.applySysSteal(m), m._stolen) };
       });
       ok(r6.dust > 10 && r6.pot > 5 && r6.dust + r6.pot === r6.steals && r6.once, `氣運偷竊之手：60 次偷竊 粉塵 ${r6.dust} 次／藥水充能 ${r6.pot} 次，且標記該怪已被偷`);
+    }
+    if (sysId === 'mirror_cast') {
+      const r7 = await p.evaluate(() => {
+        const sc = window.__G.scene.getScene('BattleScene'); const ms = (sc.monsters || []).filter((x) => x.hp > 0 && x.sprite).slice(0, 3);
+        ms.forEach((m) => { m.maxHp = m.hp = 1e12; m.armor = 0; }); const now = sc.time.now;
+        sc._activeDamageSource = '測試技能'; sc._activeDamageSourceUntil = now + 1000; sc._mirrorRec = { until: now + 900, name: '測試技能', hits: new Map() };
+        const before = ms.map((m) => m.hp); ms.forEach((m) => sc.damageMonster(m, 1000, false, false));
+        const dealt = ms.map((m, i) => before[i] - m.hp); const mid = ms.map((m) => m.hp);
+        const total = sc.flushMirror(45); const mir = ms.map((m, i) => mid[i] - m.hp);
+        // 鏡像本身不應再被記錄或再鏡像；普通攻擊（名稱不同）不被記錄
+        sc._mirrorRec = { until: now + 900, name: '測試技能', hits: new Map() }; sc._activeDamageSource = '別的來源'; sc.damageMonster(ms[0], 1000, false, false); const rec2 = sc._mirrorRec.hits.size; sc._mirrorRec = null;
+        sc.shouldAutoCastSkill = () => false;   // 之後的真實施放測試要等 ICD 結束，先停掉自動施放
+        return { n: ms.length, dealt, mir, total, rec2 };
+      });
+      await p.waitForTimeout(6500);
+      const r7b = await p.evaluate(() => {
+        const sc = window.__G.scene.getScene('BattleScene'); const st = window.__IDLE_ARPG_BRIDGE__.getState();
+        st.skillTree = { ...(st.skillTree || {}), m_fire_bolt: 5 }; st.equippedSkillsByClass = { ...(st.equippedSkillsByClass || {}), mage: ['m_fire_bolt', null, null] };
+        sc.playerMp = sc.playerMaxMp; sc.slotCdTimers[0] = 1e9; sc._mirrorRec = null;
+        let cast = false, recSet = false; try { cast = sc.castSkillSlot(0, true); recSet = !!sc._mirrorRec; } catch (e) { cast = 'ERR ' + e.message; }
+        return { cast, recSet };
+      });
+      Object.assign(r7, r7b);
+      const okRatio = r7.n > 0 && r7.dealt.every((d, i) => d > 0 && Math.abs(r7.mir[i] / d - 0.45) < 0.02);
+      ok(okRatio && r7.rec2 === 0, `鏡像雙重詠：${r7.n} 個目標，鏡像傷害＝實際傷害 ×${(r7.mir[0] / r7.dealt[0]).toFixed(3)}（期望 0.45）；不同來源不被記錄；真實施放 ${r7.cast === true ? '成功' : r7.cast}、建立鏡像記錄 ${r7.recSet}`);
+      ok(r7.cast === true && r7.recSet, '鏡像雙重詠：真實施放技能後會建立鏡像記錄');
     }
     await p.waitForTimeout(25000);
     const r = await p.evaluate(() => { const s = window.__IDLE_ARPG_BRIDGE__.getState(); return { kills: s.kills || 0, gold: s.gold }; });

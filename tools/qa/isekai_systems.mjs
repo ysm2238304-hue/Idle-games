@@ -1,7 +1,7 @@
 // V382 M1 地基：30 個系統資料檢查與抽取規則。用法：node tools/qa/isekai_systems.mjs <專案根>
 import { pathToFileURL } from 'node:url';
 const root = process.argv[2];
-const u = (p) => pathToFileURL(`${root}/${p}`).href + '?v=389';
+const u = (p) => pathToFileURL(`${root}/${p}`).href + '?v=390';
 const { SYSTEMS, HOOKS } = await import(u('src/data/systems/index.js'));
 const reg = await import(u('src/systems/CheatSystemRegistry.js'));
 const dr = await import(u('src/logic/systemDraw.js'));
