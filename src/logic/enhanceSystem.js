@@ -1,5 +1,5 @@
-import { BALANCE } from '../data/balance.js?v=384';
-import { sysEmit } from '../systems/runtime.js?v=384';
+import { BALANCE } from '../data/balance.js?v=385';
+import { sysEmit } from '../systems/runtime.js?v=385';
 
 // 裝備與寵物統一強化系統 (v86)；v329 起係數集中在 data/balance.js；V333 加入 +11～+20「突破」與鐵匠費用函式
 // 成功率：+1~+5 (100%)、+6 (40%)、+7 (30%)、+8 (20%)、+9 (10%)、+10 (1%)；突破 +11～+20 見 balance.enhance.rates
@@ -90,6 +90,18 @@ export function rollEnhance(entity, useProtectStone, gameState) {
     demoted = entity.upgradeLevel < lv;
   }
   return { ok: false, prevLv: lv, newLv: entity.upgradeLevel || 0, rate, protectedUsed, demoted, breakthrough };
+}
+
+/** 穿越重構：裝備強化失敗後的退款（賭徒籌碼）。旗標關閉或沒有系統時回傳 null、不動任何資源。 */
+export function applyEnhanceRefund(gameState, res, cost) {
+  if (!gameState || !res || res.ok || res.maxed) return null;
+  const r = sysEmit(gameState, 'onEnhance', { phase: 'refund' });
+  if (!r || !r.refund) return null;
+  const dust = Math.round((cost.dust || 0) * r.refund.dustPct / 100);
+  const gold = Math.round((cost.gold || 0) * r.refund.goldPct / 100);
+  gameState.dust = (gameState.dust || 0) + dust;
+  gameState.gold = (gameState.gold || 0) + gold;
+  return { dust, gold };
 }
 
 // ---- 鐵匠：詞綴重擲與重鑄費用（V333）----

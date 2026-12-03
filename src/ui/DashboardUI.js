@@ -1,35 +1,35 @@
-import { renderTownFacilityModal } from './NpcModalRenderer.js?v=384';
-import { TEMPERING_MANUALS } from '../data/items.js?v=384';
-import { temperItem } from '../logic/lootGen.js?v=384';
-import { SKILL_BUILD_SPECS, KEYSTONE_PASSIVES, getActiveKeystone } from '../logic/buildEngine.js?v=384';
-import { UniversalTooltip } from './UniversalTooltip.js?v=384';
-import { TOWN_SPLASHES } from '../data/towns/splashes.js?v=384';
-import { CLASSES } from '../data/classes.js?v=384';
-import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=384';
-import { RANGER_SKILLS } from '../data/rangerSkills.js?v=384';
-import { MAGE_SKILLS } from '../data/mageSkills.js?v=384';
-import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=384';
-import { NECRO_SKILLS } from '../data/necroSkills.js?v=384';
-import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=384';
-import { EQUIP_SLOTS, CLASS_REQ_LABELS, RARITIES, BASE_ITEMS, SET_DEFINITIONS, AFFIX_POOL } from '../data/items.js?v=384';
-import { ensureDropFilter, RULE_SLOTS } from '../logic/lootRules.js?v=384';
-import { identityText, sanitizeEquipped } from '../logic/cosmetics.js?v=384';
-import { COSMETIC_BY_ID } from '../data/cosmetics.js?v=384';
-import { PET_CATALOG, PET_SCHOOLS, getPetDef, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=384';
-import { getClaimableAchievementCount } from '../data/achievements.js?v=384';
-import { SECOND_MECHANIC, describeSecond } from '../data/secondMechanic.js?v=384';
-import { getSecondMechanic, setSecondMechanic } from '../logic/classMechanics.js?v=384';
-import { RUNES, RUNE_TIER_COLORS, RUNE_MAX_TIER } from '../data/runes.js?v=384';
-import { ensureRunes, parseRuneKey, runeFitsRole, runeEffect, runeLabel, equipRune, fuseRune, RUNE_FUSE_COST } from '../logic/runeSystem.js?v=384';
-import { AUTOCAST_CONDS, AUTOCAST_PRIOS, getAutoCastRules, setAutoCastRule } from '../logic/autoCast.js?v=384';
-import { SKILL_MAX_LEVEL, effSkillLevel } from '../logic/skillLevel.js?v=384';
-import { classifySkillTier, effectiveCooldownMs, TIER_LABEL } from '../logic/skillTier.js?v=384';
-import { BALANCE } from '../data/balance.js?v=384';
-import { getEnhanceRate, getEffectiveEnhanceRate, equipEnhanceMult, petEnhanceMult, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=384';
-import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=384';
-import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=384';
-import { calcItemPower, getSalvageReward } from '../logic/lootGen.js?v=384';
-import { formatNum, getExpToNext, getUpgradeCost, calcRebirthCrystals, crystalPowerMult, crystalFindBonus, getCrystalShopLevel, getCrystalShopCost, getSpendableCrystals } from '../logic/statCalc.js?v=384';
+import { renderTownFacilityModal } from './NpcModalRenderer.js?v=385';
+import { TEMPERING_MANUALS } from '../data/items.js?v=385';
+import { temperItem } from '../logic/lootGen.js?v=385';
+import { SKILL_BUILD_SPECS, KEYSTONE_PASSIVES, getActiveKeystone } from '../logic/buildEngine.js?v=385';
+import { UniversalTooltip } from './UniversalTooltip.js?v=385';
+import { TOWN_SPLASHES } from '../data/towns/splashes.js?v=385';
+import { CLASSES } from '../data/classes.js?v=385';
+import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=385';
+import { RANGER_SKILLS } from '../data/rangerSkills.js?v=385';
+import { MAGE_SKILLS } from '../data/mageSkills.js?v=385';
+import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=385';
+import { NECRO_SKILLS } from '../data/necroSkills.js?v=385';
+import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=385';
+import { EQUIP_SLOTS, CLASS_REQ_LABELS, RARITIES, BASE_ITEMS, SET_DEFINITIONS, AFFIX_POOL } from '../data/items.js?v=385';
+import { ensureDropFilter, RULE_SLOTS } from '../logic/lootRules.js?v=385';
+import { identityText, sanitizeEquipped } from '../logic/cosmetics.js?v=385';
+import { COSMETIC_BY_ID } from '../data/cosmetics.js?v=385';
+import { PET_CATALOG, PET_SCHOOLS, getPetDef, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=385';
+import { getClaimableAchievementCount } from '../data/achievements.js?v=385';
+import { SECOND_MECHANIC, describeSecond } from '../data/secondMechanic.js?v=385';
+import { getSecondMechanic, setSecondMechanic } from '../logic/classMechanics.js?v=385';
+import { RUNES, RUNE_TIER_COLORS, RUNE_MAX_TIER } from '../data/runes.js?v=385';
+import { ensureRunes, parseRuneKey, runeFitsRole, runeEffect, runeLabel, equipRune, fuseRune, RUNE_FUSE_COST } from '../logic/runeSystem.js?v=385';
+import { AUTOCAST_CONDS, AUTOCAST_PRIOS, getAutoCastRules, setAutoCastRule } from '../logic/autoCast.js?v=385';
+import { SKILL_MAX_LEVEL, effSkillLevel } from '../logic/skillLevel.js?v=385';
+import { classifySkillTier, effectiveCooldownMs, TIER_LABEL } from '../logic/skillTier.js?v=385';
+import { BALANCE } from '../data/balance.js?v=385';
+import { getEnhanceRate, getEffectiveEnhanceRate, equipEnhanceMult, petEnhanceMult, getEquipEnhanceCost, getPetEnhanceCost, MAX_ENHANCE_LEVEL } from '../logic/enhanceSystem.js?v=385';
+import { MONSTER_TEMPLATES, STAGE_ZONES, ZONE_POOLS, getZoneName, getStageLabel, getSubStage, getChapterIdx } from '../data/monsters.js?v=385';
+import { CLASS_BUILD_INFO, SKILL_TREE_NODES, getTreeSpentPoints, isNodeBlockedByMutex, isNodeUnlocked } from '../data/skillTree.js?v=385';
+import { calcItemPower, getSalvageReward } from '../logic/lootGen.js?v=385';
+import { formatNum, getExpToNext, getUpgradeCost, calcRebirthCrystals, crystalPowerMult, crystalFindBonus, getCrystalShopLevel, getCrystalShopCost, getSpendableCrystals } from '../logic/statCalc.js?v=385';
 
 const STAT_LABELS = {
   atkFlat: '攻擊力',
@@ -865,7 +865,7 @@ export class DashboardUI {
         <div class="stat-row"><span>暴擊率 / 暴傷</span><strong>${stats.critRate}% / ${stats.critDmg}%</strong></div>
         <div class="stat-row"><span>護甲 / 閃避</span><strong>${formatNum(stats.armor)} / ${stats.dodge}%</strong></div>
         <div class="stat-row"><span>攻擊吸血 / 減傷</span><strong>${stats.lifesteal}% / ${Math.round(stats.dmgReducePct || 0)}%</strong></div>
-        <div class="stat-row"><span>元素抗性</span><strong>${stats.res ? `${['fire', 'ice', 'lightning', 'poison'].map((e) => `<img src="./assets/story/ui/icon_elem_${e}.webp?v=384" alt="" style="width:16px;height:16px;vertical-align:-3px;">${stats.res[e]}%`).join(' ')}` : '—'}</strong></div>
+        <div class="stat-row"><span>元素抗性</span><strong>${stats.res ? `${['fire', 'ice', 'lightning', 'poison'].map((e) => `<img src="./assets/story/ui/icon_elem_${e}.webp?v=385" alt="" style="width:16px;height:16px;vertical-align:-3px;">${stats.res[e]}%`).join(' ')}` : '—'}</strong></div>
         <div class="stat-row"><span>移動速度</span><strong>${stats.moveSpeed}</strong></div>
         <div class="stat-row"><span>金幣 / 掉寶</span><strong>+${stats.goldFind}% / +${stats.magicFind}%</strong></div>
         ${(stats.activeSets && stats.activeSets.length) ? `
