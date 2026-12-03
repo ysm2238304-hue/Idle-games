@@ -225,3 +225,5 @@ scripts { seen: [id], flags: {} }
 - 系統數量：以 30 個為架構（`docs/isekai-systems-30.md`），上線批次與劇情範圍待使用者確認；劇情文本改由使用者另行交付。
 - **實作偏離**：無職旅人**不新增 classId**（`novice` 偽職業會漏進 259 處職業判斷與選角／職業面板），改為「階段覆蓋」：`state.isekai.awakening.stage === 'novice'` 且旗標開啟時，`statCalc` 以 `src/data/novice.js` 的基礎值覆蓋，戰鬥引擎沿用 warrior；覺醒後 `classId` 改成所選職業。入口函式 `isNoviceStage(state)`（`src/logic/isekai.js`）。
 - 英雄檔案（`heroProfiles`）：`state.isekai` 屬帳號層級，不在 `HERO_ISOLATED_KEYS`，不隨職業切換。
+
+- **V382 更新**：A1 改為獨立存檔槽位；稀有度只影響機率與外觀；英雄立繪分男女（職業×性別 6 套，核心優先方案見 `docs/isekai-open-decisions.md`）；劇情文本由使用者以 Gemini 製作。覺醒後外觀不再是「性別通用頭盔／兜帽」，此前「P0 性別通用外觀」一律作廢。
