@@ -1,16 +1,20 @@
 // V391 S2b：穿越重構開局畫面（全是 DOM）：選性別 → 序章 → 抽系統（三選一）→ Lv.2／4／6 強制劇本 → Lv.8 覺醒。
 // 狀態與規則全在 logic/isekaiFlow.js；這裡只負責「把場景畫出來、把玩家的選擇交回去」。旗標關閉時 nextScene 永遠回 null，不會出現任何畫面。
-import { nextScene, setGender, applyChoice, currentDraw, freeRerollsLeft, rerollDraw, pickSystem, awakenAffinity, awakeningSceneId, awaken, convertGearForClass, fillText, AWAKEN_CLASSES, AWAKEN_LEVEL } from '../logic/isekaiFlow.js?v=393';
-import { SYSTEMS } from '../data/systems/index.js?v=393';
-import { arcView, claimAct, hasArc } from '../logic/sysArc.js?v=393';
-import { bountyView, claimBounty } from '../logic/systemBounty.js?v=393';
+import { nextScene, setGender, applyChoice, currentDraw, freeRerollsLeft, rerollDraw, pickSystem, awakenAffinity, awakeningSceneId, awaken, convertGearForClass, fillText, AWAKEN_CLASSES, AWAKEN_LEVEL } from '../logic/isekaiFlow.js?v=394';
+import { SYSTEMS } from '../data/systems/index.js?v=394';
+import { arcView, claimAct, hasArc } from '../logic/sysArc.js?v=394';
+import { bountyView, claimBounty } from '../logic/systemBounty.js?v=394';
 
+// V394：各場景主角的表情
+const FORCED_POSE = { main_isekai_lv02: 'neutral', main_isekai_lv04: 'surprise', main_isekai_lv06: 'dark' };
 const CSS = `
 #isekai-scene{position:fixed;inset:0;z-index:9300;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 38%,rgba(30,22,52,.94),rgba(4,3,10,.985));font-family:'Noto Sans TC',sans-serif;color:#ece6f7;animation:isIn .5s ease;padding:12px;box-sizing:border-box;}
 @keyframes isIn{from{opacity:0;}to{opacity:1;}}
 #isekai-scene .is-panel{width:min(860px,100%);max-height:96vh;overflow:auto;border:2px solid #a78bfa;border-radius:18px;background:linear-gradient(180deg,rgba(24,18,40,.97),rgba(9,8,16,.98));box-shadow:0 0 0 3px rgba(0,0,0,.6),0 14px 50px rgba(0,0,0,.8),0 0 44px rgba(167,139,250,.28);padding:18px 22px;box-sizing:border-box;}
 #isekai-scene h2{margin:0 0 4px;font-size:22px;color:#ddd6fe;letter-spacing:.06em;}
 #isekai-scene .is-sub{font-size:13px;color:#a78bfa;margin-bottom:12px;}
+#isekai-scene .is-pic{float:right;width:132px;height:176px;margin:-4px 0 8px 14px;border-radius:12px;border:1px solid rgba(196,181,253,.45);background:rgba(10,8,22,.7) center 6%/cover no-repeat;}
+@media (max-width:640px){#isekai-scene .is-pic{width:92px;height:123px;}}
 #isekai-scene .is-who{font-weight:900;font-size:16px;color:#c4b5fd;margin-bottom:6px;}
 #isekai-scene .is-text{font-size:17px;line-height:1.9;min-height:96px;cursor:pointer;color:#f3eefb;white-space:pre-wrap;}
 #isekai-scene .is-text.sys{font-style:italic;color:#a5f3fc;font-family:'Noto Sans TC',monospace;}
@@ -86,8 +90,8 @@ export class IsekaiSceneUI {
   async loadData() {
     if (this._data) return this._data;
     const [opening, systems] = await Promise.all([
-      import('../data/story/isekai/opening.js?v=393'),
-      import('../data/story/isekai/systems.js?v=393'),
+      import('../data/story/isekai/opening.js?v=394'),
+      import('../data/story/isekai/systems.js?v=394'),
     ]);
     const byEngine = {};
     for (const s of systems.default) if (s.engineId) byEngine[s.engineId] = s;
@@ -172,11 +176,11 @@ export class IsekaiSceneUI {
     this.busy = true;
     try {
       const data = await this.loadData();
-      const acts = (await import('../data/story/isekai/systemActs.js?v=393')).default;
+      const acts = (await import('../data/story/isekai/systemActs.js?v=394')).default;
       const sysId = data.byEngine[st.isekai.system.id]?.systemId;
       const unit = acts.find((a) => a.systemId === sysId && a.act === v.act);
       const name = this.sysName(st);
-      if (unit) await this.dialogue(`${name}・${unit.title.replace(/\s*→.*$/, '')}`, unit.lines, st, { systemName: name });
+      if (unit) await this.dialogue(`${name}・${unit.title.replace(/\s*→.*$/, '')}`, unit.lines, st, { systemName: name, pose: 'neutral' });
       const r = claimAct(st);
       if (r) {
         this.host.log(`🔷 ${name} 升至 tier ${r.storyTier}（粉塵 +${r.dust}、金幣 +${r.gold}）`, 'victory');
@@ -222,7 +226,7 @@ export class IsekaiSceneUI {
     }
     if (sc.type === 'prologue') {
       const u = data.opening.prologue[0];
-      await this.dialogue(u.title, u.lines, st, ex());
+      await this.dialogue(u.title, u.lines, st, { ...ex(), pose: 'surprise' });
       const key = await this.choose(u.choices, st, ex());
       const fx = applyChoice(st, u.id, key);
       if (fx && fx.length) this.host.log(`📖 ${fx.join('、')}`, 'system');
@@ -232,7 +236,7 @@ export class IsekaiSceneUI {
     if (sc.type === 'forced') {
       const u = data.opening.forcedScripts.find((x) => x.id === sc.id);
       if (!u) { st.isekai.scripts.seen[sc.id] = true; return; }
-      await this.dialogue(u.title, u.lines, st, ex());
+      await this.dialogue(u.title, u.lines, st, { ...ex(), pose: FORCED_POSE[u.id] || 'neutral' });
       const key = await this.choose(u.choices, st, ex());
       const fx = applyChoice(st, u.id, key);
       if (fx && fx.length) this.host.log(`📖 ${u.name}：${fx.join('、')}`, 'system');
@@ -245,12 +249,19 @@ export class IsekaiSceneUI {
   dialogue(title, lines, st, extra) {
     return new Promise((resolve) => {
       let i = 0; let typing = null; let full = '';
-      const p = this.panel(`<h2></h2><div class="is-sub">${esc(title || '')}</div><div class="is-who"></div><div class="is-text" tabindex="0"></div><div class="is-bar"><span class="is-dots"></span><button class="is-skip">跳過 ⏭</button><button class="is-next">繼續 ▶</button></div>`);
+      const p = this.panel(`<h2></h2><div class="is-pic" style="display:none"></div><div class="is-sub">${esc(title || '')}</div><div class="is-who"></div><div class="is-text" tabindex="0"></div><div class="is-bar"><span class="is-dots"></span><button class="is-skip">跳過 ⏭</button><button class="is-next">繼續 ▶</button></div>`);
+      const pic = p.querySelector('.is-pic');
+      const gender = st?.isekai?.gender;
       const who = p.querySelector('.is-who'); const txt = p.querySelector('.is-text'); const dots = p.querySelector('.is-dots'); const next = p.querySelector('.is-next');
       const stopType = () => { if (typing) { clearInterval(typing); typing = null; } };
       const show = () => {
         const l = lines[i]; full = fillText(l.text, st, extra);
-        who.textContent = fillText(l.speaker, st, extra); txt.className = `is-text${l.style === 'system' ? ' sys' : ''}`;
+        who.textContent = fillText(l.speaker, st, extra);
+        // V394：主角的話（主角內心）顯示男／女主角立繪；表情由場景決定（extra.pose）
+        if ((gender === 'm' || gender === 'f') && /^主角內心|^\{playerName\}$/.test(l.speaker)) {
+          pic.style.backgroundImage = `url('./assets/story/portraits/novice_${gender}_${extra?.pose || 'neutral'}.webp?v=394')`; pic.style.display = 'block';
+        } else pic.style.display = 'none';
+        txt.className = `is-text${l.style === 'system' ? ' sys' : ''}`;
         dots.textContent = lines.map((_, k) => (k === i ? '●' : '○')).join('');
         next.textContent = i === lines.length - 1 ? '選擇 ▶' : '繼續 ▶';
         txt.textContent = ''; let n = 0; stopType();
@@ -306,7 +317,7 @@ export class IsekaiSceneUI {
         .querySelectorAll('.is-card').forEach((b) => b.addEventListener('click', () => resolve(b.dataset.c)));
     });
     const unit = data.opening.awakenings.find((x) => x.id === awakeningSceneId(cls));
-    if (unit) await this.dialogue(unit.title, unit.lines, st, { systemName: name, className: CLASS_INFO[cls].name });
+    if (unit) await this.dialogue(unit.title, unit.lines, st, { systemName: name, className: CLASS_INFO[cls].name, pose: 'battle' });
     if (!awaken(st, cls)) return;
     const n = convertGearForClass(st, cls);
     this.host.onAwaken(cls);

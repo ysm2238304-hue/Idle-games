@@ -1,7 +1,7 @@
 // V383 M1b 第二批：8 個系統（擊殺／受傷／死亡／任務／屬性／每幀／離線／施放）的實測（純邏輯層）。
 // 用法：node tools/qa/isekai_systems_game2.mjs <專案根> [版本號]
 import { pathToFileURL } from 'node:url';
-const [root, ver = '393'] = process.argv.slice(2);
+const [root, ver = '394'] = process.argv.slice(2);
 const u = (p) => pathToFileURL(`${root}/${p}`).href + `?v=${ver}`;
 let query = ''; globalThis.location = { get search() { return query; } };
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
@@ -85,8 +85,8 @@ query = '?ff=isekai'; ff.resetFeatureFlagCache();
 }
 // ===== 冷卻回溯 =====
 {
-  let hit = 0, n = 20000; for (let i = 0; i < n; i++) { rt.bus.clear(); if (E(mk('cooldown_rewind'), 'onSkillCast', {})?.cdRefundMs === 1000) hit++; }
-  ok(hit / n > 0.08 && hit / n < 0.12, `冷卻回溯：觸發率 ${(hit / n * 100).toFixed(1)}%（期望 10%）`);
+  let hit = 0, n = 20000; for (let i = 0; i < n; i++) { rt.bus.clear(); if (E(mk('cooldown_rewind'), 'onSkillCast', {})?.cdRefundMs === 2000) hit++; }
+  ok(hit / n > 0.27 && hit / n < 0.33, `冷卻回溯：觸發率 ${(hit / n * 100).toFixed(1)}%（期望 30%）`);
   rt.bus.clear(); const st = mk('cooldown_rewind'); let g = 0; for (let i = 0; i < 5000; i++) if (E(st, 'onSkillCast', {})) g++;
   ok(g <= 1, `冷卻回溯 ICD：8 秒內最多 1 次（實際 ${g}）`);
 }

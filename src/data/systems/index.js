@@ -24,7 +24,7 @@ export const SYSTEMS = [
   S(15, 'gold_magnet', '金幣磁場', 'economy', 'economy', 1, 'onDrop', '金幣拾取量提高。', '+20%，不影響裝備掉落', true),
   S(16, 'material_doubler', '材料翻倍器', 'economy', 'economy', 1, 'onDrop', '材料類掉落機率 ×2。', '5% 機率，每小時有上限', true),
   S(17, 'exp_crystal', '經驗結晶', 'economy', 'economy', 1, 'onKill', '擊殺時機率掉經驗結晶。', '3% 機率，每分鐘最多 2 顆', true),
-  S(18, 'cooldown_rewind', '冷卻回溯', 'attack', 'combat', 2, 'onSkillCast', '施放後機率回復其他技能冷卻。', '10% 機率回復 1 秒，ICD 8 秒'),
+  S(18, 'cooldown_rewind', '冷卻回溯', 'attack', 'combat', 2, 'onSkillCast', '施放後機率回復其他技能冷卻。', '30% 機率回復 2 秒，ICD 8 秒'),
   S(19, 'quest_bonus', '任務獎勵加成', 'story', 'economy', 1, 'onQuest', '任務資源獎勵提高。', '+20%，不含掉寶與裝備', true),
   S(20, 'lucky_dice', '幸運骰', 'economy', 'economy', 1, 'onDrop', '每 N 次掉落保底一次較高品質。', '不影響神話機率', true),
   S(21, 'shield_gen', '護盾發生器', 'defense', 'combat', 1, 'onTick', '脫戰後生成護盾。', '10% 最大生命，戰鬥中每 30 秒一次', true),

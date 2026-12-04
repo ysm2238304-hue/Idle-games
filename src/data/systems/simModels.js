@@ -22,7 +22,7 @@ export const SIM_MODELS = {
   gold_magnet: M({ gold: 1.20 }),
   material_doubler: M({ gold: 1.04 }),
   exp_crystal: M({ exp: 1.09 }),
-  cooldown_rewind: M({ dps: 1.05, byClass: { mage: { dps: 1.08 } } }),
+  cooldown_rewind: M({ dps: 1.07, byClass: { mage: { dps: 1.10 } } }),
   quest_bonus: M({ gold: 1.02, exp: 1.02 }),
   lucky_dice: M({ mf: 6 }),
   shield_gen: M({ surv: 1.07 }),
