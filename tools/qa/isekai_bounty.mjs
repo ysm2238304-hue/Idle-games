@@ -1,7 +1,7 @@
 // V393 S4：系統委託（systemBounty）。用法：node tools/qa/isekai_bounty.mjs <專案根> <版本號>
 import { pathToFileURL } from 'node:url';
 import fs from 'node:fs';
-const [root, ver = '397'] = process.argv.slice(2);
+const [root, ver = '398'] = process.argv.slice(2);
 globalThis.location = { search: '?ff=isekai' };
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 const imp = (f) => import(pathToFileURL(`${root}/src/${f}`).href + `?v=${ver}`);
@@ -31,7 +31,7 @@ for (const id of ids) {
   }
 }
 ok(bad.length === 0, `9 個已實作系統各有 2 個模板、類型都有目標、計數器都登錄過${bad.length ? '：' + bad.slice(0, 4).join('；') : ''}`);
-ok(ids.every((id) => bo.hasBounty(mk(id))), '9 個系統 hasBounty 皆為 true');
+ok(ids.every((id) => bo.hasBounty(mk(id))), '18 個系統 hasBounty 皆為 true');
 ok(!bo.hasBounty(mk('unknown_sys')), '未實作的系統：沒有委託（略過）');
 
 // ---- 展開 24 階 ----
@@ -59,7 +59,7 @@ ok(d0.n < d2.n && d0.n === 50 && bo.bountyDef(mk('crit_core'), 22).n === 8000, `
 
 // ---- 逐系統完整跑完 24 階＋無盡 ----
 const feed = (s, d) => {
-  if (d.state) { s.equipment = { weapon: { slot: 'weapon', upgradeLevel: d.n } }; return bo.bountyCheckState(s); }
+  if (d.state) { if (d.key === 'st_gold') s.gold = d.n; else s.equipment = { weapon: { slot: 'weapon', upgradeLevel: d.n } }; return bo.bountyCheckState(s); }
   if (d.streak) { let ch = false; for (let i = 0; i < d.n; i++) ch = arc.noteWave(s, { chapter: 1 }) || ch; return ch; }
   return arc.note(s, d.key, d.n, { chapter: 1 });
 };
@@ -88,7 +88,7 @@ for (const id of ids) {
   const v2 = bo.bountyView(s);
   if (!(v2.infinite && /無盡 2/.test(v2.title))) bad.push(`${id} 無盡 2 標題 ${v2.title}`);
 }
-ok(bad.length === 0, `9 個系統各自完整跑完 24 階、領取、進入無盡並循環${bad.length ? '：' + bad.slice(0, 4).join('；') : ''}`);
+ok(bad.length === 0, `18 個系統各自完整跑完 24 階、領取、進入無盡並循環${bad.length ? '：' + bad.slice(0, 4).join('；') : ''}`);
 
 // ---- 規則 ----
 {

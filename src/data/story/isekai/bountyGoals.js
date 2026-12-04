@@ -39,4 +39,13 @@ export const BOUNTY_GOALS = {
   skill_spam: { key: 'skill_cast', lo: 60, hi: 9000 },
   blood_kills: { key: 'kill', lo: 100, hi: 15000 },
   blood_elites: { key: 'kill_elite', lo: 8, hi: 1200 },
+  // V398 S6 第 2 批
+  luck_stack: { key: 'luck_drop', lo: 15, hi: 2500 },
+  legendary_drop: { key: 'luck_pity', lo: 2, hi: 150 },
+  auto_smelt: { key: 'smelt', lo: 20, hi: 4000 },
+  gold_hoard: { key: 'st_gold', lo: 5000, hi: 5000000, state: true },
+  element_burst: { key: 'burst', lo: 15, hi: 2500 },
+  status_elites: { key: 'kill_elite_burst', lo: 5, hi: 600 },
+  xp_bank_release: { key: 'xp_release', lo: 2, hi: 120 },
+  burst_boss: { key: 'kill_xp_elite', lo: 3, hi: 300 },
 };

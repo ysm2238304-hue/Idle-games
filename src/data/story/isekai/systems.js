@@ -188,9 +188,9 @@ export default [
     ]
    }
   ],
-  "engineId": null,
-  "engineDone": false,
-  "difficulty": "M"
+  "engineId": "luck_stack",
+  "engineDone": true,
+  "difficulty": "mapped"
  },
  {
   "systemId": "SYS-07",
@@ -252,9 +252,9 @@ export default [
     ]
    }
   ],
-  "engineId": null,
-  "engineDone": false,
-  "difficulty": "M"
+  "engineId": "gold_forge",
+  "engineDone": true,
+  "difficulty": "mapped"
  },
  {
   "systemId": "SYS-09",
@@ -796,9 +796,9 @@ export default [
     ]
    }
   ],
-  "engineId": null,
-  "engineDone": false,
-  "difficulty": "M"
+  "engineId": "xp_bank",
+  "engineDone": true,
+  "difficulty": "mapped"
  },
  {
   "systemId": "SYS-26",
@@ -828,9 +828,9 @@ export default [
     ]
    }
   ],
-  "engineId": null,
-  "engineDone": false,
-  "difficulty": "M"
+  "engineId": "element_resonance",
+  "engineDone": true,
+  "difficulty": "mapped"
  },
  {
   "systemId": "SYS-27",

@@ -1,15 +1,15 @@
-import { calcEndgameBonuses } from './endgameSystems.js?v=397';
-import { getActiveKeystone } from './buildEngine.js?v=397';
-import { getClassMechanicStatBonuses } from './classMechanics.js?v=397';
-import { CLASSES } from '../data/classes.js?v=397';
-import { NOVICE_BASE } from '../data/novice.js?v=397';
-import { isNoviceStage } from './isekai.js?v=397';
-import { sysStatMods } from '../systems/runtime.js?v=397';
-import { masteryPct } from './classArc.js?v=397';
-import { SET_DEFINITIONS } from '../data/items.js?v=397';
-import { BALANCE } from '../data/balance.js?v=397';
-import { calcResists, RES_KEYS } from './resist.js?v=397';
-import { equipEnhanceMult } from './enhanceSystem.js?v=397';
+import { calcEndgameBonuses } from './endgameSystems.js?v=398';
+import { getActiveKeystone } from './buildEngine.js?v=398';
+import { getClassMechanicStatBonuses } from './classMechanics.js?v=398';
+import { CLASSES } from '../data/classes.js?v=398';
+import { NOVICE_BASE } from '../data/novice.js?v=398';
+import { isNoviceStage } from './isekai.js?v=398';
+import { sysStatMods } from '../systems/runtime.js?v=398';
+import { masteryPct } from './classArc.js?v=398';
+import { SET_DEFINITIONS } from '../data/items.js?v=398';
+import { BALANCE } from '../data/balance.js?v=398';
+import { calcResists, RES_KEYS } from './resist.js?v=398';
+import { equipEnhanceMult } from './enhanceSystem.js?v=398';
 
 export function formatNum(num) {
   const n = Math.floor(num);
@@ -384,7 +384,7 @@ export function recalcPlayerStats(state) {
   // 穿越重構：開局系統的屬性加成（暴擊核心等）。旗標關閉或沒有系統時為 {}
   let armorToAtkCapPct = Infinity;   // V397：屬性置換儀的轉攻上限（基礎攻擊的 %）
   { const sm = sysStatMods(state); for (const k of Object.keys(sm)) {
-    if (k === 'atkPct') atkPct += sm[k]; else if (k === 'armorPct') armorPct += sm[k]; else if (k === 'armorToAtkPct') armorToAtkPct += sm[k]; else if (k === 'armorToAtkCapPct') armorToAtkCapPct = sm[k];
+    if (k === 'atkPct') atkPct += sm[k]; else if (k === 'hpPct') hpPct += sm[k]; else if (k === 'armorPct') armorPct += sm[k]; else if (k === 'armorToAtkPct') armorToAtkPct += sm[k]; else if (k === 'armorToAtkCapPct') armorToAtkCapPct = sm[k];
     else flat[k] = (flat[k] || 0) + sm[k];
   } }
 

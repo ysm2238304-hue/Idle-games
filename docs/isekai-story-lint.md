@@ -35,9 +35,9 @@
 | SYS-03 | 逆向負數反轉 | — | 尚未實作 | M |
 | SYS-04 | 強化保底儀 | enhance_guard | 已完成 | — |
 | SYS-05 | 屬性等價置換儀 | stat_swap | 已完成 | — |
-| SYS-06 | 幸運累積簽到機 | — | 尚未實作 | M |
+| SYS-06 | 幸運累積簽到機 | luck_stack | 已完成 | — |
 | SYS-07 | 萬界黑市拍賣行 | — | 尚未實作 | L |
-| SYS-08 | 點石成金煉成陣 | — | 尚未實作 | M |
+| SYS-08 | 點石成金煉成陣 | gold_forge | 已完成 | — |
 | SYS-09 | 首殺遺物探測儀 | relic_probe | 已完成 | — |
 | SYS-10 | 氣運偷竊之手 | luck_thief | 已完成 | — |
 | SYS-11 | 限額亡靈爐 | undead_furnace | 已完成 | — |
@@ -54,8 +54,8 @@
 | SYS-22 | Boss 技能竊取錄 | — | 尚未實作 | L |
 | SYS-23 | 殺敵淬鍊血刃 | blood_blade | 已完成 | — |
 | SYS-24 | 鏡像雙重詠 | mirror_cast | 已完成 | — |
-| SYS-25 | 經驗蓄能壓級鎖 | — | 尚未實作 | M |
-| SYS-26 | 元素異常共振 | — | 尚未實作 | M |
+| SYS-25 | 經驗蓄能壓級鎖 | xp_bank | 已完成 | — |
+| SYS-26 | 元素異常共振 | element_resonance | 已完成 | — |
 | SYS-27 | 瀕死鎖血核 | last_stand_core | 已完成 | — |
 | SYS-28 | 跨職技能借用盤 | — | 尚未實作 | L |
 | SYS-29 | 混沌代價增幅器 | — | 尚未實作 | M |

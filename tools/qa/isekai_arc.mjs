@@ -1,7 +1,7 @@
 // V392 S3：系統升階引擎。用法：node tools/qa/isekai_arc.mjs <專案根> <版本號>
 import { pathToFileURL } from 'node:url';
 import fs from 'node:fs';
-const [root, ver = '397'] = process.argv.slice(2);
+const [root, ver = '398'] = process.argv.slice(2);
 globalThis.location = { search: '?ff=isekai' };
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 const imp = (f) => import(pathToFileURL(`${root}/src/${f}`).href + `?v=${ver}`);
@@ -18,7 +18,7 @@ const never = () => 0; // rng 恆為 0：任務道具必掉
 
 // ---- 資料一致性 ----
 const ids = Object.keys(goals.ACT_GOALS);
-ok(ids.length === 14, `14 個已實作系統都有目標表：${ids}`);
+ok(ids.length === 18, `18 個已實作系統都有目標表：${ids}`);
 let bad = [];
 for (const id of ids) {
   const g = goals.ACT_GOALS[id];
@@ -109,7 +109,7 @@ s = mk('crit_core');
 ok(arc.note(s, 'crit', 1, { chapter: 1 }) === false && arc.arcView(s) === null && arc.claimAct(s) === null, '旗標關閉：完全不動作');
 globalThis.location = { search: '?ff=isekai' }; ff.resetFeatureFlagCache();
 
-// ---- 14 個系統各跑完 8 幕 ----
+// ---- 18 個系統各跑完 8 幕 ----
 for (const id of ids) {
   const st = mk(id, 1, 1); arc.resetRuntime();
   let guard = 0; let done = 0;
@@ -121,12 +121,13 @@ for (const id of ids) {
       for (let i = 0; i < t.n + 2 && !st.isekai.arc.ready; i++) {
         if (t.key === 'crit_win') arc.noteCrit(st, c, 1000 + i);
         else if (t.key === 'streak_wave') arc.noteWave(st, c);
+        else if (t.key === 'st_gold') { st.gold = 1e9; arc.checkState(st); }
         else if (t.key.startsWith('st_')) { st.equipment = { a: { slot: 'a', upgradeLevel: 20 }, b: { slot: 'b', upgradeLevel: 20 }, c: { slot: 'c', upgradeLevel: 20 } }; arc.checkState(st); }
         else if (t.key === 'item') arc.rollItem(st, m, never);
         else if (t.key === 'wave' ) arc.noteWave(st, c);
         else if (t.key === 'wave_2t') arc.noteWave(st, { ...c, twoTurrets: true });
         else if (t.key === 'wave_fast') { arc.noteWave(st, { ...c, nowMs: 10000 + i * 1000 }); }
-        else if (t.key.startsWith('kill')) arc.noteKill(st, { ...m, crit: true, lowHp: true, minion: true, turret: true, skill: true, minions: 2, turrets: 2, clones: 1 }, never);
+        else if (t.key.startsWith('kill')) arc.noteKill(st, { ...m, crit: true, lowHp: true, minion: true, turret: true, skill: true, minions: 2, turrets: 2, clones: 1, burst: true, xpBurst: true }, never);
         else if (t.key === 'crit' || t.key === 'crit_elite' || t.key === 'crit_boss') arc.noteCrit(st, m);
         else arc.note(st, t.key, 1, c);
       }

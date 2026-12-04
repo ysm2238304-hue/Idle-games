@@ -3,7 +3,6 @@
 //       rarity（1 常見／2 稀有／3 傳說，只影響抽取機率與外觀，不影響強度）、hook（主要掛鉤）、friendly（新手友善，抽卡保底用）、
 //       desc（一句話）、cap（硬上限或冷卻，供介面與模擬核對）
 export const HOOKS = ['onTick', 'onAttack', 'onKill', 'onDrop', 'onQuest', 'onDeath', 'modifyStats', 'onSkillCast', 'onOffline', 'onDamageTaken', 'onEnhance'];
-
 const S = (n, id, name, cat, kind, rarity, hook, desc, cap, friendly = false) => ({ n, id, name, cat, kind, rarity, hook, desc, cap, friendly, batch: rarity - 1 });
 
 export const SYSTEMS = [
@@ -42,4 +41,9 @@ export const SYSTEMS = [
   S(32, 'relic_probe', '首殺遺物探測儀', 'economy', 'economy', 2, 'onKill', '每章首次擊殺章節首領，額外挖出傳說遺物箱。', '每章限一次'),
   S(33, 'spirit_clone', '英靈分身投影', 'summon', 'combat', 2, 'onTick', '每 18 秒投射英靈殘影協戰 8 秒。', '分身 40%～60% 攻擊，同時 1 隻'),
   S(34, 'blood_blade', '殺敵淬鍊血刃', 'attack', 'combat', 2, 'onKill', '擊殺累積刀鋒，永久增加攻擊。', '每章軟上限 +1.0%～+2.5%，全局 +25%'),
+  // V398 S6 第 2 批
+  S(35, 'luck_stack', '幸運累積簽到機', 'economy', 'economy', 2, 'onDrop', '每次沒出傳說就存一點幸運值，加成掉寶率，出傳說歸零。', '掉寶率加成上限 +60%～+120%'),
+  S(36, 'gold_forge', '點石成金煉成陣', 'economy', 'economy', 2, 'modifyStats', '白藍裝備自動熔成金幣，持有金幣越多攻擊越高。', '金幣轉攻擊（對數）上限 +35%'),
+  S(37, 'element_resonance', '元素異常共振', 'attack', 'combat', 2, 'onAttack', '攻擊隨機附加冰火電毒，疊滿引發元素爆破。', '爆破 90%～180% 攻擊，5 秒一次'),
+  S(38, 'xp_bank', '經驗蓄能壓級鎖', 'economy', 'economy', 2, 'modifyStats', '手動上鎖存經驗，解鎖後全屬性爆發 10 分鐘。', '全屬性最高 +10%～+20%，蓄滿才吃滿'),
 ];

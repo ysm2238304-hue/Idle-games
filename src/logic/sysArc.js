@@ -2,10 +2,10 @@
 // 每個開局系統有 8 幕，完成一幕升 1 階（劇情 tier 2～9）。每幕要先達到「等級＋章節」雙門檻才開始計數，
 // 目標達成後 ready＝true，由玩家按下提示才播放該幕並升階（所以離線或戰鬥中達成的幕會自動排隊，不會被打斷）。
 // 引擎階級（system.tier，0～9）＝round(完成幕數 × 9 / 8)，所以滿 8 幕剛好是 9，數值曲線與既有系統上限不變。
-import { isFeatureOn } from '../config/featureFlags.js?v=397';
-import { ACT_GATES, ACT_GOALS } from '../data/story/isekai/actGoals.js?v=397';
-import { bountyNote, bountyStreak, bountyCheckState } from './systemBounty.js?v=397';
-import { classNote, classMax, classRollItem, classTakeItem } from './classArc.js?v=397';
+import { isFeatureOn } from '../config/featureFlags.js?v=398';
+import { ACT_GATES, ACT_GOALS } from '../data/story/isekai/actGoals.js?v=398';
+import { bountyNote, bountyStreak, bountyCheckState } from './systemBounty.js?v=398';
+import { classNote, classMax, classRollItem, classTakeItem } from './classArc.js?v=398';
 
 export const ACT_COUNT = 8;
 export const engineTierOf = (acts) => Math.max(0, Math.min(9, Math.round(Math.max(0, acts) * 9 / 8)));
@@ -30,9 +30,11 @@ export const COUNTERS = {
   kill_elite_skill: '技能擊殺精英／首領', boss_fast90: '90 秒內擊殺首領', kill_streak: '不死亡連續擊殺', kill_win120: '120 秒內擊殺',
   clone_summon: '英靈分身降臨', kill_clone: '分身在場擊殺', kill_elite_clone: '分身在場擊殺精英／首領',
   cdr_trigger: '冷卻節拍觸發', cast_boss: '首領戰中施放技能', skill_cast: '施放技能', relic: '挖出首殺遺物',
+  luck_drop: '幸運增幅下的裝備掉落', luck_rare: '幸運增幅獲得稀有以上', luck_pity: '幸運值兌現（出傳說）', smelt: '煉成陣熔煉裝備',
+  burst: '元素共振爆破', kill_elite_burst: '共振爆破擊殺精英', xp_release: '釋放壓級爆發', kill_xp_elite: '爆發期間擊殺精英／首領', kill_xp_boss: '爆發期間擊殺首領', st_gold: '持有金幣',
   st_enh: '裝備最高強化等級', st_high2: '+10 以上裝備件數', st_equip_high: '身上 +10 以上裝備件數',
 };
-const STATE_KEYS = new Set(['st_enh', 'st_high2', 'st_equip_high']);
+const STATE_KEYS = new Set(['st_gold', 'st_enh', 'st_high2', 'st_equip_high']);
 
 const TERM = /^([a-z_0-9]+)(?:#([^@:]+))?(?:@(\d+))?:(\d+)$/;
 export function parseTerm(s) {
@@ -169,6 +171,8 @@ export function noteKill(state, ctx = {}, rng = Math.random) {
   if (big && (ctx.minions || 0) >= 2) e('kill_elite_2m');
   if (ctx.boss && (ctx.turrets || 0) >= 2) e('kill_boss_2t');
   if (big && ctx.echo) e('kill_elite_echo');
+  if (ctx.burst && big) e('kill_elite_burst');   // V398 S6：元素共振爆破擊殺
+  if (ctx.xpBurst && big) { e('kill_xp_elite'); if (ctx.boss) e('kill_xp_boss'); }   // V398 S6：壓級爆發期間擊殺
   if ((ctx.clones || 0) >= 1) { e('kill_clone'); if (big) e('kill_elite_clone'); }   // V397 S6
   // V396 S5：專屬線用的擊殺事件
   if (big && ctx.skill) e('kill_elite_skill');
@@ -208,7 +212,7 @@ export function checkState(state) {
   const gear = [...Object.values(state.equipment || {}), ...(state.inventory || [])].filter((i) => i && i.slot);
   const worn = Object.values(state.equipment || {}).filter(Boolean);
   const lv = (i) => i.upgradeLevel || 0;
-  const vals = { st_enh: Math.max(0, ...gear.map(lv)), st_high2: gear.filter((i) => lv(i) >= 10).length, st_equip_high: worn.filter((i) => lv(i) >= 10).length };
+  const vals = { st_gold: Math.max(0, Math.floor(Number(state.gold) || 0)), st_enh: Math.max(0, ...gear.map(lv)), st_high2: gear.filter((i) => lv(i) >= 10).length, st_equip_high: worn.filter((i) => lv(i) >= 10).length };
   let changed = false;
   goalOf(state)?.forEach((alts, gi) => alts.forEach((t, ti) => {
     if (!t || !STATE_KEYS.has(t.key)) return;

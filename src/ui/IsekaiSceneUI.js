@@ -1,10 +1,10 @@
 // V391 S2b：穿越重構開局畫面（全是 DOM）：選性別 → 序章 → 抽系統（三選一）→ Lv.2／4／6 強制劇本 → Lv.8 覺醒。
 // 狀態與規則全在 logic/isekaiFlow.js；這裡只負責「把場景畫出來、把玩家的選擇交回去」。旗標關閉時 nextScene 永遠回 null，不會出現任何畫面。
-import { nextScene, setGender, applyChoice, currentDraw, freeRerollsLeft, rerollDraw, pickSystem, awakenAffinity, awakeningSceneId, awaken, convertGearForClass, fillText, AWAKEN_CLASSES, AWAKEN_LEVEL } from '../logic/isekaiFlow.js?v=397';
-import { SYSTEMS } from '../data/systems/index.js?v=397';
-import { arcView, claimAct, hasArc } from '../logic/sysArc.js?v=397';
-import { bountyView, claimBounty } from '../logic/systemBounty.js?v=397';
-import { classView, classBriefing, startClassQuest, claimClassQuest } from '../logic/classArc.js?v=397';
+import { nextScene, setGender, applyChoice, currentDraw, freeRerollsLeft, rerollDraw, pickSystem, awakenAffinity, awakeningSceneId, awaken, convertGearForClass, fillText, AWAKEN_CLASSES, AWAKEN_LEVEL } from '../logic/isekaiFlow.js?v=398';
+import { SYSTEMS } from '../data/systems/index.js?v=398';
+import { arcView, claimAct, hasArc } from '../logic/sysArc.js?v=398';
+import { bountyView, claimBounty } from '../logic/systemBounty.js?v=398';
+import { classView, classBriefing, startClassQuest, claimClassQuest } from '../logic/classArc.js?v=398';
 
 // V394：各場景主角的表情
 // V395：劇情人物立繪（對白的 speaker 含這些字就顯示；檔案在 assets/story/portraits/）與各場景的背景插圖（assets/story/isekai_scenes/）
@@ -62,6 +62,15 @@ const CSS = `
 #isekai-class-pill b{color:#fde68a;}
 #isekai-class-pill .cp-lock{color:#fca5a5;}
 @media (max-width:760px){#isekai-class-pill{top:auto;bottom:110px;width:210px;}}
+#isekai-xp-pill{position:fixed;left:16px;top:560px;z-index:6997;width:252px;box-sizing:border-box;font-family:'Noto Sans TC',sans-serif;background:rgba(10,20,30,.94);border:1px solid rgba(56,189,248,.5);border-radius:10px;padding:5px 10px;color:#cfe8f5;font-size:12px;line-height:1.5;box-shadow:0 3px 12px rgba(0,0,0,.45);cursor:pointer;user-select:none;}
+#isekai-xp-pill.hidden{display:none;}
+#isekai-xp-pill .xp-h{font-weight:900;color:#7dd3fc;}
+#isekai-xp-pill.on{border-color:rgba(250,204,21,.75);}
+#isekai-xp-pill.burst{border-color:rgba(239,68,68,.75);}
+#isekai-xp-pill .xp-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:3px;overflow:hidden;}
+#isekai-xp-pill .xp-bar i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#facc15);}
+#isekai-xp-pill b{color:#fde68a;}
+@media (max-width:760px){#isekai-xp-pill{top:auto;bottom:60px;width:210px;}}
 #isekai-bounty-pill .bp-h{font-weight:900;color:#fcd34d;display:flex;align-items:center;gap:6px;}
 #isekai-bounty-pill .bp-dot{width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444;display:none;}
 #isekai-bounty-pill.ready{cursor:pointer;border-color:rgba(239,68,68,.7);}
@@ -105,8 +114,8 @@ export class IsekaiSceneUI {
   async loadData() {
     if (this._data) return this._data;
     const [opening, systems] = await Promise.all([
-      import('../data/story/isekai/opening.js?v=397'),
-      import('../data/story/isekai/systems.js?v=397'),
+      import('../data/story/isekai/opening.js?v=398'),
+      import('../data/story/isekai/systems.js?v=398'),
     ]);
     const byEngine = {};
     for (const s of systems.default) if (s.engineId) byEngine[s.engineId] = s;
@@ -194,6 +203,27 @@ export class IsekaiSceneUI {
     else { el.style.top = 'auto'; el.style.bottom = '230px'; }
   }
 
+  // V398 S6：經驗蓄能壓級鎖小卡（點一下上鎖／解鎖；爆發中顯示剩餘時間）
+  refreshXpBank() {
+    const v = !this.busy && this.host.canPlay() && this.host.xpBankView ? this.host.xpBankView() : null;
+    let el = document.getElementById('isekai-xp-pill');
+    if (!v) { el?.classList.add('hidden'); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'isekai-xp-pill'; document.body.appendChild(el); el.addEventListener('click', () => this.host.xpBankToggle?.()); }
+    const mm = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
+    let html;
+    if (v.on) html = `<div class="xp-h">🔒 壓級鎖（蓄能中）</div><div>已蓄 <b>${Math.round(v.fill * 100)}%</b>　點擊解鎖並爆發</div><div class="xp-bar"><i style="width:${Math.round(v.fill * 100)}%"></i></div>`;
+    else if (v.pct > 0) html = `<div class="xp-h">💥 壓級爆發中</div><div>全屬性 <b>+${v.pct}%</b>　剩 ${mm(v.remainMs)}</div>`;
+    else html = `<div class="xp-h">🔓 壓級鎖（未上鎖）</div><div>點擊上鎖：經驗存起來、暫停升級</div>`;
+    if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
+    el.title = '上鎖後獲得的經驗會存進反應爐（上限＝升級所需的 3 倍）。解鎖時一次發放，並依蓄能比例獲得 10 分鐘全屬性加成。';
+    el.classList.toggle('on', v.on); el.classList.toggle('burst', !v.on && v.pct > 0);
+    el.classList.remove('hidden');
+    const above = ['isekai-class-pill', 'isekai-bounty-pill', 'isekai-arc-pill'].map((id) => document.getElementById(id)).filter((x) => x && !x.classList.contains('hidden'))[0];
+    if (above && window.innerWidth > 760) { const r = above.getBoundingClientRect(); el.style.top = `${Math.round(r.bottom + 8)}px`; el.style.bottom = ''; }
+    else if (window.innerWidth > 760) { el.style.top = '284px'; el.style.bottom = ''; }
+    else { el.style.top = 'auto'; el.style.bottom = '60px'; }
+  }
+
   async startClassAction() {
     if (this.busy) return;
     const st = this.host.getState();
@@ -227,7 +257,7 @@ export class IsekaiSceneUI {
     this.refreshPill();
   }
 
-  refreshPill() { this._refreshArcPill(); this.refreshBounty(); this.refreshClass(); }
+  refreshPill() { this._refreshArcPill(); this.refreshBounty(); this.refreshClass(); this.refreshXpBank(); }
 
   _refreshArcPill() {
     const st = this.host.getState();
@@ -259,7 +289,7 @@ export class IsekaiSceneUI {
     this.busy = true;
     try {
       const data = await this.loadData();
-      const acts = (await import('../data/story/isekai/systemActs.js?v=397')).default;
+      const acts = (await import('../data/story/isekai/systemActs.js?v=398')).default;
       const sysId = data.byEngine[st.isekai.system.id]?.systemId;
       const unit = acts.find((a) => a.systemId === sysId && a.act === v.act);
       const name = this.sysName(st);
@@ -292,7 +322,7 @@ export class IsekaiSceneUI {
   panel(html) {
     if (!this.root) { this.root = document.createElement('div'); this.root.id = 'isekai-scene'; this.root.setAttribute('role', 'dialog'); this.root.setAttribute('aria-modal', 'true'); document.body.appendChild(this.root); }
     this.root.innerHTML = `<div class="is-panel">${html}</div>`;
-    this.root.style.backgroundImage = this._scene ? `linear-gradient(rgba(6,4,14,.62),rgba(6,4,14,.8)),url('./assets/story/isekai_scenes/${this._scene}.webp?v=397')` : '';
+    this.root.style.backgroundImage = this._scene ? `linear-gradient(rgba(6,4,14,.62),rgba(6,4,14,.8)),url('./assets/story/isekai_scenes/${this._scene}.webp?v=398')` : '';
     this.root.style.backgroundSize = 'cover'; this.root.style.backgroundPosition = 'center';
     return this.root.querySelector('.is-panel');
   }
@@ -346,10 +376,10 @@ export class IsekaiSceneUI {
         who.textContent = fillText(l.speaker, st, extra);
         // V394：主角的話（主角內心）顯示男／女主角立繪；表情由場景決定（extra.pose）
         if ((gender === 'm' || gender === 'f') && /^主角內心|^\{playerName\}$/.test(l.speaker)) {
-          pic.style.backgroundImage = `url('./assets/story/portraits/novice_${gender}_${extra?.pose || 'neutral'}.webp?v=397')`; pic.style.display = 'block';
+          pic.style.backgroundImage = `url('./assets/story/portraits/novice_${gender}_${extra?.pose || 'neutral'}.webp?v=398')`; pic.style.display = 'block';
         } else {
           const np = NPC_PORTRAITS.find(([re]) => re.test(l.speaker || ''));
-          if (np) { pic.style.backgroundImage = `url('./assets/story/portraits/${np[1]}.webp?v=397')`; pic.style.display = 'block'; } else pic.style.display = 'none';
+          if (np) { pic.style.backgroundImage = `url('./assets/story/portraits/${np[1]}.webp?v=398')`; pic.style.display = 'block'; } else pic.style.display = 'none';
         }
         txt.className = `is-text${l.style === 'system' ? ' sys' : ''}`;
         dots.textContent = lines.map((_, k) => (k === i ? '●' : '○')).join('');

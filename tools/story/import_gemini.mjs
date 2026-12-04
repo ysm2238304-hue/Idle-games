@@ -135,8 +135,9 @@ const SYSTEM_MAP = {
   'SYS-02': 'crit_core', 'SYS-04': 'enhance_guard', 'SYS-10': 'luck_thief', 'SYS-11': 'undead_furnace', 'SYS-14': 'auto_turret',
   'SYS-16': 'death_echo', 'SYS-17': 'offline_clock', 'SYS-18': 'script_preview', 'SYS-24': 'mirror_cast', 'SYS-27': 'last_stand_core',
   'SYS-05': 'stat_swap', 'SYS-09': 'relic_probe', 'SYS-13': 'spirit_clone', 'SYS-19': 'cooldown_rewind', 'SYS-23': 'blood_blade',
+  'SYS-06': 'luck_stack', 'SYS-08': 'gold_forge', 'SYS-26': 'element_resonance', 'SYS-25': 'xp_bank',
 };
-const ENGINE_DONE = new Set(['crit_core', 'enhance_guard', 'luck_thief', 'undead_furnace', 'auto_turret', 'death_echo', 'offline_clock', 'mirror_cast', 'last_stand_core', 'stat_swap', 'relic_probe', 'spirit_clone', 'cooldown_rewind', 'blood_blade']);
+const ENGINE_DONE = new Set(['crit_core', 'enhance_guard', 'luck_thief', 'undead_furnace', 'auto_turret', 'death_echo', 'offline_clock', 'mirror_cast', 'last_stand_core', 'stat_swap', 'relic_probe', 'spirit_clone', 'cooldown_rewind', 'blood_blade', 'luck_stack', 'gold_forge', 'element_resonance', 'xp_bank']);
 const EASY = new Set(['SYS-05', 'SYS-09', 'SYS-13', 'SYS-19', 'SYS-23']);
 const HARD = new Set(['SYS-07', 'SYS-12', 'SYS-15', 'SYS-22', 'SYS-28', 'SYS-30']);
 

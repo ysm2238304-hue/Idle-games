@@ -1,44 +1,45 @@
-import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=397';
-import { CLASSES } from './data/classes.js?v=397';
-import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult, setActiveTier } from './data/monsters.js?v=397';
-import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=397';
-import { RANGER_SKILLS } from './data/rangerSkills.js?v=397';
-import { MAGE_SKILLS } from './data/mageSkills.js?v=397';
-import { PALADIN_SKILLS } from './data/paladinSkills.js?v=397';
-import { NECRO_SKILLS } from './data/necroSkills.js?v=397';
-import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=397';
-import { RARITIES } from './data/items.js?v=397';
-import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=397';
-import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=397';
-import { SKILL_MAX_LEVEL } from './logic/skillLevel.js?v=397';
-import { rollRuneDrop, addRune, runeLabel, runeKey } from './logic/runeSystem.js?v=397';
-import { ensureDropFilter, filterRejects, resolveMythicDrop, defaultRuleSet, RULE_SLOTS, RARITY_RANK } from './logic/lootRules.js?v=397';
-import { tickGrowth } from './logic/growth.js?v=397';
-import { equipCosmetic } from './logic/cosmetics.js?v=397';
-import { buildWeeklyRun, buildChallengeRun, canStartWeekly, canStartChallenge, claimWeeklyClear, claimChallengeClear, ensureInstances } from './logic/instances.js?v=397';
-import { recordMonster, recordGear, recordMythic } from './logic/codex.js?v=397';
-import './ui/LootFx.js?v=397';
-import { ensureQuests, claimQuest, claimQuestBonus, claimableQuestCount } from './logic/quests.js?v=397';
-import { claimLogin, loginClaimable } from './logic/loginReward.js?v=397';
-import { LoginPopup } from './ui/LoginRewardUI.js?v=397';
-import { GuideUI } from './ui/GuideUI.js?v=397';
-import { LeaderboardSync } from './net/lbSync.js?v=397';
-import { recordDeath, resetStreak, clearRetreat, diagnose } from './logic/deathLogic.js?v=397';
-import { DeathUI } from './ui/DeathUI.js?v=397';
-import { settleBossFight } from './logic/bossPhases.js?v=397';
-import { StoryUI } from './ui/StoryUI.js?v=397';
-import { IsekaiSceneUI } from './ui/IsekaiSceneUI.js?v=397';
-import { isNoviceStage, ensureNoviceSkills, restoreAfterAwaken, noviceBlocksSkillSpend, noviceExpHeadroom } from './logic/isekai.js?v=397';
-import { isFeatureOn } from './config/featureFlags.js?v=397';
-import { note as noteSys, noteCrit, noteKill, noteWave, noteDeath as noteArcDeath, takeLastItem, checkState as checkArcState } from './logic/sysArc.js?v=397';
-import { storyNpcsForTown } from './data/story/npcs.js?v=397';
-import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, rerollSingleAffix, reforgeItem, generateBlackMarketItem, setLootTier } from './logic/lootGen.js?v=397';
-import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum, getCrystalShopLevel, getCrystalShopCost, getCrystalShopEffect, getSpendableCrystals } from './logic/statCalc.js?v=397';
-import { BALANCE } from './data/balance.js?v=397';
-import { sysEmit } from './systems/runtime.js?v=397';
-import { bloodAdd, bloodStepCrossed, relicClaim } from './logic/sysStory.js?v=397';
-import { localSaveKey } from './logic/saveSlot.js?v=397';
-import { createInitialState, loadGame, saveGame, calcOfflineProgress, migrateSave, isSaveReadOnly, sanitizeTier, compactForCloud, expandFromCloud, estimateSaveBytes, CLOUD_DOC_SOFT_LIMIT_BYTES } from './logic/saveSystem.js?v=397';
+import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=398';
+import { CLASSES } from './data/classes.js?v=398';
+import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult, setActiveTier } from './data/monsters.js?v=398';
+import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=398';
+import { RANGER_SKILLS } from './data/rangerSkills.js?v=398';
+import { MAGE_SKILLS } from './data/mageSkills.js?v=398';
+import { PALADIN_SKILLS } from './data/paladinSkills.js?v=398';
+import { NECRO_SKILLS } from './data/necroSkills.js?v=398';
+import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=398';
+import { RARITIES } from './data/items.js?v=398';
+import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=398';
+import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=398';
+import { SKILL_MAX_LEVEL } from './logic/skillLevel.js?v=398';
+import { rollRuneDrop, addRune, runeLabel, runeKey } from './logic/runeSystem.js?v=398';
+import { ensureDropFilter, filterRejects, resolveMythicDrop, defaultRuleSet, RULE_SLOTS, RARITY_RANK } from './logic/lootRules.js?v=398';
+import { tickGrowth } from './logic/growth.js?v=398';
+import { equipCosmetic } from './logic/cosmetics.js?v=398';
+import { buildWeeklyRun, buildChallengeRun, canStartWeekly, canStartChallenge, claimWeeklyClear, claimChallengeClear, ensureInstances } from './logic/instances.js?v=398';
+import { recordMonster, recordGear, recordMythic } from './logic/codex.js?v=398';
+import './ui/LootFx.js?v=398';
+import { ensureQuests, claimQuest, claimQuestBonus, claimableQuestCount } from './logic/quests.js?v=398';
+import { claimLogin, loginClaimable } from './logic/loginReward.js?v=398';
+import { LoginPopup } from './ui/LoginRewardUI.js?v=398';
+import { GuideUI } from './ui/GuideUI.js?v=398';
+import { LeaderboardSync } from './net/lbSync.js?v=398';
+import { recordDeath, resetStreak, clearRetreat, diagnose } from './logic/deathLogic.js?v=398';
+import { DeathUI } from './ui/DeathUI.js?v=398';
+import { settleBossFight } from './logic/bossPhases.js?v=398';
+import { StoryUI } from './ui/StoryUI.js?v=398';
+import { IsekaiSceneUI } from './ui/IsekaiSceneUI.js?v=398';
+import { isNoviceStage, ensureNoviceSkills, restoreAfterAwaken, noviceBlocksSkillSpend, noviceExpHeadroom } from './logic/isekai.js?v=398';
+import { isFeatureOn } from './config/featureFlags.js?v=398';
+import { note as noteSys, noteCrit, noteKill, noteWave, noteDeath as noteArcDeath, takeLastItem, checkState as checkArcState } from './logic/sysArc.js?v=398';
+import { storyNpcsForTown } from './data/story/npcs.js?v=398';
+import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, rerollSingleAffix, reforgeItem, generateBlackMarketItem, setLootTier } from './logic/lootGen.js?v=398';
+import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum, getCrystalShopLevel, getCrystalShopCost, getCrystalShopEffect, getSpendableCrystals } from './logic/statCalc.js?v=398';
+import { BALANCE } from './data/balance.js?v=398';
+import { sysEmit } from './systems/runtime.js?v=398';
+import { bloodAdd, bloodStepCrossed, relicClaim } from './logic/sysStory.js?v=398';
+import { luckStep, bankDeposit, bankRelease, bankFill, XP_BANK } from './logic/sysStory2.js?v=398';
+import { localSaveKey } from './logic/saveSlot.js?v=398';
+import { createInitialState, loadGame, saveGame, calcOfflineProgress, migrateSave, isSaveReadOnly, sanitizeTier, compactForCloud, expandFromCloud, estimateSaveBytes, CLOUD_DOC_SOFT_LIMIT_BYTES } from './logic/saveSystem.js?v=398';
 import {
   initCloudAuth,
   signInWithGoogle,
@@ -51,29 +52,29 @@ import {
   publishPartyListing,
   removePartyListing,
   subscribePartyBoard,
-} from './auth/firebase.js?v=397';
-import { goalLabel } from './net/partyRules.js?v=397';
-import { BattleScene } from './scenes/BattleScene.js?v=397';
-import { TownScene } from './scenes/TownScene.js?v=397';
-import { TOWN_SPLASHES } from './data/towns/splashes.js?v=397';
-import { PLAZA_IDX } from './data/towns/plaza.js?v=397';
-import { DashboardUI } from './ui/DashboardUI.js?v=397';
-import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=397';
-import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=397';
-import { UniversalTooltip } from './ui/UniversalTooltip.js?v=397';
-import { SkillSpecModal } from './ui/SkillSpecModal.js?v=397';
-import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=397';
-import { applySchoolSkills } from './logic/respec.js?v=397';
-import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=397';
-import { EndgameModal } from './ui/EndgameModal.js?v=397';
-import { TownBgmEngine } from './audio/TownBgmEngine.js?v=397';
-import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=397';
-import { HudSettingsManager } from './ui/HudSettingsManager.js?v=397';
-import { ShopModal } from './ui/ShopModal.js?v=397';
-import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=397';
-import { ACHIEVEMENTS, getClaimableAchievementCount } from './data/achievements.js?v=397';
-import { rollEnhance, applyEnhanceRefund, getEquipEnhanceCost, getPetEnhanceCost, getRerollAllCost, getRerollOneCost, getReforgeCost, reforgeKeptLevel, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=397';
-import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=397';
+} from './auth/firebase.js?v=398';
+import { goalLabel } from './net/partyRules.js?v=398';
+import { BattleScene } from './scenes/BattleScene.js?v=398';
+import { TownScene } from './scenes/TownScene.js?v=398';
+import { TOWN_SPLASHES } from './data/towns/splashes.js?v=398';
+import { PLAZA_IDX } from './data/towns/plaza.js?v=398';
+import { DashboardUI } from './ui/DashboardUI.js?v=398';
+import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=398';
+import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=398';
+import { UniversalTooltip } from './ui/UniversalTooltip.js?v=398';
+import { SkillSpecModal } from './ui/SkillSpecModal.js?v=398';
+import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=398';
+import { applySchoolSkills } from './logic/respec.js?v=398';
+import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=398';
+import { EndgameModal } from './ui/EndgameModal.js?v=398';
+import { TownBgmEngine } from './audio/TownBgmEngine.js?v=398';
+import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=398';
+import { HudSettingsManager } from './ui/HudSettingsManager.js?v=398';
+import { ShopModal } from './ui/ShopModal.js?v=398';
+import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=398';
+import { ACHIEVEMENTS, getClaimableAchievementCount } from './data/achievements.js?v=398';
+import { rollEnhance, applyEnhanceRefund, getEquipEnhanceCost, getPetEnhanceCost, getRerollAllCost, getRerollOneCost, getReforgeCost, reforgeKeptLevel, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=398';
+import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=398';
 
 // V391：穿越旗標開啟時，新角色從「無職旅人」開始（舊檔與旗標關閉時行為不變）
 function freshGameState() {
@@ -145,6 +146,36 @@ function applyTierToEngines() {
   sanitizeTier(gameState);
   setActiveTier(gameState.abyssTier || 0);
   setLootTier(gameState.abyssTier || 0);
+}
+
+// V398 S6 經驗蓄能壓級鎖：上鎖／解鎖。解鎖時把存起來的經驗一次發放（不再乘倍率），並獲得 10 分鐘全屬性爆發（蓄越滿越強）
+function toggleXpBank() {
+  const iso = gameState?.isekai;
+  if (!iso || !isFeatureOn('isekai') || iso.system?.id !== 'xp_bank') return;
+  const xb = iso.xpbank;
+  if (!xb.on) { xb.on = true; ui.addLog('🔒 壓級鎖啟動：之後獲得的經驗存進反應爐（暫停升級）。想爆發時再點一次解鎖。', 'system'); }
+  else {
+    const need = getExpToNext(gameState.level || 1);
+    const r = bankRelease(xb, need, iso.system.tier || 0);
+    if (r) {
+      if (r.exp > 0) grantExp(r.exp, { raw: true, skipGap: true, skipTrack: true });
+      ui.addLog(r.pct > 0 ? `💥 壓級釋放！經驗 +${r.exp}，全屬性 +${r.pct}%（${Math.round(XP_BANK.burstMs / 60000)} 分鐘）` : '🔓 壓級鎖解除（沒有存到經驗，無爆發）', 'victory');
+      if (r.exp > 0 && arcNote('xp_release', 1, { chapter: Math.max(1, Math.ceil((gameState.stage || 1) / 10)) })) arcChanged();
+    }
+  }
+  refreshStatsAndUI(); persistAll(true); isekaiUI?.refreshPill?.();
+}
+function xpBankView() {
+  const iso = gameState?.isekai;
+  if (!iso || !isFeatureOn('isekai') || iso.system?.id !== 'xp_bank') return null;
+  const xb = iso.xpbank, now = Date.now();
+  return { on: xb.on, fill: bankFill(xb, getExpToNext(gameState.level || 1)), bank: xb.bank, pct: xb.pct > 0 && xb.until > now ? xb.pct : 0, remainMs: Math.max(0, xb.until - now), tier: iso.system.tier || 0 };
+}
+// 爆發結束：每秒檢查一次，到期就重算屬性
+function tickXpBank() {
+  const xb = gameState?.isekai?.xpbank;
+  if (!xb || !(xb.pct > 0) || xb.until > Date.now()) return;
+  xb.pct = 0; xb.until = 0; refreshStatsAndUI(); ui.addLog('⌛ 壓級爆發結束', 'system');
 }
 
 // V397 S6：劇情新增系統的擊殺效果（onKill 的回傳由各系統決定；旗標關閉或沒有該系統時 sysEmit 回 null）
@@ -303,6 +334,8 @@ const isekaiUI = new IsekaiSceneUI({
   canPlay: () => gameStarted && !isIntroPlaying && !!battleScene,
   save: () => persistAll(true),
   refresh: () => refreshStatsAndUI(),
+  xpBankView: () => xpBankView(),   // V398 S6
+  xpBankToggle: () => toggleXpBank(),
   log: (m, t) => ui.addLog(m, t),
   // V396 S5：專屬線獎勵中需要戰鬥場景或道具生成的部分（藥水補滿、入門武器、傳說裝備）
   grantClassRewards: (w) => {
@@ -1094,7 +1127,9 @@ function ps() {
 function grantExp(amount, opts = {}) {
   const expBuffMult = ((gameState.potionBuffs?.expUntil || 0) > Date.now()) ? 1.25 : 1.0;
   const gapMult = opts.skipGap ? 1.0 : calcLevelGapExpMult(gameState.level || 1, opts.stage || gameState.stage || 1);
-  let gained = Math.max(1, Math.round(amount * (computedStats.expMult || 1) * expBuffMult * gapMult));
+  let gained = opts.raw ? Math.max(1, Math.round(amount)) : Math.max(1, Math.round(amount * (computedStats.expMult || 1) * expBuffMult * gapMult));
+  // V398 S6 經驗蓄能壓級鎖：上鎖期間經驗存進反應爐，不升級（超過上限的部分丟棄）
+  if (!opts.raw && gameState.isekai?.xpbank?.on && isFeatureOn('isekai') && gameState.isekai.system?.id === 'xp_bank') { bankDeposit(gameState.isekai.xpbank, gained, getExpToNext(gameState.level || 1)); return; }
   if (opts.noviceCap) gained = Math.max(0, Math.min(gained, noviceExpHeadroom(gameState, getExpToNext)));   // V394 B6：無職期離線經驗最多停在 Lv.7 的 99%
   gameState.exp += gained;
   ps().totalExp += gained;
@@ -1133,6 +1168,18 @@ function handleLootDrop(item, quiet = false) {
     }
     if (res.action === 'dupe') {
       ui.addLog(`🌌 重複掉落「${item.name}」（已滿完美）：轉換為 +${res.crystals} 魂晶、+${res.dust} 粉塵。`, 'victory');
+      return null;
+    }
+  }
+  // V398 S6 點石成金煉成陣：白／藍裝備直接熔成金幣（比分解多），不進背包
+  if (item.slot && !item.isPet) {
+    const _sm = sysEmit(gameState, 'onDrop', { kind: 'smelt', rarity: item.rarity });
+    if (_sm && _sm.smeltMult > 0) {
+      const rew = getSalvageReward(item);
+      const g = Math.max(1, Math.round(rew.gold * _sm.smeltMult));
+      gameState.gold += g; gameState.dust += rew.dust; ps().salvaged += 1;
+      if (!quiet) ui.addLog(`🔥 煉成陣熔煉 [${RARITIES[item.rarity].label}] ${item.name} (+${g}金/+${rew.dust}粉)`, 'normal');
+      if (arcNote('smelt', 1, { chapter: Math.max(1, Math.ceil((gameState.stage || 1) / 10)) })) arcChanged();
       return null;
     }
   }
@@ -1202,6 +1249,7 @@ function initPhaserGame() {
 
   window.__IDLE_ARPG_BRIDGE__ = {
     getState: () => gameState,
+    debugDrop: (rarity = 'common', stage = 3) => handleLootDrop(generateBlackMarketItem(stage, gameState.classId || 'warrior', rarity)),   // V398：自動化測試用（強制掉一件指定稀有度的裝備走完整撿取流程）
     // V335：原本只在模組載入時「若橋接物件已存在」才掛上 saveNow，但橋接物件在稍後才建立，所以技能樹／快換選單的即時存檔一直是空操作
     saveNow: () => { try { refreshStatsAndUI(); persistAll(); } catch (e) { console.warn('saveNow 失敗', e); } },
     getStats: () => computedStats,
@@ -1532,7 +1580,7 @@ function initPhaserGame() {
         let dropped = generateLoot(mob.stage, mob.isBoss, computedStats.magicFind, false, gameState.classId, { pity: _st.mythicPity });
         // 穿越重構：幸運骰。每 N 件裝備掉落保底一件至少稀有；保底重擲遇到神話會丟棄再擲，不影響神話機率
         if (dropped) {
-          const _sysItem = sysEmit(gameState, 'onDrop', { kind: 'item', sinceLast: _luckyDiceSince });
+          const _sysItem = sysEmit(gameState, 'onDrop', { kind: 'item', sinceLast: _luckyDiceSince, stacks: gameState.isekai?.luck || 0 });
           _luckyDiceSince += 1;
           if (_sysItem && _sysItem.guarantee) {
             const _rank = { common: 0, magic: 1, rare: 2, legendary: 3, set: 4 };
@@ -1543,6 +1591,21 @@ function initPhaserGame() {
               }
             }
             _luckyDiceSince = 0;
+          }
+          // V398 S6 幸運累積簽到機：累積的幸運值化為額外擲骰，擲到更高稀有度就換掉；掉出傳說後歸零
+          if (_sysItem && _sysItem.track && dropped.rarity !== 'mythic') {
+            const _rk = { common: 0, magic: 1, rare: 2, legendary: 3, set: 4 };
+            const _lc = { chapter: Math.max(1, Math.ceil((mob.stage || 1) / 10)) };
+            const _extra = Math.floor(_sysItem.luckRolls) + (Math.random() < (_sysItem.luckRolls % 1) ? 1 : 0);
+            for (let _i = 0; _i < _extra; _i++) {
+              const _re = generateLoot(mob.stage, mob.isBoss, computedStats.magicFind, true, gameState.classId, { pity: 0 });
+              if (_re && _re.rarity !== 'mythic' && (_rk[_re.rarity] ?? 0) > (_rk[dropped.rarity] ?? 0)) dropped = _re;
+            }
+            const _ls = luckStep(gameState.isekai, dropped.rarity);
+            let _ch = 0;
+            if (_sysItem.luckRolls > 0) { _ch |= arcNote('luck_drop', 1, _lc); if ((_rk[dropped.rarity] ?? 0) >= 2) _ch |= arcNote('luck_rare', 1, _lc); }
+            if (_ls.reset && _ls.had > 0) { _ch |= arcNote('luck_pity', 1, _lc); ui.addLog(`🍀 幸運值兌現！累積 ${_ls.had} 點，掉出「${dropped.name}」`, 'loot'); }
+            if (_ch) arcChanged();
           }
         }
         if (dropped && dropped.rarity === 'mythic') {
@@ -3353,6 +3416,8 @@ setInterval(() => {
       if (dot) dot.classList.toggle('hidden', !(getClaimableAchievementCount(gameState) + claimableQuestCount(gameState) + loginClaimable(gameState, now) > 0));
       loginPopup.maybeShow(now);
       lbSync.tick(gameState, now);
+      tickXpBank();
+      if (gameState.isekai?.system?.id === 'xp_bank') isekaiUI.refreshXpBank?.();
     } catch (e) { /* 統計失敗不影響遊戲 */ }
   }
 }, 1000);

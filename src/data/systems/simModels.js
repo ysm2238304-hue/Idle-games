@@ -39,7 +39,12 @@ export const SIM_MODELS = {
   stat_swap: M({ dps: 1.08, surv: 0.94 }),               // 護甲 −30～−60% 換最多 +35% 攻擊：淨輸出高、較脆
   relic_probe: M({ gold: 1.02 }),                        // 每章一次遺物箱：幾乎不影響通關速度
   spirit_clone: M({ dps: 1.07 }),                        // 18 秒一次、8 秒一隻、40～60% 攻擊
-  blood_blade: M({ dps: 1.06 }),                         // 每章軟上限 +1～2.5%，全局 +25%：後期才吃滿
+  blood_blade: M({ dps: 1.06 }),
+  // V398 S6 第 2 批
+  luck_stack: M({ mf: 12 }),                             // 掉寶額外擲骰：傳說率最高約 ×2，歸零後重新累積，平均約 +40%
+  gold_forge: M({ dps: 1.08, gold: 1.05 }),              // 對數金幣轉攻擊（中期約 +10～20%）＋熔煉裝備金幣
+  element_resonance: M({ dps: 1.08 }),                   // 命中疊層、5 秒一次爆破（含 3 目標濺射）
+  xp_bank: M({ dps: 1.04, surv: 1.04 }),                 // 10 分鐘全屬性最高 +20%，需手動操作，平均使用率約 30%                         // 每章軟上限 +1～2.5%，全局 +25%：後期才吃滿
 };
 
 export function getSimModel(id, classId) {

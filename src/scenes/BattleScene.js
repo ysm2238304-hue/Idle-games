@@ -1,46 +1,46 @@
-import { getClassMechanicConfig, getSecondMechanic, secondMechanicProc } from '../logic/classMechanics.js?v=397';
-import { computeSkillBuildMods, checkCompoundReaction, getSmartAutoSlotOrder } from '../logic/buildEngine.js?v=397';
-import { absorbShield } from '../logic/bossPhases.js?v=397';
-import { monsterElem, elemDamage, ELEM_META, ELEM_ASSAULT_MULT } from '../logic/resist.js?v=397';
-import { CLASSES } from '../data/classes.js?v=397';
-import { BALANCE } from '../data/balance.js?v=397';
-import { classifySkillTier, effectiveCooldownMs } from '../logic/skillTier.js?v=397';
-import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=397';
-import { RANGER_SKILLS } from '../data/rangerSkills.js?v=397';
-import { MAGE_SKILLS } from '../data/mageSkills.js?v=397';
-import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=397';
-import { NECRO_SKILLS } from '../data/necroSkills.js?v=397';
-import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=397';
-import { RARITIES } from '../data/items.js?v=397';
-import { getAutoCastRules, applyAutoCastRules } from '../logic/autoCast.js?v=397';
-import { effSkillLevel } from '../logic/skillLevel.js?v=397';
-import { petEnhanceMult } from '../logic/enhanceSystem.js?v=397';
-import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=397';
-import { createStageEncounters, spawnSingleMonster, getChapterIdx, getStageLabel, ZONE_OBSTACLES } from '../data/monsters.js?v=397';
-import { formatNum } from '../logic/statCalc.js?v=397';
-import { MageVfxDirector } from '../vfx/MageVfxDirector.js?v=397';
-import { NecroVfxDirector } from '../vfx/NecroVfxDirector.js?v=397';
-import { WarriorVfxDirector } from '../vfx/WarriorVfxDirector.js?v=397';
-import { RangerVfxDirector } from '../vfx/RangerVfxDirector.js?v=397';
-import { AssassinVfxDirector } from '../vfx/AssassinVfxDirector.js?v=397';
-import { PaladinVfxDirector } from '../vfx/PaladinVfxDirector.js?v=397';
-import { FloatingTextPool } from '../vfx/FloatingTextPool.js?v=397';
-import { ParticlePool } from '../vfx/ParticlePool.js?v=397';
-import { TrainingArenaController } from '../combat/TrainingArenaController.js?v=397';
-import { HERO_V307_READY, getHeroAtlasInfo, getSkillAnimAction, getActionAnimDurationMs, resolveHeroAnimKey, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=397';
-import { playDir12Walk, playDir12Idle, playDir12Attack, setDir12Facing, dir12Cid } from '../combat/HeroDir12.js?v=397';
-import { BattleMiniDpsHud } from '../ui/BattleMiniDpsHud.js?v=397';
-import { CameraZoomHelper } from './CameraZoomHelper.js?v=397';
-import { MonsterVfxDirector } from '../vfx/MonsterVfxDirector.js?v=397';
-import { MonsterSkillEngine } from '../combat/MonsterSkillEngine.js?v=397';
-import { warriorCombatMethods } from '../combat/classes/warriorCombat.js?v=397';
-import { rangerCombatMethods } from '../combat/classes/rangerCombat.js?v=397';
-import { mageCombatMethods } from '../combat/classes/mageCombat.js?v=397';
-import { paladinCombatMethods } from '../combat/classes/paladinCombat.js?v=397';
-import { necroCombatMethods } from '../combat/classes/necroCombat.js?v=397';
-import { assassinCombatMethods } from '../combat/classes/assassinCombat.js?v=397';
-import { COSMETIC_BY_ID } from '../data/cosmetics.js?v=397';
-import { sysEmit } from '../systems/runtime.js?v=397';
+import { getClassMechanicConfig, getSecondMechanic, secondMechanicProc } from '../logic/classMechanics.js?v=398';
+import { computeSkillBuildMods, checkCompoundReaction, getSmartAutoSlotOrder } from '../logic/buildEngine.js?v=398';
+import { absorbShield } from '../logic/bossPhases.js?v=398';
+import { monsterElem, elemDamage, ELEM_META, ELEM_ASSAULT_MULT } from '../logic/resist.js?v=398';
+import { CLASSES } from '../data/classes.js?v=398';
+import { BALANCE } from '../data/balance.js?v=398';
+import { classifySkillTier, effectiveCooldownMs } from '../logic/skillTier.js?v=398';
+import { WARRIOR_SKILLS } from '../data/warriorSkills.js?v=398';
+import { RANGER_SKILLS } from '../data/rangerSkills.js?v=398';
+import { MAGE_SKILLS } from '../data/mageSkills.js?v=398';
+import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=398';
+import { NECRO_SKILLS } from '../data/necroSkills.js?v=398';
+import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=398';
+import { RARITIES } from '../data/items.js?v=398';
+import { getAutoCastRules, applyAutoCastRules } from '../logic/autoCast.js?v=398';
+import { effSkillLevel } from '../logic/skillLevel.js?v=398';
+import { petEnhanceMult } from '../logic/enhanceSystem.js?v=398';
+import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=398';
+import { createStageEncounters, spawnSingleMonster, getChapterIdx, getStageLabel, ZONE_OBSTACLES } from '../data/monsters.js?v=398';
+import { formatNum } from '../logic/statCalc.js?v=398';
+import { MageVfxDirector } from '../vfx/MageVfxDirector.js?v=398';
+import { NecroVfxDirector } from '../vfx/NecroVfxDirector.js?v=398';
+import { WarriorVfxDirector } from '../vfx/WarriorVfxDirector.js?v=398';
+import { RangerVfxDirector } from '../vfx/RangerVfxDirector.js?v=398';
+import { AssassinVfxDirector } from '../vfx/AssassinVfxDirector.js?v=398';
+import { PaladinVfxDirector } from '../vfx/PaladinVfxDirector.js?v=398';
+import { FloatingTextPool } from '../vfx/FloatingTextPool.js?v=398';
+import { ParticlePool } from '../vfx/ParticlePool.js?v=398';
+import { TrainingArenaController } from '../combat/TrainingArenaController.js?v=398';
+import { HERO_V307_READY, getHeroAtlasInfo, getSkillAnimAction, getActionAnimDurationMs, resolveHeroAnimKey, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=398';
+import { playDir12Walk, playDir12Idle, playDir12Attack, setDir12Facing, dir12Cid } from '../combat/HeroDir12.js?v=398';
+import { BattleMiniDpsHud } from '../ui/BattleMiniDpsHud.js?v=398';
+import { CameraZoomHelper } from './CameraZoomHelper.js?v=398';
+import { MonsterVfxDirector } from '../vfx/MonsterVfxDirector.js?v=398';
+import { MonsterSkillEngine } from '../combat/MonsterSkillEngine.js?v=398';
+import { warriorCombatMethods } from '../combat/classes/warriorCombat.js?v=398';
+import { rangerCombatMethods } from '../combat/classes/rangerCombat.js?v=398';
+import { mageCombatMethods } from '../combat/classes/mageCombat.js?v=398';
+import { paladinCombatMethods } from '../combat/classes/paladinCombat.js?v=398';
+import { necroCombatMethods } from '../combat/classes/necroCombat.js?v=398';
+import { assassinCombatMethods } from '../combat/classes/assassinCombat.js?v=398';
+import { COSMETIC_BY_ID } from '../data/cosmetics.js?v=398';
+import { sysEmit } from '../systems/runtime.js?v=398';
 
 
 const MAP_W = 4096;
@@ -2525,6 +2525,7 @@ export class BattleScene extends Phaser.Scene {
     const _sysHit = sysEmit(this.getState(), 'onAttack', { dmg, isCrit, mobId: mob.id, elite: !!(mob.isBoss || mob.isMiniBoss || mob.isElite || mob.isRare), stolen: !!mob._stolen });
     if (_sysHit && _sysHit.steal) this.applySysSteal(mob);
     if (_sysHit && _sysHit.lifestealPct > 0) totalLS += _sysHit.lifestealPct;
+    if (_sysHit && _sysHit.resonance) this.applyResonance(mob, stats, _sysHit.resonance);   // V398 S6：元素異常共振
     if (_sysHit && _sysHit.huntMark) { mob._huntMark = Math.min(_sysHit.huntMark.maxStacks, (mob._huntMark || 0) + 1); mob._huntMarkPct = _sysHit.huntMark.perStackPct; }
     if (this.time.now < (this._lastStandUntil || 0)) totalLS += this._lastStandLs || 0;
     if (totalLS > 0) {
@@ -2540,6 +2541,27 @@ export class BattleScene extends Phaser.Scene {
         this.projectiles.push({ fromEnemy: false, kind: 'pierce_arrow', sprite: s, vx: Math.cos(bang + o) * 820, vy: Math.sin(bang + o) * 820, lifeMs: 850, pierceLeft: 2, dmgMult: 0.75, hitIds: new Set([mob.uid]), stats });
       });
     }
+  }
+
+  // V398 S6 元素異常共振：每次命中掛一種元素異常並疊 1 層；疊滿（階級越高越少）引發爆破（5 秒內部冷卻）。爆破本身用 proc 傷害，不會再疊層。
+  applyResonance(mob, stats, cfg) {
+    if (!mob || mob.hp <= 0 || mob.isTrainingDummy || !mob.sprite) return;
+    const now = this.time.now;
+    const el = cfg.elements[Math.floor(Math.random() * cfg.elements.length)];
+    mob._statuses = mob._statuses || {};
+    mob._statuses[el] = Math.max(mob._statuses[el] || 0, now + 3000);
+    mob._resN = (mob._resN || 0) + 1;
+    if (mob._resN < cfg.stacks || now < (this._resBurstAt || 0)) return;
+    mob._resN = 0; this._resBurstAt = now + cfg.icdMs;
+    const col = { burn: '#fb923c', freeze: '#7dd3fc', shock: '#facc15', poison: '#4ade80' }[el] || '#f0abfc';
+    const base = Math.max(1, Math.round((stats?.atk || this.getStats().atk) * cfg.burstAtkPct / 100));
+    this.playFxSprite?.('fx_crit', mob.sprite.x, mob.sprite.y - 10, 0.9, 0, 300);
+    this.damageMonster(mob, base, false, false, col, '💥 ', true);
+    const ox = mob.sprite.x, oy = mob.sprite.y;
+    const near = (this.monsters || []).filter((m) => m !== mob && m.hp > 0 && m.sprite && !m.isTrainingDummy && Phaser.Math.Distance.Between(m.sprite.x, m.sprite.y, ox, oy) <= cfg.splashRange).slice(0, cfg.splashTargets);
+    for (const t of near) this.damageMonster(t, Math.max(1, Math.round(base * cfg.splashPct / 100)), false, false, col, '💥 ', true);
+    this.spawnFloatingText?.(ox, oy - 60, '元素共振！', col, 14);
+    this.callbacks.onArcEvent?.('burst', this._arcCtx(mob));
   }
 
   // 穿越重構：擊殺類系統效果（擊殺連鎖、連鎖閃電核）。res 來自 sysEmit(onKill)；旗標關閉時不會被呼叫
@@ -2575,7 +2597,8 @@ export class BattleScene extends Phaser.Scene {
       chapter: Math.max(1, Math.ceil(((m && m.stage) || st?.stage || 1) / 10)),
       elite: !!(m && (m.isMiniBoss || m.isElite || m.isRare)), boss: !!(m && m.isBoss),
       crit: !!(m && m._lastCrit), lowHp: this.playerMaxHp > 0 && this.playerHp / this.playerMaxHp < 0.35,
-      minion: pf === '👻 ', turret: pf === '🔫 ',
+      minion: pf === '👻 ', turret: pf === '🔫 ', burst: pf === '💥 ',
+      xpBurst: (() => { const xb = st?.isekai?.xpbank; return !!(xb && xb.pct > 0 && xb.until > Date.now()); })(),
       echo: (this._echoStacks || 0) > 0 && this._echoChapter === Math.max(1, Math.ceil(((m && m.stage) || st?.stage || 1) / 10)),   // V393：殘響增傷中（委託「反殺」用）
       skill: !!nm && !['普通攻擊', '點擊攻擊'].includes(nm) && !/DoT|召喚物/.test(nm),
       lifeMs: m && m._spawnedAt ? Date.now() - m._spawnedAt : null,

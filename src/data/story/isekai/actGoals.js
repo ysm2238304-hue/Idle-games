@@ -15,6 +15,19 @@ export const ACT_GATES = [
 ];
 
 export const ACT_GOALS = {
+  // V398 S6 第 2 批
+  luck_stack: [
+    ['luck_drop:15'], ['luck_rare@1:3'], ['kill_boss@2:1'], ['luck_pity:5'], ['luck_drop@5:50'], ['kill_elite@7:4', 'luck_drop@7:3'], ['kill_boss@8:1'], ['kill_boss@10:1'],
+  ],
+  gold_forge: [
+    ['smelt:15'], ['st_gold:5000', 'kill_elite@1:3'], ['kill_boss@2:1'], ['smelt@4:80'], ['kill_elite@5:3', 'smelt@5:120'], ['item#第一紀元金磚@7:3'], ['kill_boss@8:1', 'st_gold:300000'], ['kill_boss@10:1'],
+  ],
+  element_resonance: [
+    ['burst:10'], ['item#異變元素灰@1:4', 'kill_elite_burst@1:3'], ['burst@2:40'], ['kill_boss@4:1'], ['burst@5:100'], ['wave@7:3'], ['kill_boss@8:1'], ['kill_boss@10:1'],
+  ],
+  xp_bank: [
+    ['xp_release:1'], ['kill_xp_elite@1:3'], ['xp_release@2:4'], ['kill_xp_elite@4:1'], ['xp_release@5:8'], ['item#星錨調壓閥@7:1'], ['kill_xp_boss@8:1'], ['kill_boss@10:1'],
+  ],
   // V397 S6 第 1 批
   stat_swap: [
     ['kill:20'], ['kill_elite@1:3'], ['streak_wave@2:20'], ['kill_elite@4:5'], ['kill_elite@5:3'], ['kill_elite@7:4'], ['kill_boss@8:1'], ['kill_boss@10:1'],
