@@ -1,43 +1,44 @@
-import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=396';
-import { CLASSES } from './data/classes.js?v=396';
-import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult, setActiveTier } from './data/monsters.js?v=396';
-import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=396';
-import { RANGER_SKILLS } from './data/rangerSkills.js?v=396';
-import { MAGE_SKILLS } from './data/mageSkills.js?v=396';
-import { PALADIN_SKILLS } from './data/paladinSkills.js?v=396';
-import { NECRO_SKILLS } from './data/necroSkills.js?v=396';
-import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=396';
-import { RARITIES } from './data/items.js?v=396';
-import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=396';
-import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=396';
-import { SKILL_MAX_LEVEL } from './logic/skillLevel.js?v=396';
-import { rollRuneDrop, addRune, runeLabel, runeKey } from './logic/runeSystem.js?v=396';
-import { ensureDropFilter, filterRejects, resolveMythicDrop, defaultRuleSet, RULE_SLOTS, RARITY_RANK } from './logic/lootRules.js?v=396';
-import { tickGrowth } from './logic/growth.js?v=396';
-import { equipCosmetic } from './logic/cosmetics.js?v=396';
-import { buildWeeklyRun, buildChallengeRun, canStartWeekly, canStartChallenge, claimWeeklyClear, claimChallengeClear, ensureInstances } from './logic/instances.js?v=396';
-import { recordMonster, recordGear, recordMythic } from './logic/codex.js?v=396';
-import './ui/LootFx.js?v=396';
-import { ensureQuests, claimQuest, claimQuestBonus, claimableQuestCount } from './logic/quests.js?v=396';
-import { claimLogin, loginClaimable } from './logic/loginReward.js?v=396';
-import { LoginPopup } from './ui/LoginRewardUI.js?v=396';
-import { GuideUI } from './ui/GuideUI.js?v=396';
-import { LeaderboardSync } from './net/lbSync.js?v=396';
-import { recordDeath, resetStreak, clearRetreat, diagnose } from './logic/deathLogic.js?v=396';
-import { DeathUI } from './ui/DeathUI.js?v=396';
-import { settleBossFight } from './logic/bossPhases.js?v=396';
-import { StoryUI } from './ui/StoryUI.js?v=396';
-import { IsekaiSceneUI } from './ui/IsekaiSceneUI.js?v=396';
-import { isNoviceStage, ensureNoviceSkills, restoreAfterAwaken, noviceBlocksSkillSpend, noviceExpHeadroom } from './logic/isekai.js?v=396';
-import { isFeatureOn } from './config/featureFlags.js?v=396';
-import { note as noteSys, noteCrit, noteKill, noteWave, noteDeath as noteArcDeath, takeLastItem, checkState as checkArcState } from './logic/sysArc.js?v=396';
-import { storyNpcsForTown } from './data/story/npcs.js?v=396';
-import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, rerollSingleAffix, reforgeItem, generateBlackMarketItem, setLootTier } from './logic/lootGen.js?v=396';
-import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum, getCrystalShopLevel, getCrystalShopCost, getCrystalShopEffect, getSpendableCrystals } from './logic/statCalc.js?v=396';
-import { BALANCE } from './data/balance.js?v=396';
-import { sysEmit } from './systems/runtime.js?v=396';
-import { localSaveKey } from './logic/saveSlot.js?v=396';
-import { createInitialState, loadGame, saveGame, calcOfflineProgress, migrateSave, isSaveReadOnly, sanitizeTier, compactForCloud, expandFromCloud, estimateSaveBytes, CLOUD_DOC_SOFT_LIMIT_BYTES } from './logic/saveSystem.js?v=396';
+import { initAllDraggableModals } from './ui/DraggableModalHelper.js?v=397';
+import { CLASSES } from './data/classes.js?v=397';
+import { getStageLabel, getSubStage, getChapterIdx, calcLevelGapExpMult, setActiveTier } from './data/monsters.js?v=397';
+import { WARRIOR_SKILLS } from './data/warriorSkills.js?v=397';
+import { RANGER_SKILLS } from './data/rangerSkills.js?v=397';
+import { MAGE_SKILLS } from './data/mageSkills.js?v=397';
+import { PALADIN_SKILLS } from './data/paladinSkills.js?v=397';
+import { NECRO_SKILLS } from './data/necroSkills.js?v=397';
+import { ASSASSIN_SKILLS } from './data/assassinSkills.js?v=397';
+import { RARITIES } from './data/items.js?v=397';
+import { PET_CATALOG, rollPetDrop, getPetDef } from './data/pets.js?v=397';
+import { SKILL_TREE_NODES, isNodeUnlocked } from './data/skillTree.js?v=397';
+import { SKILL_MAX_LEVEL } from './logic/skillLevel.js?v=397';
+import { rollRuneDrop, addRune, runeLabel, runeKey } from './logic/runeSystem.js?v=397';
+import { ensureDropFilter, filterRejects, resolveMythicDrop, defaultRuleSet, RULE_SLOTS, RARITY_RANK } from './logic/lootRules.js?v=397';
+import { tickGrowth } from './logic/growth.js?v=397';
+import { equipCosmetic } from './logic/cosmetics.js?v=397';
+import { buildWeeklyRun, buildChallengeRun, canStartWeekly, canStartChallenge, claimWeeklyClear, claimChallengeClear, ensureInstances } from './logic/instances.js?v=397';
+import { recordMonster, recordGear, recordMythic } from './logic/codex.js?v=397';
+import './ui/LootFx.js?v=397';
+import { ensureQuests, claimQuest, claimQuestBonus, claimableQuestCount } from './logic/quests.js?v=397';
+import { claimLogin, loginClaimable } from './logic/loginReward.js?v=397';
+import { LoginPopup } from './ui/LoginRewardUI.js?v=397';
+import { GuideUI } from './ui/GuideUI.js?v=397';
+import { LeaderboardSync } from './net/lbSync.js?v=397';
+import { recordDeath, resetStreak, clearRetreat, diagnose } from './logic/deathLogic.js?v=397';
+import { DeathUI } from './ui/DeathUI.js?v=397';
+import { settleBossFight } from './logic/bossPhases.js?v=397';
+import { StoryUI } from './ui/StoryUI.js?v=397';
+import { IsekaiSceneUI } from './ui/IsekaiSceneUI.js?v=397';
+import { isNoviceStage, ensureNoviceSkills, restoreAfterAwaken, noviceBlocksSkillSpend, noviceExpHeadroom } from './logic/isekai.js?v=397';
+import { isFeatureOn } from './config/featureFlags.js?v=397';
+import { note as noteSys, noteCrit, noteKill, noteWave, noteDeath as noteArcDeath, takeLastItem, checkState as checkArcState } from './logic/sysArc.js?v=397';
+import { storyNpcsForTown } from './data/story/npcs.js?v=397';
+import { generateLoot, calcItemPower, getSalvageReward, rerollItemAffixes, rerollSingleAffix, reforgeItem, generateBlackMarketItem, setLootTier } from './logic/lootGen.js?v=397';
+import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, formatNum, getCrystalShopLevel, getCrystalShopCost, getCrystalShopEffect, getSpendableCrystals } from './logic/statCalc.js?v=397';
+import { BALANCE } from './data/balance.js?v=397';
+import { sysEmit } from './systems/runtime.js?v=397';
+import { bloodAdd, bloodStepCrossed, relicClaim } from './logic/sysStory.js?v=397';
+import { localSaveKey } from './logic/saveSlot.js?v=397';
+import { createInitialState, loadGame, saveGame, calcOfflineProgress, migrateSave, isSaveReadOnly, sanitizeTier, compactForCloud, expandFromCloud, estimateSaveBytes, CLOUD_DOC_SOFT_LIMIT_BYTES } from './logic/saveSystem.js?v=397';
 import {
   initCloudAuth,
   signInWithGoogle,
@@ -50,29 +51,29 @@ import {
   publishPartyListing,
   removePartyListing,
   subscribePartyBoard,
-} from './auth/firebase.js?v=396';
-import { goalLabel } from './net/partyRules.js?v=396';
-import { BattleScene } from './scenes/BattleScene.js?v=396';
-import { TownScene } from './scenes/TownScene.js?v=396';
-import { TOWN_SPLASHES } from './data/towns/splashes.js?v=396';
-import { PLAZA_IDX } from './data/towns/plaza.js?v=396';
-import { DashboardUI } from './ui/DashboardUI.js?v=396';
-import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=396';
-import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=396';
-import { UniversalTooltip } from './ui/UniversalTooltip.js?v=396';
-import { SkillSpecModal } from './ui/SkillSpecModal.js?v=396';
-import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=396';
-import { applySchoolSkills } from './logic/respec.js?v=396';
-import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=396';
-import { EndgameModal } from './ui/EndgameModal.js?v=396';
-import { TownBgmEngine } from './audio/TownBgmEngine.js?v=396';
-import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=396';
-import { HudSettingsManager } from './ui/HudSettingsManager.js?v=396';
-import { ShopModal } from './ui/ShopModal.js?v=396';
-import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=396';
-import { ACHIEVEMENTS, getClaimableAchievementCount } from './data/achievements.js?v=396';
-import { rollEnhance, applyEnhanceRefund, getEquipEnhanceCost, getPetEnhanceCost, getRerollAllCost, getRerollOneCost, getReforgeCost, reforgeKeptLevel, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=396';
-import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=396';
+} from './auth/firebase.js?v=397';
+import { goalLabel } from './net/partyRules.js?v=397';
+import { BattleScene } from './scenes/BattleScene.js?v=397';
+import { TownScene } from './scenes/TownScene.js?v=397';
+import { TOWN_SPLASHES } from './data/towns/splashes.js?v=397';
+import { PLAZA_IDX } from './data/towns/plaza.js?v=397';
+import { DashboardUI } from './ui/DashboardUI.js?v=397';
+import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=397';
+import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=397';
+import { UniversalTooltip } from './ui/UniversalTooltip.js?v=397';
+import { SkillSpecModal } from './ui/SkillSpecModal.js?v=397';
+import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=397';
+import { applySchoolSkills } from './logic/respec.js?v=397';
+import { MAGE_D4_PRESETS, NECRO_D4_PRESETS, WARRIOR_D4_PRESETS, RANGER_D4_PRESETS, ASSASSIN_D4_PRESETS, PALADIN_D4_PRESETS } from './logic/classMechanics.js?v=397';
+import { EndgameModal } from './ui/EndgameModal.js?v=397';
+import { TownBgmEngine } from './audio/TownBgmEngine.js?v=397';
+import { BattleSfxEngine } from './audio/BattleSfxEngine.js?v=397';
+import { HudSettingsManager } from './ui/HudSettingsManager.js?v=397';
+import { ShopModal } from './ui/ShopModal.js?v=397';
+import { AchievementTowerModal } from './ui/AchievementTowerModal.js?v=397';
+import { ACHIEVEMENTS, getClaimableAchievementCount } from './data/achievements.js?v=397';
+import { rollEnhance, applyEnhanceRefund, getEquipEnhanceCost, getPetEnhanceCost, getRerollAllCost, getRerollOneCost, getReforgeCost, reforgeKeptLevel, MAX_ENHANCE_LEVEL } from './logic/enhanceSystem.js?v=397';
+import { HeroSkillShowcase, CLASS_SKILLS_MAP } from './ui/HeroSkillShowcase.js?v=397';
 
 // V391：穿越旗標開啟時，新角色從「無職旅人」開始（舊檔與旗標關閉時行為不變）
 function freshGameState() {
@@ -144,6 +145,21 @@ function applyTierToEngines() {
   sanitizeTier(gameState);
   setActiveTier(gameState.abyssTier || 0);
   setLootTier(gameState.abyssTier || 0);
+}
+
+// V397 S6：劇情新增系統的擊殺效果（onKill 的回傳由各系統決定；旗標關閉或沒有該系統時 sysEmit 回 null）
+function applyStoryKillEffects(mob, k) {
+  if (!k) return;
+  const ch = Math.max(1, Math.ceil((mob.stage || gameState.stage || 1) / 10));
+  if (k.blood) { const r = bloodAdd(gameState.isekai, ch, gameState.isekai.system.tier || 0); if (bloodStepCrossed(r)) refreshStatsAndUI(); }
+  if (k.relic && relicClaim(gameState.isekai, ch)) {
+    const dust = k.relic.dustPerChapter * ch; gameState.dust = (gameState.dust || 0) + dust;
+    const item = generateBlackMarketItem(Math.max(1, mob.stage || gameState.stage || 1), gameState.classId || 'warrior', 'legendary');
+    if (item) handleLootDrop(item);
+    ui.addLog(`🏺 首殺遺物！第 ${ch} 章首領下挖出傳說遺物箱（${item ? `「${item.name}」、` : ''}粉塵 +${dust}）`, 'loot');
+    if (arcNote('relic', 1, { chapter: ch })) arcChanged();
+    persistAll(true);
+  }
 }
 
 // V392 S3：系統升階事件的小工具
@@ -1508,7 +1524,7 @@ function initPhaserGame() {
           gameState.glyphXp = (gameState.glyphXp || 0) + Math.round(25 + (mob.stage || 1) * 4);
         }
         grantExp(Math.round(mob.exp * comboMult), { stage: mob.stage });
-        { const _sysK = sysEmit(gameState, 'onKill', { mob, elite: !!(mob.isBoss || mob.isMiniBoss || mob.isElite || mob.isRare) }); if (_sysK && _sysK.expMult > 0) grantExp(Math.round(mob.exp * _sysK.expMult), { stage: mob.stage }); if (_sysK && _sysK.healPct > 0) battleScene?.healHero?.(Math.max(1, Math.round(computedStats.maxHp * _sysK.healPct / 100))); if (_sysK && (_sysK.killChain || _sysK.chain || _sysK.minion)) battleScene?.applySysKillEffects?.(_sysK, mob, computedStats); }   // 穿越重構：經驗結晶等
+        { const _sysK = sysEmit(gameState, 'onKill', { mob, elite: !!(mob.isBoss || mob.isMiniBoss || mob.isElite || mob.isRare) }); if (_sysK && _sysK.expMult > 0) grantExp(Math.round(mob.exp * _sysK.expMult), { stage: mob.stage }); if (_sysK && _sysK.healPct > 0) battleScene?.healHero?.(Math.max(1, Math.round(computedStats.maxHp * _sysK.healPct / 100))); if (_sysK && (_sysK.killChain || _sysK.chain || _sysK.minion)) battleScene?.applySysKillEffects?.(_sysK, mob, computedStats); applyStoryKillEffects(mob, _sysK); }   // 穿越重構：經驗結晶等；V397 S6：首殺遺物、淬鍊血刃、冷卻節拍器
 
         // V338：神話保底（只計 stage ≥ minStage 的首領）
         const _st = ps();

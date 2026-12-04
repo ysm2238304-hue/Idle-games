@@ -37,4 +37,9 @@ export const SYSTEMS = [
   S(28, 'fate_coin', '命運硬幣', 'defense', 'combat', 3, 'onDeath', '戰死時機率免死。', '30%，每 10 分鐘最多 1 次'),
   S(29, 'soul_reaper', '靈魂收割', 'defense', 'combat', 1, 'onKill', '擊殺精英與首領回復生命。', '2% 最大生命', true),
   S(30, 'adaptive_all', '全能適應', 'defense', 'combat', 2, 'modifyStats', '依最近受傷類型提供抗性。', '最高 +15%'),
+  // V397 S6：劇情新增系統（編號 31 起；只出現在穿越模式的劇情抽取池）
+  S(31, 'stat_swap', '屬性等價置換儀', 'attack', 'combat', 2, 'modifyStats', '護甲打折並按比例轉成攻擊力。', '護甲 −30%～−60%，轉攻上限 +35% 基礎攻擊'),
+  S(32, 'relic_probe', '首殺遺物探測儀', 'economy', 'economy', 2, 'onKill', '每章首次擊殺章節首領，額外挖出傳說遺物箱。', '每章限一次'),
+  S(33, 'spirit_clone', '英靈分身投影', 'summon', 'combat', 2, 'onTick', '每 18 秒投射英靈殘影協戰 8 秒。', '分身 40%～60% 攻擊，同時 1 隻'),
+  S(34, 'blood_blade', '殺敵淬鍊血刃', 'attack', 'combat', 2, 'onKill', '擊殺累積刀鋒，永久增加攻擊。', '每章軟上限 +1.0%～+2.5%，全局 +25%'),
 ];

@@ -156,9 +156,9 @@ export default [
     ]
    }
   ],
-  "engineId": null,
-  "engineDone": false,
-  "difficulty": "S"
+  "engineId": "stat_swap",
+  "engineDone": true,
+  "difficulty": "mapped"
  },
  {
   "systemId": "SYS-06",
@@ -284,9 +284,9 @@ export default [
     ]
    }
   ],
-  "engineId": null,
-  "engineDone": false,
-  "difficulty": "S"
+  "engineId": "relic_probe",
+  "engineDone": true,
+  "difficulty": "mapped"
  },
  {
   "systemId": "SYS-10",
@@ -412,9 +412,9 @@ export default [
     ]
    }
   ],
-  "engineId": null,
-  "engineDone": false,
-  "difficulty": "S"
+  "engineId": "spirit_clone",
+  "engineDone": true,
+  "difficulty": "mapped"
  },
  {
   "systemId": "SYS-14",
@@ -604,9 +604,9 @@ export default [
     ]
    }
   ],
-  "engineId": null,
-  "engineDone": false,
-  "difficulty": "S"
+  "engineId": "cooldown_rewind",
+  "engineDone": true,
+  "difficulty": "mapped"
  },
  {
   "systemId": "SYS-20",
@@ -732,9 +732,9 @@ export default [
     ]
    }
   ],
-  "engineId": null,
-  "engineDone": false,
-  "difficulty": "S"
+  "engineId": "blood_blade",
+  "engineDone": true,
+  "difficulty": "mapped"
  },
  {
   "systemId": "SYS-24",

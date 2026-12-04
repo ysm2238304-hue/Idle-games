@@ -1,14 +1,14 @@
 // V391 S2b：穿越重構開局流程（純邏輯，無 DOM）。
 // 流程：選性別 → 序章 → 抽開局系統（三選一）→ Lv.2／4／6 強制劇本 → Lv.8 覺醒選職業。
 // 狀態全在 state.isekai（見 saveSystem.sanitizeIsekai）；畫面層是 ui/IsekaiSceneUI.js。
-import { isFeatureOn } from '../config/featureFlags.js?v=396';
-import { drawSystemChoices } from './systemDraw.js?v=396';
-import { BASE_ITEMS } from '../data/items.js?v=396';
+import { isFeatureOn } from '../config/featureFlags.js?v=397';
+import { drawSystemChoices } from './systemDraw.js?v=397';
+import { BASE_ITEMS } from '../data/items.js?v=397';
 
 export const AWAKEN_LEVEL = 8;
 export const AWAKEN_CLASSES = ['warrior', 'ranger', 'mage']; // P0 三職
 // 開局可抽到的系統＝劇情 30 系統中已完成實作者（S6 逐批擴充）
-export const STORY_POOL = ['crit_core', 'enhance_guard', 'luck_thief', 'undead_furnace', 'auto_turret', 'death_echo', 'offline_clock', 'mirror_cast', 'last_stand_core'];
+export const STORY_POOL = ['crit_core', 'enhance_guard', 'luck_thief', 'undead_furnace', 'auto_turret', 'death_echo', 'offline_clock', 'mirror_cast', 'last_stand_core', 'stat_swap', 'relic_probe', 'spirit_clone', 'cooldown_rewind', 'blood_blade'];
 export const PROLOGUE_ID = 'main_ch0_prologue';
 export const FORCED = [
   { id: 'main_isekai_lv02', level: 2 },

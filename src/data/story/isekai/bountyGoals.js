@@ -28,4 +28,15 @@ export const BOUNTY_GOALS = {
   skill_kills: { key: 'kill_skill', lo: 50, hi: 8000 },
   shield_triggers: { key: 'shield', lo: 3, hi: 300 },
   low_hp_kills: { key: 'kill_lowhp', lo: 20, hi: 2000 },
+  // V397 S6 第 1 批
+  glass_kills: { key: 'kill', lo: 80, hi: 12000 },
+  fast_burst: { key: 'wave_fast', lo: 5, hi: 400 },
+  boss_first_clear: { key: 'kill_boss', lo: 3, hi: 150 },
+  elite_scan: { key: 'kill_elite', lo: 10, hi: 1500 },
+  clone_summon: { key: 'clone_summon', lo: 10, hi: 1200 },
+  clone_kills: { key: 'kill_clone', lo: 40, hi: 6000 },
+  cdr_triggers: { key: 'cdr_trigger', lo: 15, hi: 2000 },
+  skill_spam: { key: 'skill_cast', lo: 60, hi: 9000 },
+  blood_kills: { key: 'kill', lo: 100, hi: 15000 },
+  blood_elites: { key: 'kill_elite', lo: 8, hi: 1200 },
 };

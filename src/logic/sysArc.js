@@ -2,10 +2,10 @@
 // 每個開局系統有 8 幕，完成一幕升 1 階（劇情 tier 2～9）。每幕要先達到「等級＋章節」雙門檻才開始計數，
 // 目標達成後 ready＝true，由玩家按下提示才播放該幕並升階（所以離線或戰鬥中達成的幕會自動排隊，不會被打斷）。
 // 引擎階級（system.tier，0～9）＝round(完成幕數 × 9 / 8)，所以滿 8 幕剛好是 9，數值曲線與既有系統上限不變。
-import { isFeatureOn } from '../config/featureFlags.js?v=396';
-import { ACT_GATES, ACT_GOALS } from '../data/story/isekai/actGoals.js?v=396';
-import { bountyNote, bountyStreak, bountyCheckState } from './systemBounty.js?v=396';
-import { classNote, classMax, classRollItem, classTakeItem } from './classArc.js?v=396';
+import { isFeatureOn } from '../config/featureFlags.js?v=397';
+import { ACT_GATES, ACT_GOALS } from '../data/story/isekai/actGoals.js?v=397';
+import { bountyNote, bountyStreak, bountyCheckState } from './systemBounty.js?v=397';
+import { classNote, classMax, classRollItem, classTakeItem } from './classArc.js?v=397';
 
 export const ACT_COUNT = 8;
 export const engineTierOf = (acts) => Math.max(0, Math.min(9, Math.round(Math.max(0, acts) * 9 / 8)));
@@ -28,6 +28,8 @@ export const COUNTERS = {
   echo: '戰死回溯', offline_claim: '領取離線收益', idle_min: '掛機戰鬥（分鐘）', mirror: '鏡像複製', shield: '瀕死護盾',
   item: '任務道具',
   kill_elite_skill: '技能擊殺精英／首領', boss_fast90: '90 秒內擊殺首領', kill_streak: '不死亡連續擊殺', kill_win120: '120 秒內擊殺',
+  clone_summon: '英靈分身降臨', kill_clone: '分身在場擊殺', kill_elite_clone: '分身在場擊殺精英／首領',
+  cdr_trigger: '冷卻節拍觸發', cast_boss: '首領戰中施放技能', skill_cast: '施放技能', relic: '挖出首殺遺物',
   st_enh: '裝備最高強化等級', st_high2: '+10 以上裝備件數', st_equip_high: '身上 +10 以上裝備件數',
 };
 const STATE_KEYS = new Set(['st_enh', 'st_high2', 'st_equip_high']);
@@ -167,6 +169,7 @@ export function noteKill(state, ctx = {}, rng = Math.random) {
   if (big && (ctx.minions || 0) >= 2) e('kill_elite_2m');
   if (ctx.boss && (ctx.turrets || 0) >= 2) e('kill_boss_2t');
   if (big && ctx.echo) e('kill_elite_echo');
+  if ((ctx.clones || 0) >= 1) { e('kill_clone'); if (big) e('kill_elite_clone'); }   // V397 S6
   // V396 S5：專屬線用的擊殺事件
   if (big && ctx.skill) e('kill_elite_skill');
   if (ctx.boss && ctx.lifeMs != null && ctx.lifeMs <= 90000) e('boss_fast90');

@@ -1,6 +1,6 @@
 // V383 M1b 第二批：把其餘掛鉤各接一個代表系統（擊殺、受傷、死亡、任務、屬性、每幀、離線、施放）。
 // 數值對應 src/data/systems/simModels.js；階級 tier 0～9 隨章節成長，封頂值固定。
-import { registerImpl } from '../CheatSystemRegistry.js?v=396';
+import { registerImpl } from '../CheatSystemRegistry.js?v=397';
 
 const lerp = (a, b, tier) => a + (b - a) * (Math.max(0, Math.min(9, tier)) / 9);
 
@@ -64,6 +64,12 @@ registerImpl('offline_clock', { hooks: {
 export const COOLDOWN_REWIND = { chance: 0.30, refundMs: 2000, icdMs: 8000 };
 registerImpl('cooldown_rewind', { hooks: {
   onSkillCast: (ctx, api) => {
+    if (!(Math.random() < COOLDOWN_REWIND.chance)) return null;
+    if (!api.icd('rewind', COOLDOWN_REWIND.icdMs)) return null;
+    return { cdRefundMs: COOLDOWN_REWIND.refundMs };
+  },
+  // V397：SYS-19 冷卻節拍器的「擊殺」那一半（與施放共用同一個 8 秒內部冷卻）
+  onKill: (ctx, api) => {
     if (!(Math.random() < COOLDOWN_REWIND.chance)) return null;
     if (!api.icd('rewind', COOLDOWN_REWIND.icdMs)) return null;
     return { cdRefundMs: COOLDOWN_REWIND.refundMs };

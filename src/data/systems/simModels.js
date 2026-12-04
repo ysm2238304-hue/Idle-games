@@ -35,6 +35,11 @@ export const SIM_MODELS = {
   fate_coin: M({ surv: 1.10 }),
   soul_reaper: M({ surv: 1.05 }),
   adaptive_all: M({ surv: 1.10 }),
+  // V397 S6 第 1 批（劇情系統）
+  stat_swap: M({ dps: 1.08, surv: 0.94 }),               // 護甲 −30～−60% 換最多 +35% 攻擊：淨輸出高、較脆
+  relic_probe: M({ gold: 1.02 }),                        // 每章一次遺物箱：幾乎不影響通關速度
+  spirit_clone: M({ dps: 1.07 }),                        // 18 秒一次、8 秒一隻、40～60% 攻擊
+  blood_blade: M({ dps: 1.06 }),                         // 每章軟上限 +1～2.5%，全局 +25%：後期才吃滿
 };
 
 export function getSimModel(id, classId) {

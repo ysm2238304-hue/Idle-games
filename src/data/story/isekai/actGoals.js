@@ -15,6 +15,22 @@ export const ACT_GATES = [
 ];
 
 export const ACT_GOALS = {
+  // V397 S6 第 1 批
+  stat_swap: [
+    ['kill:20'], ['kill_elite@1:3'], ['streak_wave@2:20'], ['kill_elite@4:5'], ['kill_elite@5:3'], ['kill_elite@7:4'], ['kill_boss@8:1'], ['kill_boss@10:1'],
+  ],
+  relic_probe: [
+    ['kill_elite:3'], ['relic@1:1|kill_boss@1:1'], ['kill_elite@2:5'], ['kill_elite@4:8'], ['relic@5:1|kill_boss@5:1'], ['kill_elite@7:4'], ['kill_boss@8:1'], ['relic@10:1|kill_boss@10:1'],
+  ],
+  spirit_clone: [
+    ['clone_summon:5', 'kill:15'], ['kill_elite_clone@1:3'], ['clone_summon@2:30'], ['kill_elite@4:3'], ['kill_clone@5:120'], ['kill_elite@7:4'], ['kill_boss@8:1'], ['kill_boss@10:1'],
+  ],
+  cooldown_rewind: [
+    ['cdr_trigger:10'], ['cdr_trigger@1:8', 'kill_elite@1:3'], ['kill_boss@2:1'], ['cdr_trigger@4:60'], ['cast_boss@5:25', 'kill_boss@5:1'], ['kill_elite@7:4'], ['kill_boss@8:1'], ['kill_boss@10:1'],
+  ],
+  blood_blade: [
+    ['kill:40'], ['kill@1:120', 'kill_elite@1:4'], ['kill@2:200'], ['kill_elite@4:3'], ['kill@5:300'], ['kill_elite@7:5'], ['kill_boss@8:1'], ['kill_boss@10:1'],
+  ],
   crit_core: [
     ['crit:20'],
     ['kill_elite@1:3', 'crit_elite@1:15'],

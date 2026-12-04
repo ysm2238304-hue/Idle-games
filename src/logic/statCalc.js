@@ -1,15 +1,15 @@
-import { calcEndgameBonuses } from './endgameSystems.js?v=396';
-import { getActiveKeystone } from './buildEngine.js?v=396';
-import { getClassMechanicStatBonuses } from './classMechanics.js?v=396';
-import { CLASSES } from '../data/classes.js?v=396';
-import { NOVICE_BASE } from '../data/novice.js?v=396';
-import { isNoviceStage } from './isekai.js?v=396';
-import { sysStatMods } from '../systems/runtime.js?v=396';
-import { masteryPct } from './classArc.js?v=396';
-import { SET_DEFINITIONS } from '../data/items.js?v=396';
-import { BALANCE } from '../data/balance.js?v=396';
-import { calcResists, RES_KEYS } from './resist.js?v=396';
-import { equipEnhanceMult } from './enhanceSystem.js?v=396';
+import { calcEndgameBonuses } from './endgameSystems.js?v=397';
+import { getActiveKeystone } from './buildEngine.js?v=397';
+import { getClassMechanicStatBonuses } from './classMechanics.js?v=397';
+import { CLASSES } from '../data/classes.js?v=397';
+import { NOVICE_BASE } from '../data/novice.js?v=397';
+import { isNoviceStage } from './isekai.js?v=397';
+import { sysStatMods } from '../systems/runtime.js?v=397';
+import { masteryPct } from './classArc.js?v=397';
+import { SET_DEFINITIONS } from '../data/items.js?v=397';
+import { BALANCE } from '../data/balance.js?v=397';
+import { calcResists, RES_KEYS } from './resist.js?v=397';
+import { equipEnhanceMult } from './enhanceSystem.js?v=397';
 
 export function formatNum(num) {
   const n = Math.floor(num);
@@ -382,11 +382,15 @@ export function recalcPlayerStats(state) {
   // V396 S5：職業熟練度（專屬線累積，單職上限 +8% 攻擊與生命；旗標關閉＝0）
   { const mp = masteryPct(state); if (mp > 0) { atkPct += mp; hpPct += mp; } }
   // 穿越重構：開局系統的屬性加成（暴擊核心等）。旗標關閉或沒有系統時為 {}
-  { const sm = sysStatMods(state); for (const k of Object.keys(sm)) flat[k] = (flat[k] || 0) + sm[k]; }
+  let armorToAtkCapPct = Infinity;   // V397：屬性置換儀的轉攻上限（基礎攻擊的 %）
+  { const sm = sysStatMods(state); for (const k of Object.keys(sm)) {
+    if (k === 'atkPct') atkPct += sm[k]; else if (k === 'armorPct') armorPct += sm[k]; else if (k === 'armorToAtkPct') armorToAtkPct += sm[k]; else if (k === 'armorToAtkCapPct') armorToAtkCapPct = sm[k];
+    else flat[k] = (flat[k] || 0) + sm[k];
+  } }
 
   const maxHp = Math.round(flat.hp * (1 + hpPct / 100) * crystalMult);
   const armorPre = Math.round(flat.armor * (1 + armorPct / 100));
-  const atk = Math.round((flat.atk + armorPre * (armorToAtkPct / 100)) * (1 + atkPct / 100) * crystalMult);
+  const atk = Math.round((flat.atk + (armorToAtkCapPct === Infinity ? armorPre * (armorToAtkPct / 100) : Math.min(armorPre * (armorToAtkPct / 100), flat.atk * (armorToAtkCapPct / 100)))) * (1 + atkPct / 100) * crystalMult);
   const atkIntervalMs = Math.max(260, Math.round(cls.baseStats.atkIntervalMs / (1 + flat.atkSpeedPct / 100)));
   const critRate = Math.min(85, Math.round(flat.critRate * 10) / 10);
   const critDmg = Math.round(flat.critDmg);

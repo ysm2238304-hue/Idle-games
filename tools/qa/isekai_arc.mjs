@@ -1,7 +1,7 @@
 // V392 S3：系統升階引擎。用法：node tools/qa/isekai_arc.mjs <專案根> <版本號>
 import { pathToFileURL } from 'node:url';
 import fs from 'node:fs';
-const [root, ver = '396'] = process.argv.slice(2);
+const [root, ver = '397'] = process.argv.slice(2);
 globalThis.location = { search: '?ff=isekai' };
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 const imp = (f) => import(pathToFileURL(`${root}/src/${f}`).href + `?v=${ver}`);
@@ -18,7 +18,7 @@ const never = () => 0; // rng 恆為 0：任務道具必掉
 
 // ---- 資料一致性 ----
 const ids = Object.keys(goals.ACT_GOALS);
-ok(ids.length === 9, `9 個已實作系統都有目標表：${ids}`);
+ok(ids.length === 14, `14 個已實作系統都有目標表：${ids}`);
 let bad = [];
 for (const id of ids) {
   const g = goals.ACT_GOALS[id];
@@ -109,7 +109,7 @@ s = mk('crit_core');
 ok(arc.note(s, 'crit', 1, { chapter: 1 }) === false && arc.arcView(s) === null && arc.claimAct(s) === null, '旗標關閉：完全不動作');
 globalThis.location = { search: '?ff=isekai' }; ff.resetFeatureFlagCache();
 
-// ---- 9 個系統各跑完 8 幕 ----
+// ---- 14 個系統各跑完 8 幕 ----
 for (const id of ids) {
   const st = mk(id, 1, 1); arc.resetRuntime();
   let guard = 0; let done = 0;
@@ -126,7 +126,7 @@ for (const id of ids) {
         else if (t.key === 'wave' ) arc.noteWave(st, c);
         else if (t.key === 'wave_2t') arc.noteWave(st, { ...c, twoTurrets: true });
         else if (t.key === 'wave_fast') { arc.noteWave(st, { ...c, nowMs: 10000 + i * 1000 }); }
-        else if (t.key.startsWith('kill')) arc.noteKill(st, { ...m, crit: true, lowHp: true, minion: true, turret: true, skill: true, minions: 2, turrets: 2 }, never);
+        else if (t.key.startsWith('kill')) arc.noteKill(st, { ...m, crit: true, lowHp: true, minion: true, turret: true, skill: true, minions: 2, turrets: 2, clones: 1 }, never);
         else if (t.key === 'crit' || t.key === 'crit_elite' || t.key === 'crit_boss') arc.noteCrit(st, m);
         else arc.note(st, t.key, 1, c);
       }
