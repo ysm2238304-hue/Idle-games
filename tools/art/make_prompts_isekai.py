@@ -81,9 +81,9 @@ MENTORS = [
      "Palette: iron grey, soot black, faded brown leather, a little rust and dull steel; no bright colors."),
     ('kaila', '凱菈', '遊俠導師（覺醒：無影獵場；遊俠線 C-01～C-15 的主要對話者）', 'story_portrait_kaila.png',
      "\"Kaila\", a ranger mentor, female, about mid-thirties. A lean, sharp, calm face half in the shadow of a deep hood, sharp amber eyes, a thin scar on the chin, a streak of ash-grey in her dark hair escaping the hood, tired and watchful, not smiling. "
-     "Dark charcoal-and-forest-green hooded cloak over fitted dark leather hunting gear, fingerless leather gloves, a quiver strap across the chest, a small barn-owl feather tied to the edge of the hood. "
+     "A cold charcoal-grey-brown hooded cloak (dark ash grey with warm umber-brown wear, NO green anywhere because the background is a green chroma key) over fitted dark leather hunting gear, fingerless leather gloves, a quiver strap across the chest, a small barn-owl feather tied to the edge of the hood. "
      "Between two fingers of her raised right hand she holds a small dark-silver coin engraved with an owl feather. Her bow is NOT visible. "
-     "Palette: charcoal, moss green, dark leather brown, a faint silver glint from the coin; muted and cold."),
+     "Palette: cold charcoal grey, umber brown, dark leather brown, a faint silver glint from the coin; muted and cold, no green."),
     ('silas', '塞拉斯', '法師導師（覺醒：禁忌星錨；法師線 C-01～C-15 的主要對話者）', 'story_portrait_silas.png',
      "\"Silas\", a mage mentor and renegade scholar of the Star-Anchor Council, male, about mid-fifties. A thin, angular, intelligent face, silver-streaked dark hair swept back, a trimmed grey goatee, a monocle with a CRACKED corner on his left eye that catches a faint cold blue glint, wry tired expression with a hint of dangerous curiosity. "
      "A wide dark navy-blue hooded robe (hood down) embroidered with dark-blue runes along the collar and cuffs, a worn leather shoulder satchel stuffed with scrolls, ink-stained long fingers; in his raised hand a small floating shard of ice-blue crystal. "
@@ -114,8 +114,8 @@ SIDE = [
      "\"Grand Sage Orr\", the ancient head of the Star-Anchor Council, male, very old (over ninety). A deeply lined, calm, almost gentle face with a long white beard and long white hair, eyes clouded pale blue as if filled with starlight, serene but ominous. "
      "A heavy layered midnight-blue robe embroidered with small silver constellation patterns, tiny crystal fragments floating slowly around his shoulders, a thin silver circlet. Palette: midnight blue, silver, white, faint star-blue glow."),
     ('firstking', '初代空座王殘響', '法師線 C-06 / Lv.6 殘碑', 'story_portrait_firstking.png',
-     "\"Echo of the First Empty-Throne King\", a semi-transparent spectral echo, not a living person. A tall crowned figure in cracked black obsidian armor and a broken obsidian crown, the face stern and ancient but partly dissolving into drifting fragments, "
-     "thin pale-cyan geometric system-pattern lines (the same kind of lines as a game system UI) glowing across the body, edges fragmenting into floating pieces; the body is about 60% opaque. "
+     "\"Echo of the First Empty-Throne King\", a spectral echo made of solid cracked obsidian fragments, not a living person. A tall crowned figure in cracked black obsidian armor and a broken obsidian crown, the face stern and ancient but partly dissolving into drifting fragments, "
+     "thin pale-cyan geometric system-pattern lines (the same kind of lines as a game system UI) glowing across the body, edges fragmenting into floating solid pieces; the body is fully OPAQUE (do NOT make it transparent or see-through, because the green-screen key would eat it; the game will adjust transparency later), shown as a solid shattered spirit made of cracked obsidian-grey pieces. "
      "NOTE: this is a different, much older ruler than the existing King Cyrus portraits; use them only as the dynasty/style hint. Palette: obsidian black, pale cyan lines, ghostly grey."),
 ]
 
