@@ -1,11 +1,14 @@
 // V391 S2b：穿越重構開局畫面（全是 DOM）：選性別 → 序章 → 抽系統（三選一）→ Lv.2／4／6 強制劇本 → Lv.8 覺醒。
 // 狀態與規則全在 logic/isekaiFlow.js；這裡只負責「把場景畫出來、把玩家的選擇交回去」。旗標關閉時 nextScene 永遠回 null，不會出現任何畫面。
-import { nextScene, setGender, applyChoice, currentDraw, freeRerollsLeft, rerollDraw, pickSystem, awakenAffinity, awakeningSceneId, awaken, convertGearForClass, fillText, AWAKEN_CLASSES, AWAKEN_LEVEL } from '../logic/isekaiFlow.js?v=394';
-import { SYSTEMS } from '../data/systems/index.js?v=394';
-import { arcView, claimAct, hasArc } from '../logic/sysArc.js?v=394';
-import { bountyView, claimBounty } from '../logic/systemBounty.js?v=394';
+import { nextScene, setGender, applyChoice, currentDraw, freeRerollsLeft, rerollDraw, pickSystem, awakenAffinity, awakeningSceneId, awaken, convertGearForClass, fillText, AWAKEN_CLASSES, AWAKEN_LEVEL } from '../logic/isekaiFlow.js?v=395';
+import { SYSTEMS } from '../data/systems/index.js?v=395';
+import { arcView, claimAct, hasArc } from '../logic/sysArc.js?v=395';
+import { bountyView, claimBounty } from '../logic/systemBounty.js?v=395';
 
 // V394：各場景主角的表情
+// V395：劇情人物立繪（對白的 speaker 含這些字就顯示；檔案在 assets/story/portraits/）與各場景的背景插圖（assets/story/isekai_scenes/）
+const NPC_PORTRAITS = [[/老布朗/, 'brown'], [/凱菈/, 'kaila'], [/塞拉斯/, 'silas'], [/加文/, 'gavin'], [/霍克/, 'hawk'], [/格雷/, 'grey'], [/無面者/, 'faceless'], [/雷恩/, 'ren'], [/維克多/, 'victor'], [/奧爾/, 'orr'], [/空座王/, 'firstking']];
+const SCENE_ART = { main_isekai_lv02: 'lv02', main_isekai_lv04: 'lv04', main_isekai_lv06: 'lv06', warrior: 'awk_warrior', ranger: 'awk_ranger', mage: 'awk_mage' };
 const FORCED_POSE = { main_isekai_lv02: 'neutral', main_isekai_lv04: 'surprise', main_isekai_lv06: 'dark' };
 const CSS = `
 #isekai-scene{position:fixed;inset:0;z-index:9300;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 38%,rgba(30,22,52,.94),rgba(4,3,10,.985));font-family:'Noto Sans TC',sans-serif;color:#ece6f7;animation:isIn .5s ease;padding:12px;box-sizing:border-box;}
@@ -90,8 +93,8 @@ export class IsekaiSceneUI {
   async loadData() {
     if (this._data) return this._data;
     const [opening, systems] = await Promise.all([
-      import('../data/story/isekai/opening.js?v=394'),
-      import('../data/story/isekai/systems.js?v=394'),
+      import('../data/story/isekai/opening.js?v=395'),
+      import('../data/story/isekai/systems.js?v=395'),
     ]);
     const byEngine = {};
     for (const s of systems.default) if (s.engineId) byEngine[s.engineId] = s;
@@ -176,7 +179,7 @@ export class IsekaiSceneUI {
     this.busy = true;
     try {
       const data = await this.loadData();
-      const acts = (await import('../data/story/isekai/systemActs.js?v=394')).default;
+      const acts = (await import('../data/story/isekai/systemActs.js?v=395')).default;
       const sysId = data.byEngine[st.isekai.system.id]?.systemId;
       const unit = acts.find((a) => a.systemId === sysId && a.act === v.act);
       const name = this.sysName(st);
@@ -205,10 +208,12 @@ export class IsekaiSceneUI {
     setTimeout(() => this.check(), 60); // 連續場景（性別→序章→抽系統…）不必等下一個計時
   }
 
-  close() { if (this.root) { this.root.remove(); this.root = null; } }
+  close() { this._scene = null; if (this.root) { this.root.remove(); this.root = null; } }
   panel(html) {
     if (!this.root) { this.root = document.createElement('div'); this.root.id = 'isekai-scene'; this.root.setAttribute('role', 'dialog'); this.root.setAttribute('aria-modal', 'true'); document.body.appendChild(this.root); }
     this.root.innerHTML = `<div class="is-panel">${html}</div>`;
+    this.root.style.backgroundImage = this._scene ? `linear-gradient(rgba(6,4,14,.62),rgba(6,4,14,.8)),url('./assets/story/isekai_scenes/${this._scene}.webp?v=395')` : '';
+    this.root.style.backgroundSize = 'cover'; this.root.style.backgroundPosition = 'center';
     return this.root.querySelector('.is-panel');
   }
 
@@ -236,8 +241,10 @@ export class IsekaiSceneUI {
     if (sc.type === 'forced') {
       const u = data.opening.forcedScripts.find((x) => x.id === sc.id);
       if (!u) { st.isekai.scripts.seen[sc.id] = true; return; }
+      this._scene = SCENE_ART[u.id] || null;
       await this.dialogue(u.title, u.lines, st, { ...ex(), pose: FORCED_POSE[u.id] || 'neutral' });
       const key = await this.choose(u.choices, st, ex());
+      this._scene = null;
       const fx = applyChoice(st, u.id, key);
       if (fx && fx.length) this.host.log(`📖 ${u.name}：${fx.join('、')}`, 'system');
       this.host.save(); this.host.refresh(); return;
@@ -259,8 +266,11 @@ export class IsekaiSceneUI {
         who.textContent = fillText(l.speaker, st, extra);
         // V394：主角的話（主角內心）顯示男／女主角立繪；表情由場景決定（extra.pose）
         if ((gender === 'm' || gender === 'f') && /^主角內心|^\{playerName\}$/.test(l.speaker)) {
-          pic.style.backgroundImage = `url('./assets/story/portraits/novice_${gender}_${extra?.pose || 'neutral'}.webp?v=394')`; pic.style.display = 'block';
-        } else pic.style.display = 'none';
+          pic.style.backgroundImage = `url('./assets/story/portraits/novice_${gender}_${extra?.pose || 'neutral'}.webp?v=395')`; pic.style.display = 'block';
+        } else {
+          const np = NPC_PORTRAITS.find(([re]) => re.test(l.speaker || ''));
+          if (np) { pic.style.backgroundImage = `url('./assets/story/portraits/${np[1]}.webp?v=395')`; pic.style.display = 'block'; } else pic.style.display = 'none';
+        }
         txt.className = `is-text${l.style === 'system' ? ' sys' : ''}`;
         dots.textContent = lines.map((_, k) => (k === i ? '●' : '○')).join('');
         next.textContent = i === lines.length - 1 ? '選擇 ▶' : '繼續 ▶';
@@ -317,7 +327,9 @@ export class IsekaiSceneUI {
         .querySelectorAll('.is-card').forEach((b) => b.addEventListener('click', () => resolve(b.dataset.c)));
     });
     const unit = data.opening.awakenings.find((x) => x.id === awakeningSceneId(cls));
+    this._scene = SCENE_ART[cls] || null;
     if (unit) await this.dialogue(unit.title, unit.lines, st, { systemName: name, className: CLASS_INFO[cls].name, pose: 'battle' });
+    this._scene = null;
     if (!awaken(st, cls)) return;
     const n = convertGearForClass(st, cls);
     this.host.onAwaken(cls);

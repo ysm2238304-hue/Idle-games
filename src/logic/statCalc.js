@@ -1,14 +1,14 @@
-import { calcEndgameBonuses } from './endgameSystems.js?v=394';
-import { getActiveKeystone } from './buildEngine.js?v=394';
-import { getClassMechanicStatBonuses } from './classMechanics.js?v=394';
-import { CLASSES } from '../data/classes.js?v=394';
-import { NOVICE_BASE } from '../data/novice.js?v=394';
-import { isNoviceStage } from './isekai.js?v=394';
-import { sysStatMods } from '../systems/runtime.js?v=394';
-import { SET_DEFINITIONS } from '../data/items.js?v=394';
-import { BALANCE } from '../data/balance.js?v=394';
-import { calcResists, RES_KEYS } from './resist.js?v=394';
-import { equipEnhanceMult } from './enhanceSystem.js?v=394';
+import { calcEndgameBonuses } from './endgameSystems.js?v=395';
+import { getActiveKeystone } from './buildEngine.js?v=395';
+import { getClassMechanicStatBonuses } from './classMechanics.js?v=395';
+import { CLASSES } from '../data/classes.js?v=395';
+import { NOVICE_BASE } from '../data/novice.js?v=395';
+import { isNoviceStage } from './isekai.js?v=395';
+import { sysStatMods } from '../systems/runtime.js?v=395';
+import { SET_DEFINITIONS } from '../data/items.js?v=395';
+import { BALANCE } from '../data/balance.js?v=395';
+import { calcResists, RES_KEYS } from './resist.js?v=395';
+import { equipEnhanceMult } from './enhanceSystem.js?v=395';
 
 export function formatNum(num) {
   const n = Math.floor(num);
