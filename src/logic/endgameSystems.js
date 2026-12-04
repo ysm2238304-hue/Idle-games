@@ -1,4 +1,4 @@
-import { BALANCE } from '../data/balance.js?v=395';
+import { BALANCE } from '../data/balance.js?v=396';
 
 /**
  * endgameSystems.js (v237 - 第 5 批：傳奇威能法典刻印 + Lv.50 深淵巔峰盤＆雕紋)

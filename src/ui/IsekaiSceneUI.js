@@ -1,9 +1,10 @@
 // V391 S2b：穿越重構開局畫面（全是 DOM）：選性別 → 序章 → 抽系統（三選一）→ Lv.2／4／6 強制劇本 → Lv.8 覺醒。
 // 狀態與規則全在 logic/isekaiFlow.js；這裡只負責「把場景畫出來、把玩家的選擇交回去」。旗標關閉時 nextScene 永遠回 null，不會出現任何畫面。
-import { nextScene, setGender, applyChoice, currentDraw, freeRerollsLeft, rerollDraw, pickSystem, awakenAffinity, awakeningSceneId, awaken, convertGearForClass, fillText, AWAKEN_CLASSES, AWAKEN_LEVEL } from '../logic/isekaiFlow.js?v=395';
-import { SYSTEMS } from '../data/systems/index.js?v=395';
-import { arcView, claimAct, hasArc } from '../logic/sysArc.js?v=395';
-import { bountyView, claimBounty } from '../logic/systemBounty.js?v=395';
+import { nextScene, setGender, applyChoice, currentDraw, freeRerollsLeft, rerollDraw, pickSystem, awakenAffinity, awakeningSceneId, awaken, convertGearForClass, fillText, AWAKEN_CLASSES, AWAKEN_LEVEL } from '../logic/isekaiFlow.js?v=396';
+import { SYSTEMS } from '../data/systems/index.js?v=396';
+import { arcView, claimAct, hasArc } from '../logic/sysArc.js?v=396';
+import { bountyView, claimBounty } from '../logic/systemBounty.js?v=396';
+import { classView, classBriefing, startClassQuest, claimClassQuest } from '../logic/classArc.js?v=396';
 
 // V394：各場景主角的表情
 // V395：劇情人物立繪（對白的 speaker 含這些字就顯示；檔案在 assets/story/portraits/）與各場景的背景插圖（assets/story/isekai_scenes/）
@@ -50,6 +51,17 @@ const CSS = `
 #isekai-arc-pill{position:fixed;left:16px;top:284px;z-index:7000;width:252px;box-sizing:border-box;font-family:'Noto Sans TC',sans-serif;background:linear-gradient(180deg,rgba(24,30,56,.92),rgba(10,12,24,.94));border:1.5px solid #67e8f9;border-radius:12px;padding:7px 10px;color:#e0f2fe;box-shadow:0 4px 16px rgba(0,0,0,.55);}
 #isekai-bounty-pill{position:fixed;left:16px;top:380px;z-index:6999;width:252px;box-sizing:border-box;font-family:'Noto Sans TC',sans-serif;background:rgba(12,14,26,.94);border:1px solid rgba(148,163,184,.45);border-radius:10px;padding:5px 10px;color:#cbd5e1;font-size:12px;line-height:1.5;box-shadow:0 3px 12px rgba(0,0,0,.45);cursor:default;}
 #isekai-bounty-pill.hidden{display:none;}
+#isekai-class-pill{position:fixed;left:16px;top:480px;z-index:6998;width:252px;box-sizing:border-box;font-family:'Noto Sans TC',sans-serif;background:rgba(20,16,12,.94);border:1px solid rgba(251,191,36,.5);border-radius:10px;padding:5px 10px;color:#e7e0d0;font-size:12px;line-height:1.5;box-shadow:0 3px 12px rgba(0,0,0,.45);cursor:default;}
+#isekai-class-pill.hidden{display:none;}
+#isekai-class-pill .cp-h{font-weight:900;color:#fbbf24;display:flex;align-items:center;gap:6px;}
+#isekai-class-pill .cp-dot{width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444;display:none;}
+#isekai-class-pill.ready,#isekai-class-pill.start{cursor:pointer;}
+#isekai-class-pill.ready{border-color:rgba(239,68,68,.7);}
+#isekai-class-pill.ready .cp-dot,#isekai-class-pill.start .cp-dot{display:inline-block;}
+#isekai-class-pill.start .cp-dot{background:#fbbf24;box-shadow:0 0 6px #fbbf24;}
+#isekai-class-pill b{color:#fde68a;}
+#isekai-class-pill .cp-lock{color:#fca5a5;}
+@media (max-width:760px){#isekai-class-pill{top:auto;bottom:110px;width:210px;}}
 #isekai-bounty-pill .bp-h{font-weight:900;color:#fcd34d;display:flex;align-items:center;gap:6px;}
 #isekai-bounty-pill .bp-dot{width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444;display:none;}
 #isekai-bounty-pill.ready{cursor:pointer;border-color:rgba(239,68,68,.7);}
@@ -93,8 +105,8 @@ export class IsekaiSceneUI {
   async loadData() {
     if (this._data) return this._data;
     const [opening, systems] = await Promise.all([
-      import('../data/story/isekai/opening.js?v=395'),
-      import('../data/story/isekai/systems.js?v=395'),
+      import('../data/story/isekai/opening.js?v=396'),
+      import('../data/story/isekai/systems.js?v=396'),
     ]);
     const byEngine = {};
     for (const s of systems.default) if (s.engineId) byEngine[s.engineId] = s;
@@ -147,7 +159,75 @@ export class IsekaiSceneUI {
     this.refreshPill();
   }
 
-  refreshPill() { this._refreshArcPill(); this.refreshBounty(); }
+  // V396 S5：專屬線小卡（金色圓點＝可接下任務；紅點＝可領獎；都不彈窗，點擊才動作）
+  refreshClass() {
+    const st = this.host.getState();
+    let el = document.getElementById('isekai-class-pill');
+    const v = st && !this.busy && this.host.canPlay() ? classView(st) : null;
+    if (!v) { el?.classList.add('hidden'); return; }
+    if (!el) {
+      el = document.createElement('div'); el.id = 'isekai-class-pill'; document.body.appendChild(el);
+      el.addEventListener('click', () => { if (el.classList.contains('ready')) this.claimClassAction(); else if (el.classList.contains('start')) this.startClassAction(); });
+    }
+    const head = v.done ? `${v.lineName} 完成 ${v.count}/${v.total}` : `${v.lineName} ${v.idx}/${v.total}`;
+    let html = `<div class="cp-h"><span class="cp-dot"></span>⚔️ ${esc(head)}</div>`;
+    let mode = '';
+    if (v.done) html += `<div>${esc(v.mentor)}：路已走完。熟練度 <b>${v.mastery}</b></div>`;
+    else {
+      html += `<div>《${esc(v.name)}》</div>`;
+      if (v.ready) { html += `<div><b>已完成，點擊領取</b></div>`; mode = 'ready'; }
+      else if (!v.unlocked) html += `<div class="cp-lock">🔒 需要 Lv.${v.gate.lv}${v.gate.ch > 1 ? `、抵達第 ${v.gate.ch} 章` : ''}</div>`;
+      else if (!v.started) { html += `<div><b>${esc(v.mentor)}有事找你，點擊聽他說</b></div>`; mode = 'start'; }
+      else html += `<div>${esc(v.obj)} <b>${v.cur}/${v.n}</b></div>`;
+    }
+    if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
+    el.title = v.done ? '' : `${v.obj}\n熟練度 ${v.mastery}`;
+    el.classList.toggle('ready', mode === 'ready'); el.classList.toggle('start', mode === 'start');
+    el.classList.remove('hidden');
+    // 排在升階小卡、委託小卡的下方（它們隱藏時往上補）
+    const above = ['isekai-bounty-pill', 'isekai-arc-pill'].map((id) => document.getElementById(id)).filter((x) => x && !x.classList.contains('hidden'))[0];
+    if (above) {
+      const r = above.getBoundingClientRect();
+      if (window.innerWidth > 760) { el.style.top = `${Math.round(r.bottom + 8)}px`; el.style.bottom = ''; }
+      else { el.style.top = 'auto'; el.style.bottom = `${Math.round(window.innerHeight - r.top + 8)}px`; }
+    } else if (window.innerWidth > 760) { el.style.top = '284px'; el.style.bottom = ''; }
+    else { el.style.top = 'auto'; el.style.bottom = '230px'; }
+  }
+
+  async startClassAction() {
+    if (this.busy) return;
+    const st = this.host.getState();
+    const b = st && classBriefing(st);
+    if (!b || !this.host.canPlay()) return;
+    this.busy = true;
+    try {
+      await this.dialogue(b.title.replace(/^覺醒主線\s*\d+：/, '').replace(/[《》]/g, ''), b.lines, st, { systemName: this.sysName(st), className: '' });
+      if (startClassQuest(st)) this.host.log(`⚔️ 接下任務：${b.title.replace(/^[^：]*：/, '')}`, 'system');
+      this.host.save();
+    } catch (e) { console.warn('專屬線對白失敗:', e); } finally { this.close(); this.busy = false; this.refreshPill(); }
+  }
+
+  claimClassAction() {
+    const st = this.host.getState();
+    const r = st && claimClassQuest(st);
+    if (!r) return;
+    const w = r.reward;
+    const parts = [];
+    if (w.gold) parts.push(`金幣 +${w.gold}`);
+    if (w.dust) parts.push(`粉塵 +${w.dust}`);
+    if (w.protectStones) parts.push(`保護石 +${w.protectStones}`);
+    if (w.soulCrystals) parts.push(`魂晶 +${w.soulCrystals}`);
+    if (w.mastery) parts.push(`熟練度 +${w.mastery}`);
+    for (const t of w.titles) parts.push(`稱號「${t}」`);
+    if (w.potion) parts.push('藥水補滿');
+    for (const t of w.texts) parts.push(t);
+    this.host.log(`⚔️ 專屬線完成：${r.unit.name}（${parts.join('、')}）`, 'victory');
+    try { this.host.grantClassRewards?.(w); } catch (e) { console.warn('專屬線獎勵道具失敗:', e); }
+    this.host.save(); this.host.refresh();
+    this.refreshPill();
+  }
+
+  refreshPill() { this._refreshArcPill(); this.refreshBounty(); this.refreshClass(); }
 
   _refreshArcPill() {
     const st = this.host.getState();
@@ -179,7 +259,7 @@ export class IsekaiSceneUI {
     this.busy = true;
     try {
       const data = await this.loadData();
-      const acts = (await import('../data/story/isekai/systemActs.js?v=395')).default;
+      const acts = (await import('../data/story/isekai/systemActs.js?v=396')).default;
       const sysId = data.byEngine[st.isekai.system.id]?.systemId;
       const unit = acts.find((a) => a.systemId === sysId && a.act === v.act);
       const name = this.sysName(st);
@@ -212,7 +292,7 @@ export class IsekaiSceneUI {
   panel(html) {
     if (!this.root) { this.root = document.createElement('div'); this.root.id = 'isekai-scene'; this.root.setAttribute('role', 'dialog'); this.root.setAttribute('aria-modal', 'true'); document.body.appendChild(this.root); }
     this.root.innerHTML = `<div class="is-panel">${html}</div>`;
-    this.root.style.backgroundImage = this._scene ? `linear-gradient(rgba(6,4,14,.62),rgba(6,4,14,.8)),url('./assets/story/isekai_scenes/${this._scene}.webp?v=395')` : '';
+    this.root.style.backgroundImage = this._scene ? `linear-gradient(rgba(6,4,14,.62),rgba(6,4,14,.8)),url('./assets/story/isekai_scenes/${this._scene}.webp?v=396')` : '';
     this.root.style.backgroundSize = 'cover'; this.root.style.backgroundPosition = 'center';
     return this.root.querySelector('.is-panel');
   }
@@ -266,10 +346,10 @@ export class IsekaiSceneUI {
         who.textContent = fillText(l.speaker, st, extra);
         // V394：主角的話（主角內心）顯示男／女主角立繪；表情由場景決定（extra.pose）
         if ((gender === 'm' || gender === 'f') && /^主角內心|^\{playerName\}$/.test(l.speaker)) {
-          pic.style.backgroundImage = `url('./assets/story/portraits/novice_${gender}_${extra?.pose || 'neutral'}.webp?v=395')`; pic.style.display = 'block';
+          pic.style.backgroundImage = `url('./assets/story/portraits/novice_${gender}_${extra?.pose || 'neutral'}.webp?v=396')`; pic.style.display = 'block';
         } else {
           const np = NPC_PORTRAITS.find(([re]) => re.test(l.speaker || ''));
-          if (np) { pic.style.backgroundImage = `url('./assets/story/portraits/${np[1]}.webp?v=395')`; pic.style.display = 'block'; } else pic.style.display = 'none';
+          if (np) { pic.style.backgroundImage = `url('./assets/story/portraits/${np[1]}.webp?v=396')`; pic.style.display = 'block'; } else pic.style.display = 'none';
         }
         txt.className = `is-text${l.style === 'system' ? ' sys' : ''}`;
         dots.textContent = lines.map((_, k) => (k === i ? '●' : '○')).join('');

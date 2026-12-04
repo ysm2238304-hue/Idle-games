@@ -2,9 +2,10 @@
 // 每個開局系統有 8 幕，完成一幕升 1 階（劇情 tier 2～9）。每幕要先達到「等級＋章節」雙門檻才開始計數，
 // 目標達成後 ready＝true，由玩家按下提示才播放該幕並升階（所以離線或戰鬥中達成的幕會自動排隊，不會被打斷）。
 // 引擎階級（system.tier，0～9）＝round(完成幕數 × 9 / 8)，所以滿 8 幕剛好是 9，數值曲線與既有系統上限不變。
-import { isFeatureOn } from '../config/featureFlags.js?v=395';
-import { ACT_GATES, ACT_GOALS } from '../data/story/isekai/actGoals.js?v=395';
-import { bountyNote, bountyStreak, bountyCheckState } from './systemBounty.js?v=395';
+import { isFeatureOn } from '../config/featureFlags.js?v=396';
+import { ACT_GATES, ACT_GOALS } from '../data/story/isekai/actGoals.js?v=396';
+import { bountyNote, bountyStreak, bountyCheckState } from './systemBounty.js?v=396';
+import { classNote, classMax, classRollItem, classTakeItem } from './classArc.js?v=396';
 
 export const ACT_COUNT = 8;
 export const engineTierOf = (acts) => Math.max(0, Math.min(9, Math.round(Math.max(0, acts) * 9 / 8)));
@@ -26,6 +27,7 @@ export const COUNTERS = {
   wave: '清除一波', wave_2t: '雙砲台在場清波', wave_2m: '雙隨從在場清波', kill_elite_echo: '殘響增傷下擊殺精英／首領', wave_fast: '60 秒內連續清波', streak_wave: '連續無死亡清波',
   echo: '戰死回溯', offline_claim: '領取離線收益', idle_min: '掛機戰鬥（分鐘）', mirror: '鏡像複製', shield: '瀕死護盾',
   item: '任務道具',
+  kill_elite_skill: '技能擊殺精英／首領', boss_fast90: '90 秒內擊殺首領', kill_streak: '不死亡連續擊殺', kill_win120: '120 秒內擊殺',
   st_enh: '裝備最高強化等級', st_high2: '+10 以上裝備件數', st_equip_high: '身上 +10 以上裝備件數',
 };
 const STATE_KEYS = new Set(['st_enh', 'st_high2', 'st_equip_high']);
@@ -79,7 +81,8 @@ function evaluate(state) {
 // V393 S4：同一個事件同時餵給「委託」（不受幕解鎖影響）與「升階目標」
 export function note(state, key, n = 1, ctx = {}) {
   const b = bountyNote(state, key, n);
-  return arcNote(state, key, n, ctx) || b;
+  const k = classNote(state, key, n, ctx);   // V396 S5：專屬線（任務自己判斷是否接下、是否解鎖）
+  return arcNote(state, key, n, ctx) || b || k;
 }
 function arcNote(state, key, n = 1, ctx = {}) {
   if (!active(state)) return false;
@@ -101,7 +104,9 @@ function arcNote(state, key, n = 1, ctx = {}) {
 let _critTimes = [];
 let _streak = 0;
 let _lastWaveAt = 0;
-export function resetRuntime() { _critTimes = []; _streak = 0; _lastWaveAt = 0; }
+let _killStreak = 0;       // V396：不死亡連續擊殺
+let _killTimes = [];       // V396：120 秒內擊殺
+export function resetRuntime() { _critTimes = []; _streak = 0; _lastWaveAt = 0; _killStreak = 0; _killTimes = []; }
 
 export function noteCrit(state, ctx = {}, nowMs = Date.now()) {
   let changed = note(state, 'crit', 1, ctx);
@@ -120,7 +125,7 @@ export function noteCrit(state, ctx = {}, nowMs = Date.now()) {
   return changed;
 }
 
-export function noteDeath() { _streak = 0; }
+export function noteDeath() { _streak = 0; _killStreak = 0; }
 // 一波清完：ctx { chapter, twoTurrets, nowMs }
 export function noteWave(state, ctx = {}) {
   const nowMs = ctx.nowMs || Date.now();
@@ -162,6 +167,16 @@ export function noteKill(state, ctx = {}, rng = Math.random) {
   if (big && (ctx.minions || 0) >= 2) e('kill_elite_2m');
   if (ctx.boss && (ctx.turrets || 0) >= 2) e('kill_boss_2t');
   if (big && ctx.echo) e('kill_elite_echo');
+  // V396 S5：專屬線用的擊殺事件
+  if (big && ctx.skill) e('kill_elite_skill');
+  if (ctx.boss && ctx.lifeMs != null && ctx.lifeMs <= 90000) e('boss_fast90');
+  _killStreak += 1;
+  const nowMs = ctx.nowMs || Date.now();
+  _killTimes.push(nowMs);
+  while (_killTimes.length && nowMs - _killTimes[0] > 120000) _killTimes.shift();
+  ch = classMax(state, 'kill_streak', _killStreak, c) || ch;
+  ch = classMax(state, 'kill_win120', _killTimes.length, c) || ch;
+  ch = classRollItem(state, ctx, rng) || ch;
   ch = rollItem(state, ctx, rng) || ch;
   return ch;
 }
@@ -181,7 +196,7 @@ export function rollItem(state, ctx = {}, rng = Math.random) {
   if (changed) evaluate(state);
   return changed;
 }
-export function takeLastItem(state) { const n = state.isekai.arc._lastItem; delete state.isekai.arc._lastItem; return n || null; }
+export function takeLastItem(state) { const n = state.isekai.arc._lastItem; delete state.isekai.arc._lastItem; return n || classTakeItem(state) || null; }
 
 // 讀裝備現況的目標（st_*）。可定期呼叫；也在強化後呼叫
 export function checkState(state) {

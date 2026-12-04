@@ -1,14 +1,15 @@
-import { calcEndgameBonuses } from './endgameSystems.js?v=395';
-import { getActiveKeystone } from './buildEngine.js?v=395';
-import { getClassMechanicStatBonuses } from './classMechanics.js?v=395';
-import { CLASSES } from '../data/classes.js?v=395';
-import { NOVICE_BASE } from '../data/novice.js?v=395';
-import { isNoviceStage } from './isekai.js?v=395';
-import { sysStatMods } from '../systems/runtime.js?v=395';
-import { SET_DEFINITIONS } from '../data/items.js?v=395';
-import { BALANCE } from '../data/balance.js?v=395';
-import { calcResists, RES_KEYS } from './resist.js?v=395';
-import { equipEnhanceMult } from './enhanceSystem.js?v=395';
+import { calcEndgameBonuses } from './endgameSystems.js?v=396';
+import { getActiveKeystone } from './buildEngine.js?v=396';
+import { getClassMechanicStatBonuses } from './classMechanics.js?v=396';
+import { CLASSES } from '../data/classes.js?v=396';
+import { NOVICE_BASE } from '../data/novice.js?v=396';
+import { isNoviceStage } from './isekai.js?v=396';
+import { sysStatMods } from '../systems/runtime.js?v=396';
+import { masteryPct } from './classArc.js?v=396';
+import { SET_DEFINITIONS } from '../data/items.js?v=396';
+import { BALANCE } from '../data/balance.js?v=396';
+import { calcResists, RES_KEYS } from './resist.js?v=396';
+import { equipEnhanceMult } from './enhanceSystem.js?v=396';
 
 export function formatNum(num) {
   const n = Math.floor(num);
@@ -378,6 +379,8 @@ export function recalcPlayerStats(state) {
     cdrMult = Math.max(0.45, cdrMult - 0.18);
   }
 
+  // V396 S5：職業熟練度（專屬線累積，單職上限 +8% 攻擊與生命；旗標關閉＝0）
+  { const mp = masteryPct(state); if (mp > 0) { atkPct += mp; hpPct += mp; } }
   // 穿越重構：開局系統的屬性加成（暴擊核心等）。旗標關閉或沒有系統時為 {}
   { const sm = sysStatMods(state); for (const k of Object.keys(sm)) flat[k] = (flat[k] || 0) + sm[k]; }
 
